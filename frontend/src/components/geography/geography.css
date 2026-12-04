@@ -1,4 +1,52 @@
 /* Geography and India Territory Map - Finexy Clean Light Theme */
+.india-map { --geo-accent: #f45122; --geo-polygon: #e7ebf0; --geo-border: #8793a3; }
+.india-map .india-state { fill: var(--geo-polygon); stroke: var(--geo-border); filter: none; stroke-width: .85; }
+.india-map .india-country { fill: var(--geo-polygon); stroke: var(--geo-border); filter: none; }
+.india-state:hover, .india-state:focus { fill: #ffe5d9 !important; stroke: #f45122; outline: none; }
+.india-state.selected { fill: #ffccad !important; stroke: #f45122; stroke-width: 2; }
+.india-state.excluded { opacity: .3; cursor: default; }
+.india-state[role=button] { cursor: pointer; }
+.map-unavailable-hatch { stroke: #94a3b8; stroke-width: 1; }
+.map-tools button:focus-visible, .map-selection button:focus-visible, .geo-state-cards button:focus-visible { outline: 3px solid #f45122; outline-offset: 3px; }
+.map-tools button:disabled { opacity: .35; cursor: default; }
+.map-tooltip { position: absolute; z-index: 4; bottom: 100px; right: 16px; max-width: 300px; padding: 12px 16px; border: 1px solid #d9dfe8; background: #fff; color: #132239; border-radius: 14px; box-shadow: 0 8px 25px #15243c15; font-size: 12px; pointer-events: none; display: grid; gap: 5px; }
+.map-selection { display: grid; gap: 6px; padding: 12px 18px; background: #fff; border-top: 1px solid #e2e8f0; font-size: 12px; max-height: 220px; overflow: auto; }
+.map-selection button { display: grid; gap: 4px; padding: 8px 10px; text-align: left; color: #132239; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; cursor: pointer; }
+.map-selection small { color: #64748b; }
+.map-legend button { border: 0; color: #d13c16; cursor: pointer; background: transparent; font-weight: 600; }
+.geo-state-panel { border: 1px solid #e2e8f0; border-radius: 24px; background: #fff; padding: 24px; margin: 20px 0; }
+.geo-state-heading { display: flex; justify-content: space-between; gap: 16px; align-items: center; }
+.geo-state-heading h2 { font-size: 19px; margin: 5px 0; color: #132239; }
+.geo-state-heading p, .geo-state-heading > span { color: #64748b; font-size: 12px; line-height: 1.7; }
+.geo-state-cards { display: grid; grid-template-columns: repeat(auto-fit,minmax(145px,1fr)); gap: 10px; margin: 16px 0; }
+.geo-state-cards button { display: grid; gap: 8px; text-align: left; padding: 16px; border: 1px solid #dce2eb; border-radius: 14px; background: #f7f9fb; color: #132239; cursor: pointer; }
+.geo-state-cards strong { font-size: 24px; }
+.geo-state-cards small { font-size: 11px; color: #64748b; }
+.geo-state-cards button[aria-pressed=true] { border-color: #f45122; background: #fff0e9; }
+.geo-state-cards button:disabled { opacity: .5; cursor: default; }
+.geo-state-panel summary { font-size: 12px; color: #475569; cursor: pointer; }
+.geo-mini-locations .geo-selected-record { border-color: #f45122; background: #fff0e9; }
+.geographic-graph-inspector { position: relative; margin: 16px 0; max-width: 100%; }
+.geographic-graph-inspector .graph-inspector { position: relative; width: 100%; max-height: 620px; }
+.geo-result-regions, .geo-result-companies { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+.geo-result-regions button, .geo-result-companies button { border: 1px solid #dce2eb; border-radius: 12px; color: #132239; background: #fff; padding: 12px 16px; cursor: pointer; text-align: left; }
+.geo-result-regions button[aria-pressed=true] { background: #fff0e9; border-color: #f45122; }
+.geo-result-companies button { display: grid; gap: 6px; }
+.geo-result-companies small { color: #64748b; }
+.dark .geo-result-regions button, .dark .geo-result-companies button { background: #152136; color: #edf2fa; border-color: #40516c; }
+.dark .india-map { --geo-polygon: #263348; --geo-border: #78869b; background: #111c2d; border-color: #334155; }
+.dark .map-tools button, .dark .map-legend, .dark .map-attribution, .dark .map-tooltip, .dark .map-selection, .dark .geographic-details, .dark .geo-state-panel { background: #152136; color: #e2e8f0; border-color: #334155; }
+.dark .map-grid { stroke: #34445b; }
+.dark .map-axis, .dark .map-tools > span, .dark .map-attribution, .dark .map-selection small, .dark .geo-state-cards small, .dark .geo-state-heading p, .dark .geo-state-heading > span, .dark .geo-state-panel summary, .dark .geographic-details p, .dark .geographic-record small { color: #a9bad0; }
+.dark .city-label { fill: #edf2fa; stroke: #111c2d; }
+.dark .india-state:hover, .dark .india-state:focus { fill: #674031 !important; }
+.dark .india-state.selected { fill: #93472d !important; }
+.dark .map-availability { background: #30291f; border-color: #88562e; color: #ffc797; box-shadow: none; }
+.dark .map-availability button { color: #ffb68a; }
+.dark .map-selection button, .dark .geo-state-cards button { background: #1c2b42; color: #edf2fa; border-color: #40516c; }
+.dark .geo-state-cards button[aria-pressed=true] { background: #4d3029; border-color: #ff7c4a; }
+.dark .geo-state-heading h2, .dark .geographic-details h3, .dark .geographic-record strong { color: #edf2fa; }
+@media(max-width:600px) { .geo-state-heading { align-items: flex-start; flex-direction: column; } .geo-state-panel { padding: 16px; } .map-tools { gap: 6px; } .map-tools > span { max-width: 110px; } .map-tools > div { gap: 3px; } .map-tools button { width: 28px; height: 28px; } .map-tooltip { max-width: 210px; right: 8px; font-size: 11px; } }
 .india-map {
   position: relative;
   min-height: 580px;
@@ -137,7 +185,7 @@
 }
 .map-relationship {
   fill: none;
-  stroke: #ff5a27;
+  stroke: #0d9488;
   stroke-width: 1.8;
   stroke-opacity: 0.8;
   vector-effect: non-scaling-stroke;
@@ -184,10 +232,8 @@
   background: #ffffff;
 }
 .map-availability {
-  position: absolute;
-  left: 18px;
-  right: 18px;
-  top: 62px;
+  position: relative;
+  margin: 0 16px 12px;
   display: flex;
   gap: 6px;
   flex-direction: column;
@@ -197,7 +243,7 @@
   background: #fff7ed;
   color: #9a3412;
   font-size: 12px;
-  max-width: 380px;
+  max-width: none;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 .map-availability button {

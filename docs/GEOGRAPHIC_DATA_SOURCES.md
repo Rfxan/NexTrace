@@ -1,5 +1,29 @@
 # Geographic foundation and source review
 
+## 3 December 2026 ADM1 enhancement review
+
+The official [geoBoundaries API](https://www.geoboundaries.org/api/current/gbOpen/IND/ADM1/) was retrieved directly. The exact response is retained in [geoboundaries-source.json](../data/geography/geoboundaries-source.json); download hashes, geometry checks and database-name joins are in [geoboundaries-validation.json](../data/geography/geoboundaries-validation.json). Full comparison findings are in [GEOGRAPHIC_BOUNDARY_REVIEW.json](GEOGRAPHIC_BOUNDARY_REVIEW.json).
+
+- Release **IND-ADM1-93758946**, gbOpen India ADM1, 36 features, snapshot **1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc**, built **6 November 2026**. Metadata names **DataMeet India community**; the [upstream source page](https://projects.datameet.org/maps/states/) describes ECI polling-station data as its lineage. Do not present ECI as a separately inspected redistribution licence.
+- Published licence: [CC BY 2.5 India](https://creativecommons.org/licenses/by/2.5/in/), checked against its legal code and upstream page. Attributed redistribution/adaptation is permitted under that licence, with creator credit, licence URI, applicable notices and adaptation attribution. Source accuracy/fitness disclaimers remain. See [GEOboundaries-NOTICE.txt](../data/geography/GEOboundaries-NOTICE.txt).
+- The metadata represented year is **2011**. Actual features include Telangana, Ladakh and the 2020 merged Dadra/Nagar Haveli/Daman/Diu unit. This is an inconsistent vintage label, not evidence of a coherent current administrative snapshot. The upstream page also warns about shifted and pre-delimitation boundaries, including northeastern states and Jammu and Kashmir.
+- Both downloaded versions contain 36 valid Polygon/MultiPolygon features, unique source names/IDs, closed rings and India-range longitude/latitude coordinates. All 36 names join explicitly to the preserved LGD state/UT catalogue. Both databases' actual stored state names resolve without changing stored records. Names and original shape IDs are retained; the supplied Mizoram ISO value **IN-MA** is flagged rather than trusted as a stable join key.
+- **The simplified version is unsuitable for the requested island preservation:** 445 disconnected parts versus 538 in full geometry. Andaman/Nicobar has 181 versus 220 parts; Lakshadweep 20 versus 35. Eight administrative features lose parts. The full download was therefore also acquired and validated.
+- **Publication remains blocked.** Diagnostic comparison to the preserved official outline found an approximately **0.1171°** geoBoundaries sample outside the official area off Gujarat and an approximately **1.1632°** official sample outside geoBoundaries near the Andaman region. The latter remains **1.1630°** from the unsimplified full download. The comparison uses temporary 0.03° meshes and samples; these are angular diagnostics, not positional accuracy or certification. No official geometry or coordinates derived from it are redistributed in this enhancement.
+- [Official geospatial guidelines](https://surveyofindia.gov.in/documents/uploads/document-776-Final%20Approved%20Guidelines%20on%20Geospatial%20Data.pdf), paragraph xiii, designate SoI maps/digital boundary data as the standard for political maps. [Current political-map references](https://surveyofindia.gov.in/pages/political-map-of-india) and [official ABDB](https://surveyofindia.gov.in/pages/administrative-boundary-data-base-abdb-) were investigated. A compatible openly redistributable ADM1 replacement and complete official administrative-boundary comparison have not been established. The origin of the material discrepancy must be resolved before publication; neither dataset has been manually corrected or patched.
+
+The candidate geometry stays in ignored **data/geography/geoboundaries-review/**. **No approved ADM1 GeoJSON is shipped in frontend/public or the production build.** Only a fail-closed source-review status manifest is public. Existing restricted SOI files remain unchanged and opt-in only; no such geometry or map screenshots are added to the distributable enhancement.
+
+Reproduce downloads and audit from the repository root:
+
+    .\.venv\Scripts\python.exe -m enhancement.prepare_geoboundaries
+    .\.venv\Scripts\python.exe -m enhancement.prepare_geoboundaries --full
+    .\.venv\Scripts\python.exe -m enhancement.review_geoboundaries
+
+For cached validation, add **--offline**. The final comparison command requires the already preserved restricted outline locally and exports statistics only. **--publish** refuses output unless a review binds source and metadata SHA-256 checksums, all licence/external/administrative compatibility checks pass, names resolve, and disconnected parts/holes are preserved against the full download. No manual coordinate editing or automatic geometry repair occurs.
+
+The source review above supersedes older readiness statements below; the following foundation notes describe the earlier milestone and its retained resources.
+
 Verified on **28 November 2026** for this local educational demonstration. The machine-readable inventory is [sources.json](../data/geography/sources.json); per-asset terms are retained in [NOTICE.txt](../data/geography/NOTICE.txt). No account activity is scraped from these sources.
 
 ## Acquired assets

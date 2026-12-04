@@ -8,7 +8,7 @@ import type { CancelRegistration } from '../../hooks/useTrajectoryIntelligence'
 import { EvidenceButtons, Resource, StatusBadge } from '../account/Shared'
 import { LoadingState } from '../Feedback'
 import { timestamp } from '../../lib/accountFormat'
-import type { MapConnection, MapMarker } from './IndiaMap'
+import type { MapConnection, MapMarker, MapRegion } from './IndiaMap'
 const IndiaMap=lazy(()=>import('./IndiaMap'))
 
 export default function AccountGeographicView({companyId,asOf,active,scope,graph,selectGraph,navigate,register,registerCancellation}:{
@@ -23,8 +23,14 @@ export default function AccountGeographicView({companyId,asOf,active,scope,graph
   const data=result.data
   const entities=useMemo(()=>data?.entities.filter(e=>scope!=='graph'||graph?.nodes.some(n=>n.id===e.graph_node_id))||[],[data,scope,graph])
   const observations=data?.observations.filter(o=>kind==='all'||o.kind===kind)||[]
-  const markers:MapMarker[]=scope==='graph'?entities.flatMap(e=>e.places.flatMap(p=>p.latitude!=null&&p.longitude!=null?[{id:e.graph_node_id,name:e.label,latitude:p.latitude,longitude:p.longitude,value:1,tone:e.entity_kind==='companies'?'teal':'blue'}]:[])):
-    observations.flatMap(o=>o.places.flatMap(p=>p.latitude!=null&&p.longitude!=null?[{id:o.id,name:p.name,latitude:p.latitude,longitude:p.longitude,value:1,tone:o.nature==='inferred'?'violet':o.status==='conflicting'?'amber':'teal'}]:[]))
+  const markers:MapMarker[]=scope==='graph'?entities.flatMap(e=>e.places.flatMap(p=>p.latitude!=null&&p.longitude!=null?[{id:e.graph_node_id,name:e.label,description:e.attribution,stateId:p.state_id||undefined,latitude:p.latitude,longitude:p.longitude,value:1,tone:e.entity_kind==='companies'?'teal':'blue'}]:[])):
+    observations.flatMap(o=>o.places.flatMap(p=>p.latitude!=null&&p.longitude!=null?[{id:o.id,name:p.name,description:o.title+' · '+timestamp(o.occurred_at)+' · '+o.attribution,stateId:p.state_id||undefined,latitude:p.latitude,longitude:p.longitude,value:1,tone:o.nature==='inferred'?'violet':o.status==='conflicting'?'amber':'teal'}]:[]))
+  const stateGroups=new Map<string,{name:string;ids:Set<string>}>()
+  for(const row of scope==='graph'?entities:observations)for(const p of row.places)if(p.state_id){
+    if(!stateGroups.has(p.state_id))stateGroups.set(p.state_id,{name:p.state||'Unknown state',ids:new Set()})
+    stateGroups.get(p.state_id)!.ids.add('graph_node_id' in row?row.graph_node_id:row.id)
+  }
+  const regions:MapRegion[]=[...stateGroups].map(([id,row])=>({id,name:row.name,value:row.ids.size,associated:true}))
   const byNode=new Map(entities.map(e=>[e.graph_node_id,e]))
   const visibleEdges=scope==='graph'?(graph?.edges||[]).filter(e=>byNode.has(e.source)&&byNode.has(e.target)):[]
   const connections:MapConnection[]=[]
@@ -36,7 +42,7 @@ export default function AccountGeographicView({companyId,asOf,active,scope,graph
   const select=(id:string)=>{setSelected(id);if(scope==='graph')selectGraph?.({kind:'node',id})}
   const placeNames=(e:GeographicEntity)=>[...new Set(e.places.map(p=>p.name))].join(', ')
   return <Resource result={result}>{loaded=><div className="geographic-workspace" data-testid={`${scope}-geographic-view`}>
-    <div><Suspense fallback={<LoadingState message="Opening geographic view…"/>}><IndiaMap asset={loaded.map_asset} markers={markers} selected={selected} onSelect={select} metricLabel={scope==='graph'?'locatable loaded entities':'attributable observations'} connections={connections} onConnectionSelect={id=>selectGraph?.({kind:'edge',id:id.slice(0,id.lastIndexOf(':'))})}/></Suspense>
+    <div><Suspense fallback={<LoadingState message="Opening geographic view…"/>}><IndiaMap asset={loaded.map_asset} markers={markers} regions={regions} selected={selected} onSelect={select} metricLabel={scope==='graph'?'locatable loaded entities':'attributable observations'} connections={connections} onConnectionSelect={id=>selectGraph?.({kind:'edge',id:id.slice(0,id.lastIndexOf(':'))})}/></Suspense>
       <p className="geographic-caption">{scope==='graph'?'Only geographically associated entities from the currently loaded, filtered focal graph are shown. Lines represent actual stored/projected relationships between current location associations, never routes.':'Actual order locations and explicit signal locations are distinguished from company-location context. Stored suggestions remain inference; no migration path or future movement is generated.'}</p>
       {scope==='graph'&&<p className="geographic-caption">Observed: teal · Inferred: violet dashed · Structural: grey dotted. Co-located relationships are listed without fake offsets. Up to 400 geographic line instances are drawn.</p>}
     </div>

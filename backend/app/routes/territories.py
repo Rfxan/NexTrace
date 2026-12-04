@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from ..database import get_session
 from ..schemas import territory as t
 from ..schemas.account_intelligence import ErrorResponse
-from ..services.territory_service import TerritoryData, DISPLAY_MAP, map_asset
+from ..services.territory_service import TerritoryData, DISPLAY_MAP, PUBLIC_MAP, approved_map, map_asset
 from ..services.account_geography import geography
 from .account_intelligence import Context
 
@@ -34,6 +34,13 @@ Data=Annotated[TerritoryData,Depends(context)]
 def overview(data:Data):return data.overview()
 
 
+@router.get('/territories/workspace',response_model=t.TerritoryWorkspace)
+def workspace(data:Data):
+    """One bounded read model, one pin and one query scope for the entire atlas."""
+    return t.TerritoryWorkspace(overview=data.overview(),regions=data.regions('city'),
+        states=data.regions('state'),companies=data.company_page(),products=data.product_page(page=1,page_size=6))
+
+
 @router.get('/territories/regions',response_model=t.TerritoryRegions)
 def regions(data:Data):return data.regions()
 
@@ -53,6 +60,7 @@ def metadata(data:Data):return data.metadata()
 @router.get('/territories/map',response_class=FileResponse,responses={404:{'description':'Local restricted map is disabled or unavailable'}},include_in_schema=True)
 def local_map():
     if not map_asset().available:raise HTTPException(404,'Local restricted map is not enabled or is missing')
+    if approved_map():return FileResponse(PUBLIC_MAP,media_type='application/geo+json',headers={'Cache-Control':'public, max-age=86400','X-Content-Type-Options':'nosniff'})
     return FileResponse(DISPLAY_MAP,media_type='application/geo+json',headers={'Cache-Control':'private, max-age=86400','X-Content-Type-Options':'nosniff'})
 
 

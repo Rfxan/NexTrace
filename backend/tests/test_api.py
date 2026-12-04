@@ -223,8 +223,8 @@ def test_swagger_and_openapi(client):
         '/api/pathfinder/evaluations/{evaluation_id}', '/api/pathfinder/evaluations/{evaluation_id}/companies/{company_id}',
         '/api/pathfinder/sessions/{token}/companies/{company_id}'}
     collection_paths = {'/api/collection/status', '/api/collection/preview', '/api/collection/import'}
-    assert len(paths) == 44
-    assert set(paths) == original_paths | territory_paths | lead_paths | next_need_paths | pathfinder_paths | collection_paths
+    assert len(paths) == 45
+    assert set(paths) == original_paths | territory_paths | lead_paths | next_need_paths | pathfinder_paths | collection_paths | {'/api/territories/workspace'}
     post_paths = {'/api/pathfinder/evaluate', '/api/collection/preview', '/api/collection/import'}
     assert all(set(methods) == ({'post'} if path in post_paths else {'get'}) for path, methods in paths.items())
 

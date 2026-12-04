@@ -1,4 +1,5 @@
-// Generated from actual Phase 4 OpenAPI; identifiers and paise remain strings.
+// Phase 4 OpenAPI types plus the additive typed territory workspace response.
+// Identifiers and paise remain strings; original contracts are unchanged.
 // Source SHA-256: c0663a39a2251c331511cb8952d3bf775ea91e108fd0ddd38b53bcdde80e7864
 
 export interface AccountGeography {
@@ -261,6 +262,14 @@ export interface TerritoryRegions {
   items: Array<TerritoryRegion>
   total: number
   interpretation: Array<string>
+}
+
+export interface TerritoryWorkspace {
+  overview: TerritoryOverview
+  regions: TerritoryRegions
+  states: TerritoryRegions
+  companies: TerritoryCompanies
+  products: TerritoryProducts
 }
 
 export interface ValidationError {

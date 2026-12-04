@@ -1,0 +1,24 @@
+India State Boundaries source review — no boundary geometry distributed.
+
+Release: geoBoundaries gbOpen IND ADM1, IND-ADM1-93758946.
+Metadata: https://www.geoboundaries.org/api/current/gbOpen/IND/ADM1/
+Creator credit: Data{Meet} Community Maps Project / geoBoundaries gbOpen.
+Upstream lineage: Election Commission of India polling-station data, as described
+by DataMeet. Metadata names DataMeet India community as the source.
+Licence: Creative Commons Attribution 2.5 India (CC BY 2.5 IN).
+https://creativecommons.org/licenses/by/2.5/in/
+Source and source warnings: https://projects.datameet.org/maps/states/
+
+Retain creator credit, licence URI and applicable notices when redistributing
+licensed material; identify adaptations. No source endorsement is implied.
+The source is supplied without accuracy/fitness warranties. An open licence
+does not itself certify conformity with official Indian political boundaries.
+
+Only source metadata, validation statistics, administrative name mappings and
+research findings are included here. Candidate GeoJSON downloads are quarantined
+under ignored data/geography/geoboundaries-review and are not frontend assets.
+No restricted Survey of India geometry or derivatives are included in this
+enhancement's distributable files or screenshots.
+
+See docs/GEOGRAPHIC_BOUNDARY_REVIEW.json and GEOGRAPHIC_ENHANCEMENT_REPORT.txt
+for actual hashes, retrieval date, comparison method, findings and blockers.

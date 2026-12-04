@@ -187,6 +187,14 @@ class TerritoryProducts(TerritoryReference):
     interpretation: list[str]
 
 
+class TerritoryWorkspace(BaseModel):
+    overview: TerritoryOverview
+    regions: TerritoryRegions
+    states: TerritoryRegions
+    companies: TerritoryCompanies
+    products: TerritoryProducts
+
+
 class MapAsset(BaseModel):
     available: bool
     url: str | None

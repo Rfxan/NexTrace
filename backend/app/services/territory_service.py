@@ -30,14 +30,35 @@ NOTES=[
     'Event cutoffs use latest stored identity, location, catalogue, source and lifecycle knowledge; this is not exact historical geographic reconstruction.',
 ]
 DISPLAY_MAP=PROJECT_ROOT/'data/geography/restricted-soi/local-display/india-outline-display.geojson'
+PUBLIC_MAP=PROJECT_ROOT/'frontend/public/geography/india-adm1.geojson'
+PUBLIC_MANIFEST=PROJECT_ROOT/'frontend/public/geography/india-adm1.manifest.json'
+
+
+def approved_map():
+    try:
+        manifest=json.loads(PUBLIC_MANIFEST.read_text(encoding='utf8'))
+        review=manifest.get('review',{})
+        required=('attribution','licence','licence_url','represented_year','asset_sha256')
+        if (manifest.get('approved') is True and all(isinstance(manifest.get(k),str) and manifest[k] for k in required) and
+            all(review.get(k) is True for k in ('licence_redistribution_verified','official_external_boundary_compatible','official_administrative_boundaries_compatible')) and PUBLIC_MAP.is_file() and
+            hashlib.sha256(PUBLIC_MAP.read_bytes()).hexdigest()==manifest.get('asset_sha256')):
+            return manifest
+    except (OSError,ValueError):
+        pass
+    return None
 
 
 def map_asset():
+    manifest=approved_map()
+    if manifest:
+        return t.MapAsset(available=True,url='/territories/map?sha256='+manifest['asset_sha256'],state_polygons=True,
+            attribution=manifest['attribution'],terms=manifest['licence']+' · '+manifest['licence_url']+' · represented year '+manifest['represented_year'],
+            reason='Locally cached, checksum-verified ADM1 asset; see source and boundary review manifest.')
     enabled=os.environ.get('NEXTRACE_LOCAL_MAP')=='1'
     available=enabled and DISPLAY_MAP.is_file()
     return t.MapAsset(available=available,url='/territories/map' if available else None,
         reason='Opted-in local noncommercial SOI display reference.' if available else
-        'Local restricted map is not enabled or is missing. City and regional exploration remains available.')
+        'Local restricted map is not enabled or is missing. The ADM1 replacement is withheld pending official boundary compatibility review. City and state analysis remains available.')
 
 
 def key(kind,*values):
@@ -46,6 +67,12 @@ def key(kind,*values):
 
 def norm(value):
     return ' '.join(str(value or '').casefold().split())
+
+
+def state_name(value):
+    # Explicit spelling aliases only; no merging of historical administrative units.
+    return {'orissa':'odisha','nct of delhi':'delhi','pondicherry':'puducherry',
+            'jammu & kashmir':'jammu and kashmir','andaman & nicobar':'andaman and nicobar islands'}.get(norm(value),norm(value))
 
 
 @lru_cache(maxsize=1)
@@ -64,9 +91,9 @@ def location_place(row):
     country=row.country.strip() if row.country and row.country.strip() else 'Unknown country'
     india=norm(country) in ('india','in')
     country_id='IN' if india else key('country',norm(country)) if row.country and row.country.strip() else 'unmapped:country'
-    state=states.get(norm(row.state)) if india else None
+    state=states.get(state_name(row.state)) if india else None
     state_id='IN-STATE-LGD-'+state['lgd_state_code'] if state else key('state',country_id,norm(row.state))
-    city=cities.get((norm(row.city),norm(row.state))) if india else None
+    city=cities.get((norm(row.city),state_name(row.state))) if india else None
     city_id=city['geo_id'] if city else key('city',country_id,state_id,norm(row.city))
     lat,lon=row.latitude,row.longitude
     valid=all(type(v) in (int,float) and math.isfinite(v) for v in (lat,lon)) and -90<=lat<=90 and -180<=lon<=180
@@ -222,7 +249,9 @@ class TerritoryData:
             if value is not None and value not in available:raise HTTPException(422,'Unknown territory '+name+' option')
         for field in ('country_id','state_id','city_id'):
             value=getattr(q,field)
-            if value and value not in {getattr(p,field) for places in self.presence.values() for p in places}:raise HTTPException(422,'Unknown territory '+field)
+            available={getattr(p,field) for places in self.presence.values() for p in places}
+            if field=='state_id':available.update('IN-STATE-LGD-'+s['lgd_state_code'] for s in references()[1].values())
+            if value and value not in available:raise HTTPException(422,'Unknown territory '+field)
 
     def geo_matches(self,place,region=None):
         q=self.q
@@ -300,21 +329,22 @@ class TerritoryData:
             industries=distribution(self.companies[cid].industry for cid in ids),roles=distribution(role for cid,role in {(r.company_id,r.role) for r in self.roles if r.company_id in ids}),
             signal_states=distribution(self.signal_states[r.id]['effective_status'] for r in signals),interpretation=NOTES,filters=self.q)
 
-    def regions(self):
-        regions={region_of(p,self.q.group_by).id:region_of(p,self.q.group_by) for cid in self.base_ids for p in self.presence[cid] if self.geo_matches(p)}
+    def regions(self,group_by=None):
+        group_by=group_by or self.q.group_by
+        regions={region_of(p,group_by).id:region_of(p,group_by) for cid in self.base_ids for p in self.presence[cid] if self.geo_matches(p)}
         for row in self.selected_orders():
             p=self.order_place(row)
-            if self.links[row.record_id] in self.base_ids and self.geo_matches(p):regions.setdefault(region_of(p,self.q.group_by).id,region_of(p,self.q.group_by))
+            if self.links[row.record_id] in self.base_ids and self.geo_matches(p):regions.setdefault(region_of(p,group_by).id,region_of(p,group_by))
         for row in self.filtered_signals:
             if self.signal_owners[row.id]&self.base_ids:
                 for p in self.signal_places(row):
-                    if self.geo_matches(p):regions.setdefault(region_of(p,self.q.group_by).id,region_of(p,self.q.group_by))
+                    if self.geo_matches(p):regions.setdefault(region_of(p,group_by).id,region_of(p,group_by))
         if len(regions)>12000:raise HTTPException(503,'Too many territory regions')
         items=[]
         for region in regions.values():
             ids,orders,events,signals=self.contributing(region)
             items.append(t.TerritoryRegion(region=region,metrics=self.metrics(region),industries=distribution(self.companies[cid].industry for cid in ids),signal_states=distribution(self.signal_states[r.id]['effective_status'] for r in signals)))
-        return t.TerritoryRegions(**self.reference,group_by=self.q.group_by,items=sorted(items,key=lambda r:(-r.metrics.company_count,r.region.name,r.region.id)),total=len(items),interpretation=NOTES)
+        return t.TerritoryRegions(**self.reference,group_by=group_by,items=sorted(items,key=lambda r:(-r.metrics.company_count,r.region.name,r.region.id)),total=len(items),interpretation=NOTES)
 
     def company_page(self):
         ordered=sorted(self.visible_ids,key=lambda cid:(norm(self.companies[cid].legal_name),cid))
@@ -329,7 +359,9 @@ class TerritoryData:
                 account_href='/accounts/'+str(cid)+'?'+urlencode({'as_of':self.cutoff,'reference_mode':'explicit'})))
         return t.TerritoryCompanies(**self.reference,items=items,total=len(ordered),page=self.q.page,page_size=self.q.page_size,total_pages=(len(ordered)+self.q.page_size-1)//self.q.page_size,interpretation=NOTES)
 
-    def product_page(self):
+    def product_page(self,page=None,page_size=None):
+        page=page or self.q.page
+        page_size=page_size or self.q.page_size
         ids,orders,events,signals=self.contributing()
         rows=[]
         for pid in self.product_ids:
@@ -343,7 +375,7 @@ class TerritoryData:
                 purchase_totals=money(o,amounts),event_count=len(e),engaged_company_count=len({self.sessions[r.session_id].company_id for r in e}),requirement_match_count=req,
                 offering_supplier_count=len(suppliers),offered_by_selected_supplier=int(self.q.supplier_id) in suppliers if self.q.supplier_id else None))
         rows.sort(key=lambda r:(-r.event_count,-r.completed_order_count,r.name,int(r.id)))
-        return t.TerritoryProducts(**self.reference,items=rows[(self.q.page-1)*self.q.page_size:self.q.page*self.q.page_size],total=len(rows),page=self.q.page,page_size=self.q.page_size,total_pages=(len(rows)+self.q.page_size-1)//self.q.page_size,interpretation=NOTES)
+        return t.TerritoryProducts(**self.reference,items=rows[(page-1)*page_size:page*page_size],total=len(rows),page=page,page_size=page_size,total_pages=(len(rows)+page_size-1)//page_size,interpretation=NOTES)
 
     def metadata(self):
         regions={level:{region_of(p,level).id:region_of(p,level) for places in self.presence.values() for p in places} for level in ('country','state','city')}

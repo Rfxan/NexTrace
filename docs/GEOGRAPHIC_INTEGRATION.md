@@ -1,5 +1,26 @@
 # Phase 4 geographic integration
 
+## December 2026 shared geography enhancement
+
+See [GEOGRAPHIC_ENHANCEMENT_REPORT.txt](../GEOGRAPHIC_ENHANCEMENT_REPORT.txt) for current results and [source review](GEOGRAPHIC_DATA_SOURCES.md) for the explicit boundary publication blocker. ADM1 geometry is **not approved or distributed**. The following independent improvements are active in the city-reference fallback:
+
+- One shared equirectangular projection for polygons, city markers and relationship endpoints; validated Polygon/MultiPolygon paths retain all rings and parts without rounding away small geometries.
+- Local asset download/parse cache shared across workspaces, bounded to eight versions, with failed-load eviction, retry, visible errors and stale-response guards. An approved source is served through the existing map route with a checksum query key; missing/corrupt/unreviewed assets retain the city fallback.
+- Accessible zoom, keyboard/pointer pan, Fit India, Fit selected region/locations and Reset. Compact account and Pathfinder maps initially fit relevant locations. Equal-coordinate records are grouped with an explicit list of every associated record; no artificial offsets or automatic first-record selection.
+- Territory **States & union territories** cards and all 36 LGD choices. State metrics use the backend's region-specific sets, not sums of city counts. Zero recorded observations, unavailable context and regions excluded by an explicit state filter are distinguished. All four layers, supplier/reference filters and URL parameters remain synchronized. Return to national view clears only state/city.
+- Additive typed **GET /api/territories/workspace** reuses a single bounded read model to return overview, cities, states, company page and six product summaries under one pin. It avoids five concurrent full-dataset reads on the enhanced fixture. Existing endpoints and schemas remain unchanged. State metadata remains scoped as before; recognized empty LGD states now return legitimate zero-result views.
+- Account maps highlight associated states when approved polygons exist, preserve stored location types/primary flags and permit local inspection of grouped registered/warehouse records before navigating to Territory.
+- Constellation geography still intersects the exact loaded graph scope. Geographic entity/edge selection now displays the existing scoped GraphInspector outside the hidden constellation stage; evidence remains scoped. Observed lines are solid teal, inferred violet dashed, structural grey dotted. No relationship or location is created.
+- Trajectory retains existing dated order/signal/location records, observation filter, evidence and all Past/Present/Future timeline views. No geographic prediction or movement is added.
+- Pathfinder geography derives distinct city/state company sets only from current returned candidates; names, original ranks/scores/confidence are inspectable through map and region controls. Local map selection does not POST an evaluation. The original isolated scoring engine and transient-result lifecycle are unchanged.
+- Orange selection styling, readable light/dark surfaces, responsive controls and non-obstructing source warnings. The current Overview has no geographic preview, so no decorative map/statistics were added there.
+
+The polygon renderer contains state selection/highlighting, hover metrics and choropleth/status styling ready for a checksum-approved ADM1 asset. Real ADM1 rendering, polygon interaction and public map screenshots remain **blocked**, not claimed tested. Current screenshots deliberately show the functional city/state-analysis fallback.
+
+Final captures: [geographic-enhancement-screenshots](geographic-enhancement-screenshots/). New automated checks: **frontend/playwright.geography.config.ts**, **frontend/scripts/geography.test.mjs**, **backend/tests/test_geographic_enhancement.py**. Both database checksums, current test results and measured timings are retained in the enhancement preservation/verification JSON files.
+
+Earlier Phase 4 implementation notes follow for historical context; references to absent state aggregation, unavailable fit controls and the only available renderer no longer describe the enhanced shared component.
+
 The new standalone route is `/territory`. It uses live typed `/api/territories` reads, actual supplier/catalogue options, official LGD state identifiers and project city identifiers. The UI provides supplier/state/city/industry/category/product filters, an aware UTC reference, four data layers, city inspection, complete metrics, account search/pagination, product summaries and pinned account drill-down. No regional score, predicted sales, synthetic heat intensity or new recommendation is generated.
 
 ## Shared offline map

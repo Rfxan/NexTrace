@@ -20,3 +20,7 @@ frontend/coverage/
 /data/geography/restricted-soi/
 # Local QA captures may show the restricted map; not public distribution assets.
 /docs/phase4-screenshots/
+# Boundary candidates are quarantined until source and boundary review passes.
+/data/geography/geoboundaries-review/
+# Local recording checks contain restricted SOI geometry, not public assets.
+/docs/map-recording-local/

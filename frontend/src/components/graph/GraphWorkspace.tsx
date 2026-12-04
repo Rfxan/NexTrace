@@ -362,6 +362,7 @@ export default function GraphWorkspace({
         </div>
       )}
       {geographicVisited&&<div hidden={!geographic}><Suspense fallback={<LoadingState message="Opening graph geographic view…"/>}><AccountGeographicView companyId={companyId} asOf={asOf} active={active&&geographic} scope="graph" graph={graph.view||undefined} selectGraph={select} navigate={navigate} registerCancellation={registerGeoCancellation}/></Suspense></div>}
+      {geographic&&active&&selected&&graph.view&&metadata&&<div className="geographic-graph-inspector"><GraphInspector key={`${graph.key}:${selected.kind}:${selected.id}`} companyId={companyId} asOf={asOf} selection={selected} view={graph.view} metadata={metadata} onClose={()=>select(null)} expand={expandNode} locate={id=>{setGeographic(false);locate(id)}} navigate={navigate} canLocate={selectionLoaded} canExpand={false}/></div>}
       <div className="graph-content-grid">
         <div className="graph-stage" hidden={geographic}>
           <div className="graph-view-settings">
@@ -526,7 +527,7 @@ export default function GraphWorkspace({
                       <RefreshCw size={14} />
                     </button>
                   </div>
-                  {active && selected && graph.view && metadata && (
+                  {active && !geographic && selected && graph.view && metadata && (
                     <GraphInspector
                       key={`${graph.key}:${selected.kind}:${selected.id}`}
                       companyId={companyId}
