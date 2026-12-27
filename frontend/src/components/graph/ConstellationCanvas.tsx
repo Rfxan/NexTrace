@@ -213,7 +213,7 @@ export function ConstellationCanvas({
       aria-label="Account constellation canvas"
     >
       <div className="constellation-canvas-caption" aria-hidden="true">
-        ACCOUNT NETWORK <span>SCOPED PROJECTION</span>
+        Connections <span>one company</span>
       </div>
       <ReactFlow<StarFlowNode, RelationshipFlowEdge>
         nodes={nodes}
@@ -250,8 +250,7 @@ export function ConstellationCanvas({
         onlyRenderVisibleElements={false}
       />
       <p className="constellation-presentation-note">
-        Position, star size and halo are presentation only. Zoom or use Loaded
-        records for full labels.
+        Zoom in to read the labels. Position has no meaning.
       </p>
     </div>
   )

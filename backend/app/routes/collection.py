@@ -26,7 +26,7 @@ _drafts = {}
 
 def local_operator(request: Request):
     if not request.client or request.client.host not in ('127.0.0.1', '::1', 'testclient'):
-        raise HTTPException(403, 'Collection is available only to the local operator.')
+        raise HTTPException(403, 'Reading a website only works on the computer that runs NexTrace.')
     origin = request.headers.get('origin')
     if origin and origin not in request.app.state.settings.cors_origins:
         raise HTTPException(403, 'Origin is not allowed to collect or import data.')

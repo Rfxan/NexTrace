@@ -4,7 +4,7 @@ import type { BriefResponse, EvidenceResponse } from '../../src/api/accountTypes
 import type { TimelineItem, TimelineResponse, TrajectoryMetadataResponse, TrajectoryOverviewResponse, OpportunityEvolutionResponse, SignalLifecycleResponse } from '../../src/api/trajectoryTypes'
 import type { GraphResponse } from '../../src/api/graphTypes'
 
-const api = 'http://127.0.0.1:8000/api'
+const api = `${process.env.API_ORIGIN ?? 'http://127.0.0.1:8000'}/api`
 const test = base.extend<{ pageExceptions: void }>({
   pageExceptions: [async ({ page }, use) => {
     const errors: string[] = []
@@ -42,7 +42,7 @@ function accountUrl(companyId: string, asOf: string, view = 'overview', extra: R
 async function open(page: Page, request: APIRequestContext, view = 'overview', companyId = '1', extra: Record<string, string> = {}) {
   const account = await brief(request, companyId)
   await page.goto(accountUrl(companyId, account.as_of, view, extra))
-  await expect(workspace(page).getByRole('heading', { name: 'Trajectory Intelligence', exact: true })).toBeVisible()
+  await expect(workspace(page).getByRole('heading', { name: 'Account history', exact: true })).toBeVisible()
   return account
 }
 async function shot(page: Page, name: string) { await page.screenshot({ path: test.info().outputPath(name), fullPage: false }) }
@@ -60,9 +60,9 @@ test('ninth section lazy-loads actual overview and preserves URL history, refere
     if (path.endsWith('/trajectory/opportunities')) hits.opportunities++
   })
   await page.goto(`/accounts/1?as_of=${encodeURIComponent(account.as_of)}&reference_mode=current`)
-  await expect(page.getByRole('button', { name: 'Open Trajectory Intelligence ↗', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Open account history ↗', exact: true })).toBeVisible()
   expect(hits.overview).toBe(0)
-  await page.getByRole('button', { name: 'Open Trajectory Intelligence ↗', exact: true }).click()
+  await page.getByRole('button', { name: 'Open account history ↗', exact: true }).click()
   await expect(workspace(page).getByRole('heading', { name: 'Recorded history', exact: true })).toBeVisible()
   await expect(page.locator('.account-tabs button')).toHaveCount(9)
   await expect(page).toHaveURL(/tab=trajectory/)
@@ -167,22 +167,22 @@ test('shared UTC selector uses metadata bounds, resets incompatible pages and su
   const account = await open(page, request, 'past', '1', { purchase_page: '2', t_timeline_page: '2' })
   const meta = await metadata(request, '1', account.as_of)
   const minimum = meta.limits.minimum_query_time!, maximum = meta.limits.maximum_query_time!
-  await page.getByRole('button', { name: 'Change reference', exact: true }).click()
+  await page.getByRole('button', { name: 'Change date', exact: true }).click()
   const input = page.getByLabel('Reference date and time (UTC)', { exact: true })
   await expect(input).toHaveAttribute('min', minimum.slice(0, 19))
   await expect(input).toHaveAttribute('max', maximum.slice(0, 19))
   await input.fill('2300-01-01T00:00:00')
-  await page.getByRole('button', { name: 'Apply reference', exact: true }).click()
+  await page.getByRole('button', { name: 'Use this date', exact: true }).click()
   expect(new URL(page.url()).searchParams.get('as_of')).toBe(account.as_of)
   await input.fill(minimum.slice(0, 19))
   await shot(page, '05-reference-selector.png')
-  await page.getByRole('button', { name: 'Apply reference', exact: true }).click()
+  await page.getByRole('button', { name: 'Use this date', exact: true }).click()
   await expect(page).toHaveURL(new RegExp(encodeURIComponent(minimum)))
   await expect(workspace(page).getByRole('heading', { name: 'No timeline records available', exact: true })).toBeVisible()
   const params = new URL(page.url()).searchParams
   expect(params.has('purchase_page') || params.has('t_timeline_page')).toBeFalsy()
   await expect(page.locator('.reference-control')).toContainText('Explicit reference')
-  await page.getByRole('button', { name: 'Reset reference', exact: true }).click()
+  await page.getByRole('button', { name: 'Back to today', exact: true }).click()
   await expect(workspace(page).getByRole('heading', { name: 'Recorded history', exact: true })).toBeVisible()
   expect(new URL(page.url()).searchParams.get('reference_mode')).toBe(account.reference_mode)
   await page.goBack()
@@ -389,7 +389,7 @@ test('late responses cannot replace a new reference or company and alternate-ref
     await expect(workspace(page).getByRole('heading', { name: 'No timeline records available', exact: true })).toBeVisible()
     release()
     await expect(workspace(page).locator('.trajectory-event')).toHaveCount(0)
-    await workspace(page).getByRole('button', { name: 'Open constellation', exact: true }).click()
+    await workspace(page).getByRole('button', { name: 'Open connections', exact: true }).click()
     await expect(page.getByTestId('constellation-canvas')).toBeVisible()
     expect(new URL(page.url()).searchParams.get('as_of')).toBe(early)
     await page.locator('.graph-workspace').evaluate((element) => element.scrollIntoView({ block: 'start' }))
@@ -410,10 +410,10 @@ test('mobile trajectory and UTC controls support keyboard, Escape, focus restora
   await workspace(page).getByRole('button', { name: 'Past Recorded history', exact: true }).focus()
   await page.keyboard.press('Enter')
   await expect(workspace(page).locator('.trajectory-event').first()).toBeVisible()
-  await page.getByRole('button', { name: 'Change reference', exact: true }).click()
+  await page.getByRole('button', { name: 'Change date', exact: true }).click()
   await page.getByLabel('Reference date and time (UTC)', { exact: true }).focus()
   await page.keyboard.press('Escape')
-  await expect(page.getByRole('button', { name: 'Change reference', exact: true })).toBeFocused()
+  await expect(page.getByRole('button', { name: 'Change date', exact: true })).toBeFocused()
   await expect(page.getByRole('region', { name: 'Reference time selector', exact: true })).not.toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy()
 })

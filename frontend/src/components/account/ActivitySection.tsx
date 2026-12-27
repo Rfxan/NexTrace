@@ -64,7 +64,7 @@ export function ActivitySection({ companyId, asOf, active }: SectionProps) {
             <Facts
               entries={[
                 ['Observed sessions', data.summary.session_count],
-                ['Observed events', data.summary.event_count],
+                ['Website actions', data.summary.event_count],
                 [
                   'Most recent activity',
                   timestamp(data.summary.most_recent_event),
@@ -133,7 +133,7 @@ export function ActivitySection({ companyId, asOf, active }: SectionProps) {
             note="Complete event counts across the account, not purchase intent probabilities."
           >
             {data.product_interests.length ? (
-              <div className="table-scroll">
+              <div className="table-scroll" role="group" aria-label="Table" tabIndex={0}>
                 <table className="detail-table">
                   <thead>
                     <tr>
@@ -167,7 +167,7 @@ export function ActivitySection({ companyId, asOf, active }: SectionProps) {
             note="Sessions paginate independently from events. Private session details are not exposed."
           >
             {data.sessions.items.length ? (
-              <div className="table-scroll">
+              <div className="table-scroll" role="group" aria-label="Table" tabIndex={0}>
                 <table className="detail-table">
                   <thead>
                     <tr>

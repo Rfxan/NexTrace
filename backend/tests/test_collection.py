@@ -158,7 +158,7 @@ def test_claude_sends_only_source_text_and_validates_schema(monkeypatch):
         schema = kwargs['json']['output_config']['format']['schema']
         assert schema['additionalProperties'] is False
         assert schema['properties']['facts']['items']['properties']['field']['enum'] == [
-            'name', 'description', 'industry', 'company_size', 'capability']
+            'name', 'description', 'industry', 'company_size', 'capability', 'project', 'tender', 'hiring', 'expansion']
         assert 'maxLength' not in json.dumps(schema)
         assert 'test-secret' not in json.dumps(kwargs['json'])
         class Response:
@@ -169,3 +169,40 @@ def test_claude_sends_only_source_text_and_validates_schema(monkeypatch):
         return Response()
     monkeypatch.setattr(web.httpx, 'post', post)
     assert web.claude_extract('Controls Co makes sensors.')[0].value == 'Controls Co'
+
+
+def test_reviewed_web_signals_and_matches_respect_source_and_cutoff(live):
+    engine, client = live
+    item = draft()
+    for kind, value in [('project','Conveyor installation'),('tender','PLC programming'),
+                        ('hiring','Hiring technicians'),('expansion','New factory in Pune'),
+                        ('capability','PCB assembly')]:
+        item['facts'].append(dict(field=kind, value=value, quote=value))
+    item['provider'] = 'claude'
+    import_company(engine, item)
+    item['collected_at'] = '2026-11-30T10:00:00+00:00'
+    import_company(engine, item)
+
+    def read(date):
+        return client.get('/api/companies/1/website-intelligence',
+                          params={'as_of':date+'T12:00:00Z'}).json()['website']
+
+    assert read('2026-11-28') is None
+    result = read('2026-11-30')
+    assert result['sample'] and result['sources'] == result['capabilities'] == 1
+    assert len(result['signals']) == 4
+    assert {r['product'] for r in result['matches']} == {
+        'Proximity sensor', 'PLC controller', 'PCB inspection microscope'}
+    assert all(r['claim']['url']==item['url'] for r in result['matches'])
+    assert read('2027-04-01')['matches'] == []
+    from nextrace.db import add_entity
+    with Session(engine) as s, s.begin():
+        supplier = add_entity(s, m.Company, legal_name='Parts Ltd', normalized_name='parts',
+                              verification_status='unverified', identity_confidence=.6)
+        product = add_entity(s, m.Product, sku='P01', name='Conveyor', category='Automation',
+                             specifications={}, unit_price_paise=100)
+        s.add(m.CompanyOffering(company_id=supplier.id, product_id=product.id,
+                                evidence_id=1, last_verified=item['collected_at']))
+    result = read('2026-11-30')
+    assert not result['sample']
+    assert [(r['supplier'], r['product']) for r in result['matches']] == [('Parts Ltd','Conveyor')]

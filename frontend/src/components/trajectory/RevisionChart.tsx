@@ -9,7 +9,7 @@ export function RevisionChart({ revisions, asOf }: { revisions: TrajectoryOpport
   const pin = Date.parse(asOf), minimum = Math.min(pin, ...points.map((point) => point.time)), maximum = Math.max(pin, ...points.map((point) => point.time))
   const x = (time: number) => maximum === minimum ? 400 : 55 + (time - minimum) / (maximum - minimum) * 690
   return <figure className="trajectory-chart">
-    <div className="trajectory-chart-heading"><figcaption>Discrete retained scores · this revision page only</figcaption><label>Time axis <select aria-label="Revision time axis" value={axis} onChange={(event) => change({ t_axis: event.target.value })}><option value="recording">Recording time</option><option value="evaluation">Evaluation cutoff</option></select></label></div>
+    <div className="trajectory-chart-heading"><figcaption>Discrete retained scores · this revision page only</figcaption><label>Time axis <select aria-label="Revision time axis" value={axis} onChange={(event) => change({ t_axis: event.target.value })}><option value="recording">Recording time</option><option value="evaluation">Data up to</option></select></label></div>
     {points.length ? <div className="trajectory-chart-scroll"><svg viewBox="0 0 800 242" role="img" aria-label={`Recorded ranking scores by ${axis === 'recording' ? 'recording time' : 'evaluation cutoff'} with selected reference line`}>
       <desc>Independent stored points, without connecting lines or extrapolation. Exact records, missing scores and duplicate timestamps appear in the table below.</desc>
       {[0, 50, 100].map((score) => <g key={score}><line x1="55" x2="745" y1={180 - score * 1.35} y2={180 - score * 1.35} stroke="#29374e" /><text x="42" y={184 - score * 1.35} textAnchor="end">{score}</text></g>)}

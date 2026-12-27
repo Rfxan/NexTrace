@@ -6,7 +6,7 @@ from sqlalchemy import select
 
 from nextrace import analytics
 from nextrace import models as m
-from nextrace.freshness import signal_state
+from nextrace.freshness import india_day, signal_state
 
 from ..schemas import account_intelligence as a
 from .account_context import page_of
@@ -23,7 +23,7 @@ def purchase_summary(orders):
         key = (row.currency, row.seller_company_id)
         buckets[key][0] += 1
         buckets[key][1] += row.total_paise
-        month_key = (row.order_date[:7], *key)
+        month_key = (f'{india_day(row.order_date):%Y-%m}', *key)
         months[month_key][0] += 1
         months[month_key][1] += row.total_paise
     def bucket(key, values):

@@ -1,14 +1,15 @@
 """All four workflows query the same canonical links and evidence records."""
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import datetime
 from sqlalchemy import select, text, delete
+from .db import among
 from .models import *
 from .identity import normalize_name, normalize_phone
 
 WEIGHTS={'history':.15,'browsing':.25,'external':.15,'peers':.15,'project':.30}
 from .freshness import signal_state
 from .projects import sync_project_requirements, project_matches
-from .provenance import snapshot_opportunity
+from .provenance import Kept, snapshot_opportunity
 
 def rows(s, sql, **params):
     return [dict(r) for r in s.execute(text(sql),params).mappings()]
@@ -113,6 +114,10 @@ def brief(s, company_id, as_of, policy=None, requesting_business_id=None):
         requesting_business_id=requesting_business_id,
         label='Evidence-backed account brief. Future items are inferred recommendations. Source kind identifies synthetic data.')
 
+UNGROUPED='Other'
+MOST_SUGGESTIONS=30  # for one customer; nobody reads further, and a large catalogue would store thousands
+MOST_PEER_ORDERS=25  # listed as proof for one suggestion, newest first; its score still counts every one
+
 def decay(as_of, observed, half_life=60):
     days=max(0,(datetime.fromisoformat(as_of)-datetime.fromisoformat(observed)).total_seconds()/86400)
     return .5**(days/half_life)
@@ -133,33 +138,72 @@ def refresh_opportunities(s,as_of,policy=None,company_ids=None):
     events=rows(s,'''SELECT w.company_id,e.product_id,e.id,e.event_time,e.event_type,w.source_id
         FROM activity_events e JOIN sessions w ON w.id=e.session_id
         WHERE w.company_id IS NOT NULL AND e.event_time<=:as_of''',as_of=as_of)
-    signals=list(s.scalars(select(BusinessSignal)))
+    # Grouped once, so each company and product looks up only its own rows.
+    bought,related_to,buyers,seen,signalled=(defaultdict(list) for _ in range(5))
+    baskets=defaultdict(set)
+    for x in purchases:
+        baskets[x['company_id']].add(x['product_id'])
+        bought[x['company_id'],x['product_id']].append(x)
+        related_to[x['company_id'],x['category']].append(x)
+        buyers[x['product_id']].append(x)
+    buyer_ids=defaultdict(set)
+    for buyer,bought_ids in baskets.items():
+        for i in bought_ids:
+            buyer_ids[i].add(buyer)
+    browsed,in_group=defaultdict(set),defaultdict(set)
+    for x in events:
+        seen[x['company_id'],x['product_id']].append(x)
+        browsed[x['company_id']].add(x['product_id'])
+    by_id,position={p.id:p for p in products},{p.id:n for n,p in enumerate(products)}
+    for p in products:
+        in_group[p.category].add(p.id)
+    for x in s.scalars(select(BusinessSignal)):
+        signalled[x.company_id,x.category].append(x)
     evidence_by_entity=defaultdict(list)
     for evidence in s.scalars(select(Evidence).order_by(Evidence.id)):
         evidence_by_entity[evidence.entity_id].append(evidence)
     high_values=sorted(x['value_paise'] for x in summaries if x['order_count'])
     cutoff=high_values[len(high_values)//2] if high_values else 0
-    companies=select(Company)
+    companies=select(Company).where(Company.status!='removed')  # nothing is suggested to someone who asked to be deleted
     if company_ids is not None:
-        companies=companies.where(Company.id.in_(company_ids))
+        companies=companies.where(among(Company.id, company_ids))
     for company in s.scalars(companies):
         refreshed=set()
-        peers=[x for x in summaries if x['industry']==company.industry and x['company_id']!=company.id
+        kept=Kept(s,Opportunity.company_id==company.id)
+        current={x.product_id:x for x in s.scalars(select(Opportunity).where(Opportunity.company_id==company.id))}
+        # Same trade. When no source states the trade, customers who buy at least two, and half, of the same products.
+        trade,basket=company.industry,baskets.get(company.id,set())
+        shared=Counter() if trade else Counter(buyer for i in basket for buyer in buyer_ids[i])
+        peers=[x for x in summaries if x['company_id']!=company.id
+               and (x['industry']==trade if trade else shared[x['company_id']]>=max(2,len(basket)/2))
                and x['value_paise']>=cutoff and x['order_count']]
+        peer_ids={x['company_id'] for x in peers}
         projects=project_matches(s,company.id,as_of,policy)
-        for product in products:
-            own=[x for x in purchases if x['company_id']==company.id and x['product_id']==product.id]
-            related=[x for x in purchases if x['company_id']==company.id and x['category']==product.category]
-            browsing=[x for x in events if x['company_id']==company.id and x['product_id']==product.id]
-            company_signals=[x for x in signals if x.company_id==company.id and x.category==product.category]
-            relevant=[x for x in company_signals if signal_state(x,sources[x.source_id],as_of,policy)['eligible']]
-            conflicts=[x for x in company_signals if signal_state(x,sources[x.source_id],as_of,policy)['effective_status']=='conflicting']
-            peer_ids={x['company_id'] for x in peers}
-            peer_orders=[x for x in purchases if x['company_id'] in peer_ids and x['product_id']==product.id]
+        peer_buys=set().union(*(baskets.get(i,()) for i in peer_ids))
+        project_products={x['product_id'] for x in projects}
+        chosen=[]
+        groups_of_products={}  # what is true of a whole product group is worked out once, not again for each product in it
+        # Only products something speaks for are scored; for a large catalogue that is a small part of it.
+        signalled_groups={category for (company_id,category) in signalled if company_id==company.id}
+        possible=basket|peer_buys|project_products|browsed.get(company.id,set())|{i for g in signalled_groups for i in in_group.get(g,())}
+        for product in sorted((by_id[i] for i in possible&by_id.keys()),key=lambda p:position[p.id]):
+            if product.category not in groups_of_products:
+                signals_here=signalled.get((company.id,product.category),[])
+                states=[(x,signal_state(x,sources[x.source_id],as_of,policy)) for x in signals_here]
+                # Products nobody put in a group have nothing in common, so buying one says nothing about another.
+                together=[] if product.category==UNGROUPED else related_to.get((company.id,product.category),[])
+                groups_of_products[product.category]=(together,max((decay(as_of,x['order_date'],180) for x in together),default=0),
+                    [x for x,state in states if state['eligible']],[x for x,state in states if state['effective_status']=='conflicting'])
+            related,related_history,relevant,conflicts=groups_of_products[product.category]
+            own=bought.get((company.id,product.id),[])
+            browsing=seen.get((company.id,product.id),[])
+            if not (own or browsing or relevant or product.id in peer_buys or product.id in project_products):
+                continue  # nothing speaks for it, which is the case for most of a large catalogue
+            peer_orders=[x for x in buyers.get(product.id,[]) if x['company_id'] in peer_ids]
             project_support=[x for x in projects if x['product_id']==product.id]
             history=max((decay(as_of,x['order_date'],180) for x in own),default=0)
             if not own:
-                history=.3*max((decay(as_of,x['order_date'],180) for x in related),default=0)
+                history=.3*related_history
             intent={'view':.3,'search':.35,'download':.4,'add_to_cart':.7,'enquiry':.8,'quote_request':1}
             interest=max((intent[x['event_type']]*decay(as_of,x['event_time'])*source_weight(sources[x['source_id']])
                           for x in browsing),default=0)
@@ -186,10 +230,12 @@ def refresh_opportunities(s,as_of,policy=None,company_ids=None):
             supporting=[]
             for key,objects,label in [('history',own or related,'Historical purchase context'),
                 ('browsing',browsing,'Product browsing or enquiry'),('external',relevant,'Fresh business signal'),
-                ('peers',peer_orders,'Same-industry high-value customer purchase')]:
+                ('peers',peer_orders,'Same-industry high-value customer purchase' if trade else 'Bought by customers with the same purchases')]:
                 if not objects or not components[key]:
                     continue
                 reasons.append(label)
+                if key=='peers' and len(objects)>MOST_PEER_ORDERS:
+                    objects=sorted(objects,key=lambda x:(x['order_date'],x['order_id']),reverse=True)[:MOST_PEER_ORDERS]
                 for obj in objects:
                     entity_id=obj.id if isinstance(obj,BusinessSignal) else obj.get('order_id',obj.get('id'))
                     evidence=evidence_by_entity[entity_id]
@@ -202,12 +248,18 @@ def refresh_opportunities(s,as_of,policy=None,company_ids=None):
                 reasons.append('Conflicting sources halve the project and external contributions')
             if not own:
                 reasons.append('Potential product gap; no completed purchase found. Confirm the requirement with the customer.')
-            opportunity=s.scalar(select(Opportunity).where(Opportunity.company_id==company.id,Opportunity.product_id==product.id))
+            chosen.append((score,product,own,components,reasons,supporting))
+        if len(chosen)>MOST_SUGGESTIONS:
+            best={x[1].id for x in sorted(chosen,key=lambda x:(-x[0],x[1].id))[:MOST_SUGGESTIONS]}
+            chosen=[x for x in chosen if x[1].id in best]
+        for score,product,own,components,reasons,_ in chosen:
+            opportunity=current.get(product.id)
             if opportunity is None:
                 opportunity=Opportunity(company_id=company.id,product_id=product.id)
                 s.add(opportunity)
+                current[product.id]=opportunity
             else:
-                snapshot_opportunity(s,opportunity)
+                snapshot_opportunity(s,opportunity,kept)
             values=dict(score=score,category='high' if score>=60 else 'medium' if score>=30 else 'low',
                 confidence=round(company.identity_confidence*max(components.values()),4),reasons=reasons,
                 components=components,as_of=as_of,status='inferred',is_product_gap=not bool(own))
@@ -215,10 +267,11 @@ def refresh_opportunities(s,as_of,policy=None,company_ids=None):
                 opportunity.generated_at=now()
             for key,value in values.items():
                 setattr(opportunity,key,value)
-            s.flush()
+        s.flush()  # once for the customer, so new suggestions get their numbers together
+        for score,product,own,components,reasons,supporting in chosen:
+            opportunity=current[product.id]
             refreshed.add(opportunity.id)
-            existing={e.evidence_id:e for e in s.scalars(select(OpportunityEvidence).where(
-                OpportunityEvidence.opportunity_id==opportunity.id))}
+            existing=kept.links[opportunity.id]
             for evidence in existing.values():
                 evidence.is_current=False
             # One source observation may support both a direct signal and an extracted project match.
@@ -234,25 +287,26 @@ def refresh_opportunities(s,as_of,policy=None,company_ids=None):
                 if link is None:
                     link=OpportunityEvidence(opportunity_id=opportunity.id,evidence_id=evidence_id)
                     s.add(link)
+                    existing[evidence_id]=link
                 link.is_current=True
                 link.contribution=round(contribution,4)
                 link.component=','.join(explanations[evidence_id])
                 link.explanation='Allocated score contributions for '+link.component
-            action=s.scalar(select(SalesAction).where(SalesAction.opportunity_id==opportunity.id))
+            action=kept.actions.get(opportunity.id)
             if action is None:
-                action=SalesAction(opportunity_id=opportunity.id)
+                action=kept.actions[opportunity.id]=SalesAction(opportunity_id=opportunity.id)
                 s.add(action)
             action.action=f'Ask {company.legal_name} whether {product.name} fits its current requirements. '+'; '.join(reasons)
-            s.flush()
-            snapshot_opportunity(s,opportunity)
-        for previous in s.scalars(select(Opportunity).where(Opportunity.company_id==company.id)):
+        s.flush()  # new rows get their default values when they are stored
+        for _,product,*_ in chosen:
+            snapshot_opportunity(s,current[product.id],kept)
+        for previous in sorted(current.values(),key=lambda x:x.product_id):
             if previous.id not in refreshed and previous.status!='inactive':
-                snapshot_opportunity(s,previous)
+                snapshot_opportunity(s,previous,kept)
                 previous.status='inactive'
                 previous.generated_at=now()
                 previous.as_of=as_of
-                s.flush()
-                snapshot_opportunity(s,previous)
+                snapshot_opportunity(s,previous,kept)
     s.flush()
 
 
@@ -320,7 +374,7 @@ def leads(s, as_of, policy=None, requesting_business_id=None):
         if requesting_business_id is not None and s.scalar(select(Order.id).join(RecordLink,RecordLink.record_id==Order.record_id).where(
             RecordLink.company_id==candidate['company_id'],Order.seller_company_id.is_(None),Order.order_date<=as_of).limit(1)) is not None:
             continue
-        peers=[x for x in customers if x['industry']==candidate['industry'] and x['value_paise']>=cutoff]
+        peers=[x for x in customers if candidate['industry'] and x['industry']==candidate['industry'] and x['value_paise']>=cutoff]
         signals=rows(s,'''SELECT id,title,source_url FROM business_signals WHERE company_id=:id
             AND published_at<=:as_of AND discovered_at<=:as_of AND status='active' ''',id=candidate['company_id'],as_of=as_of)
         signals=[x for x in signals if signal_state(s.get(BusinessSignal,x['id']),

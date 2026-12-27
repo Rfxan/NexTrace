@@ -1,3 +1,6 @@
+import { WebsiteInsights, type WebsiteData } from './WebsiteInsights'
+import { apiRequest } from '../../api/client'
+import { useAccountIntelligence } from '../../hooks/useAccountIntelligence'
 import './account.css'
 import { lazy, Suspense, useCallback, useRef, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
@@ -63,6 +66,11 @@ export function AccountWorkspace({
         ? 'Current reference · pinned on entry'
         : 'Explicit reference · event cutoff'
   const company = brief.company
+  const loadWebsite = useCallback((signal: AbortSignal) =>
+    apiRequest<{website: WebsiteData | null}>(`/companies/${companyId}/website-intelligence?as_of=${encodeURIComponent(brief.as_of)}`, signal),
+    [companyId, brief.as_of])
+  const website = useAccountIntelligence(`website:${companyId}:${brief.as_of}`, company.verification_status !== 'synthetic', loadWebsite)
+  const web = website.data?.website
   const primary =
     brief.locations.find((place) => place.is_primary) || brief.locations[0]
   const select = (next: string) => {
@@ -117,7 +125,7 @@ export function AccountWorkspace({
           </span>
           <div className="profile-heading">
             <div className="eyebrow">
-              ACCOUNT INTELLIGENCE <span>/</span> ID {company.id}
+              Company <span>/</span> ID {company.id}
             </div>
             <h1>{company.legal_name}</h1>
             <div className="profile-meta">
@@ -136,9 +144,9 @@ export function AccountWorkspace({
             </div>
           </div>
           <div className="header-confidence">
-            <span className="eyebrow">IDENTITY WEIGHT</span>
+            <span className="eyebrow">Match confidence</span>
             <strong>{weight(company.identity_confidence)}</strong>
-            <small>Heuristic evidence weight</small>
+            <small>How sure we are, from 0 to 1</small>
           </div>
         </section>
         <div className="reference-control">
@@ -150,11 +158,11 @@ export function AccountWorkspace({
           <TemporalReferenceControl companyId={companyId} asOf={brief.as_of} apply={applyReference} />
           <button className="button secondary" onClick={resetReference}>
             <RefreshCw size={14} />
-            Reset reference
+            Back to today
           </button>
         </div>
         <details className="temporal-note">
-          <summary>How to interpret this reference</summary>
+          <summary>What this date means</summary>
           <p>
             {brief.identity_semantics} {brief.temporal_semantics} Reset obtains
             the backend’s configured reference or current UTC. An explicit
@@ -163,7 +171,13 @@ export function AccountWorkspace({
           </p>
         </details>
         <div className="account-metrics">
-          {[
+          {(web ? [
+            ['Capabilities', web.capabilities, 'Distinct website claims'],
+            ['Sources', web.sources, 'Website domains'],
+            ['Evidence', web.evidence, 'Recorded website facts'],
+            ['Business signals', web.signals.length, 'Website announcements'],
+            ['Product matches', web.matches.length, web.sample ? 'Example catalogue' : 'Supplier catalogue'],
+          ] : [
             [
               'Completed purchase value',
               money(
@@ -192,7 +206,7 @@ export function AccountWorkspace({
               brief.stored_opportunities.total.toLocaleString(),
               'Includes historical evaluations',
             ],
-          ].map(([name, value, note]) => (
+          ]).map(([name, value, note]) => (
             <div className="account-metric" key={name}>
               <span>{name}</span>
               <strong>{value}</strong>
@@ -200,6 +214,12 @@ export function AccountWorkspace({
             </div>
           ))}
         </div>
+        {website.error && <p role="alert">Website insights unavailable. <button onClick={website.retry}>Retry</button></p>}
+        {web && (!brief.purchase_summary.order_count || !brief.activity_summary.session_count) &&
+          <p className="website-missing">Data unavailable for {[
+            !brief.purchase_summary.order_count && 'orders and purchase value',
+            !brief.activity_summary.session_count && 'browsing activity',
+          ].filter(Boolean).join(' and ')}. These records come from your commerce or analytics system.</p>}
         <nav
           className="account-tabs"
           aria-label="Account intelligence sections"
@@ -216,37 +236,39 @@ export function AccountWorkspace({
                 : section === 'graph'
                   ? 'Knowledge Graph'
                   : section === 'trajectory'
-                    ? 'Trajectory Intelligence'
+                    ? 'Account history'
                   : label(section)}
             </button>
           ))}
         </nav>
         <div className="account-content">
+          {web && ['brief','signals','opportunities'].includes(tab) && <WebsiteInsights data={web} tab={tab} select={select}/>}
           <div hidden={tab !== 'brief'}>
             <BriefSection
               {...shared}
               brief={brief}
+              website={!!web}
               active={tab === 'brief'}
               navigate={select}
             />
           </div>
           <div hidden={tab !== 'purchases'}>
-            <PurchasesSection {...shared} active={tab === 'purchases'} />
+            {web && !brief.purchase_summary.order_count ? <p>Data unavailable. No purchase records have been imported for this account.</p> : <PurchasesSection {...shared} active={tab === 'purchases'} />}
           </div>
           <div hidden={tab !== 'activity'}>
-            <ActivitySection {...shared} active={tab === 'activity'} />
+            {web && !brief.activity_summary.session_count ? <p>Data unavailable. No activity records have been imported for this account.</p> : <ActivitySection {...shared} active={tab === 'activity'} />}
           </div>
           <div hidden={tab !== 'signals'}>
-            <SignalsSection {...shared} active={tab === 'signals'} />
+            {web && !brief.business_signals.total ? null : <SignalsSection {...shared} active={tab === 'signals'} />}
           </div>
           <div hidden={tab !== 'identity'}>
             <IdentitySection {...shared} active={tab === 'identity'} />
           </div>
           <div hidden={tab !== 'opportunities'}>
-            <OpportunitiesSection
+            {web && !brief.stored_opportunities.total ? null : <OpportunitiesSection
               {...shared}
               active={tab === 'opportunities'}
-            />
+            />}
           </div>
           <div hidden={tab !== 'evidence'}>
             <EvidenceSection {...shared} active={tab === 'evidence'} />
@@ -270,7 +292,9 @@ export function AccountWorkspace({
           {(trajectoryVisited || tab === 'trajectory') && (
             <div hidden={tab !== 'trajectory'}>
               <Suspense fallback={<LoadingState message="Opening trajectory intelligence…" />}>
-                <TrajectoryWorkspace {...shared} active={tab === 'trajectory'} navigate={select} openGraph={openGraph} registerCancellation={registerTrajectoryCancellation} />
+                <TrajectoryWorkspace {...shared}
+                  website={!brief.purchase_summary.order_count && !brief.activity_summary.session_count &&
+                    !brief.business_signals.total && !brief.stored_opportunities.total ? web : undefined} active={tab === 'trajectory'} navigate={select} openGraph={openGraph} registerCancellation={registerTrajectoryCancellation} />
               </Suspense>
             </div>
           )}

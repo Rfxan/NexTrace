@@ -42,6 +42,17 @@ def response(client,path):
     r=client.get('/api/territories/'+path);assert r.status_code==200,r.text;return r.json()
 
 
+def test_pin_matches_specific_location_and_combines_with_city(demo,demo_path):
+    change(demo_path,"UPDATE locations SET pin_code='560001' WHERE company_id=1 AND city='Bengaluru'")
+    workspace=response(demo,'workspace?pin_code=560001')
+    assert workspace['overview']['metrics']['company_count']==1
+    assert [c['id'] for c in workspace['companies']['items']]==['1']
+    assert [r['region']['name'] for r in workspace['regions']['items']]==['Bengaluru']
+    assert response(demo,'companies?pin_code=560001&city_id=IN-CITY-Q1538')['total']==0
+    assert response(demo,'companies?pin_code=999999')['total']==0
+    assert demo.get('/api/territories/workspace?pin_code=56000').status_code==422
+
+
 def test_complete_counts_and_exact_country_dedup(demo):
     m=response(demo,'overview')['metrics']
     assert m['company_count']==110 and m['location_count']==139

@@ -45,10 +45,13 @@ export function NexTraceTopNav({ connection, onRefresh }: NexTraceTopNavProps) {
     return () => window.removeEventListener('nextrace-theme-change', sync)
   }, [])
 
-  useEffect(() => {
+  const route = location.pathname + location.search
+  const [previousRoute, setPreviousRoute] = useState(route)
+  if (route !== previousRoute) {
+    setPreviousRoute(route)
     setMenuOpen(false)
     setProfileOpen(false)
-  }, [location.pathname, location.search])
+  }
 
   const toggleTheme = () => {
     const next = !isDark

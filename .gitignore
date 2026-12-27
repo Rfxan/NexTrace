@@ -4,6 +4,10 @@ __pycache__/
 .pytest_cache/
 *.log
 data/nextrace-live.sqlite*
+data/nextrace_pin_demo.sqlite*
+# A company's own workspace, its team accounts and its undo copy never go into Git.
+/data/*.sqlite*
+*.before-import.*
 backend/.env
 *.sqlite-shm
 *.sqlite-wal
@@ -24,3 +28,6 @@ frontend/coverage/
 /data/geography/geoboundaries-review/
 # Local recording checks contain restricted SOI geometry, not public assets.
 /docs/map-recording-local/
+data/*.workspace.sqlite*
+data/nextrace_showcase.sqlite*
+data/*.partial

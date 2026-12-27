@@ -41,7 +41,7 @@ export function CompanyPage() {
     <>
       <Link className="back-link" to={back}>
         <ArrowLeft size={16} />
-        Back to account directory
+        Back to all companies
       </Link>
       {result.loading ? (
         <section className="panel">

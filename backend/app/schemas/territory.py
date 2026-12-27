@@ -1,7 +1,7 @@
 """Territory public allowlists. Domain identifiers and monetary amounts are strings."""
 from datetime import datetime
 from typing import Annotated, Literal
-from pydantic import AfterValidator, AwareDatetime, BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, AwareDatetime, BaseModel, ConfigDict, Field, PrivateAttr
 
 
 def identifier(value: str):
@@ -20,6 +20,7 @@ class TerritoryQuery(BaseModel):
     country_id: str | None = Field(default=None,max_length=200)
     state_id: str | None = Field(default=None,max_length=200)
     city_id: str | None = Field(default=None,max_length=200)
+    pin_code: str | None = Field(default=None, pattern=r"^[1-9][0-9]{5}$")
     industry: str | None = Field(default=None,max_length=200)
     role: str | None = Field(default=None,max_length=100)
     product_id: ID | None = None
@@ -54,6 +55,8 @@ class MoneyTotal(BaseModel):
 
 
 class GeographicPlace(BaseModel):
+    # Filtering only. Regional responses must not expose a single premises PIN.
+    _pin_code: str | None = PrivateAttr(default=None)
     id: str
     level: Literal['country','state','city']
     name: str

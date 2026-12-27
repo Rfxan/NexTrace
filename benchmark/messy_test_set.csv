@@ -1,0 +1,835 @@
+key,company,case,name,gstin,email,phone,address,pin
+R0198,C066,Initials only,G.M.T.,,,9469353416,"Shop 431, 2nd Main Road, SIDCO Industrial Estate",641021
+R0360,C120,Words reordered,Technologies Electronics Chinnar,,,9779054850,"No. 28, 1st Main Road, SIDCO Industrial Estate",641021
+R0712,C238,Main record,Elephanta Components Technologies Pvt Ltd,36ESGXO4228M1ZS,accounts@elephantacomponents.example,9440186597,"Plot 44, 3rd Main Road, Kukatpally",500072
+R0714,C238,Name and PIN only,Elefanta Components Technologies Pwt Ltd,,,,,500072
+R0011,C004,GSTIN typed wrong,Hasdeo Controls Industries Pvt Ltd,36JVGXL4114B1ZA,,9068492970,,500072
+R0601,C201,Words reordered,Systems Drones Yagachi,,,9457082829,"Plot 206, 1st Cross Road, Peenya Industrial Area",560058
+R0620,C207,Buyer's own name on order,Meena Iyer,,,9565400444,"Plot 239, 4th Cross Road, Vatva GIDC",382445
+R0460,C154,Main record,Noyyal Automation Technologies Pvt Ltd,29NGNXE9495V1Z1,accounts@noyyalautomation.example,9653082126,"No. 4, 1st Cross Road, Peenya Industrial Area",560058
+R0731,C244,GSTIN typed wrong,Arkavathi Components Industries Pvt Ltd,07NEMXL7228C1ZI,,9114651751,,110020
+R0639,C213,Typing mistake in name,Shimsah Motors Industries,,accounts@shimshamotors.example,9965394670,,122016
+R0481,C160,Legal form differs,M/s Chitravathi Robotics Systems Private Limited,,,9091683541,,302013
+R0417,C139,Ordered with personal Gmail,Ulahs Components,,ulhas.54@gmail.com,9281584828,,400093
+R0008,C003,Second state GSTIN,Noyyal Drones Systems Pvt Ltd,06MYZXQ8458C1ZV,,9569844859,"Plot 237, 4th Cross Road, Udyog Vihar Phase 4",122016
+R0213,C072,Main record,Sharavathi Instruments Works Pvt Ltd,36ABKXT1457J1ZR,accounts@sharavathiinstruments.example,9578954730,"Shop 332, 2nd Main Road, Kukatpally",500072
+R0147,C049,Indian spelling variant,Waitarna Automation nIdustries,,,9895609338,"No. 34, 3rd Cross Road, Vatva GIDC",382445
+R0524,C175,Buyer's own name on order,Meena Iyer,,,9738797883,"Plot 138, 2nd Main Road, Udyog Vihar Phase 4",122016
+R0611,C204,GSTIN typed wrong,Yagachi Robotics Technologies Pvt Ltd,19KGYXO8621C1ZZ,,9927060411,,700091
+R0294,C099,Main record,Alaknanda Automation Solutions Pvt Ltd,29HABXS5551X1ZW,accounts@alaknandaautomation.example,9330578223,"Shop 343, 3rd Main Road, Peenya Industrial Area",560058
+R0661,C220,Moved and changed phone,Kabini Components Technologies Pvt Ltd,24WXHXY2464B1ZF,,9090898445,"Shop 223, 1st Cross Road, Vatva GIDC",382445
+R0310,C103,Branch name added,Luni Automation Technologies - Noida Branch,,,9280505964,"Shop 469, 7th Cross Road, Ambattur Industrial Estate",600058
+R0412,C138,Indian spelling variant,Rapti Drones Sistems,,,9212481881,"No. 410, 1st Main Road, Kukatpally",500072
+R0393,C132,Main record,Shimsha Drones Solutions Pvt Ltd,07DLWXO9736J1ZJ,accounts@shimshadrones.example,9736272500,"No. 401, 4th Cross Road, Okhla Phase 2",110020
+R0526,C175,Branch name added,Sharavathi Electronics - Hosur Branch,,,9120028817,,122016
+R0208,C070,Main record,Kabini Engineering Solutions Pvt Ltd,29GAWXT4452B1ZM,accounts@kabiniengineering.example,9139892886,"Shop 356, 2nd Cross Road, Electronic City Phase 1",560100
+R0752,C251,"Same name, another city",Paiaswini Automation Works Pwt Ltd,33TVPXN0143B1Z2,accounts@payaswiniautomation251.example,9483950768,"No. 64, 3rd Cross Road, Ambattur Industrial Estate",600058
+R0291,C097,Indian spelling variant,Olakkal Components Technologies,,,9698186106,"No. 453, 7th Main Road, Kukatpally",500072
+R0230,C077,"Family firm, same trade and phone",Ulhas Machines Distributors,,,9195233179,"Shop 21, 7th Main Road, Udyog Vihar Phase 4",122016
+R0710,C237,Moved and changed phone,Falguni Controls Sistems Pwt Ltd,08PLKXO6183Z1ZQ,,9192519960,,302013
+R0072,C024,Words reordered,Technologies Electronics Banas,,,9733055945,"Plot 23, 7th Cross Road, Salt Lake Sector 5",700091
+R0637,C213,Trade name differs,RM Traders,06XQFXA7913N1ZN,,9965394670,,122016
+R0564,C189,Main record,Olakkal Controls Industries Pvt Ltd,27VWAXH3913L1ZJ,accounts@olakkalcontrols.example,9585473558,"No. 201, 7th Main Road, Bhosari MIDC",411026
+R0741,C247,Company renamed,Tawatek Motors,,accounts@noyyalmotors.example,,"No. 263, 2nd Cross Road, Salt Lake Sector 5",700091
+R0504,C168,Words reordered,Industries Instruments Falguni,,,9488234523,"No. 315, 2nd Main Road, Salt Lake Sector 5",700091
+R0633,C211,Ordered with personal Gmail,Zemu Electronics,,zemu.22@gmail.com,9058912081,,700091
+R0210,C070,Name and PIN only,Kabini Engineering Solutions Pvt Ltd,,,,,560100
+R0655,C219,Initials only,Doyang Electronics,,,9172938909,"Shop 329, 7th Main Road, Vishwakarma Industrial Area",302013
+R0346,C115,GSTIN typed wrong,Payaswini Robotics Works Pvt Ltd,07TWGXK3732F1ZU,,9382633491,,110020
+R0697,C232,Legal form differs,M/s Payaswini Machines Private Limited,,,9918335335,,411026
+R0238,C079,Branch name added,Rapti Controls Works - Hosur Branch,,,9773499789,"Plot 40, 1st Cross Road, Ambattur Industrial Estate",600058
+R0313,C105,Words reordered,Solutions Components Luni,,,9325137260,"Plot 416, 3rd Main Road, Electronic City Phase 1",560100
+R0623,C208,Branch name added,Vashishti Controls Industries - Noida Branch,,,9994247433,,411026
+R0622,C208,Main record,Vashishti Controls Industries Pvt Ltd,27IHCXC4110Y1ZD,accounts@vashishticontrols.example,9295155066,"Shop 94, 2nd Main Road, Bhosari MIDC",411026
+R0743,C248,"Sister company, no GSTIN",Noyyal Drones Works Pvt Ltd,,,9767382289,"No. 263, 2nd Cross Road, Salt Lake Sector 5",700091
+R0317,C106,Shortened words,Olakkal Motors Ind.s,,accounts@olakkalmotors.example,,,560100
+R0538,C180,Ordered with personal Gmail,Kunderu Robotics,,kunderu.78@gmail.com,9532939132,,110020
+R0246,C082,Initials only,Doyang Engineering,,,9838856991,,600058
+R0825,C297,Very common name,Royal Star Electronics Pvt Ltd,,accounts@royalstarelectronics297.example,9432500377,"Plot 8, 1st Cross Road, Udyog Vihar Phase 4",122016
+R0037,C013,Main record,Musi Automation Industries Pvt Ltd,36KMBXI1227S1Z4,accounts@musiautomation.example,9944659583,"Shop 142, 4th Cross Road, Kukatpally",500072
+R0487,C163,Main record,Tawa Machines Industries Pvt Ltd,06OFBXV5640A1ZX,accounts@tawamachines.example,9718888126,"No. 106, 2nd Main Road, Udyog Vihar Phase 4",122016
+R0027,C009,Indian spelling variant,Alaknanda Controls Technologies,,,,"Shop 145, 3rd Cross Road, Okhla Phase 2",110020
+R0428,C143,"Same name, another city",Luni Drones Works Pvt Ltd,33LRPXW2359B1ZV,accounts@lunidrones143.example,9821199364,"Shop 166, 2nd Cross Road, Ambattur Industrial Estate",600058
+R0631,C211,Main record,Zemu Electronics Technologies Pvt Ltd,19BXJXD3928B1Z7,accounts@zemuelectronics.example,9058912081,"Plot 124, 1st Cross Road, Salt Lake Sector 5",700091
+R0776,C259,Second state GSTIN,Arkavathi Engineering Solutions Pvt Ltd,36SOOXQ5384Y1ZD,,9791070885,"Plot 478, 7th Main Road, Kukatpally",500072
+R0326,C109,Moved and changed phone,Vashishti Machines Pvt Ltd,27TKTXL6867R1ZR,,9620911196,"No. 167, 3rd Cross Road, Bhosari MIDC",411026
+R0322,C108,Ordered with personal Gmail,NOYYAL ELECTRONICS,,noyyal.60@gmail.com,9144322015,,600058
+R0808,C280,Very common name,Royal Star Automation Pvt Ltd,,accounts@royalstarautomation.example,9373610935,"Shop 196, 1st Main Road, Vishwakarma Industrial Area",302013
+R0302,C101,Dealer using the brand name and email,Doyang Robotics Works Pvt Ltd,,accounts@doyangrobotics.example,9523778871,"Plot 462, 3rd Cross Road, Vishwakarma Industrial Area",302013
+R0266,C089,"Same name, another city",Olakkal Drones Industries Pvt Ltd,27QPHXT5362Q1Z2,accounts@olakkaldrones89.example,9109739092,"Shop 154, 7th Cross Road, Andheri East MIDC",400093
+R0834,C306,Very common name,New Bharat Drones Pvt Ltd,,accounts@newbharatdrones306.example,9822348324,"Plot 81, 2nd Main Road, Udyog Vihar Phase 4",122016
+R0691,C231,Name and PIN only,Alaknanda Drones Solutions Pvt Ltd,,,,,400093
+R0152,C051,Second state GSTIN,ULHAS ROBOTICS SYSTEMS PVT LTD,27JOHXH1077T1ZL,,9110271203,"Plot 9, 1st Main Road, Bhosari MIDC",411026
+R0335,C112,Branch name added,Ghaggar Automation Industries - Noida Branch,,,9576451290,"Plot 242, 2nd Cross Road, Okhla Phase 2",110020
+R0012,C004,Trade name differs,DR Sales,36JVGXL4134B1ZA,,9068492970,,500072
+R0046,C016,Main record,Ibrahimi Machines Pvt Ltd,33ETEXY4637D1Z2,accounts@ibrahimimachines.example,9979193377,"Shop 153, 3rd Cross Road, SIDCO Industrial Estate",641021
+R0298,C100,Main record,Doyang Robotics Works Pvt Ltd,08ADTXT2386T1ZN,accounts@doyangrobotics.example,9486018675,"Plot 149, 1st Main Road, Vishwakarma Industrial Area",302013
+R0400,C133,Different delivery address,Sharavathi Machines Solutions Pvt Ltd,,,,"Plot 338, 7th Main Road, Okhla Phase 2",110020
+R0177,C060,Main record,Falguni Components Solutions Pvt Ltd,27NLBXK1364W1ZM,accounts@falgunicomponents.example,9343009065,"No. 374, 3rd Main Road, Andheri East MIDC",400093
+R0431,C144,Branch name added,Elephanta Robotics Industries - Pune Branch,,,9613934449,"No. 3, 3rd Cross Road, Vatva GIDC",382445
+R0082,C028,Main record,Shimsha Automation Pvt Ltd,36ZMZXC9470V1ZG,accounts@shimshaautomation.example,9637162153,"Plot 306, 7th Main Road, Kukatpally",500072
+R0303,C102,Main record,Sharavathi Engineering Pvt Ltd,06VCFXV4600H1ZO,accounts@sharavathiengineering.example,9446518273,"Shop 70, 3rd Cross Road, Udyog Vihar Phase 4",122016
+R0721,C241,Main record,Payaswini Engineering Works Pvt Ltd,08VGSXM6372O1ZC,accounts@payaswiniengineering.example,9907378862,"Plot 174, 7th Cross Road, Vishwakarma Industrial Area",302013
+R0178,C060,Ordered with personal Gmail,Falguni Components,,falguni.6@gmail.com,9343009065,,400093
+R0550,C184,Main record,Ghaggar Instruments Systems Pvt Ltd,29QGNXT7394S1ZV,accounts@ghaggarinstruments.example,9255993404,"No. 112, 7th Main Road, Peenya Industrial Area",560058
+R0172,C058,Main record,Sharavathi Components Technologies Pvt Ltd,24MDHXI1073G1Z5,accounts@sharavathicomponents.example,9010264197,"No. 161, 2nd Cross Road, Vatva GIDC",382445
+R0331,C111,Name and PIN only,Jayamangali Drones Industries Pvt Ltd,,,,,400093
+R0770,C257,Shared building,Musi Motors Works Pvt Ltd,,accounts@musimotors.example,9464134686,"No. 175, 1st Cross Road, Salt Lake Sector 5",700091
+R0612,C204,Trade name differs,JM Sales,19KGYXO8651C1ZZ,,9927060411,,700091
+R0212,C071,Someone else's GSTIN typed in,Zemu Automation Pvt Ltd,29GAWXT4452B1ZM,accounts@zemuautomation.example,9405339187,"No. 148, 4th Main Road, Ambattur Industrial Estate",600058
+R0240,C081,Main record,Kabini Instruments Technologies Pvt Ltd,33TCQXE9038M1Z6,accounts@kabiniinstruments.example,9640163160,"Plot 226, 1st Cross Road, SIDCO Industrial Estate",641021
+R0421,C141,Trade name differs,RP Agencies,33RJAXR7117P1ZY,,9798704631,,600058
+R0052,C018,Indian spelling variant,Arkawathi Machines Sistems,,,9748143546,,110020
+R0141,C048,Main record,Chinnar Controls Technologies Pvt Ltd,29DCBXK0122P1Z3,accounts@chinnarcontrols.example,9640553169,"Shop 322, 2nd Cross Road, Peenya Industrial Area",560058
+R0568,C190,Main record,Ghaggar Components Industries Pvt Ltd,24BRNXR7947U1ZW,accounts@ghaggarcomponents.example,9813698738,"Shop 156, 2nd Main Road, Vatva GIDC",382445
+R0551,C184,Branch name added,Ghaggar Instruments Sistems - Noida Branch,,,9411810106,"No. 112, 7th Main Road, Peenya Industrial Area",560058
+R0169,C057,Words reordered,Systems Machines Musi,,,9704619927,"Shop 298, 7th Cross Road, Peenya Industrial Area",560058
+R0602,C201,Legal form differs,M/s Yagachi Drones Systems Private Limited,,,9457082829,,560058
+R0455,C152,Someone else's GSTIN typed in,Yagachi Machines Solutions Pvt Ltd,27GSQXA9883N1Z4,accounts@yagachimachines.example,9693711403,"No. 232, 4th Main Road, Peenya Industrial Area",560058
+R0184,C061,Different delivery address,Noyyal Robotics Works Pvt Ltd,,,+91 95946 00606,"Shop 246, 2nd Cross Road, Peenya Industrial Area",560058
+R0369,C123,Ordered with personal Gmail,Ibrahimi Instruments,,ibrahimi.15@gmail.com,9701696153,,411026
+R0140,C047,Dealer using the brand name and email,Vashishti Electronics Solutions Pvt Ltd,,accounts@vashishtielectronics.example,9521223174,"No. 379, 2nd Cross Road, Peenya Industrial Area",560058
+R0771,C258,Main record,Moyar Motors Technologies Pvt Ltd,24ATHXV3251I1Z2,accounts@moyarmotors.example,9279960483,"No. 252, 3rd Cross Road, Vatva GIDC",382445
+R0307,C103,Main record,Luni Automation Technologies Pvt Ltd,33SOGXK7305F1ZB,accounts@luniautomation.example,9338626534,"Shop 469, 7th Cross Road, Ambattur Industrial Estate",600058
+R0667,C223,Main record,Banas Controls Solutions Pvt Ltd,24LJGXM0971H1ZJ,accounts@banascontrols.example,9284713511,"No. 476, 2nd Main Road, Vatva GIDC",382445
+R0314,C105,Legal form differs,M/s Luni Components Solutions Private Limited,,,9325137260,,560100
+R0511,C171,Initials only,P.E.S.,,,9629195424,"Shop 125, 2nd Cross Road, Kukatpally",500072
+R0579,C193,Indian spelling variant,PAIASWINI CONTROLS SOLUTIONS,,,9256183046,,600058
+R0217,C073,Main record,Chinnar Motors Technologies Pvt Ltd,36PTZXA9611P1ZZ,accounts@chinnarmotors.example,9857248987,"Shop 164, 7th Cross Road, Kukatpally",500072
+R0758,C253,Moved and changed phone,Arkavathi Drones Industries Pvt Ltd,29ZMTXJ9087V1Z5,,,"Shop 256, 7th Cross Road, Electronic City Phase 1",560100
+R0634,C211,GSTIN typed wrong,Zemu Electronics Technologies Pvt Ltd,19BXJXD5928B1Z7,,9058912081,,700091
+R0527,C176,Shared building,Chitravathi Controls Pvt Ltd,,accounts@chitravathicontrols.example,9113178369,"Plot 138, 2nd Main Road, Udyog Vihar Phase 4",122016
+R0197,C066,Shortened words,Ghaggar Motors Tech,,accounts@ghaggarmotors.example,,,641021
+R0573,C192,Main record,Chinnar Automation Solutions Pvt Ltd,08EIVXT5439M1ZK,accounts@chinnarautomation.example,9739663179,"No. 75, 3rd Main Road, Vishwakarma Industrial Area",302013
+R0201,C067,Ordered with personal Gmail,Moyar Engineering,,moyar.2@gmail.com,9662640619,,382445
+R0703,C235,Main record,Ulhas Motors Pvt Ltd,36AOKXO1944A1ZO,accounts@ulhasmotors.example,9722372026,"Plot 275, 7th Cross Road, Kukatpally",500072
+R0566,C189,Moved and changed phone,Olakkal Controls Industries Pvt Ltd,27VWAXH3913L1ZJ,,9331357139,"Plot 253, 4th Main Road, Andheri East MIDC",400093
+R0513,C171,Ordered with personal Gmail,Pennar Electronics,,pennar.14@gmail.com,9629195424,,500072
+R0295,C099,Initials only,A.A.S.,,,9330578223,"Shop 343, 3rd Main Road, Peenya Industrial Area",560058
+R0815,C287,Very common name,Om Sai Electronics Pvt Ltd,,accounts@omsaielectronics287.example,9689636743,"Shop 20, 7th Main Road, SIDCO Industrial Estate",641021
+R0444,C148,Trade name differs,JP Agencies,19WPHXF7690N1Z2,,9447826801,,700091
+R0301,C100,Moved and changed phone,Doyang Robotics Works Pvt Ltd,08ADTXT2386T1ZN,,9387897361,"No. 416, 3rd Cross Road, Vishwakarma Industrial Area",302013
+R0722,C241,Legal form differs,M/s aPyaswini Engineering Works Private Limited,,,9907378862,,302013
+R0608,C203,Shared building,Kabini Robotics Technologies Pvt Ltd,,accounts@kabinirobotics.example,9790048541,"No. 220, 7th Cross Road, Peenya Industrial Area",560058
+R0114,C039,Main record,Yagachi Motors Industries Pvt Ltd,29TONXQ3954R1ZQ,accounts@yagachimotors.example,9197340675,"Shop 310, 1st Cross Road, Electronic City Phase 1",560100
+R0036,C012,Trade name differs,NM Traders,33PAEXR3976V1ZS,,9255368213,,641021
+R0051,C018,Main record,Arkavathi Machines Systems Pvt Ltd,07JAGXZ5036I1ZM,accounts@arkavathimachines.example,9748143546,"Shop 247, 7th Main Road, Okhla Phase 2",110020
+R0686,C229,Moved and changed phone,Jayamangali Components Pvt Ltd,08XZRXK3047D1Z7,,9212880630,"Plot 362, 4th Main Road, Vishwakarma Industrial Area",302013
+R0423,C141,Typing mistake in name,Ibraihmi Components Solutions,,accounts@ibrahimicomponents.example,9798704631,,600058
+R0496,C166,Main record,Kabini Automation Solutions Pvt Ltd,06UXIXW9650C1Z4,accounts@kabiniautomation.example,9546605033,"Shop 178, 7th Cross Road, Udyog Vihar Phase 4",122016
+R0754,C252,Ordered with personal Gmail,HasdeoM otors,,hasdeo.0@gmail.com,9260335715,,560058
+R0117,C039,Company renamed,Raptitek Motors,,accounts@yagachimotors.example,,,560100
+R0446,C149,Shared building,Ghaggar Robotics Works Pvt Ltd,,,9241901625,"No. 136, 4th Main Road, Salt Lake Sector 5",700091
+R0473,C158,"Family firm, same trade and phone",Musi Controls Distributors,,,9521767600,"Shop 61, 1st Cross Road, Ambattur Industrial Estate",600058
+R0373,C124,Moved and changed phone,Noyyal Instruments Technologies Pvt Ltd,27WAWXE8867L1ZL,,9816575293,"Shop 362, 1st Cross Road, Andheri East MIDC",400093
+R0205,C069,Trade name differs,NM Sales,19JNJXT6125B1Z8,,9013419631,,700091
+R0125,C042,Shortened words,Payaswini Elec,,accounts@payaswinielectronics.example,,,600058
+R0327,C109,Typing mistake in name,Vashsihti Machines,,,9970956023,,400093
+R0389,C130,Shortened words,Chinnar Drones,,accounts@chinnardrones.example,,,500072
+R0367,C123,Initials only,I.I.S.,,,9701496153,"Shop 64, 2nd Cross Road, Bhosari MIDC",411026
+R0709,C237,Trade name differs,DS Sales,08PLKXO6183Z1ZQ,,9027183492,,302013
+R0118,C040,Main record,Moyar Controls Works Pvt Ltd,24LZMXY0903D1ZP,accounts@moyarcontrols.example,9567890709,"Shop 209, 1st Main Road, Vatva GIDC",382445
+R0729,C243,Ordered with personal Gmail,Ulhas Automation,,ulhas.16@gmail.com,9552828105,,110020
+R0231,C078,Main record,Dudhganga Instruments Solutions Pvt Ltd,27VVIXD2358I1ZI,accounts@dudhgangainstruments.example,9539721210,"Shop 292, 4th Cross Road, Bhosari MIDC",411026
+R0482,C161,Phone number passed to another firm,VASHISHTI INSTRUMENTS SOLUTIONS PVT LTD,,,9091683541,"No. 334, 2nd Main Road, Bhosari MIDC",411026
+R0059,C020,Dealer using the brand name and email,Kunderu Drones Systems Pvt Ltd,,accounts@kunderudrones.example,9333560643,,500072
+R0434,C145,Legal form differs,M/s Ulhas Drones Works Private Limited,,,9964418238,,122016
+R0668,C223,Buyer's own name on order,Anita Rao,,,9284713511,"No. 476, 2nd Main Road, Vatva GIDC",382445
+R0113,C038,Shared accountant's phone and email,Chitravathi Automation Solutions Pvt Ltd,,accounts@musielectronics.example,9722197856,"No. 298, 2nd Cross Road, Okhla Phase 2",110020
+R0782,C261,Moved and changed phone,Ibrahimi Robotics Industries Pvt Ltd,27IXUXS3038V1ZF,,9872728708,"Shop 382, 2nd Cross Road, Andheri East MIDC",400093
+R0720,C240,Words reordered,Technologies Robotics Moyar,,,9097589991,"Plot 475, 7th Main Road, Andheri East MIDC",400093
+R0719,C240,Branch name added,Moyar Robotics Technologise - Noida Branch,,,,"Plot 475, 7th Main Road, Andheri East MIDC",400093
+R0049,C016,Legal form differs,M/s Ibrahimi Machines Private Limited,,,9979193377,,641021
+R0397,C133,Main record,Sharavathi Machines Solutions Pvt Ltd,33ANCXA4889Z1ZL,accounts@sharavathimachines.example,9252022838,"Plot 31, 1st Cross Road, SIDCO Industrial Estate",641021
+R0664,C222,Typing mistake in name,Shraavathi Drones,,accounts@sharavathidrones.example,9131139855,,600058
+R0522,C174,Name and PIN only,Kabini Drones Solutions Pvt Ltd,,,,,700091
+R0108,C036,Trade name differs,KM Traders,06OMRXM5533A1ZB,,,,122016
+R0756,C252,Trade name differs,HK Sales,29TURXM8813H1ZZ,,9260335715,,560058
+R0415,C139,Main record,Ulhas Components Systems Pvt Ltd,27XGKXL3849B1ZA,accounts@ulhascomponents.example,9281584828,"No. 222, 4th Main Road, Andheri East MIDC",400093
+R0571,C190,Buyer's own name on order,Anitar Ao,,,9813698738,"Shop 156, 2nd Main Road, Vatva GIDC",382445
+R0344,C115,Second state GSTIN,Payaswini Robotics Works Pvt Ltd,29TWGXK1732F1ZO,,9278144718,"Plot 24, 3rd Cross Road, Electronic City Phase 1",560100
+R0456,C153,Main record,Pennar Components Technologies Pvt Ltd,08MFEXE8254D1ZV,accounts@pennarcomponents.example,9198459655,"No. 156, 7th Main Road, Vishwakarma Industrial Area",302013
+R0493,C165,Trade name differs,BK Sales,24MXSXW6404P1ZR,,9996124311,,382445
+R0228,C076,Trade name differs,DV Traders,06GNXXR4490R1Z1,,9195233979,,122016
+R0026,C009,Legal form differs,M/s Alaknanda Controls Technologies Private Limited,,,9585548809,,110020
+R0287,C096,Branch name added,Elephanta Controls Systems - Noida Branch,,,9844826210,"No. 35, 3rd Main Road, Ambattur Industrial Estate",600058
+R0091,C031,Main record,Doyang Automation Technologies Pvt Ltd,06STFXX7220Z1ZJ,accounts@doyangautomation.example,9802942781,"Plot 279, 7th Cross Road, Udyog Vihar Phase 4",122016
+R0341,C114,Shortened words,Chitrawati Machines Soln,,accounts@chitravathimachines.example,,,110020
+R0053,C018,Shortened words,Arkavathi Machines Sys,,accounts@arkavathimachines.example,,,110020
+R0281,C094,Different delivery address,Bhilangana Drones Systems Pvt Ltd,,,+91 96393 62070,"No. 56, 1st Main Road, Okhla Phase 2",110020
+R0580,C193,Shortened words,Payaswini Controls Soln,,accounts@payaswinicontrols.example,,,600058
+R0318,C106,Initials only,O.M.I.,,,9769372319,"Plot 273, 4th Cross Road, Electronic City Phase 1",560100
+R0127,C043,Main record,Arkavathi Robotics Technologies Pvt Ltd,36MVGXT0464V1ZT,accounts@arkavathirobotics.example,9230848536,"No. 12, 2nd Main Road, Kukatpally",500072
+R0732,C244,Trade name differs,GR Traders,07NEMXL7928C1ZI,,9114751751,,110020
+R0070,C024,Company renamed,Banastek Electronics,,accounts@banaselectronics.example,,"Plot 23, 7th Cross Road, Salt Lake Sector 5",700091
+R0615,C205,Typing mistake in name,Zeum Instruments Technologies,,accounts@zemuinstruments.example,9579498650,,110020
+R0035,C012,GSTIN typed wrong,Banas AutomationP vt Ltd,33PAEXR3576V1ZS,,9255368213,,641021
+R0356,C119,Shared accountant's phone and email,Tawa Drones Industries Pwt Ltd,,accounts@hasdeoengineering.example,9814635360,,700091
+R0748,C250,Main record,Payaswini Automation Works Pvt Ltd,08EISXA8202L1ZH,accounts@payaswiniautomation.example,9894172633,"No. 473, 1st Cross Road, Vishwakarma Industrial Area",302013
+R0376,C126,Typing mistake in name,Waitrana Engineering Works,,accounts@waitarnaengineering.example,9017415744,,302013
+R0663,C222,Main record,Sharavathi Drones Pvt Ltd,33TBLXN4702H1ZU,accounts@sharavathidrones.example,9131139855,"Shop 258, 3rd Cross Road, Ambattur Industrial Estate",600058
+R0337,C112,Legal form differs,M/s Ghaggar Automation Industries Private Limited,,,9603602514,,110020
+R0424,C142,Main record,Luni Drones Works Pvt Ltd,06VMEXO6461O1ZH,accounts@lunidrones.example,9837510925,"Plot 227, 7th Main Road, Udyog Vihar Phase 4",122016
+R0618,C207,Main record,Waitarna Motors Technologies Pvt Ltd,24VIJXJ7990A1Z8,accounts@waitarnamotors.example,9565400444,"Plot 239, 4th Cross Road, Vatva GIDC",382445
+R0180,C060,Trade name differs,DR Agencies,27NLBXK1364W1ZM,,9343009065,,400093
+R0532,C178,Main record,Alaknanda Instruments Works Pvt Ltd,19GPHXG6825E1Z9,accounts@alaknandainstruments.example,9332263924,"No. 63, 3rd Cross Road, Salt Lake Sector 5",700091
+R0227,C076,GSTIN typed wrong,Ulhas Machines Pvt Ltd,06GNXXR1490R1Z1,,9195233979,,122016
+R0379,C127,Main record,Kabini Motors Pvt Ltd,19GOYXG8498V1ZE,accounts@kabinimotors.example,9958476754,"No. 61, 2nd Cross Road, Salt Lake Sector 5",700091
+R0343,C115,Main record,Payaswini Robotics Works Pvt Ltd,07TWGXK1732F1ZU,accounts@payaswinirobotics.example,9382633491,"No. 391, 7th Cross Road, Okhla Phase 2",110020
+R0003,C001,Indian spelling variant,Luni Machines Industries,,,,"No. 335, 2nd Cross Road, Salt Lake Sector 5",700091
+R0187,C063,Name and PIN only,Ibrahimi Motors Pvt Ltd,,,,,382445
+R0640,C214,Main record,Ulhas Electronics Systems Pvt Ltd,19RAYXS4323N1ZS,accounts@ulhaselectronics.example,9475291358,"Shop 72, 7th Cross Road, Salt Lake Sector 5",700091
+R0030,C010,Initials only,M.D.I.,,,9004487745,"Shop 20, 1st Main Road, Vishwakarma Industrial Area",302013
+R0139,C046,Buyer's own name on order,Suresh Patil,,,9684952651,"Plot 193, 4th Main Road, Salt Lake Sector 5",700091
+R0816,C288,Very common name,Om Sai Electronics Pvt Ltd,06JCKXP6796L1ZZ,accounts@omsaielectronics288.example,9716515885,"Plot 73, 3rd Main Road, Udyog Vihar Phase 4",122016
+R0569,C190,Different delivery address,Ghaggar Components Industries Pvt Ltd,,,+91 98136 98738,"Shop 293, 4th Cross Road, Ambattur Industrial Estate",600058
+R0698,C233,Someone else's GSTIN typed in,Kunderu Engineering Solutions Pvt Ltd,27ELXXQ9261C1ZW,accounts@kunderuengineering.example,9478165510,"No. 168, 2nd Main Road, Kukatpally",500072
+R0772,C258,Indian spelling variant,Moiar Motors Technologies,,,9279960483,"No. 252, 3rd Cross Road, Vatva GIDC",382445
+R0144,C048,Words reordered,Technologies Controls Chinnar,,,9640553169,"Shop 322, 2nd Cross Road, Peenya Industrial Area",560058
+R0386,C129,Legal form differs,M/S Kunderu Instruments Solutions Priwate Limited,,,9964620163,,700091
+R0755,C252,GSTIN typed wrong,Hasdeo Motors Pvt Ltd,29TURXM8913H1ZZ,,9260335715,,560058
+R0614,C205,Moved and changed phone,Zemu Instruments Technologies Pvt Ltd,07PQLXV4974C1ZI,,9243244319,"Shop 171, 1st Cross Road, Okhla Phase 2",110020
+R0244,C082,Main record,Doyang Engineering Pvt Ltd,33DCTXW4632G1ZO,accounts@doyangengineering.example,9838856991,"No. 296, 3rd Cross Road, Ambattur Industrial Estate",600058
+R0183,C061,Typing mistake in name,NOYAYL ROBOTICS WORKS,,accounts@noyyalrobotics.example,9594600606,,500072
+R0408,C136,Words reordered,Solutions Electronics Ibrahimi,,,9958772116,"Plot 369, 1st Cross Road, Salt Lake Sector 5",700091
+R0733,C244,Moved and changed phone,Arkavathi Components Industries Pvt Ltd,07NEMXL7928C1ZI,,9817655677,"No. 262, 3rd Main Road, Okhla Phase 2",110020
+R0263,C088,Branch name added,Olakkal Drones Industries - Noida Branch,,,9437268308,"No. 74, 2nd Cross Road, Ambattur Industrial Estate",600058
+R0604,C202,Main record,Moyar Components Systems Pvt Ltd,29PHWXM5272P1Z9,accounts@moyarcomponents.example,9768278953,"No. 220, 7th Cross Road, Peenya Industrial Area",560058
+R0728,C243,Second state GSTIN,Ulhas Automation Industries Pvt Ltd,33RHSXB1142L1ZK,,9064664434,"Plot 38, 4th Cross Road, Ambattur Industrial Estate",600058
+R0648,C216,Words reordered,Systems nIstruments Moyar,,,9663040240,"Plot 1, 2nd Cross Road, Electronic City Phase 1",560100
+R0005,C002,"Sister company, shared office",Luni Controls Pvt Ltd,19ZFYXP5749U1ZJ,,9272071451,"No. 335, 2nd Cross Road, Salt Lake Sector 5",700091
+R0023,C008,"Same name, another city",Elephant aAutomation Pvt Ltd,33JVSXB4536W1Z1,accounts@elephantaautomation8.example,9042951100,,600058
+R0416,C139,Second state GSTIN,Ulhas Components Systems Pvt Ltd,19XGKXL3849B1Z7,,9918029389,"Shop 222, 1st Cross Road, Salt Lake Sector 5",700091
+R0107,C036,GSTIN typed wrong,Yagachi Components Pvt Ltd,06OMRXM5538A1ZB,,9485231712,,122016
+R0200,C067,Second state GSTIN,Moyar Engineering Solutions Pvt Ltd,27INEXU8823P1ZE,,9546295549,"Plot 104, 7th Cross Road, Bhosari MIDC",411026
+R0126,C042,Initials only,Paiaswini Electronics,,,9244780401,"No. 184, 7th Main Road, Ambattur Industrial Estate",600058
+R0158,C053,Phone number passed to another firm,Zemu Motors Industries Pvt Ltd,,,9247660787,"Shop 288, 4th Cross Road, Okhla Phase 2",110020
+R0093,C031,Company renamed,Hasdeotek Automation,,,,"Plot 279, 7th Cross Road, Udyog Vihar Phase 4",122016
+R0381,C127,Company renamed,Raptiedge Motors,,accounts@kabinimotors.example,,"No. 61, 2nd Cross Road, Salt Lake Sector 5",700091
+R0002,C001,Legal form differs,M/S Luni Machines Industries Priwate Limited,,,9272071451,,700091
+R0233,C078,Different delivery address,Dudganga Instruments Solutions Pwt Ltd,,,+91 95397 21210,"No. 376, 3rd Main Road, Okhla Phase 2",110020
+R0206,C069,Moved and changed phone,Alaknanda Motors Industries Pvt Ltd,19JNJXT6125B1Z8,,,,700091
+R0607,C202,Second state GSTIN,MOYAR COMPONENTS SYSTEMS PVT LTD,33PHWXM5272P1ZK,,9061369331,"No. 140, 3rd Cross Road, SIDCO Industrial Estate",641021
+R0258,C087,Main record,Shimsha Controls Pvt Ltd,29SSGXN8421A1ZW,accounts@shimshacontrols.example,9744340080,"Plot 284, 3rd Main Road, Peenya Industrial Area",560058
+R0242,C081,Legal form differs,M/s Kabini Instruments Technologies Private Limited,,,9640163160,,641021
+R0452,C151,Buyer's own name on order,ANITA RAO,,,9326892001,"Plot 291, 1st Main Road, Bhosari MIDC",411026
+R0462,C154,Initials only,N.A.T.,,,9653082126,"No. 4, 1st Cross Road, Peenya Industrial Area",560058
+R0684,C228,Trade name differs,PV Traders,06VPAXZ5164R1Z0,,9479778207,,122016
+R0687,C229,Typing mistake in name,Jaaymangali Components,,accounts@jayamangalicomponents.example,9418199075,,302013
+R0629,C210,Shortened words,Elephanta Drones Tech,,accounts@elephantadrones.example,,,560100
+R0457,C153,Words reordered,Technologies Components Pennar,,,9198459655,"No. 156, 7th Main Road, Vishwakarma Industrial Area",302013
+R0235,C079,Main record,Rapti Controls Works Pvt Ltd,33RAGXL5808O1ZH,accounts@rapticontrols.example,9364334393,"Plot 40, 1st Cross Road, Ambattur Industrial Estate",600058
+R0641,C214,Different delivery address,Ulhas Electronics Systems Pvt Ltd,,,+91 94752 91358,"No. 435, 1st Cross Road, Vatva GIDC",382445
+R0130,C043,GSTIN typed wrong,Arkawati Robotics Technologies Pwt Ltd,36MVGXT0164V1ZT,,9230848536,,500072
+R0638,C213,Moved and changed phone,Simsa Motors Industries Pwt Ltd,06XQFXA7913N1ZN,,9995124373,"No. 299, 4th Cross Road, Udyog Vihar Phase 4",122016
+R0146,C049,Legal form differs,M/s Waitarna Automation Industries Private Limited,,,9895609388,,382445
+R0422,C141,Moved and changed phone,Ibrahimi Components Solutions Pvt Ltd,33RJAXR7117P1ZY,,9841650499,"Shop 130, 1st Cross Road, Ambattur Industrial Estate",600058
+R0811,C283,Very common name,New Bharat RoboticsP vt Ltd,07OGJXX4346J1ZZ,accounts@newbharatrobotics.example,9658038974,"Plot 475, 7th Cross Road, Okhla Phase 2",110020
+R0022,C007,Branch name added,Elephanta Automation - Hosur Branch,,,9006947637,"No. 296, 4th Main Road, Salt Lake Sector 5",700091
+R0828,C300,Very common name,Sri Balaji Automation Pvt Ltd,,accounts@sribalajiautomation300.example,9534547179,"No. 391, 7th Main Road, Ambattur Industrial Estate",600058
+R0419,C140,"Sister company, no GSTIN",Ulhas Engineering Works Pvt Ltd,,,9281584828,"No. 222, 4th Main Road, Andheri East MIDC",400093
+R0503,C168,Branch name added,Falguni Instruments Industries - Hosur Branch,,,,"No. 315, 2nd Main Road, Salt Lake Sector 5",700091
+R0545,C182,Dealer using the brand name and email,Dudhganga Engineering Industries Pvt Ltd,,accounts@dudhgangaengineering.example,9037847083,"Plot 87, 3rd Cross Road, Bhosari MIDC",411026
+R0292,C097,Shortened words,Olakkal Comp Tech,,,,,500072
+R0048,C016,Words reordered,Machines Ibrahimi,,,9979193377,"Shop 153, 3rd Cross Road, SIDCO Industrial Estate",641021
+R0405,C135,Company renamed,Shimshatek Controls,,accounts@pennarcontrols.example,,"Shop 348, 3rd Main Road, Salt Lake Sector 5",700091
+R0644,C215,Phone number passed to another firm,Bhilangana Automation Works Pvt Ltd,,,9475295358,"Shop 363, 1st Cross Road, Andheri East MIDC",400093
+R0190,C064,Main record,Chitravathi Electronics Systems Pvt Ltd,06NREXP0850Y1Z5,accounts@chitravathielectronics.example,9951099534,"Shop 307, 2nd Cross Road, Udyog Vihar Phase 4",122016
+R0089,C030,Different delivery address,Zemu Components Industries Pvt Ltd,,,+91 93333 15404,"No. 70, 3rd Cross Road, Peenya Industrial Area",560058
+R0057,C019,Ordered with personal Gmail,Kunderu Drones,,kunderu.92@gmail.com,,,700091
+R0382,C127,Branch name added,Kabini Motors - Hosur Branch,,,,"No. 61, 2nd Cross Road, Salt Lake Sector 5",700091
+R0586,C196,Main record,Ghaggar Machines Solutions Pvt Ltd,36DVEXW4956A1ZV,accounts@ghaggarmachines.example,9695153863,"Shop 293, 2nd Cross Road, Kukatpally",500072
+R0767,C256,Branch name added,Shimsha Components Industries - Noida Branch,,,9928454928,,700091
+R0439,C147,Initials only,Iagachi Enginiring,,,9049384678,"No. 176, 3rd Cross Road, SIDCO Industrial Estate",641021
+R0683,C228,GSTIN typed wrong,Pennar Drones Systems Pvt Ltd,06VPAXZ1164R1Z0,,9479778207,,122016
+R0779,C260,Someone else's GSTIN typed in,Yagachi Controls Industries Pvt Ltd,08SOOXQ5384Y1ZC,,9809741551,"Plot 440, 4th Main Road, Okhla Phase 2",110020
+R0192,C064,Words reordered,Systems Electronics Chitravathi,,,9951099534,"Shop 307, 2nd Cross Road, Udyog Vihar Phase 4",122016
+R0558,C186,Initials only,C.E.T.,,,9668583819,"Shop 475, 7th Cross Road, Bhosari MIDC",411026
+R0546,C183,Main record,Waitarna Machines Works Pvt Ltd,33ZZUXB3363J1Z2,accounts@waitarnamachines.example,9872049410,"Plot 147, 7th Cross Road, Ambattur Industrial Estate",600058
+R0660,C220,Trade name differs,JS Agencies,24WXHXY2464B1ZF,,,,382445
+R0610,C204,Ordered with personal Gmail,Yagachi Robotics,,yagachi.49@gmail.com,9927066411,,700091
+R0013,C004,Moved and changed phone,Hasdeo Controls Industries Pvt Ltd,36JVGXL4134B1ZA,,9508599472,"Plot 283, 2nd Cross Road, Kukatpally",500072
+R0019,C007,Main record,Elephanta Automation Pvt Ltd,19PNQXS2939W1ZJ,accounts@elephantaautomation.example,9572140574,"No. 296, 4th Main Road, Salt Lake Sector 5",700091
+R0399,C133,Typing mistake in name,SHAARVATHI MACHINES SOLUTIONS,,accounts@sharavathimachines.example,9252022838,,641021
+R0247,C082,Second state GSTIN,Doyang Engineering Pvt Ltd,19DCTXW4632G1ZE,,9402561557,"No. 211, 2nd Main Road, Salt Lake Sector 5",700091
+R0330,C111,Main record,Jayamangali Drones Industries Pvt Ltd,27KHHXS0935F1ZK,accounts@jayamangalidrones.example,9984722904,"Plot 360, 3rd Cross Road, Andheri East MIDC",400093
+R0333,C111,Company renamed,Waitarnaedge Drones,,accounts@jayamangalidrones.example,,"Plot 360, 3rd Cross Road, Andheri East MIDC",400093
+R0529,C177,Words reordered,Technologies Drones Ibrahimi,,,,"Shop 451, 2nd Cross Road, Okhla Phase 2",110020
+R0479,C160,Branch name added,Chitravathi Robotics Systems - Hosur Branch,,,9671435485,"Plot 124, 4th Cross Road, Vishwakarma Industrial Area",302013
+R0362,C121,Legal form differs,M/s Olakkal Engineering Systems Privat eLimited,,,9040577883,,500072
+R0202,C067,GSTIN typed wrong,Moyar Engineering Solutions Pvt Ltd,24INEXU9823P1ZK,,9662640619,,382445
+R0530,C177,Legal form differs,M/s Ibrahimi Drones Technologies Private Limited,,,,,110020
+R0750,C250,Initials only,P.A.W.,,,9894172633,"No. 473, 1st Cross Road, Vishwakarma Industrial Area",302013
+R0016,C006,Typing mistake in name,Jayamagnali nEgineering Solutions,,accounts@jayamangaliengineering.example,9141737326,,560058
+R0165,C055,Company renamed,Pennartek Instruments,,accounts@pennarinstruments.example,,,411026
+R0657,C219,Ordered with personal Gmail,Doyang Electronics,,doyang.77@gmail.com,9172938909,,302013
+R0827,C299,Very common name,Sri Balaji Automation Pvt Ltd,06KEIXE4461X1Z1,accounts@sribalajiautomation299.example,9089159182,,122016
+R0311,C104,"Family firm, same trade and phone",Luni Automation Sons,,,9338626534,"Shop 469, 7th Cross Road, Ambattur Industrial Estate",600058
+R0163,C055,Main record,Pennar Instruments Technologies Pvt Ltd,27BBHXU9477G1ZE,accounts@pennarinstruments.example,9992610940,"Plot 293, 2nd Main Road, Bhosari MIDC",411026
+R0095,C032,"Sister company, no GSTIN",Doiang Controls Technologies Pwt Ltd,,,9802942781,"Plot 279, 7th Cross Road, Udyog Vihar Phase 4",122016
+R0517,C172,Moved and changed phone,RAPTI ROBOTICS WORKS PVT LTD,08FRZXR7242A1ZR,,9829582813,"Shop 261, 4th Main Road, Vishwakarma Industrial Area",302013
+R0508,C169,Shortened words,Bhilangana Motors Inds.,,accounts@bhilanganamotors.example,,,700091
+R0672,C225,Main record,Chinnar Robotics Industries Pvt Ltd,33MJFXE5242S1Z7,accounts@chinnarrobotics.example,9838667245,"No. 78, 3rd Cross Road, SIDCO Industrial Estate",641021
+R0296,C099,Second state GSTIN,ALAKNANDA AUTOMATION SOLUTOINS PVT LTD,33HABXS5551X1Z7,,9002981621,"No. 159, 1st Main Road, SIDCO Industrial Estate",641021
+R0746,C249,Legal form differs,M/s Rapti Automation Industries Private Limited,,,9681143110,,560058
+R0071,C024,Branch name added,BANAS ELECTRONICS TECHNOLOGIES - NOIDA BRANCH,,,9490667029,"Plot 23, 7th Cross Road, Salt Lake Sector 5",700091
+R0067,C022,Buyer's own name on order,Suresh Paitl,,,9197388202,"No. 413, 2nd Main Road, Udyog Vihar Phase 4",122016
+R0445,C148,Moved and changed phone,Elephanta Electronics Works Pvt Ltd,19WPHXF7690N1Z2,,9673816046,"No. 14, 4th Cross Road, Salt Lake Sector 5",700091
+R0585,C195,Ordered with personal Gmail,Ulhas Controls,,ulhas.58@gmail.com,9575884316,,700091
+R0699,C234,Main record,Chitravathi Drones Solutions Pvt Ltd,33LJUXR1906K1Z1,accounts@chitravathidrones.example,9323289612,"Plot 440, 1st Main Road, Ambattur Industrial Estate",600058
+R0577,C193,Main record,Payaswini Controls Solutions Pvt Ltd,33STLXI6673H1ZH,accounts@payaswinicontrols.example,9256183046,"Plot 278, 2nd Cross Road, Ambattur Industrial Estate",600058
+R0236,C079,Buyer's own name on order,Anita Rao,,,9364334393,"Plot 40, 1st Cross Road, Ambattur Industrial Estate",600058
+R0761,C254,Shared accountant's phone and email,Kabini Machines Industries Pvt Ltd,,accounts@arkavathidrones.example,9348702412,"Plot 152, 2nd Main Road, Ambattur Industrial Estate",600058
+R0225,C075,Ordered with personal Gmail,Noyyal Machines,,noyyal.95@gmail.com,9692869283,,382445
+R0734,C245,"Sister company, shared office",Arkavathi Automation Technologies Pvt Ltd,07ASOXR9952I1ZD,accounts@arkavathiautomation.example,9114751751,"Shop 314, 4th Cross Road, Okhla Phase 2",110020
+R0359,C120,Branch name added,Chinnar Electronics Technologies - Hosur Branch,,,,"No. 28, 1st Main Road, SIDCO Industrial Estate",641021
+R0587,C196,GSTIN typed wrong,Ghaggar Machines Solutions Pvt Ltd,36DVEXW4976A1ZV,,9695153863,,500072
+R0361,C121,Main record,Olakkal Engineering Systems Pvt Ltd,36VZGXQ4545N1ZP,accounts@olakkalengineering.example,9040577883,"Shop 318, 1st Cross Road, Kukatpally",500072
+R0342,C114,Initials only,C.M.S.,,,9054683647,"Shop 244, 4th Cross Road, Okhla Phase 2",110020
+R0149,C050,"Family firm, same trade and phone",Waitarna Automation Distributors,,,9895609388,"No. 34, 3rd Cross Road, Vatva GIDC",382445
+R0297,C099,Ordered with personal Gmail,Alaknanda Automation,,alaknanda.64@gmail.com,9330578223,,560058
+R0552,C184,Words reordered,Systems Instruments Ghaggar,,,9255993404,,560058
+R0121,C040,Legal form differs,M/s Moyar Controls Works Private Limited,,,9567890709,,382445
+R0224,C075,Second state GSTIN,Noyyal Machines Industries Pvt Ltd,33LYZXA1116O1ZH,,9035375474,"Plot 408, 2nd Main Road, Ambattur Industrial Estate",600058
+R0328,C109,Different delivery address,Wasisti Machines Pwt Ltd,,,+91 99709 57023,"No. 346, 2nd Main Road, Salt Lake Sector 5",700091
+R0173,C058,Shortened words,Sharavathi Comp Tech,,accounts@sharavathicomponents.example,,,382445
+R0583,C195,Initials only,U.C.T.,,,9575884312,,700091
+R0064,C022,Main record,Dudhganga Drones Systems Pvt Ltd,06RJFXL2546K1Z7,accounts@dudhgangadrones.example,9197388202,"No. 413, 2nd Main Road, Udyog Vihar Phase 4",122016
+R0332,C111,Buyer's own name on order,Suresh Patil,,,9984722904,"Plot 360, 3rd Cross Road, Andheri East MIDC",400093
+R0398,C133,Moved and changed phone,Sharavathi Machines Solutions Pvt Ltd,33ANCXA4889Z1ZL,,9890631131,"No. 81, 7th Main Road, SIDCO Industrial Estate",641021
+R0084,C028,Trade name differs,JV Traders,36ZMZXC9470V1ZG,,9637162153,,500072
+R0591,C198,Main record,Bhilangana Components Solutions Pvt Ltd,29CHUXC9258U1ZE,accounts@bhilanganacomponents.example,9106250491,"Shop 257, 4th Cross Road, Electronic City Phase 1",560100
+R0112,C037,Different delivery address,Musi Electronics Pvt Ltd,,,+91 97221 97856,"No. 87, 7th Cross Road, Kukatpally",500072
+R0018,C006,Name and PIN only,Jayamangali Engineering Solutions Pvt Ltd,,,,,560058
+R0395,C132,GSTIN typed wrong,Shimsha Drones Solutions Pvt Ltd,07DLWXO9796J1ZJ,,9736272500,,110020
+R0137,C046,Different delivery address,VASHISHTI ELECTRONICS SOLUTIONS PVT LTD,,,+91 96849 52651,,641021
+R0466,C156,Ordered with personal Gmail,Dudhganga Components,,dudhganga.9@gmail.com,9633808243,,700091
+R0671,C224,"Same name, another city",Banas Controls Solutions Pvt Ltd,33YEKXJ9153R1ZO,accounts@banascontrols224.example,9910926618,"Plot 136, 2nd Cross Road, Ambattur Industrial Estate",600058
+R0768,C256,Words reordered,Indusrties Components Simsa,,,9310207463,"No. 175, 1st Cross Road, Salt Lake Sector 5",700091
+R0636,C213,Main record,Shimsha Motors Industries Pvt Ltd,06XQFXA7913N1ZN,accounts@shimshamotors.example,9965394670,"No. 99, 3rd Cross Road, Udyog Vihar Phase 4",122016
+R0430,C144,Company renamed,Ghaggarnova Robotics,,accounts@elephantarobotics.example,,"No. 3, 3rd Cross Road, Vatva GIDC",382445
+R0556,C186,Indian spelling variant,CHINNAR ENGINIRING TECHNOLOGIES,,,9668583819,"Shop 475, 7th Cross Road, Bhosari MIDC",411026
+R0226,C076,Main record,Ulhas Machines Pvt Ltd,06GNXXR4490R1Z1,accounts@ulhasmachines.example,9195233979,"Shop 21, 7th Main Road, Udyog Vihar Phase 4",122016
+R0074,C025,Legal form differs,M/s Doyang Drones Technologies Private Limited,,,9718700978,,641021
+R0306,C102,Name and PIN only,Sharavathi Engineering Pvt Ltd,,,,,122016
+R0544,C181,Different delivery address,Dudhganga Engineering Industries Pvt Ltd,,,+91 93473 78725,"Shop 246, 7th Main Road, Electronic City Phase 1",560100
+R0790,C264,Company renamed,Shimshaedge Instruments,,accounts@arkavathiinstruments.example,,"No. 363, 4th Main Road, Vatva GIDC",382445
+R0191,C064,Branch name added,Chitravathi Electronics Systems - Pune Branch,,,9197061174,"Shop 307, 2nd Cross Road, Udyog Vihar Phase 4",122016
+R0015,C006,Main record,Jayamangali Engineering Solutions Pvt Ltd,29VXAXD3634Z1ZN,accounts@jayamangaliengineering.example,9141737326,"No. 470, 1st Main Road, Peenya Industrial Area",560058
+R0561,C187,Ordered with personal Gmail,Zemu Robotics,,zemu.21@gmail.com,9267629599,,500072
+R0174,C058,Initials only,S.C.T.,,,9010264197,"No. 161, 2nd Cross Road, Vatva GIDC",382445
+R0488,C163,Second state GSTIN,Tawa Machines Industries Pvt Ltd,27OFBXV5640A1ZT,,9019751384,"No. 307, 4th Main Road, Andheri East MIDC",400093
+R0056,C019,Second state GSTIN,Kunderu Drones Systems Pvt Ltd,33CUBXK4581H1Z8,,9740510019,"Plot 4, 7th Main Road, Ambattur Industrial Estate",600058
+R0176,C059,"Sister company, no GSTIN",Saravati Motors Industries Pvt Ltd,,,9010264197,"No. 161, 2nd Cross Road, Vatva GIDC",382445
+R0724,C241,Shortened words,Payaswini Engg Works,,accounts@payaswiniengineering.example,,,302013
+R0749,C250,Shortened words,PAYASWINI AUTOMATION WORKS,,accounts@payaswiniautomation.example,,,302013
+R0753,C252,Main record,Hasdeo Motors Pvt Ltd,29TURXM8813H1ZZ,accounts@hasdeomotors.example,9260335715,"No. 12, 1st Cross Road, Peenya Industrial Area",560058
+R0467,C156,GSTIN typed wrong,Dudhganga Components Pvt Ltd,19ZQKXP0804I1Z6,,9633808243,,700091
+R0060,C021,Main record,Elephanta Motors Works Pvt Ltd,08ARCXH1282A1ZX,accounts@elephantamotors.example,9068995793,"No. 123, 3rd Main Road, Vishwakarma Industrial Area",302013
+R0076,C025,Shortened words,Doyang Drones Tech,,accounts@doyangdrones.example,,,641021
+R0181,C061,Main record,Noyyal Robotics Works Pvt Ltd,36NDPXS1320B1Z1,accounts@noyyalrobotics.example,9594600606,"No. 447, 4th Main Road, Kukatpally",500072
+R0505,C169,Main record,Bhilangana Motors Industries Pvt Ltd,19FJUXI8798M1Z6,accounts@bhilanganamotors.example,9809440925,"No. 418, 4th Main Road, Salt Lake Sector 5",700091
+R0679,C226,Second state GSTIN,Rapti Electronics Pvt Ltd,07HCQXA1901L1Z3,,9335268362,"Shop 367, 1st Cross Road, Okhla Phase 2",110020
+R0269,C090,Shortened words,Waitarna Drones,,accounts@waitarnadrones.example,,,700091
+R0044,C015,Buyer's own name on order,Suresh Patil,,,9577942106,,110020
+R0537,C180,Main record,Kunderu Robotics Works Pvt Ltd,07NXJXG3060X1ZX,accounts@kunderurobotics.example,9532939132,"No. 242, 1st Cross Road, Okhla Phase 2",110020
+R0833,C305,Very common name,New Bharat rDones Pvt Ltd,29JZTXT5305X1Z4,accounts@newbharatdrones305.example,9910176045,"Shop 16, 2nd Main Road, Electronic City Phase 1",560100
+R0804,C276,Very common name,Sri Balaji Electronics Pvt Ltd,36NDEXY7848D1Z9,accounts@sribalajielectronics276.example,9007545037,"Shop 147, 1st Main Road, Kukatpally",500072
+R0518,C173,Shared accountant's phone and email,Waitarna Robotics Industries Pwt Ltd,,accounts@raptirobotics.example,9357144530,,122016
+R0616,C205,Different delivery address,ZEMU INSTRUMENTS TECHNOLOGIES PVT LTD,,,+91 95794598650,"Plot 396, 3rd Cross Road, Andheri East MIDC",400093
+R0270,C090,Initials only,Waitarna Drones,,,9766358076,"Shop 89, 7th Cross Road, Salt Lake Sector 5",700091
+R0045,C015,Company renamed,Bhilanganatek Drones,,accounts@falgunidrones.example,,"Plot 22, 1st Main Road, Okhla Phase 2",110020
+R0207,C069,Typing mistake in name,Alaknanad Motors Industries,,accounts@alaknandamotors.example,9013419631,,700091
+R0162,C054,Name and PIN only,PENNAR ENGINEERING PVT LTD,,,,,411026
+R0031,C010,Second state GSTIN,Musi Drones Industries Pvt Ltd,24PAIXO4615P1ZG,,9022261819,"Plot 157, 7th Cross Road, Vatva GIDC",382445
+R0502,C168,Company renamed,BHILANGANATEK INSTRUMENTS,,,,"No. 315, 2nd Main Road, Salt Lake Sector 5",700091
+R0541,C181,Main record,Dudhganga Engineering Industries Pvt Ltd,29NUEXB8261N1ZE,accounts@dudhgangaengineering.example,9347378725,"Shop 42, 1st Main Road, Electronic City Phase 1",560100
+R0209,C070,Different delivery address,Kabini Engineering Solutions Pvt Ltd,,,+91 91398 92886,"No. 75, 1st Main Road, SIDCO Industrial Estate",641021
+R0666,C222,Name and PIN only,Sharavathi Drones Pvt Ltd,,,,,600058
+R0500,C167,"Sister company, no GSTIN",Kabini Controls Pvt Ltd,,,9546605033,"Shop 178, 7th Cross Road, Udyog Vihar Phase 4",122016
+R0774,C258,Initials only,M.M.T.,,,9279960483,"No. 252, 3rd Cross Road, Vatva GIDC",382445
+R0654,C219,Main record,Doyang Electronics Pvt Ltd,08RFSXT4879F1ZM,accounts@doyangelectronics.example,9172938909,"Shop 329, 7th Main Road, Vishwakarma Industrial Area",302013
+R0617,C206,Someone else's GSTIN typed in,Noyyal Components Works Pvt Ltd,07PQLXV4974C1ZI,accounts@noyyalcomponents.example,9122600927,"Plot 99, 4th Cross Road, Udyog Vihar Phase 4",122016
+R0406,C136,Main record,Ibrahimi Electronics Solutions Pvt Ltd,19BMQXA0144O1ZC,accounts@ibrahimielectronics.example,9958777116,"Plot 369, 1st Cross Road, Salt Lake Sector 5",700091
+R0470,C157,Moved and changed phone,Musi Controls Works Pvt Ltd,33MKIXM6526Z1ZB,,9696489764,"No. 109, 7th Cross Road, Ambattur Industrial Estate",600058
+R0674,C225,Legal form differs,M/s Chinnar Robotics Industries Private Limited,,,9838667245,,641021
+R0255,C085,Typing mistake in name,Elefanat Machines Works,,accounts@elephantamachines.example,9252369688,,411026
+R0229,C076,Moved and changed phone,Ulhas Machines Pvt Ltd,06GNXXR4490R1Z1,,9329900029,"No. 78, 7th Cross Road, Udyog Vihar Phase 4",122016
+R0509,C170,"Same name, another city",Bhilangana Motors Industries Pvt Ltd,08QGZXP9354M1Z7,accounts@bhilanganamotors170.example,9207848782,"No. 228, 2nd Cross Road, Vishwakarma Industrial Area",302013
+R0196,C066,Indian spelling variant,Ghaggar Motors Technologies,,,9469353416,"Shop 431, 2nd Main Road, SIDCO Industrial Estate",641021
+R0370,C124,Main record,Noyyal Instruments Technologies Pvt Ltd,27WAWXE8867L1ZL,accounts@noyyalinstruments.example,9465428692,"Shop 303, 4th Cross Road, Andheri East MIDC",400093
+R0798,C270,Very common name,Shree Ganesh Electronics Pvt Ltd,,accounts@shreeganeshelectronics270.example,9409709242,"Plot 321, 2nd Cross Road, Bhosari MIDC",411026
+R0534,C178,Initials only,A.I.W.,,,9332263924,"No. 63, 3rd Cross Road, Salt Lake Sector 5",700091
+R0763,C255,Name and PIN only,Tawa Components Industries Pvt Ltd,,,,,382445
+R0073,C025,Main record,Doyang Drones Technologies Pvt Ltd,33DJYXU8885S1ZU,accounts@doyangdrones.example,9718700978,"Plot 460, 7th Cross Road, SIDCO Industrial Estate",641021
+R0521,C174,Different delivery address,Kabini Drones Solutions Pvt Ltd,,,+91 95223 24738,,400093
+R0781,C261,Trade name differs,CM Sales,27IXUXS3038V1ZF,,,,411026
+R0584,C195,Second state GSTIN,Ulhas Controls Technologies Pvt Ltd,08CDSXW3336D1ZO,,9545732401,"No. 168, 3rd Main Road, Vishwakarma Industrial Area",302013
+R0718,C240,Company renamed,Elephantanova Robotics,,accounts@moyarrobotics.example,,"Plot 475, 7th Main Road, Andheri East MIDC",400093
+R0484,C162,Indian spelling variant,Chitravati Enginiring Solutions,,,9437749509,"Shop 194, 3rd Main Road, Andheri East MIDC",400093
+R0009,C003,Ordered with personal Gmail,Noiial Drones,,noyyal.82@gmail.com,9032528393,,560100
+R0054,C018,Initials only,A.M.S.,,,9748143546,"Shop 247, 7th Main Road, Okhla Phase 2",110020
+R0096,C033,Main record,Dudhganga Motors Solutions Pvt Ltd,07HLRXS4651J1ZS,accounts@dudhgangamotors.example,9712741096,"Plot 384, 4th Main Road, Okhla Phase 2",110020
+R0800,C272,Very common name,Royal Star Drones Pvt Ltd,,accounts@royalstardrones272.example,9499314766,"Shop 152, 3rd Main Road, Kukatpally",500072
+R0159,C054,Main record,Pennar Engineering Pvt Ltd,27BMUXI5298K1ZM,accounts@pennarengineering.example,9085069638,"Plot 297, 2nd Cross Road, Bhosari MIDC",411026
+R0050,C017,Someone else's GSTIN typed in,Dudhganga Electronics Pvt Ltd,33ETEXY4637D1Z2,accounts@dudhgangaelectronics.example,9223893839,"Shop 48, 1st Main Road, Okhla Phase 2",110020
+R0796,C268,Very common name,Shree Ganesh Electronics Pvt Ltd,24UQNXL8234W1ZR,accounts@shreeganeshelectronics.example,9312915746,"Plot 365, 4th Cross Road, Vatva GIDC",382445
+R0087,C030,Main record,Zemu Components Industries Pvt Ltd,07TNIXJ6182O1ZE,accounts@zemucomponents.example,9333315404,"Plot 282, 3rd Main Road, Okhla Phase 2",110020
+R0725,C242,Phone number passed to another firm,Simsa Instruments Solutions Pwt Ltd,,,9907378862,"Plot 237, 4th Cross Road, Bhosari MIDC",411026
+R0092,C031,Buyer's own name on order,Meena Iyer,,,9802942781,,122016
+R0024,C009,Main record,Alaknanda Controls Technologies Pvt Ltd,07QELXQ1673A1ZP,accounts@alaknandacontrols.example,9585548809,"Shop 145, 3rd Cross Road, Okhla Phase 2",110020
+R0694,C232,Main record,Payaswini Machines Pvt Ltd,27ELXXQ9261C1ZW,accounts@payaswinimachines.example,9918335335,"Plot 382, 1st Main Road, Bhosari MIDC",411026
+R0819,C291,Very common name,Om Sai Automation Pvt Ltd,,accounts@omsaiautomation291.example,9323443062,"No. 339, 7th Cross Road, Kukatpally",500072
+R0588,C196,Trade name differs,GM Sales,36DVEXW4956A1ZV,,9695153863,,500072
+R0204,C069,Main record,Alaknanda Motors Industries Pvt Ltd,19JNJXT6125B1Z8,accounts@alaknandamotors.example,9013419631,"No. 140, 2nd Cross Road, Salt Lake Sector 5",700091
+R0104,C035,"Same name, another city",Banas Machines Solutions Pvt Ltd,27HBJXV6544M1Z6,accounts@banasmachines35.example,9574888944,"No. 82, 2nd Cross Road, Bhosari MIDC",411026
+R0280,C094,Main record,Bhilangana Drones Systems Pvt Ltd,27PBIXD8221C1Z8,accounts@bhilanganadrones.example,9639362070,"Shop 140, 3rd Main Road, Andheri East MIDC",400093
+R0272,C091,Second state GSTIN,Tawa Engineering Industries Pvt Ltd,36AOYXP2119N1ZP,,,"No. 340, 7th Cross Road, Kukatpally",500072
+R0469,C157,Main record,Musi Controls Works Pvt Ltd,33MKIXM6526Z1ZB,accounts@musicontrols.example,9521767600,"Shop 61, 1st Cross Road, Ambattur Industrial Estate",600058
+R0596,C199,Buyer's own name on order,Suresh Patil,,,9596766667,"Plot 23, 3rd Main Road, Peenya Industrial Area",560058
+R0818,C290,Very common name,Om Sai Automation Pvt Ltd,,accounts@omsaiautomation290.example,9600877525,"No. 88, 2nd Main Road, Andheri East MIDC",400093
+R0299,C100,GSTIN typed wrong,Doyang Robotics Works Pvt Ltd,08ADTXT2396T1ZN,,9486018675,,302013
+R0514,C172,Main record,Rapti Robotics Works Pvt Ltd,08FRZXR7242A1ZR,accounts@raptirobotics.example,9357144530,"Plot 379, 1st Main Road, Vishwakarma Industrial Area",302013
+R0690,C231,Main record,Alaknanda Drones Solutions Pvt Ltd,27TIMXR3947Y1ZR,accounts@alaknandadrones.example,9970827350,"No. 39, 7th Cross Road, Andheri East MIDC",400093
+R0079,C027,Initials only,Chitravathi Instruments,,,9172474530,,122016
+R0189,C063,Company renamed,Vashishtiedge Motors,,accounts@ibrahimimotors.example,,"Plot 178, 2nd Cross Road, Vatva GIDC",382445
+R0115,C039,Name and PIN only,Iagachi Motors Industries Pwt Ltd,,,,,560100
+R0760,C253,Different delivery address,Arkavathi Drones Industries Pvt Ltd,,,+91 93487 02412,"No. 375, 7th Main Road, SIDCO Industrial Estate",641021
+R0129,C043,Ordered with personal Gmail,ARKAAVTHI ROBOTICS,,arkavathi.13@gmail.com,9230848536,,500072
+R0241,C081,Words reordered,Technologies Instruments Kabini,,,9640163160,"Plot 226, 1st Cross Road, SIDCO Industrial Estate",641021
+R0717,C240,Main record,Moyar Robotics Technologies Pvt Ltd,27BQTXD4534L1ZX,accounts@moyarrobotics.example,9097589991,"Plot 475, 7th Main Road, Andheri East MIDC",400093
+R0429,C144,Main record,Elephanta Robotics Industries Pvt Ltd,24CKHXG2240B1ZH,accounts@elephantarobotics.example,9795578465,"No. 3, 3rd Cross Road, Vatva GIDC",382445
+R0764,C255,Buyer's own name on order,Meena Iyer,,,9563073831,,382445
+R0392,C131,"Family firm, same trade and phone",Chinnar Drones Agencies,,,9077049247,"Shop 246, 4th Main Road, Kukatpally",500072
+R0251,C084,GSTIN typed wrong,Chinnar Instruments Pvt Ltd,06RDKXS3695Y1Z9,,9935575642,,122016
+R0773,C258,Shortened words,Moyar Motors Tech,,accounts@moyarmotors.example,,,382445
+R0157,C052,Moved and changed phone,Banas Components Systems Pvt Ltd,19XLKXK8125Z1ZP,,,"Plot 228, 2nd Cross Road, Salt Lake Sector 5",700091
+R0778,C259,GSTIN typed wrong,Arkavathi Engineering Solutions Pvt Ltd,08SOOXQ5386Y1ZC,,9922000046,,302013
+R0789,C264,Main record,Arkavathi Instruments Industries Pvt Ltd,24AAVXF7316H1Z4,accounts@arkavathiinstruments.example,9319955548,"No. 363, 4th Main Road, Vatva GIDC",382445
+R0075,C025,Indian spelling variant,DOIANG DRONES TECHNOLOGIES,,,9718700978,"Plot 460, 7th Cross Road, SIDCO Industrial Estate",641021
+R0765,C255,Company renamed,Raptitek Components,,accounts@tawacomponents.example,,"Plot 189, 4th Cross Road, Vatva GIDC",382445
+R0081,C027,Ordered with personal Gmail,Chitravathi Instruments,,chitravathi.91@gmail.com,9172474830,,122016
+R0116,C039,Buyer's own name on order,Suresh Patil,,,,"Shop 310, 1st Cross Road, Electronic City Phase 1",560100
+R0156,C052,Trade name differs,NP Traders,19XLKXK8125Z1ZP,,9247660780,,700091
+R0215,C072,Branch name added,Sharavathi Instruments Works - Noida Branch,,,9704303980,"Shop 332, 2nd Main Road, Kukatpally",500072
+R0350,C117,Moved and changed phone,Kunderu Machines Works Pvt Ltd,33EHQXR4158X1ZH,,9665061558,"Shop 16, 2nd Main Road, Ambattur Industrial Estate",600058
+R0221,C074,Dealer using the brand name and email,Chinnar Motors Technologies Pvt Ltd,,accounts@chinnarmotors.example,9045990197,"No. 439, 7th Cross Road, Salt Lake Sector 5",700091
+R0786,C262,Name and PIN only,Dudhganga Machines Industries Pvt Ltd,,,,,560058
+R0592,C198,Typing mistake in name,Bhilangaan Components Solutions,,accounts@bhilanganacomponents.example,9106250491,,560100
+R0653,C218,"Sister company, shared office",Hasdeo Controls Pvt Ltd,29IBCXY7583T1ZI,accounts@hasdeocontrols218.example,9282023066,"Plot 316, 1st Cross Road, Peenya Industrial Area",560058
+R0474,C159,Main record,Moyar Drones Industries Pvt Ltd,19ZDEXG5866E1ZB,accounts@moyardrones.example,9336986831,"Plot 17, 3rd Main Road, Salt Lake Sector 5",700091
+R0830,C302,Very common name,Jai Hanuman Drones Pvt Ltd,19AWKXI5301Q1ZM,accounts@jaihanumandrones302.example,9895991637,"Shop 393, 7th Cross Road, Salt Lake Sector 5",700091
+R0153,C051,Ordered with personal Gmail,Ulhas Robotics,,ulhas.95@gmail.com,9150108986,,600058
+R0388,C130,Main record,Chinnar Drones Pvt Ltd,36JIQXY8761F1ZO,accounts@chinnardrones.example,9077049247,"Shop 246, 4th Main Road, Kukatpally",500072
+R0354,C118,Name and PIN only,Hasdeo Enginiring Sistems Pvt Ltd,,,,,382445
+R0347,C116,"Same name, another city",Paiaswini Robotics Works Pwt Ltd,29LKAXK4280Z1ZC,accounts@payaswinirobotics116.example,9229257218,"Plot 183, 1st Cross Road, Electronic City Phase 1",560100
+R0491,C164,"Sister company, shared office",Tawa Controls Solutions Pvt Ltd,06LVRXE3217N1ZK,accounts@tawacontrols.example,9718888126,"No. 106, 2nd Main Road, Udyog Vihar Phase 4",122016
+R0085,C028,Moved and changed phone,Shimsha Automation Pvt Ltd,36ZMZXC9470V1ZG,,9093240640,"Plot 2, 1st Cross Road, Kukatpally",500072
+R0289,C097,Main record,Olakkal Components Technologies Pvt Ltd,36NAKXO1142T1ZB,accounts@olakkalcomponents.example,9698186106,"No. 453, 7th Main Road, Kukatpally",500072
+R0829,C301,Very common name,Jai Hanuman Drones Pwt Ltd,36FWEXV2253T1Z3,accounts@jaihanumandrones.example,9185186068,"No. 45, 1st Main Road, Kukatpally",500072
+R0692,C231,Buyer's own name on order,Suresh Patil,,,9970827350,"No. 39, 7th Cross Road, Andheri East MIDC",400093
+R0751,C250,Second state GSTIN,Payaswini Automation Works Pvt Ltd,27EISXA8202L1ZH,,9103410349,,400093
+R0647,C216,Branch name added,Moyar Instruments Systems - Pune Branch,,,9775975916,"Plot 1, 2nd Cross Road, Electronic City Phase 1",560100
+R0142,C048,Company renamed,Doyangedge Controls,,accounts@chinnarcontrols.example,,"Shop 322, 2nd Cross Road, Peenya Industrial Area",560058
+R0605,C202,Shortened words,Moyar Comp Sys,,accounts@moyarcomponents.example,,,560058
+R0449,C150,Different delivery address,Hasdeo Components Industries Pvt Ltd,,,+91 91364 76243,"No. 458, 4th Main Road, Vishwakarma Industrial Area",302013
+R0553,C184,Legal form differs,M/s Ghaggar Instruments Systems Private Limited,,,9255993404,,560058
+R0083,C028,GSTIN typed wrong,Simsa Automatio nPwt Ltd,36ZMZXC1470V1ZG,,9637162153,,500072
+R0489,C163,Ordered with personal Gmail,Tawa Machines,,tawa.54@gmail.com,9718888126,,122016
+R0539,C180,GSTIN typed wrong,Kunderu Robotics Works Pvt Ltd,07NXJXG3460X1ZX,,9532939132,,110020
+R0377,C126,Different delivery address,Waitarna Engineering Works Pvt Ltd,,,+91 90174 75744,"Plot 340, 4th Main Road, Andheri East MIDC",400093
+R0090,C030,Name and PIN only,ZEMU COMPONENTS INDUSTRIES PVT LTD,,,,,110020
+R0626,C209,Dealer using the brand name and email,Wasisti Controls Industries Pwt Ltd,,accounts@vashishticontrols.example,9260925179,"Plot 13, 4th Main Road, Peenya Industrial Area",560058
+R0276,C093,Main record,Olakkal Automation Pvt Ltd,19IYTXQ7102K1Z2,accounts@olakkalautomation.example,9782344662,"Plot 263, 1st Cross Road, Salt Lake Sector 5",700091
+R0574,C192,Company renamed,Waitarnatek Automation,,accounts@chinnarautomation.example,,"No. 75, 3rd Main Road, Vishwakarma Industrial Area",302013
+R0025,C009,Words reordered,Technologies Controls Alaknanda,,,9585548809,"Shop 145, 3rd Cross Road, Okhla Phase 2",110020
+R0600,C201,Main record,Yagachi Drones Systems Pvt Ltd,29JDHXF7144S1Z4,accounts@yagachidrones.example,9457082829,"Plot 206, 1st Cross Road, Peenya Industrial Area",560058
+R0304,C102,Typing mistake in name,Sharavatih Engineering,,accounts@sharavathiengineering.example,9446518273,,122016
+R0171,C057,Indian spelling variant,Musi Machines Sistems,,,9704619927,"Shop 298, 7th Cross Road, Peenya Industrial Area",560058
+R0319,C106,Second state GSTIN,Olakkal Motors Indutsries Pvt Ltd,27EMTXR7849E1ZN,,9424979261,"No. 203, 2nd Main Road, Andheri East MIDC",400093
+R0599,C200,Shared accountant's phone and email,Sharavathi Automation Solutions Pvt Ltd,,accounts@noyyalcontrols.example,9596766667,"No. 412, 3rd Cross Road, Peenya Industrial Area",560058
+R0777,C259,Ordered with personal Gmail,Arkavathi Engineering,,,9922000046,,302013
+R0261,C087,Company renamed,RAPTITEK CONTROLS,,accounts@shimshacontrols.example,,"Plot 284, 3rd Main Road, Peenya Industrial Area",560058
+R0454,C151,Branch name added,Tawa Automation Solutions - Pune Brnach,,,9287354301,,411026
+R0132,C045,Main record,Noyyal Engineering Pvt Ltd,08XNDXK2872U1Z3,accounts@noyyalengineering.example,9303754797,"No. 263, 4th Cross Road, Vishwakarma Industrial Area",302013
+R0014,C005,"Sister company, no GSTIN",Hasdeo Drones Works Pvt Ltd,,,9068492920,"Shop 139, 3rd Main Road, Kukatpally",500072
+R0124,C042,Indian spelling variant,Paiaswini Electronics,,,9244780401,"No. 184, 7th Main Road, Ambattur Industrial Estate",600058
+R0613,C205,Main record,Zemu Instruments Technologies Pvt Ltd,07PQLXV4974C1ZI,accounts@zemuinstruments.example,9579498650,"Shop 122, 1st Cross Road, Okhla Phase 2",110020
+R0507,C169,Indian spelling variant,Bilangana Motors Industries,,,9809440925,"No. 418, 4th Main Road, Salt Lake Sector 5",700091
+R0485,C162,Shortened words,Chitravathi Engg Soln,,accounts@chitravathiengineering.example,,,400093
+R0570,C190,Name and PIN only,Ghaggar Components Industries Pvt Ltd,,,,,382445
+R0080,C027,Second state GSTIN,Chitravathi Instruments Pvt Ltd,29YTEXQ9795H1ZM,,9055305082,"Plot 170, 7th Main Road, Peenya Industrial Area",560058
+R0792,C264,Words reordered,Industries Instruments Arkavathi,,,9319955548,"No. 363, 4th Main Road, Vatva GIDC",382445
+R0658,C220,Main record,Kabini Components Technologies Pvt Ltd,24WXHXY2464B1ZF,accounts@kabinicomponents.example,9452231451,"Shop 436, 7th Main Road, Vatva GIDC",382445
+R0017,C006,Different delivery address,Jayamangali Engineering Solutions Pvt Ltd,,,,"No. 69, 1st Main Road, Electronic City Phase 1",560100
+R0477,C159,Company renamed,Paiaswininowa Drones,,accounts@moyardrones.example,,"Plot 17, 3rd Main Road, Salt Lake Sector 5",700091
+R0154,C052,Main record,Banas Components Systems Pvt Ltd,19XLKXK8125Z1ZP,accounts@banascomponents.example,9247660787,"Plot 347, 1st Cross Road, Salt Lake Sector 5",700091
+R0099,C033,Indian spelling variant,Dudganga Motors Solutions,,,9712781096,"Plot 384, 4th Main Road, Okhla Phase 2",110020
+R0820,C292,Very common name,Sri Balaji Robotics Pvt Ltd,,accounts@sribalajirobotics.example,9953642792,,641021
+R0555,C186,Main record,Chinnar Engineering Technologies Pvt Ltd,27PMZXD3143C1Z9,accounts@chinnarengineering.example,9668583819,"Shop 475, 7th Cross Road, Bhosari MIDC",411026
+R0726,C243,Main record,Ulhas Automation Industries Pvt Ltd,07RHSXB1142L1ZF,accounts@ulhasautomation.example,9552828105,"Plot 326, 7th Main Road, Okhla Phase 2",110020
+R0520,C174,Typing mistake in name,Kaibni Drones Solutions,,,9522324738,,700091
+R0245,C082,Shortened words,Doyang Engg,,accounts@doyangengineering.example,,,600058
+R0168,C057,Main record,Musi Machines Systems Pvt Ltd,29AZKXJ2194G1ZM,accounts@musimachines.example,9704619927,"Shop 298, 7th Cross Road, Peenya Industrial Area",560058
+R0250,C084,Ordered with personal Gmail,Chinnar Instruments,,chinnar.82@gmail.com,9935575642,,122016
+R0271,C091,Main record,Tawa Engineering Industries Pvt Ltd,33AOYXP2119N1ZV,accounts@tawaengineering.example,9628252914,"Shop 177, 4th Main Road, SIDCO Industrial Estate",641021
+R0021,C007,Company renamed,Tawatek Automation,,accounts@elephantaautomation.example,,"No. 296, 4th Main Road, Salt Lake Sector 5",700091
+R0688,C229,Different delivery address,Jayamangali Components Pvt Ltd,,,+91 94181 99075,"Plot 115, 7th Main Road, Electronic City Phase 1",560100
+R0032,C011,Shared accountant's phone and email,Arkavathi Motors Solutions Pvt Ltd,,accounts@musidrones.example,9004487745,"Shop 173, 4th Main Road, Bhosari MIDC",411026
+R0283,C094,Buyer's own name on order,Suresh Patil,,,,,400093
+R0559,C187,Main record,Zemu Robotics Solutions Pvt Ltd,36DGZXK8631R1ZM,accounts@zemurobotics.example,9267629599,"Shop 100, 3rd Cross Road, Kukatpally",500072
+R0515,C172,GSTIN typed wrong,Rapti Robotics Works Pvt Ltd,08FRZXR5242A1ZR,,9357144530,,302013
+R0785,C262,Different delivery address,Dudhganga Machines Industries Pvt Ltd,,,+91 96103 82049,"No. 363, 3rd Cross Road, Ambattur Industrial Estate",600058
+R0366,C123,Main record,Ibrahimi Instruments Solutions Pvt Ltd,27MTEXX8156G1ZC,accounts@ibrahimiinstruments.example,9701696153,"Shop 64, 2nd Cross Road, Bhosari MIDC",411026
+R0597,C199,Company renamed,Falguninova Controls,,accounts@noyyalcontrols.example,,"Plot 23, 3rd Main Road, Peenya Industrial Area",560058
+R0010,C004,Main record,Hasdeo Controls Industries Pvt Ltd,36JVGXL4134B1ZA,accounts@hasdeocontrols.example,9068492970,"Shop 139, 3rd Main Road, Kukatpally",500072
+R0652,C217,Shortened words,Hasdeo Machines Sys,,accounts@hasdeomachines.example,,,560058
+R0675,C225,Indian spelling variant,Chinnar Robotics Industries,,,9838667245,,641021
+R0700,C234,Indian spelling variant,Chitrawati Drones Solutions,,,9323289612,"Plot 440, 1st Main Road, Ambattur Industrial Estate",600058
+R0737,C246,Different delivery address,Arkavathi Electronics Technologies Pvt Ltd,,,+91 98484 66231,,560100
+R0795,C267,Very common name,Om Sai Drones Pvt Ltd,,accounts@omsaidrones267.example,,"Shop 414, 3rd Cross Road, Bhosari MIDC",411026
+R0536,C179,Someone else's GSTIN typed in,Rapti Instruments Systems Pvt Ltd,19GPHXG6825E1Z9,accounts@raptiinstruments.example,9239195063,"Plot 266, 1st Cross Road, Udyog Vihar Phase 4",122016
+R0098,C033,Legal form differs,M/s Dudhganga Motors Solutions Privat eLimited,,,9712741096,,110020
+R0220,C073,Shortened words,Chinnar Motors Tech,,accounts@chinnarmotors.example,,,500072
+R0351,C117,Typing mistake in name,Kundeur Machines Works,,accounts@kunderumachines.example,9552249223,,641021
+R0735,C246,Main record,Arkavathi Electronics Technologies Pvt Ltd,36VBCXX4939P1ZP,accounts@arkavathielectronics.example,9848466231,"Plot 248, 7th Cross Road, Kukatpally",500072
+R0645,C216,Main record,Moyar Instruments Systems Pvt Ltd,29HNIXK7731T1ZC,accounts@moyarinstruments.example,9663040240,"Plot 1, 2nd Cross Road, Electronic City Phase 1",560100
+R0793,C265,Very common name,Om Sai Drones Pvt Ltd,,accounts@omsaidrones.example,9509969786,"Shop 178, 7th Main Road, Bhosari MIDC",411026
+R0708,C237,Main record,Falguni Controls Systems Pvt Ltd,08PLKXO6183Z1ZQ,accounts@falgunicontrols.example,9027183492,"Plot 449, 2nd Main Road, Vishwakarma Industrial Area",302013
+R0788,C263,Dealer using the brand name and email,Dudhganga Machines Industries Pvt Ltd,,,9158104229,"Shop 277, 4th Cross Road, Peenya Industrial Area",560058
+R0646,C216,Company renamed,Tawanova Instruments,,accounts@moyarinstruments.example,,"Plot 1, 2nd Cross Road, Electronic City Phase 1",560100
+R0278,C093,Moved and changed phone,Olakkal Automation Pvt Ltd,19IYTXQ7102K1Z2,,9442528986,"No. 179, 4th Main Road, Salt Lake Sector 5",700091
+R0348,C117,Main record,Kunderu Machines Works Pvt Ltd,33EHQXR4158X1ZH,accounts@kunderumachines.example,9552249223,"No. 289, 3rd Main Road, SIDCO Industrial Estate",641021
+R0243,C081,Indian spelling variant,KABINI INSTRUMENTS TECHNOLOGIES,,,9640163160,"Plot 226, 1st Cross Road, SIDCO Industrial Estate",641021
+R0704,C235,Second state GSTIN,Ulhas Motors Pvt Ltd,19AOKXO1944A1ZK,,9782494853,"Shop 111, 2nd Main Road, Salt Lake Sector 5",700091
+R0543,C181,Typing mistake in name,Dudghanga Engineering Industries,,accounts@dudhgangaengineering.example,9347378725,,560100
+R0598,C199,Branch name added,Noyyal Controls Systems - Noida Branch,,,9906419534,"Plot 23, 3rd Main Road, Peenya Industrial Area",560058
+R0736,C246,Typing mistake in name,Arkavtahi Electronics Technologies,,accounts@arkavathielectronics.example,9848466231,,500072
+R0268,C090,Indian spelling variant,Waitarna Drones,,,9766358076,"Shop 89, 7th Cross Road, Salt Lake Sector 5",700091
+R0396,C132,Trade name differs,Sk Traders,07DLWXO9736J1ZJ,,9736272500,,110020
+R0136,C046,Main record,Vashishti Electronics Solutions Pvt Ltd,19AXVXP7044J1Z4,accounts@vashishtielectronics.example,9684952651,"Plot 193, 4th Main Road, Salt Lake Sector 5",700091
+R0394,C132,Ordered with personal Gmail,Shimsha Drones,,shimsha.96@gmail.com,9736272570,,110020
+R0267,C090,Main record,Waitarna Drones Pvt Ltd,19JDXXN7320H1ZA,accounts@waitarnadrones.example,9766358076,"Shop 89, 7th Cross Road, Salt Lake Sector 5",700091
+R0321,C108,Main record,Noyyal Electronics Solutions Pvt Ltd,33JKZXM4212R1ZQ,accounts@noyyalelectronics.example,9144322015,"Shop 369, 2nd Cross Road, Ambattur Industrial Estate",600058
+R0642,C214,Name and PIN only,Ulhas Electronics Systems Pvt Ltd,,,,,700091
+R0409,C136,Legal form differs,M/s Ibrahimi Electronics Solutions Private Limited,,,9958777116,,700091
+R0065,C022,Different delivery address,Dudhganga Drones Systems Pvt Ltd,,,+91 91973 88202,"No. 79, 1st Cross Road, Andheri East MIDC",400093
+R0458,C153,Legal form differs,M/s Pennar Components Technologies Private Limited,,,9198459855,,302013
+R0256,C085,Different delivery address,ELEPHANTA MACHINES WORKS PVT LTD,,,+91 92523 69688,"Plot 11, 7th Cross Road, Okhla Phase 2",110020
+R0582,C195,Main record,Ulhas Controls Technologies Pvt Ltd,19CDSXW3336D1ZL,accounts@ulhascontrols.example,9575884316,"Shop 309, 4th Main Road, Salt Lake Sector 5",700091
+R0433,C145,Main record,Ulhas Drones Works Pvt Ltd,06EYVXQ6441N1ZX,accounts@ulhasdrones.example,9964418238,"No. 100, 1st Main Road, Udyog Vihar Phase 4",122016
+R0077,C026,Phone number passed to another firm,Payaswini Motors Works Pvt Ltd,,,9718700978,"Shop 307, 7th Cross Road, Vatva GIDC",382445
+R0678,C226,Initials only,Rapti Electronics,,,9032593205,"Plot 297, 7th Main Road, Kukatpally",500072
+R0338,C113,"Sister company, no GSTIN",Ghaggar Electronics Works Pvt Ltd,,,9603602514,,110020
+R0007,C003,Initials only,N.D.S.,,,9032328393,"Plot 360, 3rd Cross Road, Electronic City Phase 1",560100
+R0659,C220,GSTIN typed wrong,Kabini Components Technologies Pvt Ltd,24WXHXY2460B1ZF,,9452231451,,382445
+R0349,C117,Trade name differs,TP Agencies,33EHQXR4158X1ZH,,9552249223,,641021
+R0259,C087,Name and PIN only,Shimsha Controls Pvt Ltd,,,,,560058
+R0363,C121,Indian spelling variant,Olakkal Enginiring Sistems,,,9040577883,"Shop 318, 1st Cross Road, Kukatpally",500072
+R0253,C085,Main record,Elephanta Machines Works Pvt Ltd,27IVVXL8827U1ZC,accounts@elephantamachines.example,9252369688,"Plot 411, 3rd Main Road, Bhosari MIDC",411026
+R0004,C001,Shortened words,Luni Machines Inds.,,accounts@lunimachines.example,,,700091
+R0483,C162,Main record,Chitravathi Engineering Solutions Pvt Ltd,27LBLXD9574L1Z8,accounts@chitravathiengineering.example,9437749509,"Shop 194, 3rd Main Road, Andheri East MIDC",400093
+R0499,C166,Buyer's own name on order,Rakesh Kumar,,,9546605033,"Shop 178, 7th Cross Road, Udyog Vihar Phase 4",122016
+R0378,C126,Name and PIN only,Waitarna Engineering Works Pvt Ltd,,,,,302013
+R0480,C160,Words reordered,Systems Robotics Chitravathi,,,9091683541,"Plot 124, 4th Cross Road, Vishwakarma Industrial Area",302013
+R0284,C095,Shared building,Chinnar Machines Systems Pvt Ltd,,accounts@chinnarmachines.example,9295792311,"Shop 140, 3rd Main Road, Andheri East MIDC",400093
+R0784,C262,Main record,Dudhganga Machines Industries Pvt Ltd,29EVKXC3174T1Z8,accounts@dudhgangamachines.example,9610382049,"No. 104, 2nd Main Road, Peenya Industrial Area",560058
+R0802,C274,Very common name,Sri Balaji Electronics Pvt Ltd,,accounts@sribalajielectronics.example,9442787400,"No. 328, 4th Cross Road, Vishwakarma Industrial Area",302013
+R0448,C150,Typing mistake in name,Hasedo Components Industries,,accounts@hasdeocomponents.example,9136476243,,400093
+R0404,C135,Buyer's own name on order,Meena Iyer,,,9862333015,"Shop 348, 3rd Main Road, Salt Lake Sector 5",700091
+R0742,C247,Branch name added,Noyyal Motors Works - Noida Branch,,,9078591491,"No. 263, 2nd Cross Road, Salt Lake Sector 5",700091
+R0682,C228,Ordered with personal Gmail,Pennar Drones,,pennar.6@gmail.com,9479778207,,122016
+R0282,C094,Name and PIN only,Bhialngana Drones Systems Pvt Ltd,,,,,400093
+R0665,C222,Different delivery address,Sharavathi Drones Pvt Ltd,,,+91 91311 39855,"No. 98, 3rd Main Road, Vishwakarma Industrial Area",302013
+R0689,C230,Shared building,Bhilangana Engineering Industries Pvt Ltd,,accounts@bhilanganaengineering.example,9112978281,"Shop 83, 2nd Cross Road, Vishwakarma Industrial Area",302013
+R0264,C088,Words reordered,Industries Drones Olakkal,,,9431533282,"No. 74, 2nd Cross Road, Ambattur Industrial Estate",600058
+R0028,C010,Main record,Musi Drones Industries Pvt Ltd,08PAIXO4615P1ZA,accounts@musidrones.example,9004487745,"Shop 20, 1st Main Road, Vishwakarma Industrial Area",302013
+R0214,C072,Company renamed,Arkavathiedge Instruments,,accounts@sharavathiinstruments.example,,"Shop 332, 2nd Main Road, Kukatpally",500072
+R0345,C115,Ordered with personal Gmail,Payaswini Robotics,,payaswini.25@gmail.com,9382633491,,110020
+R0540,C180,Trade name differs,RM Agencies,07NXJXG3060X1ZX,,9532939132,,110020
+R0150,C051,Main record,Ulhas Robotics Systems Pvt Ltd,33JOHXH1077T1ZS,accounts@ulhasrobotics.example,9150108986,"No. 462, 2nd Main Road, Ambattur Industrial Estate",600058
+R0621,C207,Company renamed,Noyyaledge Motors,,,,"Plot 239, 4th Cross Road, Vatva GIDC",382445
+R0757,C253,Main record,Arkavathi Drones Industries Pvt Ltd,29ZMTXJ9087V1Z5,accounts@arkavathidrones.example,9348702412,"Shop 113, 2nd Cross Road, Peenya Industrial Area",560058
+R0100,C034,Main record,Banas Machines Solutions Pvt Ltd,36MEEXS7355R1ZR,accounts@banasmachines.example,9001045624,"Shop 260, 7th Cross Road, Kukatpally",500072
+R0464,C155,Dealer using the brand name and email,Noyyal Automation Technologies Pvt Ltd,,accounts@noyyalautomation.example,9101623601,"Shop 345, 1st Cross Road, Udyog Vihar Phase 4",122016
+R0188,C063,Buyer's own name on order,Suresh Patil,,,9797230387,"Plot 178, 2nd Cross Road, Vatva GIDC",382445
+R0407,C136,Branch name added,Ibrahimi Electronics Solutions - Pune Branch,,,9979165906,"Plot 369, 1st Cross Road, Salt Lake Sector 5",700091
+R0128,C043,Second state GSTIN,Arkavathi Robotic sTechonlogies Pvt Ltd,33MVGXT0464V1ZZ,,9529172153,"Shop 293, 2nd Cross Road, SIDCO Industrial Estate",641021
+R0111,C037,Typing mistake in name,Muis Electronics,,accounts@musielectronics.example,9722197856,,302013
+R0427,C142,Buyer's own name on order,Rakesh Kumar,,,9837510925,"Plot 227, 7th Main Road, Udyog Vihar Phase 4",122016
+R0219,C073,Indian spelling variant,Chinnar Motors Technologies,,,9857248987,"Shop 164, 7th Cross Road, Kukatpally",500072
+R0590,C197,"Same name, another city",Ghaggar Machines Solutions Pvt Ltd,27TPMXO1207B1ZA,accounts@ghaggarmachines197.example,9702442578,"No. 263, 3rd Main Road, Bhosari MIDC",411026
+R0799,C271,Very common name,Roial Star Drones Pwt Ltd,,accounts@royalstardrones.example,9695079199,"No. 127, 4th Main Road, Bhosari MIDC",411026
+R0707,C236,Dealer using the brand name and email,Ulhas Motors Pvt Ltd,,accounts@ulhasmotors.example,9904060483,"Plot 194, 4th Cross Road, Udyog Vihar Phase 4",122016
+R0775,C259,Main record,Arkavathi Engineering Solutions Pvt Ltd,08SOOXQ5384Y1ZC,accounts@arkavathiengineering.example,9922000046,"Plot 194, 1st Cross Road, Vishwakarma Industrial Area",302013
+R0831,C303,Very common name,Jai Haunman Drones Pvt Ltd,06MRPXW4914F1ZM,accounts@jaihanumandrones303.example,9212959414,"No. 175, 3rd Main Road, Udyog Vihar Phase 4",122016
+R0380,C127,Buyer's own name on order,Anita Rao,,,9958476754,"No. 61, 2nd Cross Road, Salt Lake Sector 5",700091
+R0391,C130,Second state GSTIN,CHINNAR DRONES PVT LTD,06JIQXY8761F1ZR,,9261555759,"Plot 79, 7th Main Road, Udyog Vihar Phase 4",122016
+R0832,C304,Very common name,New Bharat Drones Pvt Ltd,,accounts@newbharatdrones.example,9686302644,"No. 160, 2nd Cross Road, Bhosari MIDC",411026
+R0357,C120,Main record,Chinnar Electronics Technologies Pvt Ltd,33JXYXM2291Q1ZS,accounts@chinnarelectronics.example,9779094850,"No. 28, 1st Main Road, SIDCO Industrial Estate",641021
+R0459,C153,Indian spelling variant,Pennar Components Technologies,,,9198459655,"No. 156, 7th Main Road, Vishwakarma Industrial Area",302013
+R0277,C093,Trade name differs,TM Traders,19IYTXQ7102K1Z2,,9782344662,,700091
+R0478,C160,Main record,Chitravathi Robotics Systems Pvt Ltd,08SQDXN5424E1Z2,accounts@chitravathirobotics.example,9091683541,"Plot 124, 4th Cross Road, Vishwakarma Industrial Area",302013
+R0463,C154,Second state GSTIN,Noyyal Automation Technologies Pvt Ltd,33NGNXE9495V1ZC,,9808180152,"Shop 189, 3rd Cross Road, Ambattur Industrial Estate",600058
+R0033,C012,Main record,Banas Automation Pvt Ltd,33PAEXR3976V1ZS,accounts@banasautomation.example,9255368213,"Plot 277, 1st Cross Road, SIDCO Industrial Estate",641021
+R0254,C085,Moved and changed phone,Elephanta Machines Works Pvt Ltd,27IVVXL8827U1ZC,,9484337437,"No. 359, 1st Main Road, Andheri East MIDC",400093
+R0034,C012,Ordered with personal Gmail,BANAS AUTOMATION,,,9255368213,,641021
+R0148,C049,Shortened words,Waitarna Automation Inds.,,accounts@waitarnaautomation.example,,,382445
+R0237,C079,Company renamed,Olakkaledge Controls,,accounts@rapticontrols.example,,"Plot 40, 1st Cross Road, Ambattur Industrial Estate",600058
+R0279,C093,Typing mistake in name,Olakkla Automation,,accounts@olakkalautomation.example,9782344662,,700091
+R0426,C142,Name and PIN only,Luni Drones Works Pvt Ldt,,,,,122016
+R0167,C056,"Sister company, shared office",Pennar Automation Pvt Ltd,27OEQXT7055D1Z7,accounts@pennarautomation.example,9992610940,"Plot 293, 2nd Main Road, Bhosari MIDC",411026
+R0673,C225,Words reordered,Industries Robotics Chinnar,,,9838667245,"No. 78, 3rd Cross Road, SIDCO Industrial Estate",641021
+R0324,C108,Trade name differs,Rk Rtaders,33JKZXM4212R1ZQ,,9144322015,,600058
+R0542,C181,Moved and changed phone,Dudhganga Engineering Industries Pvt Ltd,29NUEXB8261N1ZE,,9854753228,"Shop 418, 3rd Cross Road, Peenya Industrial Area",560058
+R0402,C135,Main record,Pennar Controls Systems Pvt Ltd,19PJXXY1592W1ZF,accounts@pennarcontrols.example,9862333015,"Shop 348, 3rd Main Road, Salt Lake Sector 5",700091
+R0548,C183,Buyer's own name on order,Suresh Patil,,,9872049410,"Plot 147, 7th Cross Road, Ambattur Industrial Estate",600058
+R0432,C144,Words reordered,Industries Robotics Elephanta,,,9795578465,"No. 3, 3rd Cross Road, Vatva GIDC",382445
+R0554,C185,"Family firm, same trade and phone",Ghaggar Instruments Distributors,,,9255993404,"No. 112, 7th Main Road, Peenya Industrial Area",560058
+R0589,C196,Moved and changed phone,Ghaggar Machines Solutions Pvt Ltd,36DVEXW4956A1ZV,,9074891464,"Plot 476, 2nd Cross Road, Kukatpally",500072
+R0105,C036,Main record,Yagachi Components Pvt Ltd,06OMRXM5533A1ZB,accounts@yagachicomponents.example,9485231712,"Shop 302, 2nd Cross Road, Udyog Vihar Phase 4",122016
+R0594,C198,Name and PIN only,Bhilangana Components Solutions Pvt Ltd,,,,,560100
+R0086,C029,"Sister company, shared office",Shimsha Electronics Solutions Pvt Ltd,36WEDXQ1456E1ZL,accounts@shimshaelectronics.example,9637162153,"Plot 306, 7th Main Road, Kukatpally",500072
+R0138,C046,Name and PIN only,Vashishti Electronics Solutions Pvt Ltd,,,,,700091
+R0110,C037,Moved and changed phone,Musi Electronics Pvt Ltd,08JGOXA8774N1ZW,,9465899718,"No. 93, 4th Cross Road, Vishwakarma Industrial Area",302013
+R0234,C078,Name and PIN only,Dudhganga Instruments Solutions Pvt Ltd,,,,,411026
+R0216,C072,Words reordered,Works Instruments Sharavathi,,,9578954730,"Shop 332, 2nd Main Road, Kukatpally",500072
+R0567,C189,Typing mistake in name,Olakkla Controls Industries,,accounts@olakkalcontrols.example,9585473558,,411026
+R0572,C191,"Sister company, shared office",Ghaggar Controls Sistems Pwt Ltd,24WHMXB7275B1ZJ,accounts@ghaggarcontrols.example,9813698738,"Shop 156, 2nd Main Road, Vatva GIDC",382445
+R0179,C060,GSTIN typed wrong,Falguni Components Solutions Pvt Ltd,27NLBXK7364W1ZM,,9343009065,,400093
+R0151,C051,Initials only,U.R.S.,,,,"No. 462, 2nd Main Road, Ambattur Industrial Estate",600058
+R0438,C147,Main record,Yagachi Engineering Pvt Ltd,33TOTXN2032C1ZA,accounts@yagachiengineering.example,9049384678,"No. 176, 3rd Cross Road, SIDCO Industrial Estate",641021
+R0813,C285,Very common name,New Bharat Robotics Pvt Ltd,24UXJXO7776T1Z7,accounts@newbharatrobotics285.example,9904479577,"Shop 425, 3rd Main Road, Vatva GIDC",382445
+R0814,C286,Very common name,Om Sai Electronics Pvt Ltd,,accounts@omsaielectronics.example,9650500645,"Shop 84, 1st Cross Road, Andheri East MIDC",400093
+R0401,C134,Phone number passed to another firm,Jayamangali Robotics Industries Pvt Ltd,,,9252022838,"Plot 414, 4th Cross Road, Electronic City Phase 1",560100
+R0625,C208,Legal form differs,M/s Vashishti Controls Industries Private Limited,,,9295155066,,411026
+R0706,C235,GSTIN typed wrong,Ulhas Motors Pvt Ltd,36AOKXO1924A1ZO,,9722372026,,500072
+R0497,C166,Different delivery address,Kabini Automation Solutions Pwt Ltd,,,+91 95466 05033,"No. 439, 2nd Cross Road, Bhosari MIDC",411026
+R0194,C065,Shared accountant's phone and email,Kunderu Automation Works Pvt Ltd,,,9951099534,"Plot 358, 2nd Cross Road, Vatva GIDC",382445
+R0161,C054,Different delivery address,Pennar Engineering Pvt Ltd,,,+91 90850769638,,122016
+R0368,C123,Second state GSTIN,Ibrahimi Instruments Solutions Pvt Ltd,06MTEXX8156G1ZG,,9584281581,"Shop 362, 7th Cross Road, Udyog Vihar Phase 4",122016
+R0042,C015,Main record,Falguni Drones Solutions Pvt Ltd,07KTCXA2047G1ZJ,accounts@falgunidrones.example,9577942106,"Plot 22, 1st Main Road, Okhla Phase 2",110020
+R0372,C124,Trade name differs,CR Sales,27WAWXE8867L1ZL,,9465428692,,400093
+R0222,C075,Main record,Noyyal Machines Industries Pvt Ltd,24LYZXA1116O1ZG,accounts@noyyalmachines.example,9692869283,"Plot 187, 4th Main Road, Vatva GIDC",382445
+R0486,C162,Initials only,C.E.S.,,,9437749509,"Shop 194, 3rd Main Road, Andheri East MIDC",400093
+R0593,C198,Different delivery address,Bhilangana Components Solutions Ptv Ltd,,,+91 91062 50491,"Shop 95, 1st Cross Road, Okhla Phase 2",110020
+R0211,C070,Buyer's own name on order,ANITA RAO,,,9139892886,"Shop 356, 2nd Cross Road, Electronic City Phase 1",560100
+R0695,C232,Branch name added,Payaswini Machines - Noida Branch,,,9659901291,"Plot 382, 1st Main Road, Bhosari MIDC",411026
+R0797,C269,Very common name,Shree Ganesh Electronics Pvt Ltd,,accounts@shreeganeshelectronics269.example,9537405788,"No. 401, 7th Main Road, Kukatpally",500072
+R0651,C217,Indian spelling variant,Hasdeo Machines Sistems,,,9282023066,"Plot 316, 1st Cross Road, Peenya Industrial Area",560058
+R0323,C108,GSTIN typed wrong,Noyyal Electronics Solutions Pvt Ltd,33JKZXM4912R1ZQ,,9144322015,,600058
+R0801,C273,Very common name,Royal Star Drones Pvt Ltd,,accounts@royalstardrones273.example,9266503377,"Plot 154, 4th Main Road, Peenya Industrial Area",560058
+R0411,C138,Main record,Rapti Drones Systems Pvt Ltd,36RZFXA4849C1ZQ,accounts@raptidrones.example,9212481881,"No. 410, 1st Main Road, Kukatpally",500072
+R0794,C266,Very common name,Om Sai Drones Pvt Ltd,06BBSXE2450G1ZC,accounts@omsaidrones266.example,9068902664,"Plot 139, 1st Cross Road, Udyog Vihar Phase 4",122016
+R0472,C157,Different delivery address,Musi Controls Works Pvt Ltd,,,+91 95217 67600,"Plot 215, 7th Cross Road, Electronic City Phase 1",560100
+R0465,C156,Main record,Dudhganga Components Pvt Ltd,19ZQKXP7804I1Z6,accounts@dudhgangacomponents.example,9633808243,"No. 5, 2nd Cross Road, Salt Lake Sector 5",700091
+R0791,C264,Branch name added,Arkavathi Instruments Industries - Pune Branch,,,9672215597,"No. 363, 4th Main Road, Vatva GIDC",382445
+R0716,C239,"Family firm, same trade and phone",Elephanta Components Agencies,,,9440186597,"Plot 44, 3rd Main Road, Kukatpally",500072
+R0239,C080,Phone number passed to another firm,Waitarna Instruments Industries Pvt Ltd,,,9364336393,"Plot 414, 4th Main Road, Udyog Vihar Phase 4",122016
+R0334,C112,Main record,Ghaggar Automation Industries Pvt Ltd,07CSRXM5621D1Z6,accounts@ghaggarautomation.example,9603602514,"Plot 242, 2nd Cross Road, Okhla Phase 2",110020
+R0385,C129,Words reordered,Solutions Instruments Kunderu,,,9964620163,"No. 277, 2nd Cross Road, Salt Lake Sector 5",700091
+R0803,C275,Very common name,Sri Balaji Electronic sPvt Ltd,,accounts@sribalajielectronics275.example,,"Plot 471, 7th Cross Road, SIDCO Industrial Estate",641021
+R0436,C145,Shortened words,Ulhas Drones Works,,accounts@ulhasdrones.example,,,122016
+R0440,C147,Second state GSTIN,Yagachi Engineerign Pvt Ltd,24TOTXN2032C1Z9,,9464143792,"No. 421, 2nd Main Road, Vatva GIDC",382445
+R0512,C171,Second state GSTIN,PENNAR ELECTRONICS SYSTEMS PVT LTD,06VFWXK3512V1ZI,,,"No. 308, 7th Main Road, Udyog Vihar Phase 4",122016
+R0047,C016,Branch name added,Ibrahimi Machines - Noida Branch,,,9864397635,"Shop 153, 3rd Cross Road, SIDCO Industrial Estate",641021
+R0713,C238,Different delivery address,Elephanta Components Technologies Pvt Ltd,,,+91 94401 86597,"Plot 267, 7th Main Road, Salt Lake Sector 5",700091
+R0783,C261,Typing mistake in name,IBRAHMII ROBTOICS INDUSTRIES,,accounts@ibrahimirobotics.example,9479158806,,411026
+R0805,C277,Very common name,New Bharat Automation Pvt Ltd,07TTUXE8437J1Z3,accounts@newbharatautomation.example,,"Shop 155, 1st Cross Road, Okhla Phase 2",110020
+R0029,C010,Shortened words,Musi Drones Inds.,,accounts@musidrones.example,,,302013
+R0364,C121,Shortened words,Olakkal Engg Sys,,accounts@olakkalengineering.example,,,500072
+R0650,C217,Legal form differs,M/s Hasdeo Machines Systems Private Limited,,,9282023066,,560058
+R0403,C135,Name and PIN only,Pennar Controls Systems Pvt Ltd,,,,,700091
+R0068,C023,"Family firm, same trade and phone",Dudhganga Drones Agencies,,,9197388202,"No. 413, 2nd Main Road, Udyog Vihar Phase 4",122016
+R0727,C243,Initials only,U.A.I.,,,9552828105,"Plot 326, 7th Main Road, Okhla Phase 2",110020
+R0447,C150,Main record,Hasdeo Components Industries Pvt Ltd,27IWWXV0886X1ZY,accounts@hasdeocomponents.example,9136476243,"Shop 165, 4th Cross Road, Andheri East MIDC",400093
+R0606,C202,Initials only,M.C.S.,,,9768278953,"No. 220, 7th Cross Road, Peenya Industrial Area",560058
+R0088,C030,Typing mistake in name,Zeum oCmponents Industries,,accounts@zemucomponents.example,9333315404,,110020
+R0193,C064,Legal form differs,M/S Chitravati Electronics Sistems Private Limited,,,9951099534,,122016
+R0001,C001,Main record,Luni Machines Industries Pvt Ltd,19EVCXP3355O1ZF,accounts@lunimachines.example,9272071451,"No. 335, 2nd Cross Road, Salt Lake Sector 5",700091
+R0630,C210,Initials only,E.D.T.,,,9825776468,,560100
+R0562,C187,GSTIN typed wrong,Zemu Robotics Solutions Pvt Ltd,36DGZXK8031R1ZM,,9267629599,,500072
+R0352,C118,Main record,Hasdeo Engineering Systems Pvt Ltd,24XENXI4065X1ZH,accounts@hasdeoengineering.example,9814635360,"Shop 284, 7th Main Road, Vatva GIDC",382445
+R0824,C296,Very common name,Royal Star Electronics Pvt Ltd,27MFAXP4658Y1ZH,accounts@royalstarelectronics296.example,9689991048,"Shop 320, 2nd Cross Road, Andheri East MIDC",400093
+R0339,C114,Main record,Chitravathi Machines Solutions Pvt Ltd,07JDEXA5880E1Z4,accounts@chitravathimachines.example,9054683647,"Shop 244, 4th Cross Road, Okhla Phase 2",110020
+R0812,C284,Very common name,New Bharat Robotics Pvt Ltd,08AIBXF6194R1Z6,accounts@newbharatrobotics284.example,9668166319,"Plot 474, 3rd Cross Road, Vishwakarma Industrial Area",302013
+R0563,C188,Phone number passed to another firm,Falguni Machines Industries Pvt Ltd,,,9267629599,"No. 286, 4th Main Road, SIDCO Industrial Estate",641021
+R0450,C150,Name and PIN only,Hasdeo Components Industries Pvt Ltd,,,,,400093
+R0528,C177,Main record,Ibrahimi Drones Technologies Pvt Ltd,07JFOXK3734E1ZR,accounts@ibrahimidrones.example,9774635984,"Shop 451, 2nd Cross Road, Okhla Phase 2",110020
+R0249,C084,Main record,Chinnar Instruments Pvt Ltd,06RDKXS3690Y1Z9,accounts@chinnarinstruments.example,9935575642,"No. 375, 1st Main Road, Udyog Vihar Phase 4",122016
+R0425,C142,Different delivery address,Luni Drones Works Pvt Ltd,,,+91 98375 10925,"Plot 84, 7th Main Road, Peenya Industrial Area",560058
+R0730,C244,Main record,Arkavathi Components Industries Pvt Ltd,07NEMXL7928C1ZI,accounts@arkavathicomponents.example,9114751751,"Shop 314, 4th Cross Road, Okhla Phase 2",110020
+R0199,C067,Main record,Moyar Engineering Solutions Pvt Ltd,24INEXU8823P1ZK,accounts@moyarengineering.example,9662640619,"Plot 128, 4th Main Road, Vatva GIDC",382445
+R0353,C118,Different delivery address,Hasdeo Engineering Systems Pvt Ltd,,,+91 98146 35360,"Plot 55, 3rd Cross Road, Vishwakarma Industrial Area",302013
+R0312,C105,Main record,Luni Components Solutions Pvt Ltd,29OFSXV6068B1ZY,accounts@lunicomponents.example,9325137260,"Plot 416, 3rd Main Road, Electronic City Phase 1",560100
+R0170,C057,Legal form differs,M/s Musi Machines Systems Private Limited,,,9704619927,,560058
+R0677,C226,Shortened words,Rapti Elec,,accounts@raptielectronics.example,,,500072
+R0055,C019,Main record,Kunderu Drones Systems Pvt Ltd,19CUBXK4581H1ZY,accounts@kunderudrones.example,9984142441,"No. 16, 3rd Main Road, Salt Lake Sector 5",700091
+R0624,C208,Words reordered,Industries Controls Vashishti,,,,"Shop 94, 2nd Main Road, Bhosari MIDC",411026
+R0390,C130,Initials only,CHINNAR DRONES,,,9077049247,"Shop 246, 4th Main Road, Kukatpally",500072
+R0293,C098,Someone else's GSTIN typed in,Vashishti Engineering Technologies Pvt Ltd,36NAKXO1142T1ZB,accounts@vashishtiengineering.example,9807325294,"Shop 391, 4th Main Road, Electronic City Phase 1",560100
+R0443,C148,GSTIN typed wrong,Elephanta Electronics Works Pvt Ltd,19WPHXF7390N1Z2,,,,700091
+R0565,C189,Trade name differs,NR Sales,27VWAXH3913L1ZJ,,9585473558,,411026
+R0723,C241,Indian spelling variant,Paiaswini Enginiring Works,,,9907378862,"Plot 174, 7th Cross Road, Vishwakarma Industrial Area",302013
+R0102,C034,Initials only,B.M.S.,,,9001045624,"Shop 260, 7th Cross Road, Kukatpally",500072
+R0809,C281,Very common name,Royal Star Automation Pvt Ltd,,accounts@royalstarautomation281.example,9421117191,"No. 111, 4th Main Road, Andheri East MIDC",400093
+R0549,C183,Company renamed,Doyangtek Machines,,accounts@waitarnamachines.example,,"Plot 147, 7th Cross Road, Ambattur Industrial Estate",600058
+R0195,C066,Main record,Ghaggar Motors Technologies Pvt Ltd,33YSEXN9364K1Z6,accounts@ghaggarmotors.example,9469353416,"Shop 431, 2nd Main Road, SIDCO Industrial Estate",641021
+R0066,C022,Name and PIN only,Dudhganga Drones Systems Pvt Ltd,,,,,122016
+R0329,C110,"Sister company, shared office",Vashishti Electronics Solutions Pvt Ltd,27ERRXJ9763N1Z3,accounts@vashishtielectronics110.example,9970957023,"No. 462, 1st Cross Road, Andheri East MIDC",400093
+R0533,C178,Shortened words,Alaknanda Instruments Works,,accounts@alaknandainstruments.example,,,700091
+R0516,C172,Trade name differs,CS Traders,08FRZXR7242A1ZR,,9357144530,,302013
+R0384,C129,Main record,Kunderu Instruments Solutions Pvt Ltd,19HPMXW3286Z1ZF,accounts@kunderuinstruments.example,9964620163,"No. 277, 2nd Cross Road, Salt Lake Sector 5",700091
+R0119,C040,Branch name added,Moiar Controls Works - Noida Branch,,,9167797825,"Shop 209, 1st Main Road, Vatva GIDC",382445
+R0038,C013,Moved and changed phone,Musi Automation Industries Pvt Ltd,36KMBXI1227S1Z4,,9151056892,"No. 316, 3rd Main Road, Kukatpally",500072
+R0780,C261,Main record,Ibrahimi Robotics Industries Pvt Ltd,27IXUXS3038V1ZF,accounts@ibrahimirobotics.example,9479158806,"Plot 450, 7th Cross Road, Bhosari MIDC",411026
+R0131,C044,Someone else's GSTIN typed in,Musi Instruments Technologies Pvt Ltd,36MVGXT0464V1ZT,accounts@musiinstruments.example,,"Plot 288, 2nd Main Road, Kukatpally",500072
+R0560,C187,Second state GSTIN,Zemu Robotics Solutions Pvt Ltd,19DGZXK8631R1ZI,,9686029730,"No. 296, 2nd Cross Road, Salt Lake Sector 5",700091
+R0492,C165,Main record,Zemu Engineering Solutions Pvt Ltd,24MXSXW6404P1ZR,accounts@zemuengineering.example,9996124311,"Plot 16, 4th Cross Road, Vatva GIDC",382445
+R0340,C114,Indian spelling variant,Chitrawati Machines Solutions,,,9054683647,"Shop 244, 4th Cross Road, Okhla Phase 2",110020
+R0375,C126,Main record,Waitarna Engineering Works Pvt Ltd,08BBUXI1813C1ZD,accounts@waitarnaengineering.example,9017475744,"Plot 365, 7th Cross Road, Vishwakarma Industrial Area",302013
+R0498,C166,Name and PIN only,Kabini Autoamtion Solutions Pvt Ltd,,,,,122016
+R0468,C156,Trade name differs,TP Agencies,19ZQKXP7804I1Z6,,9633808243,,700091
+R0547,C183,Name and PIN only,Waitarna Machines Works Pvt Ltd,,,,,600058
+R0461,C154,Shortened words,Noyyal Automation Tech,,accounts@noyyalautomation.example,,,560058
+R0145,C049,Main record,Waitarna Automation Industries Pvt Ltd,24FTKXY3086Y1ZM,accounts@waitarnaautomation.example,9895609388,"No. 34, 3rd Cross Road, Vatva GIDC",382445
+R0336,C112,Words reordered,Industries Automation Ghaggar,,,9603602514,"Plot 242, 2nd Cross Road, Okhla Phase 2",110020
+R0418,C139,GSTIN typed wrong,Ulhas Components Systems Pvt Ltd,27XGKXL3842B1ZA,,9281584828,,400093
+R0315,C105,Indian spelling variant,Luni Components Solutions,,,9325137260,"Plot 416, 3rd Main Road, Electronic City Phase 1",560100
+R0435,C145,Indian spelling variant,Ulhas Drones Works,,,9964418238,"No. 100, 1st Main Road, Udyog Vihar Phase 4",122016
+R0143,C048,Branch name added,Chinnar Controls Technologies - Noida Branch,,,9866576468,"Shop 322, 2nd Cross Road, Peenya Industrial Area",560058
+R0670,C223,Branch name added,Banas Controls Solutions - Noida Branch,,,9633674658,"No. 476, 2nd Main Road, Vatva GIDC",382445
+R0355,C118,Buyer's own name on order,Meena Iyer,,,,"Shop 284, 7th Main Road, Vatva GIDC",382445
+R0186,C063,Main record,Ibrahimi Motors Pvt Ltd,24OXEXO0384G1ZR,accounts@ibrahimimotors.example,9797230387,"Plot 178, 2nd Cross Road, Vatva GIDC",382445
+R0094,C031,Branch name added,Doyang Automtaion Technologies - Pune Branch,,,9437788443,"Plot 279, 7th Cross Road, Udyog Vihar Phase 4",122016
+R0288,C096,Words reordered,Systems Controls Elephanta,,,9150809783,"No. 35, 3rd Main Road, Ambattur Industrial Estate",600058
+R0762,C255,Main record,Tawa Components Industries Pvt Ltd,24VJWXU4455C1ZS,accounts@tawacomponents.example,9563073831,"Plot 189, 4th Cross Road, Vatva GIDC",382445
+R0041,C014,Shared building,Waitarna Controls Pvt Ltd,,accounts@waitarnacontrols.example,9974808816,"Shop 142, 4th Cross Road, Kukatpally",500072
+R0164,C055,Buyer's own name on order,Rakesh Kumar,,,,"Plot 293, 2nd Main Road, Bhosari MIDC",411026
+R0494,C165,Moved and changed phone,Zemu Engineering Solutions Pvt Ltd,24MXSXW6404P1ZR,,9487647132,,382445
+R0262,C088,Main record,Olakkal Drones Industries Pvt Ltd,33HVBXU9730S1Z3,accounts@olakkaldrones.example,9431533282,"No. 74, 2nd Cross Road, Ambattur Industrial Estate",600058
+R0822,C294,Very common name,Sri Balaji Robotics Pvt Ltd,,accounts@sribalajirobotics294.example,9689019161,"No. 181, 4th Main Road, Vatva GIDC",382445
+R0069,C024,Main record,Banas Electronics Technologies Pvt Ltd,19ZJXXG1256T1Z0,accounts@banaselectronics.example,9733055945,"Plot 23, 7th Cross Road, Salt Lake Sector 5",700091
+R0476,C159,Buyer's own name on order,Mina Iier,,,9336986831,"Plot 17, 3rd Main Road, Salt Lake Sector 5",700091
+R0506,C169,Legal form differs,M/s Bhilangana Motors Industries Private Limited,,,9809440925,,700091
+R0510,C171,Main record,Pennar Electronics Systems Pvt Ltd,36VFWXK3512V1ZF,accounts@pennarelectronics.example,9629195424,"Shop 125, 2nd Cross Road, Kukatpally",500072
+R0495,C165,Typing mistake in name,Zeum Engineering Solutions,,accounts@zemuengineering.example,9996124311,,382445
+R0826,C298,Very common name,Sri Balaji Automation Pvt Ltd,08XKYXD5319X1ZT,accounts@sribalajiautomation.example,9987755788,"No. 445, 4th Cross Road, Vishwakarma Industrial Area",302013
+R0643,C214,Buyer's own name on order,Suresh Patil,,,9475291358,"Shop 72, 7th Cross Road, Salt Lake Sector 5",700091
+R0203,C068,Shared building,Bhilangana Machines Industries Pvt Ltd,,accounts@bhilanganamachines.example,9830150731,"Plot 128, 4th Main Road, Vatva GIDC",382445
+R0223,C075,Initials only,N.M.I.,,,9692869283,"Plot 187, 4th Main Road, Vatva GIDC",382445
+R0676,C226,Main record,Rapti Electronics Pvt Ltd,36HCQXA1901L1Z2,accounts@raptielectronics.example,9032593205,"Plot 297, 7th Main Road, Kukatpally",500072
+R0275,C092,Shared accountant's phone and email,Chitravathi Components Works vPt Ltd,,accounts@tawaengineering.example,9628252914,"No. 390, 1st Main Road, Electronic City Phase 1",560100
+R0410,C137,"Sister company, shared office",Ibrahimi Engineering Industries Pvt Ltd,19VFUXO8318R1Z3,accounts@ibrahimiengineering.example,9958777116,"Plot 369, 1st Cross Road, Salt Lake Sector 5",700091
+R0286,C096,Company renamed,Pennaredge Controls,,accounts@elephantacontrols.example,,"No. 35, 3rd Main Road, Ambattur Industrial Estate",600058
+R0123,C042,Main record,Payaswini Electronics Pvt Ltd,33ZQMXL2471Q1Z5,accounts@payaswinielectronics.example,9244780401,"No. 184, 7th Main Road, Ambattur Industrial Estate",600058
+R0097,C033,Words reordered,Solutions Motors Dudhganga,,,9712741096,"Plot 384, 4th Main Road, Okhla Phase 2",110020
+R0062,C021,Moved and changed phone,Elephanta Motors Works Pvt Ltd,08ARCXH1282A1ZX,,9813789081,"Plot 342, 1st Cross Road, Vishwakarma Industrial Area",302013
+R0519,C174,Main record,Kabini Drones Solutions Pvt Ltd,19CHQXN0739W1ZK,accounts@kabinidrones.example,9522324738,"Shop 310, 3rd Main Road, Salt Lake Sector 5",700091
+R0265,C088,Legal form differs,M/s Olakkal Drones Industries Private Limited,,,9431533282,,600058
+R0705,C235,Ordered with personal Gmail,Ulhas Motors,,ulhas.62@gmail.com,9722372026,,500072
+R0581,C194,"Sister company, no GSTIN",Payaswini Robotics Pvt Ltd,,,9256183046,"Plot 278, 2nd Cross Road, Ambattur Industrial Estate",600058
+R0290,C097,Legal form differs,M/s Olakkal Components Technologies Private Limited,,,9698186106,,500072
+R0715,C238,Buyer's own name on order,Rakesh Kumra,,,9440186597,"Plot 44, 3rd Main Road, Kukatpally",500072
+R0120,C040,Words reordered,Works Controls Moyar,,,9567890709,,382445
+R0747,C249,Indian spelling variant,Rapti Automation Industries,,,9681143110,"Shop 189, 7th Main Road, Peenya Industrial Area",560058
+R0471,C157,Typing mistake in name,Muis Controls Works,,accounts@musicontrols.example,9521767600,,600058
+R0475,C159,Name and PIN only,Moya rDrones Industries Pvt Ltd,,,,,700091
+R0106,C036,Ordered with personal Gmail,Yagachi Components,,yagachi.5@gmail.com,9485231712,,122016
+R0134,C045,Moved and changed phone,Noyyal Engineering Pvt Ltd,08XNDXK2872U1Z3,,9099018911,"Shop 313, 4th Cross Road, Vishwakarma Industrial Area",302013
+R0063,C021,Typing mistake in name,Elpehanta Motors Works,,accounts@elephantamotors.example,9068995793,,302013
+R0316,C106,Main record,Olakkal Motors Industries Pvt Ltd,29EMTXR7849E1ZJ,accounts@olakkalmotors.example,9769372319,"Plot 273, 4th Cross Road, Electronic City Phase 1",560100
+R0557,C186,Shortened words,Chinnar Engg Tech,,accounts@chinnarengineering.example,,,411026
+R0043,C015,Name and PIN only,Falguni Drones Solutions Pvt Ltd,,,,,110020
+R0681,C228,Main record,Pennar Drones Systems Pvt Ltd,06VPAXZ5164R1Z0,accounts@pennardrones.example,9479778207,"Shop 166, 4th Main Road, Udyog Vihar Phase 4",122016
+R0160,C054,Typing mistake in name,Pennar Engineering,,accounts@pennarengineering.example,,,411026
+R0806,C278,Very common name,New Bharat Automation Pvt Ltd,33QPAXN9344U1Z8,accounts@newbharatautomation278.example,9538390977,"Plot 219, 7th Main Road, Ambattur Industrial Estate",600058
+R0578,C193,Legal form differs,M/s Payaswini Controls Solutions Private Limited,,,9256183046,,600058
+R0619,C207,Name and PIN only,Waitarna Motors Technologies Pvt Ltd,,,,,382445
+R0101,C034,Shortened words,Banas Machines Soln,,accounts@banasmachines.example,,,500072
+R0635,C212,"Family firm, same trade and phone",ZEMU ELECTRONICS AGENCIES,,,9058912081,"Plot 124, 1st Cross Road, Salt Lake Sector 5",700091
+R0252,C084,Trade name differs,PK Sales,06RDKXS3690Y1Z9,,9935575642,,122016
+R0109,C037,Main record,Musi Electronics Pvt Ltd,08JGOXA8774N1ZW,accounts@musielectronics.example,9722197856,"Plot 132, 2nd Cross Road, Vishwakarma Industrial Area",302013
+R0135,C045,Typing mistake in name,Noyyla Engineering,,accounts@noyyalengineering.example,9303754797,,302013
+R0441,C147,Ordered with personal Gmail,YAGACHI ENGINEERING,,yagachi.15@gmail.com,9049384678,,641021
+R0078,C027,Main record,Chitravathi Instruments Pvt Ltd,06YTEXQ9795H1ZU,accounts@chitravathiinstruments.example,9172474530,"No. 441, 2nd Main Road, Udyog Vihar Phase 4",122016
+R0627,C210,Main record,Elephanta Drones Technologies Pvt Ltd,29BMGXM9526O1ZP,accounts@elephantadrones.example,9825776468,"Shop 66, 3rd Main Road, Electronic City Phase 1",560100
+R0166,C055,Branch name added,PENNAR INSTRUMENTS TECHNOLOGIES - NOIDA BRANCH,,,9739273967,"Plot 293, 2nd Main Road, Bhosari MIDC",411026
+R0575,C192,Branch name added,Chinnar Automation Solutions - Pune Branch,,,9555039510,"No. 75, 3rd Main Road, Vishwakarma Industrial Area",302013
+R0155,C052,GSTIN typed wrong,Banas Components Systems Pvt Ltd,19XLKXK1125Z1ZP,,9247660787,,700091
+R0300,C100,Trade name differs,KS Agencies,08ADTXT2386T1ZN,,9486018675,,302013
+R0669,C223,Company renamed,Kunderutek Controls,,accounts@banascontrols.example,,"No. 476, 2nd Main Road, Vatva GIDC",382445
+R0308,C103,Buyer's own name on order,Anita Rao,,,9338626534,"Shop 469, 7th Cross Road, Ambattur Industrial Estate",600058
+R0628,C210,Indian spelling variant,Elefanta Drones Technologies,,,9825776468,"Shop 66, 3rd Main Road, Electronic City Phase 1",560100
+R0649,C217,Main record,Hasdeo Machines Systems Pvt Ltd,29HYPXK0360I1ZI,accounts@hasdeomachines.example,9282023066,"Plot 316, 1st Cross Road, Peenya Industrial Area",560058
+R0061,C021,Trade name differs,GM Traders,08ARCXH1282A1ZX,,9068995793,,302013
+R0413,C138,Shortened words,Rapti Drones Sys,,accounts@raptidrones.example,,,500072
+R0531,C177,Indian spelling variant,Ibrahimi Drones Technologies,,,9774635984,"Shop 451, 2nd Cross Road, Okhla Phase 2",110020
+R0387,C129,Indian spelling variant,Kunderu InstrumentsS olutions,,,9964620163,"No. 277, 2nd Cross Road, Salt Lake Sector 5",700091
+R0260,C087,Buyer's own name on order,Rakesh Kumar,,,9744340080,"Plot 284, 3rd Main Road, Peenya Industrial Area",560058
+R0006,C003,Main record,Noyyal Drones Systems Pvt Ltd,29MYZXQ8458C1ZN,accounts@noyyaldrones.example,9032528393,"Plot 360, 3rd Cross Road, Electronic City Phase 1",560100
+R0739,C247,Main record,Noyyal Motors Works Pvt Ltd,19NXOXC1325I1ZP,accounts@noyyalmotors.example,9767382289,"No. 263, 2nd Cross Road, Salt Lake Sector 5",700091
+R0823,C295,Very common name,Royal Star Electronics Pvt Ltd,33AQVXP0921C1ZJ,accounts@royalstarelectronics.example,9885643159,"Plot 346, 3rd Cross Road, Ambattur Industrial Estate",600058
+R0745,C249,Words reordered,Industries Automation Rapti,,,9681143110,"Shop 189, 7th Main Road, Peenya Industrial Area",560058
+R0039,C013,Typing mistake in name,Muis Automation Industries,,accounts@musiautomation.example,9944659583,,500072
+R0693,C231,Company renamed,Ulhasedge Drones,,accounts@alaknandadrones.example,,,400093
+R0273,C091,Ordered with personal Gmail,Tawa Engineering,,tawa.79@gmail.com,9628252914,,641021
+R0437,C146,Shared accountant's phone and email,Kabini Electronics Technologies Pvt Ltd,,accounts@ulhasdrones.example,9964418238,"Plot 279, 2nd Main Road, Bhosari MIDC",411026
+R0285,C096,Main record,Elephanta Controls Systems Pvt Ltd,33LZRXP8215Z1Z8,accounts@elephantacontrols.example,9150809783,"No. 35, 3rd Main Road, Ambattur Industrial Estate",600058
+R0490,C163,GSTIN typed wrong,Tawa Machines Industries Pwt Ltd,06OFBXV2640A1ZX,,,,122016
+R0656,C219,Second state GSTIN,Doiang Electronics Pwt Ltd,27RFSXT4879F1ZM,,9274436647,"Plot 317, 4th Main Road, Bhosari MIDC",411026
+R0365,C122,Shared building,Rapti Components Technologies Pvt Ltd,,accounts@rapticomponents.example,9237141798,,500072
+R0414,C138,Initials only,R.D.S.,,,9212481881,"No. 410, 1st Main Road, Kukatpally",500072
+R0103,C034,Second state GSTIN,Banas Machines Solutions Pvt Ltd,24MEEXS7355R1ZW,,9580052849,"No. 289, 1st Main Road, Vatva GIDC",382445
+R0740,C247,Buyer's own name on order,MEENA IYER,,,9767382289,"No. 263, 2nd Cross Road, Salt Lake Sector 5",700091
+R0821,C293,Very common name,Sri Balaji Robotics Pvt Ltd,33SYQXX1827V1Z8,accounts@sribalajirobotics293.example,9131763766,"Shop 336, 4th Main Road, Ambattur Industrial Estate",600058
+R0525,C175,Company renamed,Ulhasedge Electronics,,accounts@sharavathielectronics.example,,"Plot 138, 2nd Main Road, Udyog Vihar Phase 4",122016
+R0711,C237,Typing mistake in name,Fagluni Controls Systems,,accounts@falgunicontrols.example,9027183492,,302013
+R0040,C013,Different delivery address,Musi Automation Industries Pvt Ltd,,,+91 99446 59583,"Shop 238, 4th Cross Road, Andheri East MIDC",400093
+R0133,C045,Trade name differs,Sk Agencies,08XNDXK2872U1Z3,,9303754797,,302013
+R0685,C229,Main record,Jayamangali Components Pvt Ltd,08XZRXK3047D1Z7,accounts@jayamangalicomponents.example,9418199075,"Shop 83, 2nd Cross Road, Vishwakarma Industrial Area",302013
+R0451,C151,Main record,Tawa Automation Solutions Pvt Ltd,27GSQXA9883N1Z4,accounts@tawaautomation.example,9326892001,"Plot 291, 1st Main Road, Bhosari MIDC",411026
+R0680,C227,Shared accountant's phone and email,Luni Rbootics Works Pvt Ltd,,,9032593205,"No. 344, 2nd Main Road, Kukatpally",500072
+R0248,C083,"Sister company, shared office",Doyang Motors Industries Pvt Ltd,33TFAXV5417B1ZV,accounts@doyangmotors.example,9838856991,"No. 296, 3rd Cross Road, Ambattur Industrial Estate",600058
+R0603,C201,Indian spelling variant,Iagachi Drones Sistems,,,9457082829,"Plot 206, 1st Cross Road, Peenya Industrial Area",560058
+R0358,C120,Company renamed,Alaknandanova Electronics,,accounts@chinnarelectronics.example,,,641021
+R0185,C062,"Same name, another city",Noyyal Robotics Works Pvt Ltd,29USRXT8414V1Z5,accounts@noyyalrobotics62.example,,"Plot 458, 4th Cross Road, Electronic City Phase 1",560100
+R0122,C041,Shared building,Wasisti Motors Technologies Pwt Ltd,,accounts@vashishtimotors.example,9660348498,"Shop 209, 1st Main Road, Vatva GIDC",382445
+R0175,C058,Second state GSTIN,Sharavathi Components Technologies Pvt Ltd,33MDHXI1073G1Z6,,9242032261,"Shop 295, 3rd Main Road, Ambattur Industrial Estate",600058
+R0787,C262,Buyer's own name on order,Meena yIer,,,9610382049,"No. 104, 2nd Main Road, Peenya Industrial Area",560058
+R0535,C178,Second state GSTIN,Alaknanda Instruments Works Pvt Ltd,29GPHXG6825E1Z8,,9425206680,"No. 218, 3rd Main Road, Peenya Industrial Area",560058
+R0738,C246,Name and PIN only,Arkawati Electronics Technologies Pwt Ltd,,,,,500072
+R0232,C078,Typing mistake in name,Dudhgagna Instruments Solutions,,accounts@dudhgangainstruments.example,9539721210,,411026
+R0501,C168,Main record,Falguni Instruments Industries Pvt Ltd,19FSGXB0759J1Z2,accounts@falguniinstruments.example,9488234523,"No. 315, 2nd Main Road, Salt Lake Sector 5",700091
+R0595,C199,Main record,Noyyal Controls Systems Pvt Ltd,29ADDXC1689J1ZW,accounts@noyyalcontrols.example,9596766667,"Plot 23, 3rd Main Road, Peenya Industrial Area",560058
+R0609,C204,Main record,Yagachi Robotics Technologies Pvt Ltd,19KGYXO8651C1ZZ,accounts@yagachirobotics.example,9927060411,"Plot 162, 4th Cross Road, Salt Lake Sector 5",700091
+R0701,C234,Shortened words,Chitravathi Drones Soln,,accounts@chitravathidrones.example,,,600058
+R0576,C192,Words reordered,Solutions Automation Chinnar,,,9739663179,,302013
+R0325,C109,Main record,Vashishti Machines Pvt Ltd,27TKTXL6867R1ZR,accounts@vashishtimachines.example,9970957023,"No. 462, 1st Cross Road, Andheri East MIDC",400093
+R0257,C086,"Sister company, no GSTIN",Elephanta Engineering Works Pvt Ltd,,,9252369688,"Plot 411, 3rd Main Road, Bhosari MIDC",411026
+R0182,C061,Moved and changed phone,Noyyal Robotics Works Pvt Ltd,36NDPXS1320B1Z1,,9497193376,"No. 62, 3rd Main Road, Kukatpally",500072
+R0371,C124,GSTIN typed wrong,Noyyal Instruments Technologies Pvt Ltd,27WAWXE3867L1ZL,,9465428692,,400093
+R0274,C091,GSTIN typed wrong,Tawa Engineering Industries Pvt Ltd,33AOYXP4119N1ZV,,9628252914,,641021
+R0058,C019,GSTIN typed wrong,Kunderu Drones Systems Pvt Ltd,19CUBXK4531H1ZY,,9984142441,,700091
+R0759,C253,Typing mistake in name,Arkavahti Drones Industries,,accounts@arkavathidrones.example,9348702412,,560058
+R0374,C125,Someone else's GSTIN typed in,Ulhas Engineering Works Pvt Ltd,27WAWXE8867L1ZL,accounts@ulhasengineering.example,9209740048,"Shop 436, 1st Main Road, SIDCO Industrial Estate",641021
+R0309,C103,Company renamed,Waitarnatek Automation,,accounts@luniautomation.example,,"Shop 469, 7th Cross Road, Ambattur Industrial Estate",600058
+R0632,C211,Second state GSTIN,Zemu Electronics Technologies Pvt Ltd,33BXJXD3928B1ZH,,9125483755,"No. 287, 2nd Cross Road, SIDCO Industrial Estate",641021
+R0662,C221,"Sister company, no GSTIN",Kabini Drones PvtL td,,,9452231851,"Shop 436, 7th Main Road, Vatva GIDC",382445
+R0218,C073,Legal form differs,M/s Chinnar Motors Technologies Private Limited,,,9857248987,,500072
+R0810,C282,Very common name,Royal Star Automation Pvt Ltd,36EYGXC5892T1ZY,accounts@royalstarautomation282.example,9274033645,"Plot 222, 2nd Cross Road, Kukatpally",500072
+R0020,C007,Buyer's own name on order,Rakesh Kumar,,,9572140574,"No. 296, 4th Main Road, Salt Lake Sector 5",700091
+R0766,C256,Main record,Shimsha Components Industries Pvt Ltd,19MTUXJ5168M1ZW,accounts@shimshacomponents.example,9310207463,"No. 175, 1st Cross Road, Salt Lake Sector 5",700091
+R0320,C107,Phone number passed to another firm,Pennar Motors Industries Pvt Ltd,,,9769372319,"No. 433, 3rd Cross Road, Peenya Industrial Area",560058
+R0453,C151,Company renamed,Vashishtinova Automation,,,,"Plot 291, 1st Main Road, Bhosari MIDC",411026
+R0305,C102,Different delivery address,Sharavathi Engineering Pvt Ltd,,,+91 94465 18273,"No. 75, 1st Cross Road, Electronic City Phase 1",560100
+R0696,C232,Words reordered,Machines Payaswini,,,9918335635,"Plot 382, 1st Main Road, Bhosari MIDC",411026
+R0702,C234,Initials only,C.D.S.,,,9323289612,"Plot 440, 1st Main Road, Ambattur Industrial Estate",600058
+R0442,C148,Main record,Elephanta Electronics Works Pvt Ltd,19WPHXF7690N1Z2,accounts@elephantaelectronics.example,9447826801,"No. 136, 4th Main Road, Salt Lake Sector 5",700091
+R0769,C256,Legal form differs,M/s Shimsha Components Industries Private Limited,,,9310207463,,700091
+R0523,C175,Main record,Sharavathi Electronics Pvt Ltd,06CLQXA2988L1Z2,accounts@sharavathielectronics.example,9738797883,"Plot 138, 2nd Main Road, Udyog Vihar Phase 4",122016
+R0744,C249,Main record,Rapti Automation Industries Pvt Ltd,29QWIXI2614U1ZX,accounts@raptiautomation.example,9681143110,"Shop 189, 7th Main Road, Peenya Industrial Area",560058
+R0817,C289,Very common name,Om Sai Automation Pvt Ltd,06IVJXB6042K1ZZ,accounts@omsaiautomation.example,9849563785,"Plot 257, 3rd Main Road, Udyog Vihar Phase 4",122016
+R0383,C128,Dealer using the brand name and email,Kabini Motors Pvt Ltd,,accounts@kabinimotors.example,9232971741,"No. 150, 1st Main Road, Vatva GIDC",382445
+R0807,C279,Very common name,New Bharat Automation Pvt Ltd,24KHUXC6268O1ZW,accounts@newbharatautomation279.example,9740612966,"Plot 365, 4th Main Road, Vatva GIDC",382445
+R0420,C141,Main record,Ibrahimi Components Solutions Pvt Ltd,33RJAXR7117P1ZY,accounts@ibrahimicomponents.example,9798704631,"Plot 319, 3rd Main Road, Ambattur Industrial Estate",600058

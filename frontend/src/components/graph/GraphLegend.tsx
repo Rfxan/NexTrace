@@ -50,7 +50,7 @@ export function GraphLegend({
     <aside className="graph-legend" aria-label="Legend and filters">
       <div className="graph-panel-heading">
         <h3>
-          <Filter size={13} /> FILTERS &amp; TOGGLES
+          <Filter size={13} /> Filters
         </h3>
         <button
           className="graph-icon-button"
@@ -61,9 +61,9 @@ export function GraphLegend({
         </button>
       </div>
       <div className="graph-key-heading">
-        <h4>Edges Display</h4>
+        <h4>Links to show</h4>
         <button onClick={() => change(GRAPH_PARAMS.relationship_natures, [])}>
-          All natures
+          All links
         </button>
       </div>
       <div className="edge-toggle-pills">
@@ -98,7 +98,7 @@ export function GraphLegend({
         })}
       </div>
       <div className="graph-key-heading">
-        <h4>Entity Types</h4>
+        <h4>Show</h4>
         <button onClick={() => change(GRAPH_PARAMS.node_types, [])}>
           All types
         </button>
@@ -138,8 +138,7 @@ export function GraphLegend({
         })}
       </div>
       <p className="graph-small">
-        Counts show permitted account projection before filters; arrows match
-        stored direction.
+        Counts are before any filter.
       </p>
       <details className="graph-filter-details">
         <summary>

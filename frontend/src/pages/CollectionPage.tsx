@@ -64,8 +64,8 @@ export default function CollectionPage() {
   }
 
   return <div className="collection-page">
-    <PageHeading eyebrow="WORKSPACE / PUBLIC SOURCES" title="Collect company data"
-      description="Build your company graph from public websites, with a source and supporting text for every imported fact." />
+    <PageHeading eyebrow="Advanced tools" title="Read a website"
+      description="Add facts from a company’s own website, each with its source." />
     <section className="collection-panel">
       <div className="collection-status">
         <strong>{status?.live_workspace ? 'Live workspace' : 'Workspace setup'}</strong>
@@ -81,17 +81,17 @@ export default function CollectionPage() {
           <option value="metadata">Website metadata · no API key needed</option>
           <option value="claude" disabled={!status?.claude_configured}>Claude · {status?.claude_configured ? 'configured' : 'requires server API key and model'}</option>
         </select>
-        <p className="muted">Metadata extracts the published company name and description. Claude can also extract explicitly stated industry, size and capabilities. Collection respects robots.txt; blocked or unreadable pages show an error.</p>
+        <p className="muted">Metadata extracts the published company name and description. Claude can also extract explicitly stated industry, size, capabilities, projects, tenders, hiring and expansion announcements. Collection respects robots.txt; blocked or unreadable pages show an error.</p>
         <button type="submit" className="button primary" disabled={busy || !status}>{busy ? 'Working…' : 'Collect and preview'}</button>
       </form>
     </section>
     {error && <p className="collection-error" role="alert">{error}</p>}
-    {company && <section className="collection-panel" role="status"><h2>Company imported</h2><p>The account and its evidence are ready to inspect.</p><Link className="button primary" to={`/accounts/${company}`}>Open account</Link> <Link className="button secondary" to={`/accounts/${company}?tab=graph`}>Explore graph</Link></section>}
+    {company && <section className="collection-panel" role="status"><h2>Company imported</h2><p>Review source evidence, business signals and possible product matches in the account brief.</p><Link className="button primary" to={`/accounts/${company}`}>Open account</Link> <Link className="button secondary" to={`/accounts/${company}?tab=graph`}>Explore graph</Link></section>}
     {draft && <section className="collection-panel">
-      <h2>Review source claims</h2>
+      <h2>Check before adding</h2>
       <p><a href={draft.url} target="_blank" rel="noreferrer">{draft.url}</a></p>
       <p className="muted">Collected {new Date(draft.collected_at).toLocaleString()} · {draft.provider}. This is collection time, not the date a claim was first published.</p>
-      <p>These are unverified website claims. Check that the page represents the intended business before importing. A published name does not establish a registered legal identity.</p>
+      <p>These are the website’s own claims. Check it is the right company before adding them.</p>
       <div className="collection-facts">{draft.facts.map((fact, index) => <article key={index}>
         <span className="eyebrow">{fact.field.replace('_', ' ')}</span><p>{fact.value}</p><blockquote>{fact.quote}</blockquote>
       </article>)}</div>

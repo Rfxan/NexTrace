@@ -10,7 +10,7 @@ test('atlas loads actual totals, local outline and all city markers',async({page
   await expect(page.locator('.territory-stat').first().locator('strong')).toHaveText('110')
   await expect(page.locator('[data-testid="official-india-outline"]')).toBeVisible()
   await expect(page.locator('.city-marker')).toHaveCount(19)
-  await expect(page.getByRole('heading',{level:1})).toHaveText('Territory Intelligence')
+  await expect(page.getByRole('heading',{level:1})).toHaveText('Territory map')
 })
 
 test('city marker keyboard selection filters accounts and retains pin on drilldown',async({page})=>{
@@ -26,18 +26,18 @@ test('city marker keyboard selection filters accounts and retains pin on drilldo
 
 test('four live intelligence layers and real supplier/product filters work',async({page})=>{
   await page.goto('/territory?'+pin)
-  await page.getByRole('button',{name:'Supplier customer coverage',exact:true}).click()
+  await page.getByRole('button',{name:'Your customers',exact:true}).click()
   await expect(page.getByLabel('Territory supplier')).toHaveValue('677')
   await expect(page.locator('.territory-stat').nth(2)).toContainText('COMPLETED CUSTOMERS')
   await page.getByLabel('Territory supplier').selectOption('680')
   await expect(page.locator('.territory-company').first()).toBeVisible()
-  await page.getByRole('button',{name:'Observed product engagement',exact:true}).click()
+  await page.getByRole('button',{name:'Website interest',exact:true}).click()
   await expect(page.locator('.map-tools>span')).toHaveText('OBSERVED EVENTS')
   await page.getByLabel('Territory category').selectOption('Sensors')
   await expect(page.locator('.territory-product-panel article').first()).toContainText('Sensors')
-  await page.getByRole('button',{name:'Applicable business signals',exact:true}).click()
+  await page.getByRole('button',{name:'Public signals',exact:true}).click()
   await expect(page.locator('.map-tools>span')).toHaveText('ELIGIBLE SIGNALS')
-  await page.getByRole('button',{name:'Account concentration',exact:true}).click()
+  await page.getByRole('button',{name:'Companies',exact:true}).click()
   await expect(page.locator('.map-tools>span')).toHaveText('ACCOUNTS')
 })
 
@@ -66,17 +66,17 @@ test('pan, zoom, reset, marker grouping and map keyboard controls work',async({p
 test('map asset failures retain city and regional exploration and retry',async({page})=>{
   await page.route('**/api/territories/map',r=>r.abort())
   await page.goto('/territory?'+pin)
-  await expect(page.getByText('National outline unavailable')).toBeVisible()
+  await expect(page.getByText('Map outline unavailable')).toBeVisible()
   await expect(page.locator('.city-marker')).toHaveCount(19)
   await page.unroute('**/api/territories/map')
-  await page.getByRole('button',{name:'Retry map asset'}).click()
+  await page.getByRole('button',{name:'Try the map again'}).click()
   await expect(page.locator('.india-outline')).toBeVisible()
 })
 
 test('disabled local map never substitutes a boundary',async({page})=>{
   await page.route('**/api/territories/metadata?*',async route=>{const r=await route.fetch();const body=await r.json();body.map_asset.available=false;body.map_asset.url=null;await route.fulfill({response:r,json:body})})
   await page.goto('/territory?'+pin)
-  await expect(page.getByText('National outline unavailable')).toBeVisible()
+  await expect(page.getByText('Map outline unavailable')).toBeVisible()
   await expect(page.locator('.india-outline')).toHaveCount(0)
   await expect(page.locator('.territory-company').first()).toBeVisible()
 })
@@ -93,14 +93,14 @@ test('rapid supplier changes ignore late aggregate responses',async({page})=>{
   await page.locator('.territory-company').first().waitFor()
   await page.waitForTimeout(1100)
   await expect(page.getByLabel('Territory supplier')).toHaveValue('680')
-  const expected=await (await page.request.get('http://127.0.0.1:8002/api/territories/overview?'+pin+'&supplier_id=680')).json()
+  const expected=await (await page.request.get(`${process.env.DEMO_ORIGIN ?? 'http://127.0.0.1:8002'}/api/territories/overview?`+pin+'&supplier_id=680')).json()
   await expect(page.locator('.territory-stat').nth(2).locator('strong')).toHaveText(String(expected.metrics.completed_customers))
 })
 
 test('reference changes propagate to aggregates and account links',async({page})=>{
   await page.goto('/territory?'+pin);await page.locator('.territory-company').first().waitFor()
   await page.getByLabel('Territory reference UTC').fill('2026-06-01T00:00')
-  await page.getByRole('button',{name:'Apply reference'}).click()
+  await page.getByRole('button',{name:'Use this date'}).click()
   await expect(page).toHaveURL(/2026-06-01/)
   await expect(page.locator('.territory-company').first().locator('a').first()).toHaveAttribute('href',/2026-06-01/)
 })
@@ -145,9 +145,9 @@ test('standalone trajectory entry searches and reuses the existing account works
   await page.getByLabel('Find trajectory account').fill('RoboTech')
   await page.getByRole('button',{name:'Search accounts'}).click()
   await expect(page.locator('.territory-company')).toHaveCount(1)
-  await page.getByRole('link',{name:'Open trajectory',exact:true}).click()
+  await page.getByRole('link',{name:'Open history',exact:true}).click()
   await expect(page).toHaveURL(/\/accounts\/1\?tab=trajectory/)
-  await expect(page.getByRole('heading',{name:'Trajectory Intelligence',exact:true})).toBeVisible()
+  await expect(page.getByRole('heading',{name:'Account history',exact:true})).toBeVisible()
 })
 
 test('mobile atlas and geographic views fit the viewport',async({page})=>{

@@ -30,8 +30,9 @@
   --nx-border-input: #e2e8f0;
   --nx-text: #0f172a;
   --nx-text-body: #1e293b;
-  --nx-text-muted: #64748b;
-  --nx-text-soft: #94a3b8;
+  --nx-text-muted: #5b697e;
+  --nx-accent-text: #bf3710;
+  --nx-text-soft: #5b697e;
   --nx-btn-bg: #f4f5f8;
   --nx-btn-hover: #e2e8f0;
   --nx-btn-text: #334155;
@@ -69,13 +70,14 @@ html.dark {
   --nx-text: #f8fafc;
   --nx-text-body: #e2e8f0;
   --nx-text-muted: #94a3b8;
-  --nx-text-soft: #64748b;
+  --nx-accent-text: #ff7a50;
+  --nx-text-soft: #8d9bb0;
   --nx-btn-bg: #23232e;
   --nx-btn-hover: #2d2d3b;
   --nx-btn-text: #e2e8f0;
-  --nx-primary-bg: #ff5a27;
+  --nx-primary-bg: #c83a11;
   --nx-primary-text: #ffffff;
-  --nx-primary-hover: #e44211;
+  --nx-primary-hover: #b8340f;
   --nx-row-hover: #21212c;
   --nx-highlight: rgba(255, 90, 39, 0.08);
   --nx-kind-companies: #ff6b3d;
@@ -137,7 +139,7 @@ a {
 }
 
 .dock-icon-link {
-  color: #94a3b8 !important;
+  color: var(--nx-text-soft) !important;
   text-decoration: none !important;
 }
 .dock-icon-link svg {
@@ -277,7 +279,7 @@ h3 {
 .brand small {
   display: block;
   font-family: ui-monospace, monospace;
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 1.6px;
   color: #aaa4b4;
   margin-top: 3px;
@@ -297,7 +299,7 @@ h3 {
   display: grid;
   place-items: center;
   font-family: ui-monospace, monospace;
-  font-size: 10px;
+  font-size: 12px;
   color: #c2b5d9;
   background: #292331;
   border: 1px solid #44394f;
@@ -307,12 +309,12 @@ h3 {
 }
 .workspace-switch strong {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 550;
 }
 .workspace-switch small {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
   margin-top: 4px;
 }
@@ -341,7 +343,7 @@ h3 {
   justify-content: space-between;
   padding: 0 12px 13px;
   color: #8a8794;
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 1.5px;
   font-weight: 600;
 }
@@ -358,7 +360,7 @@ h3 {
   border: 1px solid transparent;
   border-radius: 6px;
   color: #a8a5b0;
-  font-size: 11.5px;
+  font-size: 12px;
   margin-bottom: 5px;
 }
 .nav-item:hover {
@@ -388,11 +390,11 @@ h3 {
   color: #9d84ce;
 }
 .sidebar-note strong {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
 }
 .sidebar-note p {
-  font-size: 11px;
+  font-size: 12px;
   color: #8a8595;
   line-height: 1.8;
   margin-top: 7px;
@@ -401,7 +403,7 @@ h3 {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 10px;
+  font-size: 12px;
   color: #c5b0ed;
   margin-top: 14px;
 }
@@ -415,13 +417,13 @@ h3 {
   color: #9893a4;
 }
 .sidebar-bottom strong {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
   display: block;
   color: #ccc7d6;
 }
 .sidebar-bottom small {
-  font-size: 9px;
+  font-size: 12px;
   display: block;
   margin-top: 4px;
   color: #857f91;
@@ -450,7 +452,7 @@ h3 {
   align-items: center;
   gap: 12px;
   white-space: nowrap;
-  font-size: 11px;
+  font-size: 12px;
 }
 .breadcrumb > span,
 .breadcrumb > svg {
@@ -482,7 +484,7 @@ h3 {
   background: none;
   border: none;
   color: #e9e3f1;
-  font-size: 11px;
+  font-size: 12px;
 }
 kbd {
   border: 1px solid #39343f;
@@ -490,7 +492,7 @@ kbd {
   border-radius: 3px;
   white-space: nowrap;
   font-family: inherit;
-  font-size: 9px;
+  font-size: 12px;
   color: #91899e;
 }
 .icon-button {
@@ -543,7 +545,7 @@ kbd {
 }
 .eyebrow {
   font-family: ui-monospace, SFMono-Regular, monospace;
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 1.6px;
   color: #96909f;
   font-weight: 500;
@@ -565,7 +567,7 @@ kbd {
   min-height: 37px;
   border: 1px solid transparent;
   border-radius: 6px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 550;
   white-space: nowrap;
 }
@@ -594,7 +596,7 @@ kbd {
   background: #232029;
   color: #bbb3c6;
   padding: 3px 7px;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 450;
   border-radius: 4px;
   white-space: nowrap;
@@ -641,14 +643,14 @@ kbd {
   letter-spacing: -0.15px;
 }
 .overview-banner p {
-  font-size: 11px;
+  font-size: 12px;
   color: #a79ab8;
   margin-top: 7px;
   line-height: 1.6;
 }
 .overview-banner > .badge {
   margin-left: auto;
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 0.7px;
   padding: 6px 9px;
 }
@@ -669,7 +671,7 @@ kbd {
   align-items: center;
   justify-content: space-between;
   color: #a6a0b0;
-  font-size: 11px;
+  font-size: 12px;
 }
 .metric-top svg {
   color: #90829f;
@@ -694,7 +696,7 @@ kbd {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 10px;
+  font-size: 12px;
   color: #a39ba9;
 }
 .metric-mini-icon {
@@ -702,7 +704,7 @@ kbd {
   display: flex;
 }
 .metric-bottom {
-  font-size: 9px;
+  font-size: 12px;
   color: #8a8195;
   margin-top: 19px;
   display: block;
@@ -755,14 +757,14 @@ kbd {
 }
 .panel-heading p,
 .accounts-toolbar p {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
   margin-top: 7px;
   line-height: 1.6;
 }
 .text-link {
-  font-size: 10px;
-  color: #c3acdf;
+  font-size: 12px;
+  color: var(--nx-accent-text);
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -799,19 +801,19 @@ table {
   text-align: left;
 }
 th {
-  color: #64748b;
-  font-size: 11px;
+  color: var(--nx-text-muted);
+  font-size: 12px;
   font-weight: 600;
-  background: #ffffff;
+  background: var(--nx-surface);
   padding: 14px 18px;
   white-space: nowrap;
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid var(--nx-border);
 }
 td {
   padding: 16px 18px;
   font-size: 12px;
-  color: #334155;
-  border-bottom: 1px solid #f8fafc;
+  color: var(--nx-text-body);
+  border-bottom: 1px solid var(--nx-border);
   line-height: 1.5;
 }
 tbody tr:last-child td {
@@ -858,7 +860,7 @@ tbody tr:hover {
   color: #0f172a;
   display: inline-grid;
   place-items: center;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: -0.02em;
   flex-shrink: 0;
@@ -882,12 +884,12 @@ tbody tr:hover {
   transition: color 0.15s ease;
 }
 .company-link:hover strong {
-  color: #ff5a27;
+  color: var(--nx-accent-text);
 }
 .company-link small {
   display: block;
-  font-size: 11px;
-  color: #64748b;
+  font-size: 12px;
+  color: var(--nx-text-muted);
   margin-top: 3px;
   font-weight: 500;
 }
@@ -899,7 +901,7 @@ tbody tr:hover {
   align-items: center;
   gap: 10px;
   font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--nx-text);
 }
@@ -922,12 +924,12 @@ tbody tr:hover {
   place-items: center;
   width: 28px;
   height: 28px;
-  color: #94a3b8;
+  color: var(--nx-text-soft);
   border-radius: 9999px;
   transition: all 0.15s ease;
 }
 .row-action:hover {
-  color: #ff5a27;
+  color: var(--nx-accent-text);
   background: #fff0eb;
 }
 .directory-panel .company-table {
@@ -943,7 +945,7 @@ tbody tr:hover {
   gap: 8px;
   padding: 15px 22px;
   border-top: 1px solid var(--border);
-  font-size: 9px;
+  font-size: 12px;
   color: #8e839b;
 }
 .overview-aside {
@@ -968,7 +970,7 @@ tbody tr:hover {
   margin-bottom: 22px;
 }
 .start-panel .eyebrow {
-  font-size: 8px;
+  font-size: 12px;
   color: #ad93c4;
   letter-spacing: 1px;
 }
@@ -978,7 +980,7 @@ tbody tr:hover {
   line-height: 1.4;
 }
 .start-panel p {
-  font-size: 11px;
+  font-size: 12px;
   color: #a697b5;
   line-height: 1.9;
   margin: 14px 0 22px;
@@ -986,7 +988,7 @@ tbody tr:hover {
 .start-panel .button {
   width: 100%;
   justify-content: space-between;
-  font-size: 10px;
+  font-size: 12px;
 }
 .workspace-scope {
   padding: 21px;
@@ -995,7 +997,7 @@ tbody tr:hover {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 1.2px;
   color: #9f92af;
   margin-bottom: 15px;
@@ -1004,7 +1006,7 @@ tbody tr:hover {
   font-size: 12px;
 }
 .workspace-scope p {
-  font-size: 10px;
+  font-size: 12px;
   color: #978ba4;
   line-height: 1.9;
   margin-top: 10px;
@@ -1012,7 +1014,7 @@ tbody tr:hover {
 .subtle-label {
   display: block;
   font-family: ui-monospace, monospace;
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 1px;
   margin-top: 22px;
   color: #7f718e;
@@ -1026,7 +1028,7 @@ tbody tr:hover {
   justify-content: space-between;
   gap: 15px;
   color: #8e819b;
-  font-size: 9px;
+  font-size: 12px;
 }
 .workspace-footer > span {
   display: flex;
@@ -1034,7 +1036,7 @@ tbody tr:hover {
   align-items: center;
 }
 .workspace-footer > span:last-child {
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 0.8px;
 }
 .footer-separator {
@@ -1045,8 +1047,8 @@ tbody tr:hover {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #a69ab4;
-  font-size: 10px;
+  color: var(--nx-text-muted);
+  font-size: 12px;
 }
 .accounts-toolbar {
   display: flex;
@@ -1057,7 +1059,7 @@ tbody tr:hover {
 }
 .accounts-toolbar > .badge {
   font-family: ui-monospace, monospace;
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 0.7px;
 }
 .account-search-form {
@@ -1075,7 +1077,7 @@ tbody tr:hover {
   padding: 0 16px;
   min-height: 42px;
   flex: 1;
-  color: #64748b;
+  color: var(--nx-text-muted);
 }
 .account-search input {
   background: transparent;
@@ -1096,13 +1098,13 @@ tbody tr:hover {
   gap: 14px;
   padding: 14px 24px;
   border-top: 1px solid #f1f5f9;
-  font-size: 11px;
-  color: #64748b;
+  font-size: 12px;
+  color: var(--nx-text-muted);
   background: #f8fafc;
 }
 .results-caption > span:last-child {
-  color: #94a3b8;
-  font-size: 10px;
+  color: var(--nx-text-soft);
+  font-size: 12px;
   white-space: nowrap;
 }
 .results-caption strong {
@@ -1117,12 +1119,12 @@ tbody tr:hover {
   gap: 15px;
   padding: 17px 22px;
   border-top: 1px solid #f1f5f9;
-  font-size: 11px;
-  color: #64748b;
+  font-size: 12px;
+  color: var(--nx-text-muted);
 }
 .pagination strong {
   font-weight: 450;
-  color: #ccc0d8;
+  color: var(--nx-text-body);
 }
 .pagination-controls {
   display: flex;
@@ -1141,15 +1143,15 @@ tbody tr:hover {
   border-radius: 4px;
   padding: 5px;
   color: #d7c4e8;
-  font-size: 10px;
+  font-size: 12px;
 }
 .directory-note {
   display: flex;
   align-items: flex-start;
   gap: 9px;
   margin-top: 19px;
-  color: #94859f;
-  font-size: 10px;
+  color: var(--nx-text-muted);
+  font-size: 12px;
   line-height: 1.8;
 }
 .directory-note .status-dot {
@@ -1161,7 +1163,7 @@ tbody tr:hover {
 .directory-note > a {
   margin-left: auto;
   white-space: nowrap;
-  color: #b49acc;
+  color: var(--nx-accent-text);
 }
 .feedback {
   padding: 54px 24px;
@@ -1174,7 +1176,7 @@ tbody tr:hover {
   text-align: center;
 }
 .feedback p {
-  color: #a99ab6;
+  color: var(--nx-text-muted);
   font-size: 12px;
   line-height: 1.8;
   max-width: 430px;
@@ -1219,8 +1221,8 @@ tbody tr:hover {
   display: inline-flex;
   gap: 8px;
   align-items: center;
-  font-size: 11px;
-  color: #b3a2c6;
+  font-size: 12px;
+  color: var(--nx-text-muted);
   margin-bottom: 23px;
 }
 .profile-header {
@@ -1241,8 +1243,8 @@ tbody tr:hover {
   min-width: 0;
 }
 .profile-heading .eyebrow {
-  font-size: 9px;
-  color: #a18bb7;
+  font-size: 12px;
+  color: var(--nx-text-muted);
   margin-bottom: 7px;
 }
 .profile-heading .eyebrow > span {
@@ -1264,7 +1266,7 @@ tbody tr:hover {
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 11px;
+  font-size: 12px;
   color: #ab9cb9;
   margin-right: 4px;
 }
@@ -1282,7 +1284,7 @@ tbody tr:hover {
   display: flex;
   gap: 7px;
   align-items: center;
-  font-size: 11px;
+  font-size: 12px;
   color: #c1accf;
 }
 .profile-section-nav a:hover {
@@ -1290,7 +1292,7 @@ tbody tr:hover {
 }
 .profile-section-nav span {
   font-family: ui-monospace, monospace;
-  font-size: 9px;
+  font-size: 12px;
   color: #a58bb8;
 }
 .profile-grid {
@@ -1315,7 +1317,7 @@ tbody tr:hover {
 }
 .company-description {
   padding: 20px 24px 0;
-  color: #475569;
+  color: var(--nx-text-muted);
   font-size: 13px;
   line-height: 1.7;
 }
@@ -1330,9 +1332,9 @@ tbody tr:hover {
   min-width: 0;
 }
 .detail-field dt {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  color: #64748b;
+  color: var(--nx-text-muted);
   margin-bottom: 6px;
   text-transform: uppercase;
   letter-spacing: 0.03em;
@@ -1357,12 +1359,12 @@ tbody tr:hover {
 }
 .detail-table strong {
   font-weight: 500;
-  font-size: 10px;
+  font-size: 12px;
 }
 .detail-table small {
   display: block;
-  color: #95819f;
-  font-size: 9px;
+  color: var(--nx-text-muted);
+  font-size: 12px;
   margin-top: 6px;
 }
 .related-card-grid {
@@ -1372,10 +1374,10 @@ tbody tr:hover {
   gap: 15px;
 }
 .related-card {
-  border: 1px solid #382b3e;
+  border: 1px solid var(--nx-border);
   border-radius: 6px;
   padding: 18px;
-  background: #19151e;
+  background: var(--nx-surface-alt);
 }
 .related-heading {
   display: flex;
@@ -1384,7 +1386,7 @@ tbody tr:hover {
   flex-wrap: wrap;
 }
 .related-heading h3 {
-  font-size: 11px;
+  font-size: 12px;
 }
 .related-heading > .badge {
   margin-left: auto;
@@ -1394,8 +1396,8 @@ tbody tr:hover {
   display: flex;
 }
 .location-address {
-  color: #c3adcf;
-  font-size: 11px;
+  color: var(--nx-text-body);
+  font-size: 12px;
   line-height: 1.9;
   margin: 16px 0;
 }
@@ -1408,10 +1410,10 @@ tbody tr:hover {
   border-top: 1px solid #35273d;
 }
 .compact-fields dt {
-  font-size: 9px;
+  font-size: 12px;
 }
 .compact-fields dd {
-  font-size: 10px;
+  font-size: 12px;
 }
 .contact-name {
   display: flex;
@@ -1423,7 +1425,7 @@ tbody tr:hover {
 }
 .contact-name > div > span {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   color: #a98eb8;
   margin-top: 5px;
 }
@@ -1432,7 +1434,7 @@ tbody tr:hover {
   flex-direction: column;
   gap: 10px;
   margin: 18px 0;
-  font-size: 10px;
+  font-size: 12px;
   color: #bfa3cc;
 }
 .contact-lines > div {
@@ -1444,7 +1446,7 @@ tbody tr:hover {
   padding: 24px;
 }
 .identity-panel .eyebrow {
-  font-size: 8px;
+  font-size: 12px;
   color: #ad8ec4;
 }
 .identity-score {
@@ -1464,7 +1466,7 @@ tbody tr:hover {
   margin-top: 6px;
 }
 .identity-panel p {
-  font-size: 10px;
+  font-size: 12px;
   color: #a28aac;
   line-height: 1.9;
   margin-top: 12px;
@@ -1486,7 +1488,7 @@ tbody tr:hover {
   color: #9c82ad;
 }
 .profile-note p {
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.8;
 }
 .placeholder-panel {
@@ -1526,7 +1528,7 @@ tbody tr:hover {
   gap: 7px;
   align-items: center;
   color: #8d759d;
-  font-size: 9px;
+  font-size: 12px;
   margin-top: 40px;
 }
 
@@ -1674,7 +1676,7 @@ tbody tr:hover {
     min-height: 34px;
   }
   .page-heading p {
-    font-size: 11px;
+    font-size: 12px;
   }
   .overview-banner {
     padding: 18px;
@@ -1684,7 +1686,7 @@ tbody tr:hover {
     font-size: 12px;
   }
   .overview-banner p {
-    font-size: 10px;
+    font-size: 12px;
   }
   .overview-banner > .badge {
     display: none;
@@ -1721,7 +1723,7 @@ tbody tr:hover {
     font-size: 13px;
   }
   .panel-heading p {
-    font-size: 9px;
+    font-size: 12px;
   }
   .accounts-toolbar {
     padding: 20px 18px;
@@ -1769,10 +1771,10 @@ tbody tr:hover {
   }
   .workspace-footer {
     margin-inline: 17px;
-    font-size: 8px;
+    font-size: 12px;
   }
   .workspace-footer > span:last-child {
-    font-size: 7px;
+    font-size: 12px;
     letter-spacing: 0;
   }
   .workspace-footer .footer-separator {
@@ -1793,7 +1795,7 @@ tbody tr:hover {
     font-size: 21px;
   }
   .profile-heading .eyebrow {
-    font-size: 8px;
+    font-size: 12px;
   }
   .profile-meta {
     gap: 8px;
@@ -1806,7 +1808,7 @@ tbody tr:hover {
     padding: 20px 3px;
   }
   .profile-section-nav a {
-    font-size: 10px;
+    font-size: 12px;
   }
   .detail-grid {
     grid-template-columns: 1fr;
@@ -1833,7 +1835,7 @@ tbody tr:hover {
     font-size: 22px;
   }
   .placeholder-footnote {
-    font-size: 8px;
+    font-size: 12px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1847,7 +1849,7 @@ tbody tr:hover {
   max-width: 150px;
   white-space: normal;
   line-height: 1.6;
-  font-size: 7.5px;
+  font-size: 12px;
   letter-spacing: 0.9px;
 }
 .workspace-switch {
@@ -1862,7 +1864,7 @@ tbody tr:hover {
 .demo-indicator {
   display: inline-flex;
   font-family: ui-monospace, monospace;
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 1.2px;
   padding: 4px 7px;
   border-radius: 4px;
@@ -1873,8 +1875,8 @@ tbody tr:hover {
 .search-help {
   padding: 0 24px 19px;
   margin-top: -10px;
-  font-size: 10px;
-  color: #b5a9c0;
+  font-size: 12px;
+  color: var(--nx-text-muted);
   line-height: 1.7;
 }
 .company-link > span:last-child {
@@ -1886,10 +1888,10 @@ tbody tr:hover {
   max-width: 310px;
 }
 .company-table td {
-  font-size: 11px;
+  font-size: 12px;
 }
 .company-table th {
-  font-size: 10px;
+  font-size: 12px;
 }
 .metric-value.status-value {
   font-size: clamp(18px, 1.6vw, 27px);
@@ -2345,7 +2347,7 @@ html.dark input[type='radio'] {
 .lead-workspace .lead-company-name:hover,
 .need-workspace .lead-company-name:hover,
 .pf-workspace .lead-company-name:hover {
-  color: #ff5a27 !important;
+  color: var(--nx-accent-text) !important;
 }
 .pf-workspace .pf-steps button {
   border: 0 !important;
@@ -2459,7 +2461,7 @@ html.dark .map-legend,
 html.dark .map-attribution {
   background: #181820 !important;
   border-color: rgba(255, 255, 255, 0.08) !important;
-  color: #94a3b8 !important;
+  color: var(--nx-text-soft) !important;
 }
 
 /* Tables across workspaces */
@@ -2537,7 +2539,7 @@ html.dark .pf-workspace p,
 html.dark .trajectory-workspace p,
 html.dark .collection-panel p,
 html.dark .account-workspace p {
-  color: #94a3b8;
+  color: var(--nx-text-soft);
 }
 
 /* High-contrast typography, definition lists, callouts, pills & charts in Dark & Light modes */
@@ -2631,7 +2633,7 @@ html.dark .account-workspace p {
 }
 html.dark .event-icon {
   background: rgba(255, 90, 39, 0.16) !important;
-  color: #ff5a27 !important;
+  color: var(--nx-accent-text) !important;
 }
 .account-panel .detail-table th,
 .trajectory-workspace th {

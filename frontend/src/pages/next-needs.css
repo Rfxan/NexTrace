@@ -18,11 +18,11 @@
   display: flex;
   flex-direction: column;
   gap: 7px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #64748b;
+  color: var(--nx-text-muted);
   min-width: 0;
 }
 .need-catalogue-controls select {
@@ -85,7 +85,7 @@
   margin-bottom: 8px;
 }
 .need-multi-body > button {
-  font-size: 11px;
+  font-size: 12px;
   width: 100%;
   border-radius: 9999px;
 }
@@ -129,7 +129,7 @@
 }
 .need-account-summary p {
   font-size: 13px;
-  color: #64748b;
+  color: var(--nx-text-muted);
 }
 .need-account-summary > a {
   display: flex;
@@ -137,7 +137,7 @@
   gap: 7px;
   font-size: 13px;
   font-weight: 600;
-  color: #ff5a27;
+  color: var(--nx-accent-text);
   text-decoration: none;
 }
 .need-metrics {
@@ -153,10 +153,10 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
 }
 .need-metrics article > span {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.04em;
-  color: #64748b;
+  color: var(--nx-text-muted);
   text-transform: uppercase;
 }
 .need-metrics strong {
@@ -167,8 +167,8 @@
   display: block;
 }
 .need-metrics small {
-  font-size: 11px;
-  color: #94a3b8;
+  font-size: 12px;
+  color: var(--nx-text-soft);
 }
 .need-score {
   flex-shrink: 0;
@@ -177,21 +177,21 @@
 .need-score strong {
   font-size: 26px;
   font-weight: 800;
-  color: #ff5a27;
+  color: var(--nx-accent-text);
 }
 .need-score small {
   display: block;
   max-width: 170px;
   line-height: 1.5;
-  font-size: 11px;
-  color: #64748b;
+  font-size: 12px;
+  color: var(--nx-text-muted);
 }
 .need-row-context {
   display: flex;
   gap: 12px;
   flex-wrap: wrap;
-  font-size: 11px;
-  color: #64748b;
+  font-size: 12px;
+  color: var(--nx-text-muted);
 }
 .need-row-action {
   display: flex;
@@ -203,7 +203,7 @@
 .need-row-action small {
   font-size: 12px;
   line-height: 1.8;
-  color: #64748b;
+  color: var(--nx-text-muted);
 }
 .need-row-action button {
   white-space: nowrap;
@@ -223,7 +223,7 @@
   border-radius: 9999px;
   border: 1px solid #e2e8f0;
   background: #ffffff;
-  color: #64748b;
+  color: var(--nx-text-muted);
   cursor: pointer;
   transition: all 0.15s ease;
 }
@@ -252,9 +252,9 @@
   min-width: 0;
 }
 .need-facts dt {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  color: #64748b;
+  color: var(--nx-text-muted);
   margin-bottom: 6px;
   text-transform: uppercase;
   letter-spacing: 0.03em;
@@ -269,7 +269,7 @@
 .need-facts b,
 .need-revision-scroll b {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   color: #d97706;
 }
 .need-action {
@@ -281,7 +281,7 @@
   margin: 20px 0;
 }
 .need-action > span {
-  font: 11px 'JetBrains Mono', monospace;
+  font: 12px 'JetBrains Mono', monospace;
   font-weight: 700;
   color: #c2410c;
   letter-spacing: 1px;
@@ -293,7 +293,7 @@
 }
 .need-action small {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   color: #b45309;
   line-height: 1.8;
 }
@@ -312,8 +312,8 @@
   gap: 12px;
 }
 .need-components > span {
-  font-size: 11px;
-  color: #64748b;
+  font-size: 12px;
+  color: var(--nx-text-muted);
   background: #f1f5f9;
   border: 1px solid #e2e8f0;
   border-radius: 10px;
@@ -341,14 +341,14 @@
 }
 .need-revision-scroll caption {
   padding: 14px;
-  color: #64748b;
+  color: var(--nx-text-muted);
   text-align: left;
   font-weight: 600;
 }
 .need-revision-scroll th {
   background: #f8fafc;
-  color: #64748b;
-  font-size: 11px;
+  color: var(--nx-text-muted);
+  font-size: 12px;
   font-weight: 600;
   padding: 12px 14px;
   border-bottom: 1px solid #e2e8f0;
@@ -362,7 +362,7 @@
 }
 .need-revision-scroll small {
   display: block;
-  color: #94a3b8;
+  color: var(--nx-text-soft);
 }
 
 @media (max-width: 1400px) {
@@ -428,13 +428,13 @@
 }
 .need-showcase-header p {
   font-size: 13px;
-  color: #64748b;
+  color: var(--nx-text-muted);
   margin: 0;
 }
 .need-count-pill {
   padding: 6px 14px;
   background: #f1f5f9;
-  color: #475569;
+  color: var(--nx-text-muted);
   font-size: 12px;
   font-weight: 600;
   border-radius: 9999px;
@@ -485,8 +485,8 @@
 }
 .need-id-tag {
   font-family: ui-monospace, monospace;
-  font-size: 11px;
-  color: #94a3b8;
+  font-size: 12px;
+  color: var(--nx-text-soft);
   font-weight: 600;
 }
 .need-card-body {
@@ -503,7 +503,7 @@
 .need-card-body span {
   display: block;
   font-size: 12px;
-  color: #64748b;
+  color: var(--nx-text-muted);
 }
 .need-card-footer {
   display: flex;
@@ -513,7 +513,7 @@
   border-top: 1px solid #f1f5f9;
   font-size: 12px;
   font-weight: 600;
-  color: #ff5a27;
+  color: var(--nx-accent-text);
 }
 .need-card-footer .arrow {
   transition: transform 0.2s ease;

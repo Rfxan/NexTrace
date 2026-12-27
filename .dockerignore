@@ -1,0 +1,13 @@
+.git
+.venv
+**/node_modules
+**/__pycache__
+**/.env
+**/*.log
+data/*
+!data/geography
+data/geography/restricted-soi
+frontend/dist
+frontend/dist-app
+frontend/test-results
+frontend/playwright-report

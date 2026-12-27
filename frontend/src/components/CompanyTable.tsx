@@ -7,7 +7,7 @@ import { Badge } from './Feedback'
 export function CompanyTable({ companies }: { companies: CompanySummary[] }) {
   const location = useLocation()
   return (
-    <div className="table-scroll">
+    <div className="table-scroll" role="group" aria-label="Table" tabIndex={0}>
       <table className="company-table">
         <thead>
           <tr>

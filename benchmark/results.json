@@ -1,0 +1,473 @@
+{
+ "split": "test",
+ "batches": 1,
+ "seconds": 4.5,
+ "current": {
+  "records": 834,
+  "companies": 306,
+  "same_company_pairs": 1056,
+  "joined_pairs": 719,
+  "match_rate": 0.6809,
+  "false_merge_rate": 0.0,
+  "wrongly_joined_pairs": 0,
+  "missed_pairs": 337,
+  "cases": [
+   {
+    "case": "Buyer's own name on order",
+    "kind": "same",
+    "total": 33,
+    "right": 0,
+    "flagged": 33
+   },
+   {
+    "case": "Company renamed",
+    "kind": "same",
+    "total": 33,
+    "right": 0,
+    "flagged": 29
+   },
+   {
+    "case": "Name and PIN only",
+    "kind": "same",
+    "total": 33,
+    "right": 0,
+    "flagged": 32
+   },
+   {
+    "case": "Branch name added",
+    "kind": "same",
+    "total": 33,
+    "right": 27,
+    "flagged": 5
+   },
+   {
+    "case": "Different delivery address",
+    "kind": "same",
+    "total": 33,
+    "right": 28,
+    "flagged": 5
+   },
+   {
+    "case": "Initials only",
+    "kind": "same",
+    "total": 33,
+    "right": 28,
+    "flagged": 5
+   },
+   {
+    "case": "GSTIN typed wrong",
+    "kind": "same",
+    "total": 33,
+    "right": 29,
+    "flagged": 4
+   },
+   {
+    "case": "Ordered with personal Gmail",
+    "kind": "same",
+    "total": 33,
+    "right": 29,
+    "flagged": 4
+   },
+   {
+    "case": "Trade name differs",
+    "kind": "same",
+    "total": 33,
+    "right": 29,
+    "flagged": 4
+   },
+   {
+    "case": "Legal form differs",
+    "kind": "same",
+    "total": 33,
+    "right": 31,
+    "flagged": 2
+   },
+   {
+    "case": "Shortened words",
+    "kind": "same",
+    "total": 33,
+    "right": 31,
+    "flagged": 2
+   },
+   {
+    "case": "Typing mistake in name",
+    "kind": "same",
+    "total": 33,
+    "right": 31,
+    "flagged": 1
+   },
+   {
+    "case": "Indian spelling variant",
+    "kind": "same",
+    "total": 33,
+    "right": 32,
+    "flagged": 1
+   },
+   {
+    "case": "Moved and changed phone",
+    "kind": "same",
+    "total": 33,
+    "right": 33,
+    "flagged": 0
+   },
+   {
+    "case": "Second state GSTIN",
+    "kind": "same",
+    "total": 33,
+    "right": 33,
+    "flagged": 0
+   },
+   {
+    "case": "Words reordered",
+    "kind": "same",
+    "total": 33,
+    "right": 33,
+    "flagged": 0
+   },
+   {
+    "case": "Dealer using the brand name and email",
+    "kind": "different",
+    "total": 10,
+    "right": 10,
+    "flagged": 0
+   },
+   {
+    "case": "Family firm, same trade and phone",
+    "kind": "different",
+    "total": 9,
+    "right": 9,
+    "flagged": 0
+   },
+   {
+    "case": "Phone number passed to another firm",
+    "kind": "different",
+    "total": 9,
+    "right": 9,
+    "flagged": 0
+   },
+   {
+    "case": "Same name, another city",
+    "kind": "different",
+    "total": 10,
+    "right": 10,
+    "flagged": 0
+   },
+   {
+    "case": "Shared accountant's phone and email",
+    "kind": "different",
+    "total": 10,
+    "right": 10,
+    "flagged": 0
+   },
+   {
+    "case": "Shared building",
+    "kind": "different",
+    "total": 10,
+    "right": 10,
+    "flagged": 0
+   },
+   {
+    "case": "Sister company, no GSTIN",
+    "kind": "different",
+    "total": 10,
+    "right": 10,
+    "flagged": 0
+   },
+   {
+    "case": "Sister company, shared office",
+    "kind": "different",
+    "total": 10,
+    "right": 10,
+    "flagged": 0
+   },
+   {
+    "case": "Someone else's GSTIN typed in",
+    "kind": "different",
+    "total": 10,
+    "right": 10,
+    "flagged": 0
+   },
+   {
+    "case": "Very common name",
+    "kind": "different",
+    "total": 42,
+    "right": 42,
+    "flagged": 0
+   }
+  ],
+  "confidence": [
+   {
+    "band": "95% and above",
+    "joins": 33,
+    "right": 33
+   },
+   {
+    "band": "90% to 94%",
+    "joins": 182,
+    "right": 182
+   },
+   {
+    "band": "80% to 89%",
+    "joins": 267,
+    "right": 267
+   }
+  ]
+ },
+ "after_import": {
+  "joined": 394,
+  "first": 122,
+  "listed": 3,
+  "missed": 9,
+  "second_pages": 11,
+  "look_alikes": 130,
+  "look_alikes_questioned": 47
+ },
+ "previous": {
+  "records": 834,
+  "companies": 306,
+  "same_company_pairs": 1056,
+  "joined_pairs": 77,
+  "match_rate": 0.0729,
+  "false_merge_rate": 0.0,
+  "wrongly_joined_pairs": 0,
+  "missed_pairs": 979,
+  "cases": [
+   {
+    "case": "Branch name added",
+    "kind": "same",
+    "total": 33,
+    "right": 0,
+    "flagged": 0
+   },
+   {
+    "case": "Buyer's own name on order",
+    "kind": "same",
+    "total": 33,
+    "right": 0,
+    "flagged": 26
+   },
+   {
+    "case": "Company renamed",
+    "kind": "same",
+    "total": 33,
+    "right": 0,
+    "flagged": 15
+   },
+   {
+    "case": "Different delivery address",
+    "kind": "same",
+    "total": 33,
+    "right": 0,
+    "flagged": 29
+   },
+   {
+    "case": "GSTIN typed wrong",
+    "kind": "same",
+    "total": 33,
+    "right": 0,
+    "flagged": 33
+   },
+   {
+    "case": "Indian spelling variant",
+    "kind": "same",
+    "total": 33,
+    "right": 0,
+    "flagged": 33
+   },
+   {
+    "case": "Initials only",
+    "kind": "same",
+    "total": 33,
+    "right": 0,
+    "flagged": 28
+   },
+   {
+    "case": "Legal form differs",
+    "kind": "same",
+    "total": 33,
+    "right": 0,
+    "flagged": 31
+   },
+   {
+    "case": "Name and PIN only",
+    "kind": "same",
+    "total": 33,
+    "right": 0,
+    "flagged": 0
+   },
+   {
+    "case": "Ordered with personal Gmail",
+    "kind": "same",
+    "total": 33,
+    "right": 0,
+    "flagged": 29
+   },
+   {
+    "case": "Second state GSTIN",
+    "kind": "same",
+    "total": 33,
+    "right": 0,
+    "flagged": 33
+   },
+   {
+    "case": "Shortened words",
+    "kind": "same",
+    "total": 33,
+    "right": 0,
+    "flagged": 10
+   },
+   {
+    "case": "Typing mistake in name",
+    "kind": "same",
+    "total": 33,
+    "right": 0,
+    "flagged": 32
+   },
+   {
+    "case": "Words reordered",
+    "kind": "same",
+    "total": 33,
+    "right": 0,
+    "flagged": 28
+   },
+   {
+    "case": "Trade name differs",
+    "kind": "same",
+    "total": 33,
+    "right": 27,
+    "flagged": 6
+   },
+   {
+    "case": "Moved and changed phone",
+    "kind": "same",
+    "total": 33,
+    "right": 33,
+    "flagged": 0
+   },
+   {
+    "case": "Dealer using the brand name and email",
+    "kind": "different",
+    "total": 10,
+    "right": 10,
+    "flagged": 0
+   },
+   {
+    "case": "Family firm, same trade and phone",
+    "kind": "different",
+    "total": 9,
+    "right": 9,
+    "flagged": 0
+   },
+   {
+    "case": "Phone number passed to another firm",
+    "kind": "different",
+    "total": 9,
+    "right": 9,
+    "flagged": 0
+   },
+   {
+    "case": "Same name, another city",
+    "kind": "different",
+    "total": 10,
+    "right": 10,
+    "flagged": 0
+   },
+   {
+    "case": "Shared accountant's phone and email",
+    "kind": "different",
+    "total": 10,
+    "right": 10,
+    "flagged": 0
+   },
+   {
+    "case": "Shared building",
+    "kind": "different",
+    "total": 10,
+    "right": 10,
+    "flagged": 0
+   },
+   {
+    "case": "Sister company, no GSTIN",
+    "kind": "different",
+    "total": 10,
+    "right": 10,
+    "flagged": 0
+   },
+   {
+    "case": "Sister company, shared office",
+    "kind": "different",
+    "total": 10,
+    "right": 10,
+    "flagged": 0
+   },
+   {
+    "case": "Someone else's GSTIN typed in",
+    "kind": "different",
+    "total": 10,
+    "right": 10,
+    "flagged": 0
+   },
+   {
+    "case": "Very common name",
+    "kind": "different",
+    "total": 42,
+    "right": 42,
+    "flagged": 0
+   }
+  ],
+  "confidence": [
+   {
+    "band": "90% to 94%",
+    "joins": 6,
+    "right": 6
+   },
+   {
+    "band": "80% to 89%",
+    "joins": 54,
+    "right": 54
+   }
+  ]
+ },
+ "wrong_examples": [],
+ "other_sets": [
+  {
+   "set": "second_test",
+   "records": 834,
+   "match_rate": 0.6657,
+   "false_merge_rate": 0.0,
+   "joined_pairs": 703,
+   "wrongly_joined_pairs": 0
+  },
+  {
+   "set": "third_test",
+   "records": 834,
+   "match_rate": 0.6695,
+   "false_merge_rate": 0.0,
+   "joined_pairs": 707,
+   "wrongly_joined_pairs": 0
+  },
+  {
+   "set": "fourth_test",
+   "records": 834,
+   "match_rate": 0.6667,
+   "false_merge_rate": 0.0,
+   "joined_pairs": 704,
+   "wrongly_joined_pairs": 0
+  },
+  {
+   "set": "fifth_test",
+   "records": 834,
+   "match_rate": 0.6629,
+   "false_merge_rate": 0.0,
+   "joined_pairs": 700,
+   "wrongly_joined_pairs": 0
+  }
+ ],
+ "in_batches": {
+  "records": 4170,
+  "match_rate": 0.6653,
+  "joined_pairs": 3514,
+  "wrongly_joined_pairs": 1,
+  "false_merge_rate": 0.0003
+ }
+}

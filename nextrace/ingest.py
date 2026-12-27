@@ -27,7 +27,7 @@ def upsert(session, model, key_fields, values):
     session.flush()
     return row, False
 
-def ingest_batch(engine, source_id, table, payloads, as_of=None, policy=None):
+def ingest_batch(engine, source_id, table, payloads, as_of=None, policy=None, open_accounts=False):
     """Public backend entry point. Caller supplies UTC ISO timestamps and permitted fields.
 
     Runs are committed before the data transaction so a failed batch remains observable.
@@ -88,7 +88,7 @@ def ingest_batch(engine, source_id, table, payloads, as_of=None, policy=None):
             if model is CompanyRecord:
                 from .identity import resolve, revalidate_changed_records
                 revalidate_changed_records(s,changed_records)
-                resolve(s)
+                resolve(s,open_accounts,set(ids))
             materialize(s,ids)
             if as_of is not None:
                 from .analytics import refresh_opportunities

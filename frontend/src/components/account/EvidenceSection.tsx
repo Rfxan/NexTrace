@@ -87,7 +87,7 @@ export function EvidenceSection({ companyId, asOf, active }: SectionProps) {
           note={data.interpretation}
         >
           {data.evidence.items.length ? (
-            <div className="table-scroll">
+            <div className="table-scroll" role="group" aria-label="Table" tabIndex={0}>
               <table className="detail-table evidence-table">
                 <thead>
                   <tr>

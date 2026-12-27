@@ -3,10 +3,10 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  font: 11px 'JetBrains Mono', monospace;
+  font: 12px 'JetBrains Mono', monospace;
   font-weight: 700;
   letter-spacing: 1px;
-  color: #ff5a27;
+  color: var(--nx-accent-text);
   line-height: 1.7;
   text-transform: uppercase;
 }
@@ -25,7 +25,7 @@
   font-weight: 600;
   border: 1px solid #e2e8f0;
   background: #ffffff;
-  color: #64748b;
+  color: var(--nx-text-muted);
   cursor: pointer;
   transition: all 0.15s ease;
 }
@@ -60,7 +60,7 @@
 .pf-stored > p {
   font-size: 13px;
   line-height: 1.8;
-  color: #64748b;
+  color: var(--nx-text-muted);
 }
 .pf-steps {
   display: grid;
@@ -80,14 +80,14 @@
   font-weight: 600;
   text-align: left;
   background: none;
-  color: #64748b;
+  color: var(--nx-text-muted);
   cursor: pointer;
   transition: all 0.15s ease;
 }
 .pf-steps b {
   font: 18px 'JetBrains Mono', monospace;
   font-weight: 800;
-  color: #94a3b8;
+  color: var(--nx-text-soft);
 }
 .pf-steps [aria-current=step] {
   background: #ffffff;
@@ -95,7 +95,7 @@
   color: #0f172a;
 }
 .pf-steps [aria-current=step] b {
-  color: #ff5a27;
+  color: var(--nx-accent-text);
 }
 .pf-step-content {
   padding: 28px 32px;
@@ -205,11 +205,11 @@
 }
 .pf-results-title p {
   font-size: 13px;
-  color: #64748b;
+  color: var(--nx-text-muted);
 }
 .pf-results-title small {
-  font-size: 11px;
-  color: #94a3b8;
+  font-size: 12px;
+  color: var(--nx-text-soft);
   line-height: 1.8;
 }
 .pf-result-tools {
@@ -221,17 +221,17 @@
 }
 .pf-result-tools > span {
   font-size: 12px;
-  color: #64748b;
+  color: var(--nx-text-muted);
 }
 .pf-result-tools label {
   min-width: 250px;
 }
 .pf-rank {
   display: block;
-  font: 11px 'JetBrains Mono', monospace;
+  font: 12px 'JetBrains Mono', monospace;
   font-weight: 700;
   letter-spacing: 1px;
-  color: #ff5a27;
+  color: var(--nx-accent-text);
   margin-bottom: 12px;
 }
 .pf-score-summary {
@@ -246,7 +246,7 @@
 .pf-score-summary strong {
   font-size: 34px;
   font-weight: 800;
-  color: #ff5a27;
+  color: var(--nx-accent-text);
 }
 .pf-score-summary span {
   font-size: 20px;
@@ -255,9 +255,9 @@
 }
 .pf-score-summary small {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.8;
-  color: #64748b;
+  color: var(--nx-text-muted);
 }
 .pf-connection {
   display: grid;
@@ -276,13 +276,13 @@
 }
 .pf-connection small {
   display: block;
-  font-size: 11px;
-  color: #64748b;
+  font-size: 12px;
+  color: var(--nx-text-muted);
 }
 .pf-connection > span {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  color: #ff5a27;
+  color: var(--nx-accent-text);
 }
 .pf-stored {
   padding: 28px 32px;
@@ -308,7 +308,7 @@
 .pf-history-item small {
   font-size: 12px;
   line-height: 1.7;
-  color: #64748b;
+  color: var(--nx-text-muted);
 }
 .pf-geography {
   background: #ffffff;
@@ -320,7 +320,7 @@
 }
 .pf-geography > p {
   font-size: 13px;
-  color: #64748b;
+  color: var(--nx-text-muted);
   line-height: 1.8;
 }
 .pf-city-links {
@@ -335,7 +335,7 @@
   padding: 8px 16px;
   border: 1px solid #e2e8f0;
   border-radius: 9999px;
-  color: #ff5a27;
+  color: var(--nx-accent-text);
   background: #fff7ed;
   text-decoration: none;
 }
@@ -351,7 +351,7 @@
 }
 .pf-inspection .lead-product a {
   display: inline-block;
-  color: #ff5a27;
+  color: var(--nx-accent-text);
   font-size: 12px;
   font-weight: 600;
   margin: 8px 0;
@@ -376,7 +376,7 @@
     padding: 18px;
   }
   .pf-steps button {
-    font-size: 11px;
+    font-size: 12px;
     padding: 14px 10px;
     gap: 8px;
   }

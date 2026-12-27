@@ -24,7 +24,7 @@
 }
 .territory-header p {
   font-size: 13px;
-  color: #64748b;
+  color: var(--nx-text-muted);
   margin: 6px 0;
 }
 .territory-live {
@@ -36,7 +36,7 @@
   color: #065f46;
   border-radius: 9999px;
   padding: 5px 12px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -51,8 +51,8 @@
   display: flex;
   gap: 12px;
   align-items: center;
-  color: #64748b;
-  font-size: 11px;
+  color: var(--nx-text-muted);
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -60,8 +60,8 @@
 .territory-reference-note small {
   display: block;
   letter-spacing: 0;
-  font-size: 11px;
-  color: #94a3b8;
+  font-size: 12px;
+  color: var(--nx-text-soft);
   margin-top: 4px;
   text-transform: none;
 }
@@ -91,11 +91,12 @@
 .territory-reference label {
   font-size: 12px;
   font-weight: 600;
-  color: #475569;
+  color: var(--nx-text-muted);
   display: flex;
   gap: 12px;
   align-items: center;
 }
+.territory-pin input,
 .territory-reference input,
 .territory-filters select,
 .territory-panel-heading select {
@@ -110,6 +111,7 @@
 .territory-reference input {
   color-scheme: light;
 }
+.territory-pin button,
 .territory-reference button {
   font-size: 12px;
   font-weight: 600;
@@ -126,7 +128,7 @@
   font-size: 12px;
 }
 .territory-clear {
-  color: #ff5a27;
+  color: var(--nx-accent-text);
   background: transparent;
   border: 0;
   cursor: pointer;
@@ -134,15 +136,26 @@
   font-weight: 700;
   white-space: nowrap;
 }
+.territory-pin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.territory-pin input { width: 104px; }
+.territory-pin small { color: var(--nx-text-muted); font-weight: 400; }
 .territory-filters {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.1fr) minmax(0, 1.3fr);
   gap: 14px;
 }
 .territory-filters label {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  color: #64748b;
+  color: var(--nx-text-muted);
   display: grid;
   gap: 6px;
   min-width: 0;
@@ -171,16 +184,16 @@
   position: absolute;
   right: 22px;
   top: 22px;
-  color: #94a3b8;
+  color: var(--nx-text-soft);
 }
 .territory-stat > span {
   display: block;
   padding-right: 26px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1.35;
   letter-spacing: 0.04em;
-  color: #64748b;
+  color: var(--nx-text-muted);
   text-transform: uppercase;
 }
 .territory-stat > strong {
@@ -193,7 +206,7 @@
 }
 .territory-stat > small {
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--nx-text-soft);
 }
 .territory-atlas-panel {
   border: 1px solid #f1f5f9;
@@ -218,7 +231,7 @@
 }
 .territory-atlas-title > span {
   font-size: 12px;
-  color: #64748b;
+  color: var(--nx-text-muted);
   font-family: 'JetBrains Mono', monospace;
 }
 .territory-layers {
@@ -234,7 +247,7 @@
   border: 1px solid #e2e8f0;
   border-radius: 9999px;
   background: #ffffff;
-  color: #64748b;
+  color: var(--nx-text-muted);
   padding: 8px 16px;
   font-size: 12px;
   font-weight: 600;
@@ -253,9 +266,9 @@
   gap: 20px;
 }
 .territory-map-note {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.7;
-  color: #64748b;
+  color: var(--nx-text-muted);
   margin: 12px 2px 0;
 }
 .territory-region-panel {
@@ -272,15 +285,15 @@
 }
 .territory-region-panel p {
   font-size: 12px;
-  color: #64748b;
+  color: var(--nx-text-muted);
   line-height: 1.6;
 }
 .territory-region-panel small {
-  font-size: 11px;
-  color: #94a3b8;
+  font-size: 12px;
+  color: var(--nx-text-soft);
 }
 .territory-coordinates {
-  font-size: 11px !important;
+  font-size: 12px !important;
   font-family: 'JetBrains Mono', monospace;
   border: 1px solid #e2e8f0;
   border-radius: 12px;
@@ -299,7 +312,7 @@
   justify-content: space-between;
   gap: 10px;
   font-size: 12px;
-  color: #64748b;
+  color: var(--nx-text-muted);
 }
 .territory-region-facts strong {
   color: #0f172a;
@@ -307,7 +320,7 @@
   font-weight: 700;
 }
 .territory-value {
-  color: #ff5a27 !important;
+  color: var(--nx-accent-text) !important;
   font-weight: 700;
   overflow-wrap: anywhere;
 }
@@ -317,16 +330,16 @@
   padding-top: 12px;
 }
 .territory-state-list h4 {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
-  color: #64748b;
+  color: var(--nx-text-muted);
   text-transform: uppercase;
 }
 .territory-state-list > span {
   display: flex;
   justify-content: space-between;
   font-size: 12px;
-  color: #475569;
+  color: var(--nx-text-muted);
   margin: 8px 0;
 }
 .coverage-key {
@@ -334,9 +347,9 @@
   grid-template-columns: 1fr 1fr;
   gap: 10px;
   margin-top: 18px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
-  color: #64748b;
+  color: var(--nx-text-muted);
 }
 .coverage-key i {
   display: inline-block;
@@ -392,7 +405,7 @@
   border-radius: 9999px;
   background: #f8fafc;
   margin: 10px 0 16px;
-  color: #64748b;
+  color: var(--nx-text-muted);
 }
 .territory-search input {
   border: 0;
@@ -408,7 +421,7 @@
   color: #ffffff;
   border: 0;
   border-radius: 9999px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   padding: 6px 14px;
   cursor: pointer;
@@ -436,11 +449,11 @@
   transition: color 0.15s ease;
 }
 .territory-company a:hover {
-  color: #ff5a27;
+  color: var(--nx-accent-text);
 }
 .territory-company p {
-  color: #64748b;
-  font-size: 11px;
+  color: var(--nx-text-muted);
+  font-size: 12px;
   margin: 4px 0 0;
 }
 .territory-company > div:last-child {
@@ -457,12 +470,12 @@
   font-weight: 700;
 }
 .territory-company > div:last-child small {
-  font-size: 10px;
-  color: #94a3b8;
+  font-size: 12px;
+  color: var(--nx-text-soft);
 }
 .territory-company > div:last-child a {
-  font-size: 11px;
-  color: #ff5a27;
+  font-size: 12px;
+  color: var(--nx-accent-text);
   font-weight: 600;
 }
 .territory-badges {
@@ -474,9 +487,9 @@
 .territory-badges span {
   border: 1px solid #e2e8f0;
   border-radius: 9999px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
-  color: #475569;
+  color: var(--nx-text-muted);
   background: #f8fafc;
   padding: 3px 8px;
 }
@@ -486,14 +499,14 @@
   gap: 10px;
   align-items: center;
   margin-top: 16px;
-  font-size: 11px;
-  color: #64748b;
+  font-size: 12px;
+  color: var(--nx-text-muted);
 }
 .territory-pagination button {
   background: #f1f5f9;
   border: 1px solid #e2e8f0;
   color: #334155;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   padding: 6px 12px;
   border-radius: 9999px;
@@ -506,7 +519,7 @@
 }
 .territory-product-panel > p {
   font-size: 12px;
-  color: #64748b;
+  color: var(--nx-text-muted);
   line-height: 1.7;
 }
 .territory-product-panel article {
@@ -526,18 +539,18 @@
   cursor: pointer;
 }
 .territory-product-panel article > button:hover {
-  color: #ff5a27;
+  color: var(--nx-accent-text);
 }
 .territory-product-panel article > small {
-  font-size: 11px;
-  color: #64748b;
+  font-size: 12px;
+  color: var(--nx-text-muted);
 }
 .territory-product-panel article > div {
   display: flex;
   flex-wrap: wrap;
   gap: 6px 14px;
-  font-size: 11px;
-  color: #64748b;
+  font-size: 12px;
+  color: var(--nx-text-muted);
 }
 .territory-city-directory {
   margin: 28px 0;
@@ -582,13 +595,13 @@
   font-weight: 700;
 }
 .territory-city-directory small {
-  font-size: 10px;
+  font-size: 12px;
   grid-column: 1 / -1;
-  color: #64748b;
+  color: var(--nx-text-muted);
 }
 .territory-empty {
   font-size: 13px;
-  color: #64748b;
+  color: var(--nx-text-muted);
   line-height: 1.8;
   padding: 20px 0;
 }
@@ -597,7 +610,7 @@
   border-radius: 16px;
   padding: 18px 24px;
   margin: 24px 0;
-  color: #64748b;
+  color: var(--nx-text-muted);
   background: #f8fafc;
   font-size: 12px;
   line-height: 1.8;
@@ -608,7 +621,7 @@
   cursor: pointer;
 }
 .territory-semantics a {
-  color: #ff5a27;
+  color: var(--nx-accent-text);
   font-weight: 600;
   margin-right: 15px;
 }

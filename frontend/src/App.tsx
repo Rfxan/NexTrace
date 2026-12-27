@@ -1,15 +1,27 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { lazy, Suspense } from 'react'
-import { LoadingState } from './components/Feedback'
+import { BrowserRouter, Outlet, Route, Routes } from 'react-router-dom'
 import { AppShell } from './components/AppShell'
-import { AccountsPage } from './pages/AccountsPage'
-import { OverviewPage } from './pages/OverviewPage'
+import { LoadingState } from './components/Feedback'
+import { useWorkspace } from './hooks/useWorkspace'
 import { NotFoundPage } from './pages/PlaceholderPage'
-const CompanyPage = lazy(() =>
-  import('./pages/CompanyPage').then((module) => ({
-    default: module.CompanyPage,
-  })),
-)
+import HomePage from './site/HomePage'
+
+const BusinessPage = lazy(() => import('./site/BusinessPage'))
+const TodayPage = lazy(() => import('./workspace/TodayPage'))
+const CustomersPage = lazy(() => import('./workspace/CustomersPage'))
+const BriefPage = lazy(() => import('./workspace/BriefPage'))
+const LeadsPage = lazy(() => import('./workspace/LeadsPage'))
+const VisitsPage = lazy(() => import('./workspace/VisitsPage'))
+const DataPage = lazy(() => import('./workspace/DataPage'))
+const OrdersPage = lazy(() => import('./workspace/OrdersPage'))
+const AccuracyPage = lazy(() => import('./workspace/AccuracyPage'))
+const PeoplePage = lazy(() => import('./workspace/PeoplePage'))
+const ReviewPage = lazy(() => import('./workspace/ReviewPage'))
+const EnquiryPage = lazy(() => import('./workspace/EnquiryPage'))
+const AskPage = lazy(() => import('./workspace/AskPage'))
+// Detailed analysis screens, reached from "Advanced tools" and the links in a brief.
+const AccountsPage = lazy(() => import('./pages/AccountsPage').then((m) => ({ default: m.AccountsPage })))
+const CompanyPage = lazy(() => import('./pages/CompanyPage').then((m) => ({ default: m.CompanyPage })))
 const TerritoryPage = lazy(() => import('./pages/TerritoryPage'))
 const TrajectoryEntryPage = lazy(() => import('./pages/TrajectoryEntryPage'))
 const LeadDiscoveryPage = lazy(() => import('./pages/LeadDiscoveryPage'))
@@ -17,42 +29,41 @@ const NextNeedPage = lazy(() => import('./pages/NextNeedPage'))
 const PathfinderPage = lazy(() => import('./pages/PathfinderPage'))
 const CollectionPage = lazy(() => import('./pages/CollectionPage'))
 
+function Pages() {
+  const context = useWorkspace()
+  return <Suspense fallback={<LoadingState message="Loading…" />}><Outlet context={context} /></Suspense>
+}
+
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
+        <Route index element={<HomePage />} />
+        <Route path="business" element={<Suspense fallback={null}><BusinessPage /></Suspense>} />
         <Route element={<AppShell />}>
-          <Route index element={<OverviewPage />} />
-          <Route path="collect" element={<Suspense fallback={<LoadingState message="Opening public sources…" />}><CollectionPage /></Suspense>} />
-          <Route path="accounts" element={<AccountsPage />} />
-          <Route
-            path="accounts/:companyId"
-            element={
-              <Suspense
-                fallback={<LoadingState message="Opening account workspace…" />}
-              >
-                <CompanyPage />
-              </Suspense>
-            }
-          />
-          <Route
-            path="territory"
-            element={<Suspense fallback={<LoadingState message="Opening Territory Atlas…"/>}><TerritoryPage/></Suspense>}
-          />
-          <Route path="leads" element={<Suspense fallback={<LoadingState message="Opening Lead Discovery…"/>}><LeadDiscoveryPage/></Suspense>} />
-          <Route
-            path="next-need"
-            element={<Suspense fallback={<LoadingState message="Opening Next-Need Intelligence…"/>}><NextNeedPage/></Suspense>}
-          />
-          <Route
-            path="pathfinder"
-            element={<Suspense fallback={<LoadingState message="Opening Opportunity Pathfinder…"/>}><PathfinderPage/></Suspense>}
-          />
-          <Route
-            path="trajectory"
-            element={<Suspense fallback={<LoadingState message="Opening trajectory directory…"/>}><TrajectoryEntryPage/></Suspense>}
-          />
-          <Route path="*" element={<NotFoundPage />} />
+          <Route element={<Pages />}>
+            <Route path="today" element={<TodayPage />} />
+            <Route path="customers" element={<CustomersPage />} />
+            <Route path="customers/:companyId" element={<BriefPage />} />
+            <Route path="prospects" element={<LeadsPage />} />
+            <Route path="visits" element={<VisitsPage />} />
+            <Route path="ask" element={<AskPage />} />
+            <Route path="enquiry" element={<EnquiryPage />} />
+            <Route path="review" element={<ReviewPage />} />
+            <Route path="data" element={<DataPage />} />
+            <Route path="data/orders" element={<OrdersPage />} />
+            <Route path="data/accuracy" element={<AccuracyPage />} />
+            <Route path="data/people" element={<PeoplePage />} />
+            <Route path="accounts" element={<AccountsPage />} />
+            <Route path="accounts/:companyId" element={<CompanyPage />} />
+            <Route path="territory" element={<TerritoryPage />} />
+            <Route path="leads" element={<LeadDiscoveryPage />} />
+            <Route path="next-need" element={<NextNeedPage />} />
+            <Route path="pathfinder" element={<PathfinderPage />} />
+            <Route path="trajectory" element={<TrajectoryEntryPage />} />
+            <Route path="collect" element={<CollectionPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
         </Route>
       </Routes>
     </BrowserRouter>

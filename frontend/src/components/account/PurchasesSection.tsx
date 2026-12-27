@@ -88,7 +88,7 @@ function MonthlyPurchases({ summary }: { summary: PurchaseSummary }) {
                   </BarChart>
                 </ResponsiveContainer>
               </div>
-              <div className="table-scroll">
+              <div className="table-scroll" role="group" aria-label="Table" tabIndex={0}>
                 <table className="detail-table">
                   <caption className="sr-only">
                     Exact monthly values in {currency}
@@ -138,7 +138,7 @@ export function PurchasesSection({ companyId, asOf, active }: SectionProps) {
     <Resource result={result}>
       {(data) => (
         <div className="account-stack">
-          <Panel title="Purchase summary" note={data.summary.interpretation}>
+          <Panel title="Purchase summary" note="Only paid or fulfilled orders count. Orders with no supplier on record stay unassigned, and currencies are never added together.">
             <Facts
               entries={[
                 ['Stored orders', data.summary.order_count],
@@ -169,7 +169,7 @@ export function PurchasesSection({ companyId, asOf, active }: SectionProps) {
             note="Unknown sellers remain unattributed. Supplier IDs are actual account identifiers."
           >
             {data.summary.by_supplier_and_currency.length ? (
-              <div className="table-scroll">
+              <div className="table-scroll" role="group" aria-label="Table" tabIndex={0}>
                 <table className="detail-table">
                   <thead>
                     <tr>
@@ -206,7 +206,7 @@ export function PurchasesSection({ companyId, asOf, active }: SectionProps) {
             note="Draft and cancelled orders remain visible and do not contribute to completed metrics."
           >
             {data.orders.items.length ? (
-              <div className="table-scroll">
+              <div className="table-scroll" role="group" aria-label="Table" tabIndex={0}>
                 <table className="detail-table orders-table">
                   <thead>
                     <tr>

@@ -48,7 +48,7 @@ export function OpportunitiesSection({
                 <div className="record-title">
                   <div>
                     <h3>{item.product.name}</h3>
-                    <Link to={nextNeedHref(companyId, asOf, { product_ids: [String(item.product.id)], population: 'all' })}>Review product in Next-Need Intelligence ↗</Link>
+                    <Link to={nextNeedHref(companyId, asOf, { product_ids: [String(item.product.id)], population: 'all' })}>Review product in Next needs ↗</Link>
                     <small>
                       {item.product.sku} · {item.product.category}
                     </small>
@@ -68,9 +68,9 @@ export function OpportunitiesSection({
                 </div>
                 <Facts
                   entries={[
-                    ['Evaluation cutoff', timestamp(item.as_of)],
+                    ['Data up to', timestamp(item.as_of)],
                     ['Generated', timestamp(item.generated_at)],
-                    ['Stored confidence weight', weight(item.confidence)],
+                    ['Confidence', weight(item.confidence)],
                     ['Opportunity category', item.category],
                     [
                       'Supplier scope',
@@ -180,7 +180,7 @@ export function OpportunitiesSection({
                         <Facts
                           entries={[
                             ['Revision ID', revision.id],
-                            ['Evaluation cutoff', timestamp(revision.as_of)],
+                            ['Data up to', timestamp(revision.as_of)],
                             ['Recorded', timestamp(revision.recorded_at)],
                             [
                               'Ranking score',

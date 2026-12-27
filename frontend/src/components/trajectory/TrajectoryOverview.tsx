@@ -11,7 +11,7 @@ export function Coverage({ coverage }: { coverage: TemporalCoverage }) {
     ['Primary event time', coverage.timeline_primary_time_range],
     ['Observed event time', coverage.observed_event_time_range],
     ['Recording time', coverage.recording_time_range],
-    ['Evaluation cutoff', coverage.evaluation_time_range],
+    ['Data up to', coverage.evaluation_time_range],
   ] satisfies Array<[string, TemporalCoverage['timeline_primary_time_range']]>
   return <TemporalPanel title="What the records cover" note="Available observations, not continuous history or a company founding date.">
     <div className="trajectory-coverage">{ranges.map(([name, range]) => <div key={name}><span>{name}</span>
@@ -25,29 +25,29 @@ export function TrajectoryOverview({ data, select, navigate }: { data: Trajector
   return <div className="trajectory-stack">
     <div className="trajectory-perspective-cards">
       <section className="trajectory-perspective-card past"><div className="trajectory-card-kicker"><History size={17} /> PAST <span>01</span></div>
-        <h3>Recorded history</h3><p>Purchases, engagement and retained observations.</p>
+        <h3>Recorded history</h3><p>Orders, visits and public records.</p>
         <strong className="trajectory-big-value">{money(past.purchases.completed_value_paise, past.purchases.currency)}</strong><span className="trajectory-caption">Completed customer purchase value</span>
         <dl><div><dt>Completed / stored orders</dt><dd>{past.purchases.completed_order_count} / {past.purchases.order_count}</dd></div><div><dt>Events / browsing sessions</dt><dd>{past.activity.event_count} / {past.activity.session_count}</dd></div><div><dt>Timeline records</dt><dd>{past.timeline_item_count}</dd></div><div><dt>Retained recordings by reference</dt><dd>{past.retained_revision_recording_events}</dd></div></dl>
         <button onClick={() => select('past')}>Explore recorded history <ArrowRight size={14} /></button>
       </section>
       <section className="trajectory-perspective-card present"><div className="trajectory-card-kicker"><Radio size={17} /> PRESENT <span>02</span></div>
-        <h3>Intelligence at the pin</h3><p>Applicable observations within an explicit window.</p>
+        <h3>What is happening now</h3><p>Activity in the recent period you choose.</p>
         <strong className="trajectory-big-value">{present.recent_activity.summary.event_count}<small> observed events</small></strong><span className="trajectory-caption">{present.recent_activity.window_days}-day inclusive observation window</span>
         <dl><div><dt>Signals / eligible signals</dt><dd>{present.signal_count} / {present.eligible_signal_count}</dd></div><div><dt>Active / stored requirement versions</dt><dd>{present.active_requirement_version_count} / {present.requirement_version_count}</dd></div></dl>
         <div className="trajectory-state-counts">{present.signal_freshness_counts.map((row) => <span key={row.state}><StatusBadge value={row.state} /> {row.count}</span>)}</div>
-        <button onClick={() => select('present')}>Inspect present context <ArrowRight size={14} /></button>
+        <button onClick={() => select('present')}>See what is happening now <ArrowRight size={14} /></button>
       </section>
       <section className="trajectory-perspective-card future"><div className="trajectory-card-kicker"><Sparkles size={17} /> FUTURE <span>03</span></div>
-        <h3>Stored possibilities</h3><p>Existing prospective inferences, with evidence.</p>
-        <strong className="trajectory-big-value">{future.stored_product_opportunity_count}<small> product headers</small></strong><span className="trajectory-caption">Latest stored recommendations · no new evaluation</span>
+        <h3>What may come next</h3><p>Suggestions, with their evidence.</p>
+        <strong className="trajectory-big-value">{future.stored_product_opportunity_count}<small> product headers</small></strong><span className="trajectory-caption">Latest saved suggestions</span>
         <dl><div><dt>Retained revisions</dt><dd>{future.stored_revision_count}</dd></div><div><dt>Suggested customers</dt><dd>{future.stored_suggested_customer_count}</dd></div><div><dt>Eligible / stored project matches</dt><dd>{future.eligible_project_product_match_count} / {future.stored_project_product_match_count}</dd></div></dl>
-        <button onClick={() => select('future')}>Explore stored opportunities <ArrowRight size={14} /></button>
+        <button onClick={() => select('future')}>See what may come next <ArrowRight size={14} /></button>
       </section>
     </div>
     <p className="trajectory-interpretation">{data.interpretation}</p>
     <div className="trajectory-two-columns">
-      <TemporalPanel title="Purchase attribution" note={past.purchases.interpretation}>
-        {past.purchases.by_supplier_and_currency.length ? <div className="trajectory-table-scroll"><table><caption>Exact completed purchase buckets</caption><thead><tr><th>Seller</th><th>Currency</th><th>Completed orders</th><th>Purchase value</th></tr></thead><tbody>{past.purchases.by_supplier_and_currency.map((row) => <tr key={`${row.seller_company_id}:${row.currency}`}><td>{row.seller_company_id ? `Company #${row.seller_company_id}` : 'Unattributed seller'}</td><td>{row.currency}</td><td>{row.completed_order_count}</td><td>{money(row.completed_value_paise, row.currency)}</td></tr>)}</tbody></table></div> : <p>No completed purchase buckets recorded at this reference.</p>}
+      <TemporalPanel title="Purchase attribution" note="Only paid or fulfilled orders count. Orders with no supplier on record stay unassigned, and currencies are never added together.">
+        {past.purchases.by_supplier_and_currency.length ? <div className="trajectory-table-scroll"><table><caption>Completed orders by seller and currency</caption><thead><tr><th>Seller</th><th>Currency</th><th>Completed orders</th><th>Purchase value</th></tr></thead><tbody>{past.purchases.by_supplier_and_currency.map((row) => <tr key={`${row.seller_company_id}:${row.currency}`}><td>{row.seller_company_id ? `Company #${row.seller_company_id}` : 'Unattributed seller'}</td><td>{row.currency}</td><td>{row.completed_order_count}</td><td>{money(row.completed_value_paise, row.currency)}</td></tr>)}</tbody></table></div> : <p>No completed orders up to this date.</p>}
         <div className="trajectory-links"><button className="button secondary" onClick={() => navigate('purchases')}>Open purchases</button><button className="button secondary" onClick={() => navigate('activity')}>Open activity</button></div>
       </TemporalPanel>
       <TemporalPanel title="Present observation window" note="Observed engagement is not verified current demand.">

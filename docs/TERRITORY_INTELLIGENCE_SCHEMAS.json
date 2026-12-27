@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "NexTrace \u2014 Industrial Opportunity Intelligence",
-    "description": "Read-only company intelligence over the existing NexTrace SQLite workspace.",
+    "description": "Company intelligence over SQLite, with local reviewed public-source collection into a separate live workspace.",
     "version": "0.1.0"
   },
   "paths": {
@@ -97,6 +97,23 @@
                 }
               ],
               "title": "City Id"
+            }
+          },
+          {
+            "name": "pin_code",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{5}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Pin Code"
             }
           },
           {
@@ -287,6 +304,305 @@
         }
       }
     },
+    "/api/territories/workspace": {
+      "get": {
+        "tags": [
+          "Territory Intelligence"
+        ],
+        "summary": "Workspace",
+        "description": "One bounded read model, one pin and one query scope for the entire atlas.",
+        "operationId": "workspace_api_territories_workspace_get",
+        "parameters": [
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "As Of"
+            }
+          },
+          {
+            "name": "supplier_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 19
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Supplier Id"
+            }
+          },
+          {
+            "name": "country_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Country Id"
+            }
+          },
+          {
+            "name": "state_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "State Id"
+            }
+          },
+          {
+            "name": "city_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "City Id"
+            }
+          },
+          {
+            "name": "pin_code",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{5}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Pin Code"
+            }
+          },
+          {
+            "name": "industry",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Industry"
+            }
+          },
+          {
+            "name": "role",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Role"
+            }
+          },
+          {
+            "name": "product_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 19
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Product Id"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "name": "relationship",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "all",
+                "completed_customer",
+                "recorded_order_only",
+                "stored_suggestion",
+                "other_supplier_customer",
+                "unattributed_orders",
+                "no_observed_relationship"
+              ],
+              "type": "string",
+              "default": "all",
+              "title": "Relationship"
+            }
+          },
+          {
+            "name": "group_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "country",
+                "state",
+                "city"
+              ],
+              "type": "string",
+              "default": "city",
+              "title": "Group By"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Page Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TerritoryWorkspace"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Scoped account or local map unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable or supported work budget exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/territories/regions": {
       "get": {
         "tags": [
@@ -378,6 +694,23 @@
                 }
               ],
               "title": "City Id"
+            }
+          },
+          {
+            "name": "pin_code",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{5}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Pin Code"
             }
           },
           {
@@ -662,6 +995,23 @@
             }
           },
           {
+            "name": "pin_code",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{5}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Pin Code"
+            }
+          },
+          {
             "name": "industry",
             "in": "query",
             "required": false,
@@ -943,6 +1293,23 @@
             }
           },
           {
+            "name": "pin_code",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{5}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Pin Code"
+            }
+          },
+          {
             "name": "industry",
             "in": "query",
             "required": false,
@@ -1221,6 +1588,23 @@
                 }
               ],
               "title": "City Id"
+            }
+          },
+          {
+            "name": "pin_code",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{5}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Pin Code"
             }
           },
           {
@@ -2903,6 +3287,18 @@
             ],
             "title": "City Id"
           },
+          "pin_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[1-9][0-9]{5}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pin Code"
+          },
           "industry": {
             "anyOf": [
               {
@@ -3092,6 +3488,34 @@
           "interpretation"
         ],
         "title": "TerritoryRegions"
+      },
+      "TerritoryWorkspace": {
+        "properties": {
+          "overview": {
+            "$ref": "#/components/schemas/TerritoryOverview"
+          },
+          "regions": {
+            "$ref": "#/components/schemas/TerritoryRegions"
+          },
+          "states": {
+            "$ref": "#/components/schemas/TerritoryRegions"
+          },
+          "companies": {
+            "$ref": "#/components/schemas/TerritoryCompanies"
+          },
+          "products": {
+            "$ref": "#/components/schemas/TerritoryProducts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "overview",
+          "regions",
+          "states",
+          "companies",
+          "products"
+        ],
+        "title": "TerritoryWorkspace"
       },
       "ValidationError": {
         "properties": {

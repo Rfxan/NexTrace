@@ -10,9 +10,14 @@
     "preview": "vite preview",
     "types:trajectory": "node scripts/generate-trajectory-types.mjs",
     "test:api": "node scripts/generate-trajectory-types.mjs --check && node --test scripts/api.integration.mjs scripts/graph.integration.mjs scripts/trajectory.integration.mjs",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "test:sales": "playwright test -c playwright.sales.config.ts",
+    "test:tools": "playwright test -c playwright.tools.config.ts",
+    "test:phones": "playwright test -c playwright.phones.config.ts"
   },
   "dependencies": {
+    "@fontsource-variable/jetbrains-mono": "^6.0.0",
+    "@fontsource-variable/plus-jakarta-sans": "^6.0.0",
     "@tailwindcss/vite": "^4.3.5",
     "@xyflow/react": "^13.0.3",
     "lucide-react": "^1.82.0",
