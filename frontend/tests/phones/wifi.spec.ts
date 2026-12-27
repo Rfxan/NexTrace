@@ -5,7 +5,7 @@ test('signing in, searching and importing orders work', async ({ page }) => {
   await page.goto('http://phone.test:8128/today')
   expect(await page.evaluate(() => isSecureContext)).toBe(false)
   await page.getByLabel('Name').fill('meera')
-  await page.getByLabel('Password').fill('browser-test-1')
+  await page.getByLabel('Password', { exact: true }).fill('browser-test-1')
   await page.getByRole('button', { name: 'Sign in' }).tap()
   await page.getByRole('textbox', { name: /Search by company/ }).or(page.getByRole('searchbox')).first().fill('laxmi automation')
   await page.keyboard.press('Enter')

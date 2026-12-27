@@ -73,11 +73,14 @@ def build_website(force=False):
         sys.exit('The website could not be built. NexTrace is tested with Node.js 24; check with: node --version')
 
 
-def free_port(wanted, host):
+def free_port(wanted):
+    """A port nothing else uses at any of this computer's addresses, so two copies never answer in turns."""
     for port in range(wanted, wanted + 20):
         with socket.socket() as probe:
             try:
-                probe.bind((host, port))
+                if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):  # else Windows lets two copies share a port, and either may answer
+                    probe.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+                probe.bind(('0.0.0.0', port))
                 return port
             except OSError:
                 continue
@@ -110,6 +113,22 @@ def database(args):
     return path
 
 
+WORDS = ('mango river tiger lamp cloud pearl train lotus piano honey rocket garden silver monsoon pepper violet window coral '
+         'maple basket candle dolphin forest guitar island jasmine kettle lemon marble noodle orange parrot quilt ribbon saffron temple').split()
+
+
+def sample_sign_in(store, phone):
+    """The sample workspace never locks its owner out: no password on this computer, and a new easy one each time phones are let in."""
+    from app.services import people
+    if not phone:
+        if people.has_people(store):
+            people.remove_person(store, 'demo')
+        return None
+    password = '-'.join([*(secrets.choice(WORDS) for _ in range(3)), str(secrets.randbelow(90) + 10)])
+    people.set_person(store, 'demo', password, 'manager')
+    return password
+
+
 def serve(args):
     path = database(args)
     build_website(args.rebuild)
@@ -118,11 +137,14 @@ def serve(args):
     from app.main import create_app
     from app.services import people
     host = '0.0.0.0' if args.phone else '127.0.0.1'
-    port = free_port(args.port, host)
+    port = free_port(args.port)
     settings = Settings(path, cors_origins=(f'http://127.0.0.1:{port}', f'http://localhost:{port}'), web_dir=WEBSITE, allow_changes=True, require_sign_in=args.phone)
+    password = None if args.data else sample_sign_in(team_path(settings), args.phone)
     print(f'\nNexTrace is ready:  http://127.0.0.1:{port}')
     if args.phone:
-        if not people.has_people(team_path(settings)):
+        if password:
+            print(f'Sign in with:       demo / {password}   (a new one each time you start with --phone)')
+        elif not people.has_people(team_path(settings)):
             password = '-'.join(secrets.token_hex(2) for _ in range(3))
             people.set_person(team_path(settings), 'demo', password, 'manager')
             print(f'Sign in with:       demo / {password}   (shown once; change it with: python start.py person demo --role manager)')

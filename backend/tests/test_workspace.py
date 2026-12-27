@@ -514,6 +514,36 @@ def test_a_failed_import_leaves_no_undo_copy(app, path, monkeypatch):
     assert copies(path) == [] and get(app, '/last-import') == {'import': None}
 
 
+def test_the_sample_workspace_never_locks_its_owner_out(path):
+    import start
+    from app.services import people
+    settings = Settings(path, reference_time=NOW, allow_changes=True)
+    store = team_path(settings)
+    first, second = start.sample_sign_in(store, True), start.sample_sign_in(store, True)
+    assert first != second and len(second) >= 12
+    with TestClient(create_app(settings), headers=APP) as client:
+        assert client.get(W + '/today').status_code == 401
+        assert client.post('/api/session', json={'name': 'demo', 'password': first}).status_code == 401
+        assert client.post('/api/session', json={'name': 'demo', 'password': second}).status_code == 200
+        assert start.sample_sign_in(store, False) is None and not people.has_people(store)
+        client.cookies.clear()
+        assert client.get(W + '/today').status_code == 200  # opened on this computer again, with no password
+        people.set_person(store, 'Asha', 'correct horse', 'manager')
+        start.sample_sign_in(store, False)
+        assert client.get(W + '/today').status_code == 401  # someone's own account is kept
+
+
+@pytest.mark.parametrize('taken', ['127.0.0.1', '0.0.0.0'])
+def test_two_copies_never_share_a_port(taken):
+    import socket
+    import start
+    with socket.socket() as busy:
+        busy.bind((taken, 0))
+        busy.listen()
+        port = busy.getsockname()[1]
+        assert start.free_port(port) != port
+
+
 def test_a_tally_day_book_counts_only_sales(app):
     """Purchases, receipts and sales orders sit beside the invoices, and a credit note is written with a positive quantity."""
     post(app, '/files/products/import', {'text': 'Item Name,Rate\nDay book bracket,1500\n'})
