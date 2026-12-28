@@ -98,7 +98,7 @@ export default function TerritoryPage() {
   const view=params.get('view')||''
   const [viewMode,setViewMode]=useState<MapViewMode>('both')
   const [heatScale,setHeatScale]=useState<HeatScale>('sqrt')
-  const [heatRadius,setHeatRadius]=useState(76)
+  const [heatRadius,setHeatRadius]=useState(92)
   const [displayOpen,setDisplayOpen]=useState(false)
   const [showUnmapped,setShowUnmapped]=useState(false)
   const unmappedLoad=useCallback(async(signal:AbortSignal)=>{
@@ -193,7 +193,7 @@ export default function TerritoryPage() {
                         </div>
                         <label className="heat-pop-row">
                           <span>Heat spread</span>
-                          <input type="range" min={38} max={120} step={2} value={heatRadius} aria-label="Heat map radius" onChange={e=>setHeatRadius(Number(e.target.value))}/>
+                          <input type="range" min={42} max={150} step={2} value={heatRadius} aria-label="Heat map radius" onChange={e=>setHeatRadius(Number(e.target.value))}/>
                         </label>
                       </>
                     )}

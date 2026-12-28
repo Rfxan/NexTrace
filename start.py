@@ -137,6 +137,9 @@ def serve(args):
     from app.main import create_app
     from app.services import people
     host = '0.0.0.0' if args.phone else '127.0.0.1'
+    local_map = ROOT / 'data' / 'geography' / 'restricted-soi' / 'local-display' / 'india-outline-display.geojson'
+    if local_map.is_file():
+        os.environ.setdefault('NEXTRACE_LOCAL_MAP', '1')
     port = free_port(args.port)
     settings = Settings(path, cors_origins=(f'http://127.0.0.1:{port}', f'http://localhost:{port}'), web_dir=WEBSITE, allow_changes=True, require_sign_in=args.phone)
     password = None if args.data else sample_sign_in(team_path(settings), args.phone)

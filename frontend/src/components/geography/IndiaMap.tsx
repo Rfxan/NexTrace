@@ -3,7 +3,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Focus, Minus, Plus, RotateCcw, Scan } from 'lucide-react'
 import { apiRequest } from '../../api/client'
 import type { MapAsset } from '../../api/territoryTypes'
-import { fitPositions, heatColor, INITIAL_CAMERA, parseBoundary, project, scaleHeat, validPosition } from '../../lib/geography'
+import { fitPositions, HEAT_RAMP_CSS, heatColor, INITIAL_CAMERA, parseBoundary, project, renderKdeHeatmap, scaleHeat, validPosition } from '../../lib/geography'
 import type { Position } from '../../lib/geography'
 
 export type MapViewMode = 'dots' | 'heatmap' | 'both'
@@ -77,8 +77,6 @@ export default function IndiaMap({
   const svg = useRef<SVGSVGElement>(null)
   const pattern = useId().replaceAll(':', '')
   const clipId = `clip-${pattern}`
-  const blurId = `blur-${pattern}`
-  const heatGradPrefix = `heat-${pattern}`
   const zoom = useCallback((factor: number) => setView(v => {
     const k = Math.max(.75, Math.min(8, v.k * factor))
     return { x: 450 - (450 - v.x) * k / v.k, y: 380 - (380 - v.y) * k / v.k, k }
@@ -137,6 +135,15 @@ export default function IndiaMap({
   const normalize = (v: number) => scaleHeat(v, maximumValue, heatScale)
   const showHeat = !compact && (viewMode === 'heatmap' || viewMode === 'both')
   const showDots = compact || viewMode === 'dots' || viewMode === 'both'
+  const kdeDataUrl = useMemo(() => {
+    if (!showHeat || maximumValue <= 0) return null
+    const pts = grouped.flatMap(g => {
+      const val = g.markers.reduce((sum, m) => sum + Math.max(0, m.value), 0)
+      if (val <= 0) return []
+      return [{ x: g.point[0], y: g.point[1], weight: scaleHeat(val, maximumValue, heatScale) }]
+    })
+    return renderKdeHeatmap(pts, 900, 760, heatRadius, heatScale)
+  }, [showHeat, grouped, maximumValue, heatRadius, heatScale])
   const midpointValue = heatScale === 'sqrt'
     ? maximumValue * 0.25
     : maximumValue / 2
@@ -200,24 +207,6 @@ export default function IndiaMap({
             ))}
           </clipPath>
         )}
-        <filter id={blurId} x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation={Math.max(8, heatRadius * 0.22)} />
-        </filter>
-        {showHeat && grouped.map((group, idx) => {
-          const val = group.markers.reduce((sum, m) => sum + Math.max(0, m.value), 0)
-          if (val <= 0) return null
-          const t = normalize(val)
-          const peakColor = heatColor(t)
-          const midColor = heatColor(Math.max(0, t * 0.62))
-          const opacity = 0.24 + t * 0.62
-          return (
-            <radialGradient key={group.key} id={`${heatGradPrefix}-${idx}`} cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor={peakColor} stopOpacity={opacity} />
-              <stop offset="48%" stopColor={midColor} stopOpacity={opacity * 0.45} />
-              <stop offset="100%" stopColor={midColor} stopOpacity={0} />
-            </radialGradient>
-          )
-        })}
       </defs>
       <g className={dragging ? 'map-camera dragging' : 'map-camera'} transform={`translate(${view.x} ${view.y}) scale(${view.k})`} data-testid="map-camera">
         {[10, 20, 30].map(lat => <g key={lat}><path d={`M40 ${project([66, lat])[1]}H788`} className="map-grid" /><text x="48" y={project([66, lat])[1] - 5} className="map-axis">{lat}° N</text></g>)}
@@ -234,27 +223,16 @@ export default function IndiaMap({
             onClick={() => { if (region && !region.excluded) onStateSelect?.(feature.id) }}
             onKeyDown={e => { if ((e.key === 'Enter' || e.key === ' ') && region && !region.excluded) { e.preventDefault(); onStateSelect?.(feature.id) } }}><title>{description.title + '\n' + description.lines.join('\n')}</title></path>
         })}
-        {showHeat && (
-          <g className="heat-layer" clipPath={features ? `url(#${clipId})` : undefined} filter={`url(#${blurId})`} aria-hidden="true">
-            {[...grouped]
-              .sort((a, b) => a.markers.reduce((s, m) => s + m.value, 0) - b.markers.reduce((s, m) => s + m.value, 0))
-              .map((group) => {
-                const idx = grouped.indexOf(group)
-                const val = group.markers.reduce((sum, m) => sum + Math.max(0, m.value), 0)
-                if (val <= 0) return null
-                const t = normalize(val)
-                const r = (heatRadius * (0.50 + t * 0.58)) / Math.sqrt(view.k)
-                return (
-                  <circle
-                    key={`heat-${group.key}`}
-                    cx={group.point[0]}
-                    cy={group.point[1]}
-                    r={r}
-                    fill={`url(#${heatGradPrefix}-${idx})`}
-                    className="heat-blob"
-                  />
-                )
-              })}
+        {showHeat && kdeDataUrl && (
+          <g className="heat-layer kde-heat-layer" clipPath={features ? `url(#${clipId})` : undefined} aria-hidden="true">
+            <image href={kdeDataUrl} x={0} y={0} width={900} height={760} preserveAspectRatio="none" />
+          </g>
+        )}
+        {showHeat && features && (
+          <g className="india-border-overlay" aria-hidden="true">
+            {features.map(feature => (
+              <path key={`edge-${feature.id}`} d={feature.path} fill="none" fillRule="evenodd" className="india-outline-stroke" />
+            ))}
           </g>
         )}
         {connections.filter(c => validPosition(...c.source) && validPosition(...c.target)).map(c => {
@@ -278,15 +256,23 @@ export default function IndiaMap({
               onMouseEnter={e => tipAt(e, names, [`${formatValue(value)} ${metricLabel} (${share}% of mapped total)`, ...markerDetail.slice(0, 6)])} onMouseMove={e => tipAt(e, names, [`${formatValue(value)} ${metricLabel} (${share}% of mapped total)`, ...markerDetail.slice(0, 6)])} onMouseLeave={() => setHover(undefined)}>
               <title>{names}: {formatValue(value)} {metricLabel} ({share}%). City reference; not exact factory premises.</title>
               {showDots ? (
-                <>
-                  <circle r={radius + 4 * invK} className="city-halo" style={showHeat ? { fill: dotColor, opacity: 0.22 } : undefined} />
-                  <circle r={radius} className="city-core" style={showHeat ? { fill: dotColor } : undefined} />
-                  <circle r={1.8 * invK} fill="#fff" />
-                </>
+                showHeat ? (
+                  <>
+                    <circle r={Math.max(10, radius + 3 * invK)} fill="transparent" />
+                    <circle r={(chosen ? 5.6 : Math.max(3.2, 2.8 + normalize(value) * 2.2)) * invK} fill={chosen ? '#fff' : '#0f172a'} stroke="#fff" strokeWidth={1.6 * invK} />
+                    {chosen && <circle r={2.4 * invK} fill={dotColor} />}
+                  </>
+                ) : (
+                  <>
+                    <circle r={radius + 4 * invK} className="city-halo" />
+                    <circle r={radius} className="city-core" />
+                    <circle r={1.8 * invK} fill="#fff" />
+                  </>
+                )
               ) : (
                 <>
                   <circle r={Math.max(12, radius + 4 * invK)} fill="transparent" />
-                  <circle r={(chosen ? 5.5 : 3.2) * invK} fill={chosen ? '#fff' : dotColor} stroke="#fff" strokeWidth={1.6 * invK} />
+                  <circle r={(chosen ? 5.0 : 2.8) * invK} fill={chosen ? '#fff' : '#0f172a'} stroke="#fff" strokeWidth={1.4 * invK} />
                 </>
               )}
               {showLbl && (
@@ -309,7 +295,7 @@ export default function IndiaMap({
             {heatScale === 'sqrt' ? 'Balanced scale (√)' : 'Exact scale'} · {metricLabel}:
           </span>
           <div className="heat-ramp-wrap">
-            <div className="heat-ramp" />
+            <div className="heat-ramp" style={{ background: HEAT_RAMP_CSS }} />
             <div className="heat-ramp-ticks">
               <span>{formatValue(0)}</span>
               <span>{formatValue(midpointValue)}</span>
@@ -320,7 +306,7 @@ export default function IndiaMap({
       ) : (
         <span><i className="legend-dot" /> A bigger dot means more {metricLabel} (up to {formatValue(maximumValue)})</span>
       )}
-      {onNationalView && <button onClick={() => { onNationalView(); setView(INITIAL_CAMERA) }}>Show all of India</button>}
+      {onNationalView && <button onClick={() => { onNationalView(); setGroupId(undefined); setView(INITIAL_CAMERA) }}>Show all of India</button>}
     </div>
     <footer className="map-attribution">{features ? asset.attribution : 'City reference plane · no substitute national boundary'}{features && asset.terms && <><br />{asset.terms}</>}<br />City points: Wikidata CC0 / stored references · LGD administrative names · representative city locations, not verified premises · equirectangular display</footer>
   </section>
