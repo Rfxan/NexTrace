@@ -2,10 +2,14 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import {
   ArrowRight,
+  Check,
+  Copy,
   MessageCircle,
+  RefreshCw,
   RotateCcw,
   Send,
   Sparkles,
+  Square,
   X,
 } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -23,11 +27,18 @@ interface ChatMessage {
   role: 'user' | 'bot'
   text?: string
   reply?: ChatReply
+  /** Present when Claude failed and the local helper answered instead. */
+  fallbackFor?: string
 }
 
 const STORAGE_KEY = 'nextrace-helper-history'
-let msgSeq = 0
-const nextId = (prefix: string) => `${prefix}-${++msgSeq}`
+
+function nextId(prefix: string): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return `${prefix}-${crypto.randomUUID()}`
+  }
+  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+}
 
 function renderInline(text: string): ReactNode[] {
   const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g)
@@ -44,7 +55,6 @@ function renderInline(text: string): ReactNode[] {
 
 function renderPoint(raw: string): ReactNode {
   const cleaned = raw.replace(/^[•\-*]\s+/, '').trim()
-  // Cleanly split "Label: plain value" rows (even when Label is bold)
   const colonIdx = cleaned.indexOf(':')
   if (colonIdx > 0 && colonIdx <= 34) {
     const label = cleaned.slice(0, colonIdx).replace(/\*\*/g, '').trim()
@@ -61,20 +71,16 @@ function renderPoint(raw: string): ReactNode {
   return <span className="nx-chat-pt-val">{renderInline(cleaned)}</span>
 }
 
-function makeWelcome(pathname: string, id = nextId('welcome')): ChatMessage {
+function makeWelcome(pathname: string, id = 'welcome-live'): ChatMessage {
   const guide = findPageGuide(pathname)
   return {
     id,
     role: 'bot',
     reply: {
       title: 'Hi! I’m your NexTrace Helper 👋',
-      summary: `Ask me **anything** about NexTrace in plain English — no tech skills needed! I can explain pages, look up live customers & leads, or even open screens and switch modes for you.`,
-      simpleTip: `Right now you’re on **${guide.name}**: ${guide.what}`,
-      actions: [
-        { label: 'Turn on Explain mode', kind: 'explain', value: 'on' },
-        { label: 'Toggle Dark / Light', kind: 'theme', value: 'toggle' },
-      ],
-      followUps: guide.suggestions,
+      summary: `Ask me **anything** in plain English — I’ll keep every answer short, clear, and beginner-friendly.`,
+      simpleTip: `You’re on **${guide.name}**: ${guide.what}`,
+      followUps: ['Who should I call today?', 'Explain this page', 'How are leads scored?'],
     },
   }
 }
@@ -82,13 +88,40 @@ function makeWelcome(pathname: string, id = nextId('welcome')): ChatMessage {
 function loadSavedMessages(pathname: string): ChatMessage[] {
   try {
     const raw = sessionStorage.getItem(STORAGE_KEY)
-    if (!raw) return [makeWelcome(pathname)]
+    if (!raw) return [makeWelcome(pathname, nextId('welcome'))]
     const parsed = JSON.parse(raw) as ChatMessage[]
-    if (!Array.isArray(parsed) || !parsed.length) return [makeWelcome(pathname)]
+    if (!Array.isArray(parsed) || !parsed.length) return [makeWelcome(pathname, nextId('welcome'))]
     return parsed.slice(-30)
   } catch {
-    return [makeWelcome(pathname)]
+    return [makeWelcome(pathname, nextId('welcome'))]
   }
+}
+
+function serializeHistoryTurn(msg: ChatMessage): string {
+  if (msg.role === 'user') return msg.text || ''
+  const parts: string[] = []
+  if (msg.reply?.title) parts.push(`${msg.reply.title}: ${msg.reply.summary || ''}`)
+  if (msg.reply?.cards?.length) {
+    parts.push(
+      'Shown items: ' +
+        msg.reply.cards
+          .map((c, idx) => `#${idx + 1} ${c.title} (${c.to}${c.badge ? `, ${c.badge}` : ''})`)
+          .join('; '),
+    )
+  }
+  return parts.join('\n').slice(0, 1200)
+}
+
+function formatCopyText(reply: ChatReply): string {
+  const lines = [reply.title, reply.summary.replace(/\*\*/g, '')]
+  if (reply.points?.length) {
+    for (const p of reply.points) lines.push(`- ${p.replace(/\*\*/g, '')}`)
+  }
+  if (reply.cards?.length) {
+    for (const c of reply.cards) lines.push(`- ${c.title}${c.badge ? ` (${c.badge})` : ''}: ${c.subtitle}`)
+  }
+  if (reply.simpleTip) lines.push(`Tip: ${reply.simpleTip.replace(/\*\*/g, '')}`)
+  return lines.join('\n')
 }
 
 export function NexTraceChatbot({
@@ -100,15 +133,18 @@ export function NexTraceChatbot({
   onSetExplainMode?: (next: boolean) => void
   onToggleTheme?: () => void
 }) {
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
+  const fullPath = `${pathname}${search}`
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState('')
   const [busy, setBusy] = useState(false)
   const [claudeOn, setClaudeOn] = useState(false)
+  const [copiedId, setCopiedId] = useState<string | null>(null)
   const [messages, setMessages] = useState<ChatMessage[]>(() => loadSavedMessages(pathname))
   const logRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const abortRef = useRef<AbortController | null>(null)
   const guide = findPageGuide(pathname)
 
   useEffect(() => {
@@ -150,6 +186,12 @@ export function NexTraceChatbot({
     }
   }, [open])
 
+  function stopPending() {
+    abortRef.current?.abort()
+    abortRef.current = null
+    setBusy(false)
+  }
+
   function runAction(action: ChatAction) {
     if (action.kind === 'navigate') {
       navigate(action.value)
@@ -177,18 +219,33 @@ export function NexTraceChatbot({
     }
   }
 
-  async function ask(raw: string) {
+  async function copyReply(id: string, reply: ChatReply) {
+    try {
+      await navigator.clipboard.writeText(formatCopyText(reply))
+      setCopiedId(id)
+      window.setTimeout(() => setCopiedId((cur) => (cur === id ? null : cur)), 1800)
+    } catch {
+      /* clipboard may be blocked */
+    }
+  }
+
+  async function ask(raw: string, skipUserBubble = false) {
     const text = raw.trim()
     if (!text || busy) return
-    setDraft('')
-
-    const userMsg: ChatMessage = { id: nextId('u'), role: 'user', text }
-    setMessages((prev) => [...prev, userMsg])
+    if (!skipUserBubble) {
+      setDraft('')
+      setMessages((prev) => [...prev, { id: nextId('u'), role: 'user', text }])
+    }
     setBusy(true)
+
+    const controller = new AbortController()
+    abortRef.current = controller
+    const timeoutId = window.setTimeout(() => controller.abort(), 25_000)
 
     const lower = text.toLowerCase()
     try {
       let reply: ClaudeReply | null = null
+      let claudeFailedReason: string | null = null
 
       if (claudeOn) {
         const history = messages
@@ -196,10 +253,7 @@ export function NexTraceChatbot({
           .slice(-8)
           .map((m) => ({
             role: m.role === 'user' ? ('user' as const) : ('assistant' as const),
-            content:
-              m.role === 'user'
-                ? m.text || ''
-                : `${m.reply?.title || ''}: ${m.reply?.summary || ''}`.slice(0, 600),
+            content: serializeHistoryTurn(m),
           }))
           .filter((m) => m.content.trim().length > 0)
 
@@ -210,14 +264,24 @@ export function NexTraceChatbot({
               'Content-Type': 'application/json',
               'X-NexTrace-Import': '1',
             },
-            body: JSON.stringify({ message: text, pathname, history }),
-            signal: AbortSignal.timeout(25_000),
+            body: JSON.stringify({ message: text, pathname: fullPath, history }),
+            signal: controller.signal,
           })
           if (res.ok) {
             reply = (await res.json()) as ClaudeReply
+          } else {
+            claudeFailedReason =
+              res.status === 429
+                ? 'Rate limit reached — answered locally'
+                : 'Claude was busy — answered locally'
           }
-        } catch {
-          /* fall through cleanly to local helper */
+        } catch (err) {
+          if (err instanceof DOMException && err.name === 'AbortError') {
+            if (abortRef.current !== controller) return // user clicked Stop
+            claudeFailedReason = 'Claude timed out — answered locally'
+          } else {
+            claudeFailedReason = 'Claude unavailable — answered locally'
+          }
         }
       }
 
@@ -234,9 +298,11 @@ export function NexTraceChatbot({
           onSetExplainMode?.(auto.value === 'on')
         }
       } else {
-        reply = await answerQuestion(text, pathname)
+        const localReply = await answerQuestion(text, pathname)
+        reply = claudeFailedReason
+          ? { ...localReply, sourceNote: claudeFailedReason }
+          : localReply
 
-        // Execute safe immediate commands directly when clearly asked (local fallback)
         if (/\b(dark mode|dark theme|night mode)\b/i.test(lower) && /\b(turn on|enable|switch|change|make|use|toggle|set|go)\b/i.test(lower)) {
           if (!document.documentElement.classList.contains('dark')) runAction({ label: '', kind: 'theme', value: 'toggle' })
         } else if (/\b(light mode|light theme|day mode)\b/i.test(lower) && /\b(turn on|enable|switch|change|make|use|toggle|set|go)\b/i.test(lower)) {
@@ -252,15 +318,23 @@ export function NexTraceChatbot({
 
       setMessages((prev) => [
         ...prev,
-        { id: nextId('b'), role: 'bot', reply },
+        {
+          id: nextId('b'),
+          role: 'bot',
+          reply,
+          fallbackFor: claudeFailedReason ? text : undefined,
+        },
       ])
     } finally {
+      window.clearTimeout(timeoutId)
+      if (abortRef.current === controller) abortRef.current = null
       setBusy(false)
     }
   }
 
   function resetChat() {
-    setMessages([makeWelcome(pathname)])
+    stopPending()
+    setMessages([makeWelcome(pathname, nextId('welcome'))])
     inputRef.current?.focus()
   }
 
@@ -344,7 +418,18 @@ export function NexTraceChatbot({
                 msg.reply && (
                   <div key={msg.id} className="nx-chat-msg bot">
                     <div className="nx-chat-bubble-bot">
-                      <h4>{msg.reply.title}</h4>
+                      <div className="nx-chat-bot-head">
+                        <h4>{msg.reply.title}</h4>
+                        <button
+                          type="button"
+                          className="nx-chat-copy"
+                          title="Copy answer"
+                          aria-label="Copy answer"
+                          onClick={() => void copyReply(msg.id, msg.reply!)}
+                        >
+                          {copiedId === msg.id ? <Check size={13} /> : <Copy size={13} />}
+                        </button>
+                      </div>
                       <p>{renderInline(msg.reply.summary)}</p>
 
                       {msg.reply.points && msg.reply.points.length > 0 && (
@@ -401,8 +486,22 @@ export function NexTraceChatbot({
                         </div>
                       )}
 
-                      {msg.reply.sourceNote && (
-                        <small className="nx-chat-source">{msg.reply.sourceNote}</small>
+                      {(msg.reply.sourceNote || msg.fallbackFor) && (
+                        <div className="nx-chat-meta">
+                          {msg.reply.sourceNote && (
+                            <small className="nx-chat-source">{msg.reply.sourceNote}</small>
+                          )}
+                          {msg.fallbackFor && claudeOn && (
+                            <button
+                              type="button"
+                              className="nx-chat-retry"
+                              onClick={() => void ask(msg.fallbackFor!, true)}
+                            >
+                              <RefreshCw size={11} aria-hidden />
+                              Retry
+                            </button>
+                          )}
+                        </div>
                       )}
                     </div>
 
@@ -449,14 +548,26 @@ export function NexTraceChatbot({
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
             />
-            <button
-              type="submit"
-              className="nx-chat-send"
-              disabled={!draft.trim() || busy}
-              aria-label="Send message"
-            >
-              <Send size={16} />
-            </button>
+            {busy ? (
+              <button
+                type="button"
+                className="nx-chat-send stop"
+                aria-label="Stop generating"
+                title="Stop"
+                onClick={stopPending}
+              >
+                <Square size={14} fill="currentColor" />
+              </button>
+            ) : (
+              <button
+                type="submit"
+                className="nx-chat-send"
+                disabled={!draft.trim()}
+                aria-label="Send message"
+              >
+                <Send size={16} />
+              </button>
+            )}
           </form>
         </section>
       )}
