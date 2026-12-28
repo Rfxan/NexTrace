@@ -1,5 +1,5 @@
 .site { --ink: #17191e; --soft: #5a606b; --line: #dfe2e7; --nx-text: var(--ink); --nx-text-body: var(--ink); --nx-text-muted: var(--soft); --nx-surface: #fff; --nx-border: var(--line); --accent: #d63f14; background: #fff; color: var(--ink); font-size: 17px; line-height: 1.55; color-scheme: light; }
-.site section { max-width: 1120px; margin: 0 auto; padding: 68px 28px 0; scroll-margin-top: 60px; }
+.site section { max-width: 1120px; margin: 0 auto; padding: 84px 28px 0; scroll-margin-top: 60px; }
 .site-top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 28px; padding: 13px max(28px, calc((100vw - 1064px) / 2)); background: #fff; border-bottom: 1px solid var(--line); }
 .site-top nav { display: flex; gap: 26px; margin: 0 auto; font-size: 15px; } .site a { color: inherit; } .site-top a, .site-foot a { text-decoration: none; } .site-top nav a:hover, .site-foot nav a:hover { color: var(--accent); }
 .site a.site-button { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 9px; background: var(--accent); color: #fff; font-weight: 700; text-decoration: none; } .site a.site-button:hover { background: #b93410; } .site a.site-button.small { min-height: 40px; padding: 0 16px; font-size: 15px; }

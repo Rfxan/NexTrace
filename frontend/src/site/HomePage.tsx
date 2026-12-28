@@ -32,6 +32,7 @@ export default function HomePage() {
   const [use, setUse] = useState(0)
   const [activePreview, setActivePreview] = useState(0)
   const [showProofWhy, setShowProofWhy] = useState(false)
+  const [pricingTab, setPricingTab] = useState<'plans' | 'calc'>('plans')
   const today = useApi('site-today', loadToday).data
   const previewRows = today?.actions.length ? today.actions.filter((_, i) => i % 3 === 0).slice(0, 3) : fallbackPreview
 
@@ -88,10 +89,17 @@ export default function HomePage() {
     <Proof showWhy={showProofWhy} onToggleWhy={() => setShowProofWhy((v) => !v)} />
 
     <section id="pricing"><h2>Pricing</h2><p className="site-lead">A monthly price per company, not per person who looks something up. GST is extra.</p>
-      <div className="site-plans">{plans.map((p) => <article key={p.id}><h3>{p.name}</h3><p>{p.forWho}</p>
-        <p className="site-price">{p.id === 'private' && <small>from </small>}{inr(p.monthly)}<small> a month</small></p>
-        <p className="site-setup">{p.id === 'private' && 'from '}{inr(p.setup)} one-time setup</p><ul>{p.includes.map((x) => <li key={x}>{x}</li>)}</ul></article>)}</div>
-      <Calculator /></section>
+      <div className="site-tabs" role="group" aria-label="Pricing view">
+        <button type="button" aria-pressed={pricingTab === 'plans'} onClick={() => setPricingTab('plans')}>Monthly plans</button>
+        <button type="button" aria-pressed={pricingTab === 'calc'} onClick={() => setPricingTab('calc')}>ROI calculator</button>
+      </div>
+      {pricingTab === 'plans' ? (
+        <div className="site-plans nx-explain-in">{plans.map((p) => <article key={p.id}><h3>{p.name}</h3><p>{p.forWho}</p>
+          <p className="site-price">{p.id === 'private' && <small>from </small>}{inr(p.monthly)}<small> a month</small></p>
+          <p className="site-setup">{p.id === 'private' && 'from '}{inr(p.setup)} one-time setup</p><ul>{p.includes.map((x) => <li key={x}>{x}</li>)}</ul></article>)}</div>
+      ) : (
+        <div className="nx-explain-in"><Calculator /></div>
+      )}</section>
     <section className="site-end"><h2>See it with a sample company</h2><p>Search for a company or a PIN code, and follow the answer back to its source.</p><Link className="site-button" to="/today">Open the demo</Link></section>
   </SiteLayout>
 }

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ArrowRight, CheckCircle2, Database, FileSpreadsheet, GitBranch, Layers, ShieldAlert, ShieldCheck, SlidersHorizontal } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CheckCircle2, Database, FileSpreadsheet, GitBranch, Layers, ShieldAlert, ShieldCheck, SlidersHorizontal } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { DataTabs } from './DataTabs'
 import { useTitle } from './format'
@@ -96,181 +96,211 @@ function simulateMatch(a: SimRecord, b: SimRecord) {
   if (sisterConflict) confidence = Math.min(confidence, 0.55)
 
   const decision = gstinConflict || sisterConflict ? 'Kept separate / Review' : confidence >= 0.8 ? 'Auto-Joined (≥ 80%)' : confidence >= 0.4 ? 'Sent to Review (< 80%)' : 'Kept Separate'
-  return { wa, wb, fa, fb, parts, confidence, decision, gstinConflict, sisterConflict }
+  return { fa, fb, parts, confidence, decision, gstinConflict, sisterConflict }
 }
+
+type Topic = 'matching' | 'lifecycle' | 'formulas'
+const topics: { id: Topic; label: string }[] = [
+  { id: 'matching', label: '1. Fuzzy matching' },
+  { id: 'lifecycle', label: '2. Data & new vs. old' },
+  { id: 'formulas', label: '3. Formulas & sorting' },
+]
 
 export default function HowItWorksPage() {
   useTitle('How it works')
+  const [topic, setTopic] = useState<Topic>('matching')
   const [preset, setPreset] = useState(0)
   const [recA, setRecA] = useState<SimRecord>(presets[0].a)
   const [recB, setRecB] = useState<SimRecord>(presets[0].b)
   const sim = useMemo(() => simulateMatch(recA, recB), [recA, recB])
   const pct = Math.round(sim.confidence * 100)
-  const arcLen = 188.5 // half circumference of r=60
+  const arcLen = 188.5
 
   return (
     <>
       <Heading title="How NexTrace works">
-        Every fuzzy-matching rule, scoring formula, and data lifecycle step—made clear for everyone.
+        Pick one topic below—each section is separated so it’s quick to scan.
       </Heading>
       <DataTabs />
 
-      {/* 1. Interactive Fuzzy Mapping & Confidence Gauge */}
-      <section className="ws-how-grid">
-        <article className="ws-panel">
-          <div className="ws-how-head">
-            <div>
-              <span className="ws-drawer-eyebrow">1. Fuzzy Record Matching (matching.py)</span>
-              <h2>Try the live match simulator</h2>
+      <div className="ws-filters" role="group" aria-label="How NexTrace works topics">
+        {topics.map((t) => (
+          <button key={t.id} type="button" aria-pressed={topic === t.id} onClick={() => setTopic(t.id)}>
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {topic === 'matching' && (
+        <section className="ws-how-grid nx-explain-in">
+          <article className="ws-panel">
+            <div className="ws-how-head">
+              <div>
+                <span className="ws-drawer-eyebrow">Fuzzy Record Matching</span>
+                <h2>Live match simulator</h2>
+              </div>
+              <SlidersHorizontal size={18} aria-hidden />
             </div>
-            <SlidersHorizontal size={18} aria-hidden />
-          </div>
-          <div className="ws-filters" role="group" aria-label="Match examples">
-            {presets.map((p, i) => (
-              <button
-                key={p.label}
-                type="button"
-                aria-pressed={preset === i}
-                onClick={() => { setPreset(i); setRecA(p.a); setRecB(p.b) }}
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
-          <p className="ws-muted">{presets[preset].desc}</p>
+            <div className="ws-filters" role="group" aria-label="Match examples">
+              {presets.map((p, i) => (
+                <button
+                  key={p.label}
+                  type="button"
+                  aria-pressed={preset === i}
+                  onClick={() => { setPreset(i); setRecA(p.a); setRecB(p.b) }}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+            <p className="ws-muted">{presets[preset].desc}</p>
 
-          <div className="ws-sim-inputs">
-            <fieldset>
-              <legend>Record A (Incoming order / enquiry)</legend>
-              <label>Name <input value={recA.name} onChange={(e) => setRecA({ ...recA, name: e.target.value })} /></label>
-              <label>Phone <input value={recA.phone} onChange={(e) => setRecA({ ...recA, phone: e.target.value })} /></label>
-              <label>GSTIN <input value={recA.gstin} onChange={(e) => setRecA({ ...recA, gstin: e.target.value })} placeholder="Optional" /></label>
-              <label>Address / PIN <input value={recA.address} onChange={(e) => setRecA({ ...recA, address: e.target.value })} /></label>
-            </fieldset>
-            <fieldset>
-              <legend>Record B (Existing company)</legend>
-              <label>Name <input value={recB.name} onChange={(e) => setRecB({ ...recB, name: e.target.value })} /></label>
-              <label>Phone <input value={recB.phone} onChange={(e) => setRecB({ ...recB, phone: e.target.value })} /></label>
-              <label>GSTIN <input value={recB.gstin} onChange={(e) => setRecB({ ...recB, gstin: e.target.value })} placeholder="Optional" /></label>
-              <label>Address / PIN <input value={recB.address} onChange={(e) => setRecB({ ...recB, address: e.target.value })} /></label>
-            </fieldset>
-          </div>
+            <div className="ws-sim-inputs">
+              <fieldset>
+                <legend>Record A (Incoming)</legend>
+                <label>Name <input value={recA.name} onChange={(e) => setRecA({ ...recA, name: e.target.value })} /></label>
+                <label>Phone <input value={recA.phone} onChange={(e) => setRecA({ ...recA, phone: e.target.value })} /></label>
+                <label>GSTIN <input value={recA.gstin} onChange={(e) => setRecA({ ...recA, gstin: e.target.value })} placeholder="Optional" /></label>
+                <label>Address / PIN <input value={recA.address} onChange={(e) => setRecA({ ...recA, address: e.target.value })} /></label>
+              </fieldset>
+              <fieldset>
+                <legend>Record B (Existing)</legend>
+                <label>Name <input value={recB.name} onChange={(e) => setRecB({ ...recB, name: e.target.value })} /></label>
+                <label>Phone <input value={recB.phone} onChange={(e) => setRecB({ ...recB, phone: e.target.value })} /></label>
+                <label>GSTIN <input value={recB.gstin} onChange={(e) => setRecB({ ...recB, gstin: e.target.value })} placeholder="Optional" /></label>
+                <label>Address / PIN <input value={recB.address} onChange={(e) => setRecB({ ...recB, address: e.target.value })} /></label>
+              </fieldset>
+            </div>
 
-          <div className="ws-fold-strip">
-            <div><small>Folded A:</small><code>{sim.fa.join(' ') || '—'}</code></div>
-            <div><small>Folded B:</small><code>{sim.fb.join(' ') || '—'}</code></div>
-          </div>
+            <div className="ws-fold-strip">
+              <div><small>Folded A:</small><code>{sim.fa.join(' ') || '—'}</code></div>
+              <div><small>Folded B:</small><code>{sim.fb.join(' ') || '—'}</code></div>
+            </div>
 
-          <ul className="ws-sim-reasons">
-            {sim.parts.length ? sim.parts.map((p) => (
-              <li key={p.label}>
-                <span className={`ws-tag ${p.tone}`}>{p.weight > 0 ? `+${Math.round(p.weight * 100)}%` : 'Guardrail'}</span>
-                <span>{p.label}</span>
-              </li>
-            )) : <li className="ws-muted">No shared phone, GSTIN, PIN, or name tokens found.</li>}
-          </ul>
-        </article>
+            <ul className="ws-sim-reasons">
+              {sim.parts.length ? sim.parts.map((p) => (
+                <li key={p.label}>
+                  <span className={`ws-tag ${p.tone}`}>{p.weight > 0 ? `+${Math.round(p.weight * 100)}%` : 'Guardrail'}</span>
+                  <span>{p.label}</span>
+                </li>
+              )) : <li className="ws-muted">No shared phone, GSTIN, PIN, or name tokens found.</li>}
+            </ul>
+          </article>
 
-        <article className="ws-panel ws-gauge-card">
-          <span className="ws-drawer-eyebrow">Independent-Evidence Formula</span>
-          <h2>Match confidence</h2>
-          <div className="ws-gauge">
-            <svg viewBox="0 0 160 96" aria-label={`Match confidence ${pct}%`}>
-              <path d="M 20 82 A 60 60 0 0 1 140 82" className="ws-gauge-track" />
-              <path
-                d="M 20 82 A 60 60 0 0 1 140 82"
-                className={`ws-gauge-fill ${pct >= 80 && !sim.gstinConflict && !sim.sisterConflict ? 'good' : sim.gstinConflict || sim.sisterConflict ? 'bad' : 'warn'}`}
-                strokeDasharray={`${(pct / 100) * arcLen} ${arcLen}`}
-              />
-              {/* 80% threshold tick */}
-              <line x1="128" y1="38" x2="137" y2="33" className="ws-gauge-tick" />
-              <text x="80" y="66" className="ws-gauge-val">{pct}%</text>
-              <text x="80" y="83" className="ws-gauge-lbl">JOIN_AT = 80%</text>
-            </svg>
-          </div>
-          <p className="ws-gauge-verdict">
-            <span className={`ws-tag ${sim.decision.startsWith('Auto') ? 'good' : sim.decision.includes('Review') ? 'warn' : ''}`}>{sim.decision}</span>
-          </p>
-          <div className="ws-formula-pill">
-            <code>Confidence = 1 − ∏(1 − wᵢ)</code>
-          </div>
+          <article className="ws-panel ws-gauge-card">
+            <span className="ws-drawer-eyebrow">Independent-Evidence Formula</span>
+            <h2>Match confidence</h2>
+            <div className="ws-gauge">
+              <svg viewBox="0 0 160 96" aria-label={`Match confidence ${pct}%`}>
+                <path d="M 20 82 A 60 60 0 0 1 140 82" className="ws-gauge-track" />
+                <path
+                  d="M 20 82 A 60 60 0 0 1 140 82"
+                  className={`ws-gauge-fill ${pct >= 80 && !sim.gstinConflict && !sim.sisterConflict ? 'good' : sim.gstinConflict || sim.sisterConflict ? 'bad' : 'warn'}`}
+                  strokeDasharray={`${(pct / 100) * arcLen} ${arcLen}`}
+                />
+                <line x1="128" y1="38" x2="137" y2="33" className="ws-gauge-tick" />
+                <text x="80" y="66" className="ws-gauge-val">{pct}%</text>
+                <text x="80" y="83" className="ws-gauge-lbl">JOIN_AT = 80%</text>
+              </svg>
+            </div>
+            <p className="ws-gauge-verdict">
+              <span className={`ws-tag ${sim.decision.startsWith('Auto') ? 'good' : sim.decision.includes('Review') ? 'warn' : ''}`}>{sim.decision}</span>
+            </p>
+            <div className="ws-formula-pill">
+              <code>Confidence = 1 − ∏(1 − wᵢ)</code>
+            </div>
+            <p className="ws-muted">
+              Weights: <b>GSTIN 0.90</b> · <b>Same PAN 0.85</b> · <b>Phone 0.60</b> · <b>Email 0.60</b> · <b>Address 0.50</b> · <b>Name 0.50</b> · <b>PIN 0.10</b>.
+            </p>
+            <Link className="ws-plain" to="/review">Open live Review queue →</Link>
+          </article>
+        </section>
+      )}
+
+      {topic === 'lifecycle' && (
+        <section className="ws-panel nx-explain-in">
+          <span className="ws-drawer-eyebrow">Storage &amp; Record Lifecycle</span>
+          <h2>How data is stored &amp; how new vs. old records are managed</h2>
           <p className="ws-muted">
-            Weights: <b>GSTIN 0.90</b> · <b>Same PAN 0.85</b> · <b>Phone 0.60</b> · <b>Email 0.60</b> · <b>Domain 0.55</b> · <b>Address 0.50</b> · <b>Name 0.50</b> · <b>PIN 0.10</b>.
-            Different PANs or sister-firm markers never auto-merge.
+            NexTrace stores everything in a local SQLite database with full provenance: raw imports are preserved separately from joined company profiles, and every merge can be undone.
           </p>
-          <Link className="ws-plain" to="/review">Open live Review queue →</Link>
-        </article>
-      </section>
+          <ol className="ws-lifecycle">
+            <li>
+              <FileSpreadsheet size={18} aria-hidden />
+              <strong>1. Upload Tally / CSV / Web</strong>
+              <span>Normalizes Indian column aliases, 10-digit phones, GSTINs, and PIN codes.</span>
+            </li>
+            <li>
+              <ShieldCheck size={18} aria-hidden />
+              <strong>2. Idempotent &amp; Time Guard</strong>
+              <span>Skips identical replays by <code>(source_id, external_key)</code>; blocks stale timestamps older than <code>observed_at</code>.</span>
+            </li>
+            <li>
+              <Database size={18} aria-hidden />
+              <strong>3. Raw + Audit Log</strong>
+              <span>Keeps raw rows in <code>company_records</code> and records every field edit in <code>change_log</code>.</span>
+            </li>
+            <li>
+              <GitBranch size={18} aria-hidden />
+              <strong>4. Auto-Join or Review</strong>
+              <span>Pairs ≥ 80% link in <code>record_links</code>; uncertain or conflicting pairs wait in <Link to="/review">Review</Link>.</span>
+            </li>
+            <li>
+              <CheckCircle2 size={18} aria-hidden />
+              <strong>5. Reversible Anytime</strong>
+              <span>Orders &amp; web events stay immutable; clicking <i>Not theirs?</i> splits a record cleanly.</span>
+            </li>
+          </ol>
+        </section>
+      )}
 
-      {/* 2. Data Storage & New vs Old Records */}
-      <section className="ws-panel">
-        <span className="ws-drawer-eyebrow">2. Storage &amp; Record Lifecycle (schema.sql + ingest.py)</span>
-        <h2>How data is stored &amp; how new vs. old records are managed</h2>
-        <p className="ws-muted">
-          NexTrace uses a local SQLite database with full provenance: raw imports are never overwritten blindly, and every link can be reversed in one click.
-        </p>
-        <ol className="ws-lifecycle">
-          <li>
-            <FileSpreadsheet size={18} aria-hidden />
-            <strong>1. Upload Tally / CSV / Web</strong>
-            <span>Normalizes Indian column aliases, 10-digit phones, GSTINs, and PIN codes.</span>
-          </li>
-          <li>
-            <ShieldCheck size={18} aria-hidden />
-            <strong>2. Idempotent &amp; Time Guard</strong>
-            <span>Skips identical replays by <code>(source_id, external_key)</code>; blocks stale timestamps older than <code>observed_at</code>.</span>
-          </li>
-          <li>
-            <Database size={18} aria-hidden />
-            <strong>3. Raw + Audit Log</strong>
-            <span>Keeps raw rows in <code>company_records</code> and tracks every field change in <code>change_log</code>.</span>
-          </li>
-          <li>
-            <GitBranch size={18} aria-hidden />
-            <strong>4. Auto-Join or Review</strong>
-            <span>Pairs ≥ 80% link in <code>record_links</code>; uncertain or conflicting pairs wait in <Link to="/review">Review</Link>.</span>
-          </li>
-          <li>
-            <CheckCircle2 size={18} aria-hidden />
-            <strong>5. Reversible Anytime</strong>
-            <span>Orders &amp; web events stay immutable; clicking <i>Not theirs?</i> splits a record cleanly.</span>
-          </li>
-        </ol>
-      </section>
+      {topic === 'formulas' && (
+        <section className="ws-panel nx-explain-in">
+          <span className="ws-drawer-eyebrow">Formulas &amp; Sorting Reference</span>
+          <h2>How NexTrace ranks customers, calls &amp; leads</h2>
+          <div className="ws-formulas-grid">
+            <article>
+              <h3><Layers size={16} aria-hidden /> Customer Status</h3>
+              <ul>
+                <li><b>Usual gap:</b> Median days between distinct order dates (needs ≥ 3 orders).</li>
+                <li><b>Reorder due:</b> <code>days_since_order &gt; 1.25 × usual_gap_days</code>.</li>
+                <li><b>Gone quiet:</b> <code>days_since_order &gt; max(180, 3 × usual_gap_days)</code>.</li>
+                <li><b>Customers sort:</b> Total completed (<code>paid</code>/<code>fulfilled</code>) ₹ value descending.</li>
+              </ul>
+            </article>
+            <article>
+              <h3><ArrowRight size={16} aria-hidden /> Today Call Ranking</h3>
+              <ul>
+                <li><b>Buying now:</b> Urgency <code>3.0</code> (quote request) or <code>2.5</code> (enquiry).</li>
+                <li><b>Reorder due:</b> Urgency <code>2.0</code>.</li>
+                <li><b>New tender / project:</b> Urgency <code>1.0</code>.</li>
+                <li><b>Tie-breaker:</b> Highest lifetime ₹ value (max 3 per type for mix).</li>
+              </ul>
+            </article>
+            <article>
+              <h3><ShieldAlert size={16} aria-hidden /> Lead Strength &amp; Pitch</h3>
+              <ul>
+                <li><b>Lead points:</b> Direct enquiry ≤30d (<b>+2</b>), Browsing ≤90d (<b>+1</b>), Top-5 industry peers (<b>+1</b>), Public signal (<b>+1</b>).</li>
+                <li><b>Lead rating:</b> <code>3+ = Strong</code> · <code>2 = Good</code> · <code>1 = Early</code>.</li>
+                <li><b>StarPlot weights:</b> Projects <b>30%</b> + Browsing <b>25%</b> + Orders <b>15%</b> + News <b>15%</b> + Peers <b>15%</b>.</li>
+              </ul>
+            </article>
+          </div>
+        </section>
+      )}
 
-      {/* 3. Every Formula & Sorting Rule */}
-      <section className="ws-panel">
-        <span className="ws-drawer-eyebrow">3. Formulas &amp; Sorting Reference</span>
-        <h2>How NexTrace sorts customers, calls &amp; leads</h2>
-        <div className="ws-formulas-grid">
-          <article>
-            <h3><Layers size={16} aria-hidden /> Customer Status</h3>
-            <ul>
-              <li><b>Usual gap:</b> Median days between distinct order dates (needs ≥ 3 orders).</li>
-              <li><b>Reorder due:</b> <code>days_since_order &gt; 1.25 × usual_gap_days</code>.</li>
-              <li><b>Gone quiet:</b> <code>days_since_order &gt; max(180, 3 × usual_gap_days)</code>.</li>
-              <li><b>Customers sort:</b> Total completed (<code>paid</code>/<code>fulfilled</code>) ₹ value descending.</li>
-            </ul>
-          </article>
-          <article>
-            <h3><ArrowRight size={16} aria-hidden /> Today Call List Ranking</h3>
-            <ul>
-              <li><b>Buying now:</b> Urgency <code>3.0</code> (quote request) or <code>2.5</code> (enquiry).</li>
-              <li><b>Reorder due:</b> Urgency <code>2.0</code>.</li>
-              <li><b>New tender / project:</b> Urgency <code>1.0</code>.</li>
-              <li><b>Tie-breaker:</b> Highest lifetime ₹ value (capped at 3 per type for mix).</li>
-            </ul>
-          </article>
-          <article>
-            <h3><ShieldAlert size={16} aria-hidden /> Lead Strength &amp; Next Need</h3>
-            <ul>
-              <li><b>Lead points:</b> Direct enquiry ≤30d (<b>+2</b>), Browsing ≤90d (<b>+1</b>), Top-5 industry peers (<b>+1</b>), Current public signal (<b>+1</b>).</li>
-              <li><b>Lead rating:</b> <code>3+ = Strong</code> · <code>2 = Good</code> · <code>1 = Early</code>.</li>
-              <li><b>Product StarPlot weights:</b> Projects <b>30%</b> + Browsing <b>25%</b> + History <b>15%</b> + News <b>15%</b> + Peers <b>15%</b>.</li>
-            </ul>
-          </article>
-        </div>
-      </section>
+      <div className="ws-step-footer">
+        {topic !== 'matching' ? (
+          <button type="button" className="ws-button quiet" onClick={() => setTopic(topic === 'formulas' ? 'lifecycle' : 'matching')}>
+            <ArrowLeft size={15} aria-hidden /> Previous topic
+          </button>
+        ) : <span />}
+        {topic !== 'formulas' && (
+          <button type="button" className="ws-button" onClick={() => setTopic(topic === 'matching' ? 'lifecycle' : 'formulas')}>
+            Next: {topic === 'matching' ? 'Data & new vs. old' : 'Formulas & sorting'} <ArrowRight size={15} aria-hidden />
+          </button>
+        )}
+      </div>
     </>
   )
 }

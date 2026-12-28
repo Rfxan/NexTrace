@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { BarChart3 } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { loadCustomers, type Status } from '../api/workspace'
 import { useApi } from '../hooks/useApi'
@@ -18,6 +19,7 @@ export default function CustomersPage() {
   const [params, setParams] = useSearchParams()
   const status = params.get('status') ?? ''
   const [sort, setSort] = useState<CustomerSort>('value')
+  const [showCharts, setShowCharts] = useState(false)
   const { refreshVersion, refresh } = useWorkspace()
   const load = useMemo(() => loadCustomers(''), [])
   const state = useApi(`customers:${refreshVersion}`, load)
@@ -40,7 +42,20 @@ export default function CustomersPage() {
       const value = (of: 'industry' | 'city') => filtered.map((row) => ({ name: row[of] ?? 'Unknown', value: Number(row.value_paise) }))
       const total = filtered.reduce((sum, row) => sum + Number(row.value_paise), 0), cities = shares(value('city').filter((c) => c.name !== 'Unknown'), 5).filter((p) => p.tone !== 'rest')
       return <>
-        {filtered.length > 0 && <div className="ws-charts two" role="group" aria-label="Charts" tabIndex={0}>
+        {filtered.length > 0 && (
+          <div className="ws-kpi-bar">
+            <div className="ws-kpi-items">
+              <span><small>Total sales</small> <b>{rupees(total)}</b></span>
+              <span><small>Shown</small> <b>{filtered.length}</b> customers</span>
+              {cities[0] && <span><small>Top city</small> <b>{cities[0].name}</b> ({rupees(cities[0].value)})</span>}
+            </div>
+            <button type="button" className="ws-chip" aria-expanded={showCharts} onClick={() => setShowCharts((v) => !v)}>
+              <BarChart3 size={14} aria-hidden />
+              <span>{showCharts ? 'Hide charts' : 'Show charts'}</span>
+            </button>
+          </div>
+        )}
+        {filtered.length > 0 && showCharts && <div className="ws-charts two nx-explain-in" role="group" aria-label="Charts" tabIndex={0}>
           {filtered.some((row) => row.industry) ? <Card title="Sales by industry" note={filtered.some((row) => row.industry_guessed) && "Includes industries guessed from company names."}><Donut middle={rupees(total)} unit="all time" parts={shares(value('industry'))} /></Card>
             : <Card title="Customers by status" note="No industry is known yet. Add one on a customer's page, under What we know."><Donut middle={String(filtered.length)} unit="customers" parts={statuses.map((name, i) => ({ name, value: filtered.filter((row) => row.status === name).length, tone: (['good', 'warn', 'rest'] as const)[i] })).filter((part) => part.value)} /></Card>}
           <Card title="Top cities by sales"><Bars rows={cities.map((c) => ({ name: c.name, value: c.value, text: rupees(c.value) }))} /></Card>

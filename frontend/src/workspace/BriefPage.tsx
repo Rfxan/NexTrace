@@ -24,7 +24,7 @@ export default function BriefPage() {
   // Kept here because the page below is rebuilt after every change.
   const [note, setNote] = useState({ company: '', text: '' })
   return <>
-    <Link className="ws-back" to="/customers"><ArrowLeft size={16} aria-hidden /> Customers</Link>
+    {!state.data && <Link className="ws-back" to="/customers"><ArrowLeft size={16} aria-hidden /> Customers</Link>}
     {note.text && note.company === companyId && <Notice tone="good">{note.text}</Notice>}
     <Loaded state={state} retry={refresh}>{(data) => <BriefBody data={data} done={(text) => setNote({ company: companyId, text })} />}</Loaded>
   </>
@@ -77,42 +77,57 @@ function BriefBody({ data, done }: { data: Brief; done: (text: string) => void }
 }
 
 function Selling({ data }: { data: Brief }) {
+  const [sub, setSub] = useState<'pitch' | 'activity'>('pitch')
   const live = data.signals.filter((s) => s.current), old = data.signals.filter((s) => !s.current)
   const c = data.company, best = data.pitches[0], rest = Number(data.products_total_paise) - data.products.reduce((sum, p) => sum + Number(p.value_paise), 0)
   const due = c.last_order && c.usual_gap_days ? new Date(Date.parse(c.last_order) + c.usual_gap_days * 864e5).toISOString() : null
-  return <><div className="ws-charts" role="group" aria-label="Charts" tabIndex={0}>
-    {c.order_count > 0 && <Card title="Orders, last 12 months" note={due && `Next order ${Date.parse(due) < Date.parse(data.as_of) ? 'was expected' : 'expected'} around ${day(due)}`}><MonthBars months={data.months} label="Orders by month" /></Card>}
-    {data.products.length > 0 && <Card title="What they spend on"><Donut middle={rupees(data.products_total_paise)} unit="all time" parts={[
-      ...data.products.map((p, i) => ({ name: p.name, value: Number(p.value_paise), tone: `c${i + 1}` as Tone })), ...(rest > 0 ? [{ name: 'Others', value: rest, tone: 'rest' as const }] : [])]} /></Card>}
-    {best && <Card title={`Why offer the ${best.product}`} note="Weighted score: Projects 30% · Browsing 25% · Orders 15% · News 15% · Peers 15%"><StarPlot label="Strength of each reason" arms={[
-      { name: 'Orders (15%)', value: best.parts.history }, { name: 'Browsing (25%)', value: best.parts.browsing }, { name: 'News (15%)', value: best.parts.external },
-      { name: 'Projects (30%)', value: best.parts.project }, { name: 'Peers (15%)', value: best.parts.peers }]} /></Card>}
-  </div>
-  <div className="ws-brief">
-    <section className="ws-pitch"><h2>What they may need next</h2>
-      {data.pitches.length ? <ol>{data.pitches.map((p) => <li key={p.product}>
-        <div><strong>{p.product}</strong><span>{rupees(p.price_paise)} each</span></div>
-        <p>Based on {p.because.join(', ').toLowerCase()}.</p>
-        <small><Strength level={p.strength === 'Strong' ? 3 : p.strength === 'Fair' ? 2 : 1} />{p.strength} evidence{p.sources.length > 0 && ` from ${p.sources.join(', ')}`}</small>
-      </li>)}</ol> : <p className="ws-muted">Unknown. There is not enough evidence to suggest a product.</p>}
-    </section>
-    <section><h2>What they buy</h2>
-      {data.products.length ? <ul>{data.products.map((p) => <li key={p.name}><strong>{p.name}</strong>
-        <span>{p.quantity} units in {p.orders} {p.orders === 1 ? 'order' : 'orders'}, last on {day(p.last_order)}</span></li>)}</ul>
-        : <p className="ws-muted">No orders from you on record.</p>}
-    </section>
-    <section><h2>What they are looking at</h2>
-      {data.browsing.length ? <ul>{data.browsing.map((b, i) => <li key={i}><strong>{verbs[b.event_type] ?? b.event_type} {b.product}</strong>
-        <span>{day(b.event_time)}, {b.source}. {b.how}, so {percent(b.sure)} sure it was them</span></li>)}</ul> : <p className="ws-muted">No website visits in the last 90 days.</p>}
-      <p className="ws-inferred"><b>Buying stage: {data.stage.name ?? 'Unknown'}.</b> {data.stage.why}{data.stage.seen && ` on ${day(data.stage.seen)}`}{data.stage.source && `, from ${data.stage.source}`}.</p>
-    </section>
-    <section><h2>News about them</h2>
-      {live.length ? <ul>{live.map((s, i) => <li key={i}><strong>{s.title}</strong>
-        <span>{s.source}, last seen {day(s.last_seen)}</span></li>)}</ul> : <p className="ws-muted">Nothing current from public sources.</p>}
-      {old.length > 0 && <details><summary>{old.length} older or disputed</summary><ul>{old.map((s, i) => <li key={i}>
-        <strong>{s.title}</strong><span>{s.status === 'conflicting' ? 'Sources disagree' : `No longer current (${s.status})`} · {s.source}, {day(s.last_seen)}</span></li>)}</ul></details>}
-    </section>
-  </div></>
+  return <>
+    <div className="ws-filters" role="group" aria-label="Brief focus">
+      <button type="button" aria-pressed={sub === 'pitch'} onClick={() => setSub('pitch')}>Pitch &amp; recommendations ({data.pitches.length})</button>
+      <button type="button" aria-pressed={sub === 'activity'} onClick={() => setSub('activity')}>Orders, browsing &amp; news</button>
+    </div>
+
+    {sub === 'pitch' ? (
+      <div className="ws-how-grid nx-explain-in">
+        <section className="ws-pitch"><h2>What they may need next</h2>
+          {data.pitches.length ? <ol>{data.pitches.map((p) => <li key={p.product}>
+            <div><strong>{p.product}</strong><span>{rupees(p.price_paise)} each</span></div>
+            <p>Based on {p.because.join(', ').toLowerCase()}.</p>
+            <small><Strength level={p.strength === 'Strong' ? 3 : p.strength === 'Fair' ? 2 : 1} />{p.strength} evidence{p.sources.length > 0 && ` from ${p.sources.join(', ')}`}</small>
+          </li>)}</ol> : <p className="ws-muted">Unknown. There is not enough evidence to suggest a product.</p>}
+        </section>
+        {best && <Card title={`Why offer the ${best.product}`} note="Weighted score: Projects 30% · Browsing 25% · Orders 15% · News 15% · Peers 15%"><StarPlot label="Strength of each reason" arms={[
+          { name: 'Orders (15%)', value: best.parts.history }, { name: 'Browsing (25%)', value: best.parts.browsing }, { name: 'News (15%)', value: best.parts.external },
+          { name: 'Projects (30%)', value: best.parts.project }, { name: 'Peers (15%)', value: best.parts.peers }]} /></Card>}
+      </div>
+    ) : (
+      <div className="nx-explain-in">
+        <div className="ws-charts two" role="group" aria-label="Charts" tabIndex={0}>
+          {c.order_count > 0 && <Card title="Orders, last 12 months" note={due && `Next order ${Date.parse(due) < Date.parse(data.as_of) ? 'was expected' : 'expected'} around ${day(due)}`}><MonthBars months={data.months} label="Orders by month" /></Card>}
+          {data.products.length > 0 && <Card title="What they spend on"><Donut middle={rupees(data.products_total_paise)} unit="all time" parts={[
+            ...data.products.map((p, i) => ({ name: p.name, value: Number(p.value_paise), tone: `c${i + 1}` as Tone })), ...(rest > 0 ? [{ name: 'Others', value: rest, tone: 'rest' as const }] : [])]} /></Card>}
+        </div>
+        <div className="ws-brief">
+          <section><h2>What they buy</h2>
+            {data.products.length ? <ul>{data.products.map((p) => <li key={p.name}><strong>{p.name}</strong>
+              <span>{p.quantity} units in {p.orders} {p.orders === 1 ? 'order' : 'orders'}, last on {day(p.last_order)}</span></li>)}</ul>
+              : <p className="ws-muted">No orders from you on record.</p>}
+          </section>
+          <section><h2>What they are looking at</h2>
+            {data.browsing.length ? <ul>{data.browsing.map((b, i) => <li key={i}><strong>{verbs[b.event_type] ?? b.event_type} {b.product}</strong>
+              <span>{day(b.event_time)}, {b.source}. {b.how}, so {percent(b.sure)} sure it was them</span></li>)}</ul> : <p className="ws-muted">No website visits in the last 90 days.</p>}
+            <p className="ws-inferred"><b>Buying stage: {data.stage.name ?? 'Unknown'}.</b> {data.stage.why}{data.stage.seen && ` on ${day(data.stage.seen)}`}{data.stage.source && `, from ${data.stage.source}`}.</p>
+          </section>
+          <section><h2>News about them</h2>
+            {live.length ? <ul>{live.map((s, i) => <li key={i}><strong>{s.title}</strong>
+              <span>{s.source}, last seen {day(s.last_seen)}</span></li>)}</ul> : <p className="ws-muted">Nothing current from public sources.</p>}
+            {old.length > 0 && <details><summary>{old.length} older or disputed</summary><ul>{old.map((s, i) => <li key={i}>
+              <strong>{s.title}</strong><span>{s.status === 'conflicting' ? 'Sources disagree' : `No longer current (${s.status})`} · {s.source}, {day(s.last_seen)}</span></li>)}</ul></details>}
+          </section>
+        </div>
+      </div>
+    )}
+  </>
 }
 
 const states: Record<Fact['state'], [string, string]> = {
