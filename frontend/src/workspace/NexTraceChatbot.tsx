@@ -9,9 +9,14 @@ import {
   X,
 } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { API_BASE_URL } from '../api/client'
 import { answerQuestion, type ChatReply } from './chatbotEngine'
 import { findPageGuide, type ChatAction } from './chatbotKnowledge'
 import './chatbot.css'
+
+interface ClaudeReply extends ChatReply {
+  autoAction?: { kind: 'navigate' | 'theme' | 'explain'; value: string } | null
+}
 
 interface ChatMessage {
   id: string
@@ -81,10 +86,22 @@ export function NexTraceChatbot({
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState('')
   const [busy, setBusy] = useState(false)
+  const [claudeOn, setClaudeOn] = useState(false)
   const [messages, setMessages] = useState<ChatMessage[]>(() => loadSavedMessages(pathname))
   const logRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const guide = findPageGuide(pathname)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    fetch(`${API_BASE_URL}/chatbot/status`, { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { configured?: boolean } | null) => {
+        if (!controller.signal.aborted && data) setClaudeOn(Boolean(data.configured))
+      })
+      .catch(() => { /* fallback stays active */ })
+    return () => controller.abort()
+  }, [])
 
   useEffect(() => {
     try {
@@ -152,19 +169,66 @@ export function NexTraceChatbot({
 
     const lower = text.toLowerCase()
     try {
-      const reply = await answerQuestion(text, pathname)
+      let reply: ClaudeReply | null = null
 
-      // Execute safe immediate commands directly when clearly asked
-      if (/\b(dark mode|dark theme|night mode)\b/i.test(lower) && /\b(turn on|enable|switch|change|make|use|toggle|set|go)\b/i.test(lower)) {
-        if (!document.documentElement.classList.contains('dark')) runAction({ label: '', kind: 'theme', value: 'toggle' })
-      } else if (/\b(light mode|light theme|day mode)\b/i.test(lower) && /\b(turn on|enable|switch|change|make|use|toggle|set|go)\b/i.test(lower)) {
-        if (document.documentElement.classList.contains('dark')) runAction({ label: '', kind: 'theme', value: 'toggle' })
-      } else if (/\b(explain mode|guide mode|click to explain)\b/i.test(lower) && /\b(turn on|enable|start|open|activate|show|use)\b/i.test(lower)) {
-        onSetExplainMode?.(true)
-      } else if (/\b(explain mode|guide mode)\b/i.test(lower) && /\b(turn off|disable|stop|exit|close|hide)\b/i.test(lower)) {
-        onSetExplainMode?.(false)
-      } else if (/^(open|go to|take me to|navigate to|visit|jump to|launch)\s+/i.test(lower) && reply.actions?.[0]?.kind === 'navigate') {
-        navigate(reply.actions[0].value)
+      if (claudeOn) {
+        const history = messages
+          .filter((m) => !m.id.startsWith('welcome-'))
+          .slice(-8)
+          .map((m) => ({
+            role: m.role === 'user' ? ('user' as const) : ('assistant' as const),
+            content:
+              m.role === 'user'
+                ? m.text || ''
+                : `${m.reply?.title || ''}: ${m.reply?.summary || ''}`.slice(0, 600),
+          }))
+          .filter((m) => m.content.trim().length > 0)
+
+        try {
+          const res = await fetch(`${API_BASE_URL}/chatbot/ask`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-NexTrace-Import': '1',
+            },
+            body: JSON.stringify({ message: text, pathname, history }),
+            signal: AbortSignal.timeout(25_000),
+          })
+          if (res.ok) {
+            reply = (await res.json()) as ClaudeReply
+          }
+        } catch {
+          /* fall through cleanly to local helper */
+        }
+      }
+
+      if (reply) {
+        const auto = reply.autoAction
+        if (auto?.kind === 'navigate') {
+          navigate(auto.value)
+        } else if (auto?.kind === 'theme') {
+          const isDark = document.documentElement.classList.contains('dark')
+          if (auto.value === 'toggle' || (auto.value === 'dark' && !isDark) || (auto.value === 'light' && isDark)) {
+            runAction({ label: '', kind: 'theme', value: 'toggle' })
+          }
+        } else if (auto?.kind === 'explain') {
+          onSetExplainMode?.(auto.value === 'on')
+        }
+      } else {
+        reply = await answerQuestion(text, pathname)
+
+        // Execute safe immediate commands directly when clearly asked (local fallback)
+        if (/\b(dark mode|dark theme|night mode)\b/i.test(lower) && /\b(turn on|enable|switch|change|make|use|toggle|set|go)\b/i.test(lower)) {
+          if (!document.documentElement.classList.contains('dark')) runAction({ label: '', kind: 'theme', value: 'toggle' })
+        } else if (/\b(light mode|light theme|day mode)\b/i.test(lower) && /\b(turn on|enable|switch|change|make|use|toggle|set|go)\b/i.test(lower)) {
+          if (document.documentElement.classList.contains('dark')) runAction({ label: '', kind: 'theme', value: 'toggle' })
+        } else if (/\b(explain mode|guide mode|click to explain)\b/i.test(lower) && /\b(turn on|enable|start|open|activate|show|use)\b/i.test(lower)) {
+          onSetExplainMode?.(true)
+        } else if (/\b(explain mode|guide mode)\b/i.test(lower) && /\b(turn off|disable|stop|exit|close|hide)\b/i.test(lower)) {
+          onSetExplainMode?.(false)
+        } else if (/^(open|go to|take me to|navigate to|visit|jump to|launch)\s+/i.test(lower) && reply.actions?.[0]?.kind === 'navigate') {
+          navigate(reply.actions[0].value)
+        }
       }
 
       setMessages((prev) => [
@@ -217,7 +281,7 @@ export function NexTraceChatbot({
               </span>
               <div>
                 <strong>NexTrace Helper</strong>
-                <small>Plain-English guide &amp; live lookup</small>
+                <small>{claudeOn ? 'Powered by Claude · live data' : 'Plain-English guide & live lookup'}</small>
               </div>
             </div>
             <div className="nx-chat-head-actions">
