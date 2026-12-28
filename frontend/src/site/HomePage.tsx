@@ -21,21 +21,47 @@ const roles = [
   ['Marketing', 'Builds lists by what companies need, not just where they are.'],
   ['Leadership', 'Sees sales, overdue reorders and new leads without waiting for a spreadsheet.'],
 ]
+const fallbackPreview = [
+  { company_id: 1, kind: 'Buying now', company: 'Devvanta Trading', reason: 'Asked for a quote for Embedded motion controller S300 9 days ago.', next_step: 'Reply with price and delivery time.' },
+  { company_id: 2, kind: 'Reorder due', company: 'Ekadyne Automotive', reason: 'Usually orders every 31 days. Last order was 86 days ago.', next_step: 'Call to check stock and offer a repeat order.' },
+  { company_id: 3, kind: 'New project', company: 'Torquevale Components', reason: 'New project: motors. Seen today in Company announcements.', next_step: 'Ask what motors they need.' },
+]
 
 export default function HomePage() {
   useTitle('Know who to call next')
   const [use, setUse] = useState(0)
+  const [activePreview, setActivePreview] = useState(0)
+  const [showProofWhy, setShowProofWhy] = useState(false)
   const today = useApi('site-today', loadToday).data
+  const previewRows = today?.actions.length ? today.actions.filter((_, i) => i % 3 === 0).slice(0, 3) : fallbackPreview
+
   return <SiteLayout>
     <section className="site-hero">
       <div><h1>Know which customer to call next, and what to offer.</h1>
         <p>For companies that sell parts and equipment to other businesses. NexTrace joins your orders, website visits and public company news into one view of each customer, and gives your sales team a short call list each morning.</p>
         <div className="site-cta"><Link className="site-button" to="/today">Open the demo</Link><a href="#pricing">See pricing</a></div></div>
       <div className="site-preview" aria-label="Example call list">
-        <div className="site-preview-top"><strong>Who to call today</strong><span>Sample data</span></div>
-        {today?.actions.length ? <ol>{today.actions.filter((_, i) => i % 3 === 0).slice(0, 3).map((a) => <li key={a.company_id}>
-          <span>{a.kind}</span><strong>{a.company}</strong><p>{a.reason}</p></li>)}</ol>
-          : <ol><li><span>Reorder due</span><strong>A regular customer</strong><p>Usually orders every 30 days. Last order was 85 days ago.</p></li></ol>}
+        <div className="site-preview-top"><strong>Who to call today</strong><span>Click any card to preview</span></div>
+        <ol>
+          {previewRows.map((a, idx) => {
+            const expanded = activePreview === idx
+            return (
+              <li key={a.company_id} className={expanded ? 'is-open' : undefined} onClick={() => setActivePreview(idx)}>
+                <div className="site-preview-row">
+                  <span>{a.kind}</span>
+                  <strong>{a.company}</strong>
+                  <p>{a.reason}</p>
+                  {expanded && (
+                    <div className="site-preview-extra nx-explain-in">
+                      <small>Suggested next step: {a.next_step ?? 'Open customer brief and check evidence.'}</small>
+                      <Link to="/today">Inspect in workspace →</Link>
+                    </div>
+                  )}
+                </div>
+              </li>
+            )
+          })}
+        </ol>
       </div>
     </section>
 
@@ -48,7 +74,7 @@ export default function HomePage() {
 
     <section id="who"><h2>How your company would use it</h2>
       <div className="site-tabs" role="group" aria-label="Type of company">{uses.map((u, i) => <button key={u.name} aria-pressed={use === i} onClick={() => setUse(i)}>{u.name}</button>)}</div>
-      <div className="site-use"><div><h3>The problem</h3><p>{uses[use].problem}</p><h3>What you connect</h3><p>{uses[use].connect}</p></div>
+      <div className="site-use" key={use}><div><h3>The problem</h3><p>{uses[use].problem}</p><h3>What you connect</h3><p>{uses[use].connect}</p></div>
         <div><h3>A normal morning</h3><ol>{uses[use].day.map((d) => <li key={d}>{d}</li>)}</ol><p className="site-result">{uses[use].result}</p></div></div>
       <dl className="site-roles">{roles.map(([name, text]) => <div key={name}><dt>{name}</dt><dd>{text}</dd></div>)}</dl></section>
 
@@ -59,7 +85,7 @@ export default function HomePage() {
         <li><strong>Missing sources do not break it.</strong> Confidence drops, and the rest keeps working.</li>
         <li><strong>People can be removed.</strong> Find a person by name, email or phone and delete their details, without losing the company's history.</li></ul></section>
 
-    <Proof />
+    <Proof showWhy={showProofWhy} onToggleWhy={() => setShowProofWhy((v) => !v)} />
 
     <section id="pricing"><h2>Pricing</h2><p className="site-lead">A monthly price per company, not per person who looks something up. GST is extra.</p>
       <div className="site-plans">{plans.map((p) => <article key={p.id}><h3>{p.name}</h3><p>{p.forWho}</p>
@@ -71,7 +97,7 @@ export default function HomePage() {
 }
 
 const percent = (n: number) => `${(n * 100).toFixed(n > 0 && n < .1 ? 1 : 0)}%`
-function Proof() {
+function Proof({ showWhy, onToggleWhy }: { showWhy: boolean; onToggleWhy: () => void }) {
   const score = useApi('site-accuracy', loadAccuracy).data
   if (!score) return null
   const { current: c, after_import: a, real_names: real } = score
@@ -79,6 +105,13 @@ function Proof() {
   if (real) return <section id="proof"><h2>Tested on real company names</h2>
     <p className="site-lead">We took {count(real.now.companies)} real Indian companies from a public register, {count(real.now.sharing_an_office)} of them sharing an office with another, and added order-desk mistakes and shared phones.</p>
     <SiteBars of={1} rows={[{ name: 'Joined automatically', value: real.now.match_rate, text: percent(real.now.match_rate) }, { name: 'Joined wrongly', value: real.now.false_merge_rate, text: percent(real.now.false_merge_rate), quiet: true }]} />
+    <p className="site-proof-toggle"><button type="button" onClick={onToggleWhy}>{showWhy ? 'Hide benchmark breakdown ▲' : 'Why did wrong joins drop from 19% to 0.9%? ▾'}</button></p>
+    {showWhy && (
+      <div className="site-proof-why nx-explain-in">
+        <p><b>What the benchmark revealed:</b> Sister companies sitting in the same office with one shared reception phone used to merge when their names differed only by a number or branch word (like <i>Unit 1</i> vs <i>Unit 2</i>). We added strict sister-number and different-PAN GSTIN guardrails tuned on a separate 14,735-company set, cutting false merges from <b>{percent(real.before.false_merge_rate)}</b> to <b>{percent(real.now.false_merge_rate)}</b> while sending the unclear 7% safely to human Review.</p>
+        <Link to="/how-it-works">Explore the exact matching formula →</Link>
+      </div>
+    )}
     <dl className="site-roles three"><div><dt>{percent(real.now.false_merge_rate)} wrong joins</dt><dd>{count(real.now.wrongly_joined_pairs)} of {count(real.now.joined_pairs)} joined pairs. Before this test showed us a flaw, it was {percent(real.before.false_merge_rate)}.</dd></div>
       <div><dt>The rest go to a person</dt><dd>None of the {count(real.now.same_company_pairs)} records written another way was missed. Your team decides once.</dd></div>
       <div><dt>Harder, made-up records</dt><dd>On {c.records} records built to be difficult, it joined {percent(c.match_rate)} by itself, with {c.wrongly_joined_pairs || 'no'} wrong joins.</dd></div></dl></section>
@@ -100,6 +133,11 @@ function Calculator() {
   const field = (label: string, value: number, set: (n: number) => void) => <label>{label}
     <input type="number" min={0} max={10_000_000} value={value} onChange={(e) => set(Math.min(10_000_000, Math.max(0, Number(e.target.value) || 0)))} /></label>
   return <div className="site-calc"><div><h3>Would it pay for itself?</h3><p>These are example numbers. Change them to yours.</p>
+    <div className="site-presets" role="group" aria-label="Team presets">
+      <button type="button" onClick={() => { setTeam(4); setHours(3); setOrders(2) }}>Small team (4)</button>
+      <button type="button" onClick={() => { setTeam(12); setHours(4); setOrders(6) }}>Growth team (12)</button>
+      <button type="button" onClick={() => { setTeam(30); setHours(4); setOrders(12) }}>Enterprise (30)</button>
+    </div>
     {field('People in sales', team, setTeam)}{field('Hours saved per person, each week', hours, setHours)}{field('Cost of one sales hour (₹)', cost, setCost)}
     {field('Extra orders won each month', orders, setOrders)}{field('Profit on one order (₹)', margin, setMargin)}</div>
     <div><SiteBars rows={[{ name: 'What you gain each month', value: time + extra, text: inr(time + extra) }, { name: 'What you pay', value: plan.monthly, text: inr(plan.monthly), quiet: true }]} />

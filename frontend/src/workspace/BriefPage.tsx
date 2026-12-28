@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react'
-import { ArrowLeft, Mail, Phone } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, Mail, Phone } from 'lucide-react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { decide, loadBrief, recordAnswer, type Brief, type Fact, type LinkedRecord } from '../api/workspace'
 import { useApi } from '../hooks/useApi'
 import { useWorkspace } from '../hooks/useWorkspace'
 import { day, industryOf, place, rupees, useTitle } from './format'
 import { Card, Donut, MonthBars, Split, StarGraph, StageTrack, StarPlot, Strength } from './charts'
-import { Heading, Loaded, Notice, Tag } from './parts'
+import { ExplainBox, Heading, Loaded, Notice, Tag } from './parts'
 import type { Tone } from './shares'
 
 const verbs: Record<string, string> = {
@@ -38,9 +38,20 @@ function BriefBody({ data, done }: { data: Brief; done: (text: string) => void }
   const contact = data.contacts.find((x) => x.phone || x.email)
   const phone = contact?.phone ?? data.records.find((r) => r.phone)?.phone, email = contact?.email ?? data.records.find((r) => r.email)?.email
   return <>
+    <div className="ws-profile-top">
+      <Link className="ws-back" to="/customers"><ArrowLeft size={16} aria-hidden /> Customers</Link>
+      <div className="ws-profile-bridges">
+        <Link className="ws-chip" to={`/accounts/${c.id}?tab=evidence`}>Full evidence <ArrowUpRight size={13} aria-hidden /></Link>
+        <Link className="ws-chip" to={`/accounts/${c.id}?tab=graph`}>Connection graph <ArrowUpRight size={13} aria-hidden /></Link>
+      </div>
+    </div>
     <Heading title={c.name} action={<Tag>{c.status}</Tag>}>
       {[industryOf(c), [place(c), c.pin_code].filter(Boolean).join(' ')].filter(Boolean).join(' · ')}
     </Heading>
+    <ExplainBox title="Understanding this customer profile">
+      This brief joins every matched order, website session, and public signal for <b>{c.name}</b>.
+      Product recommendations blend <b>Projects (30%)</b>, <b>Browsing (25%)</b>, <b>Past orders (15%)</b>, <b>News (15%)</b>, and <b>Similar buyers (15%)</b>.
+    </ExplainBox>
     <dl className="ws-now">
       <div><dt>Why now</dt><dd>{p.why}</dd></div>
       <div><dt>Stage</dt><dd className="ws-stage-row"><StageTrack step={data.stage.step} name={data.stage.name} />{data.stage.confidence !== null && <small>{data.stage.step === 1 ? `From ${data.stage.source}` : `${percent(data.stage.confidence)} sure it was them`}</small>}</dd></div>
@@ -48,6 +59,9 @@ function BriefBody({ data, done }: { data: Brief; done: (text: string) => void }
       <div><dt>Ask</dt><dd>{p.ask}</dd></div>
       {p.careful && <div className="careful"><dt>Check first</dt><dd>{p.careful}</dd></div>}
     </dl>
+    {c.usual_gap_days && c.days_since_order !== null && (
+      <OrderRhythm gap={c.usual_gap_days} daysSince={c.days_since_order} status={c.status} />
+    )}
     <dl className="ws-facts tight">
       <div><dt>Bought from you</dt><dd>{c.order_count ? rupees(c.value_paise) : 'Nothing yet'}</dd></div>
       <div><dt>Orders</dt><dd>{c.order_count}</dd></div>
@@ -70,9 +84,9 @@ function Selling({ data }: { data: Brief }) {
     {c.order_count > 0 && <Card title="Orders, last 12 months" note={due && `Next order ${Date.parse(due) < Date.parse(data.as_of) ? 'was expected' : 'expected'} around ${day(due)}`}><MonthBars months={data.months} label="Orders by month" /></Card>}
     {data.products.length > 0 && <Card title="What they spend on"><Donut middle={rupees(data.products_total_paise)} unit="all time" parts={[
       ...data.products.map((p, i) => ({ name: p.name, value: Number(p.value_paise), tone: `c${i + 1}` as Tone })), ...(rest > 0 ? [{ name: 'Others', value: rest, tone: 'rest' as const }] : [])]} /></Card>}
-    {best && <Card title={`Why offer the ${best.product}`}><StarPlot label="Strength of each reason" arms={[
-      { name: 'Past orders', value: best.parts.history }, { name: 'Browsing', value: best.parts.browsing }, { name: 'News', value: best.parts.external },
-      { name: 'Projects', value: best.parts.project }, { name: 'Similar buyers', value: best.parts.peers }]} /></Card>}
+    {best && <Card title={`Why offer the ${best.product}`} note="Weighted score: Projects 30% · Browsing 25% · Orders 15% · News 15% · Peers 15%"><StarPlot label="Strength of each reason" arms={[
+      { name: 'Orders (15%)', value: best.parts.history }, { name: 'Browsing (25%)', value: best.parts.browsing }, { name: 'News (15%)', value: best.parts.external },
+      { name: 'Projects (30%)', value: best.parts.project }, { name: 'Peers (15%)', value: best.parts.peers }]} /></Card>}
   </div>
   <div className="ws-brief">
     <section className="ws-pitch"><h2>What they may need next</h2>
@@ -173,4 +187,31 @@ function RecordRow({ record: r, only, done }: { record: LinkedRecord; only: bool
     {canChange && !only ? asking ? <span className="ws-buttons"><button className="ws-button small" disabled={busy} onClick={() => void split()}>{busy ? 'Separating…' : 'Separate it'}</button>
       <button className="ws-button quiet small" onClick={() => setAsking(false)}>Cancel</button></span> : <button className="ws-button quiet small" onClick={() => setAsking(true)}>Not theirs?</button> : <span />}
     <div className="ws-row-value"><strong>{percent(r.confidence)}</strong><span>{r.status === 'verified' ? 'checked by a person' : r.status === 'uncertain' ? 'needs checking' : 'match confidence'}</span></div></li>
+}
+
+function OrderRhythm({ gap, daysSince, status }: { gap: number; daysSince: number; status: string }) {
+  const dueAt = Math.round(gap * 1.25)
+  const maxDays = Math.max(dueAt * 1.35, daysSince * 1.05, 10)
+  const pct = (d: number) => `${Math.min(100, Math.max(2, (d / maxDays) * 100))}%`
+  return (
+    <div className="ws-rhythm" aria-label="Order rhythm timeline">
+      <div className="ws-rhythm-head">
+        <strong>Order rhythm tracker</strong>
+        <span>Usual cycle: every {gap}d · Overdue after {dueAt}d (1.25×) · Today: <b>{daysSince}d since last order</b> ({status})</span>
+      </div>
+      <div className="ws-rhythm-track">
+        <div className="ws-rhythm-safe" style={{ width: pct(dueAt) }} />
+        <div className="ws-rhythm-tick" style={{ left: pct(gap) }} title={`Median gap: ${gap} days`}>
+          <span>{gap}d cycle</span>
+        </div>
+        <div className="ws-rhythm-tick warn" style={{ left: pct(dueAt) }} title={`Reorder due threshold: ${dueAt} days`}>
+          <span>{dueAt}d due</span>
+        </div>
+        <div className={`ws-rhythm-now ${daysSince > dueAt ? 'late' : 'ok'}`} style={{ left: pct(daysSince) }} title={`Today: ${daysSince} days since last order`}>
+          <i className="nx-pulse-dot" />
+          <span>Today ({daysSince}d)</span>
+        </div>
+      </div>
+    </div>
+  )
 }

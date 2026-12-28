@@ -60,6 +60,7 @@ export function CompanyTable({ companies }: { companies: CompanySummary[] }) {
                     <span
                       style={{
                         width: `${Math.max(0, Math.min(100, company.identity_confidence * 100))}%`,
+                        background: company.identity_confidence >= 0.8 ? '#14724a' : company.identity_confidence >= 0.6 ? '#d97706' : '#dc3c3d',
                       }}
                     />
                   </span>

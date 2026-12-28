@@ -1,0 +1,283 @@
+/* NexTrace Motion & Micro-Interaction System
+   GPU-composited animations (transform, opacity, stroke-dashoffset) with full reduced-motion safety. */
+
+:root {
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-fast: 160ms;
+  --dur-med: 280ms;
+  --dur-slow: 620ms;
+}
+
+@keyframes nx-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes nx-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes nx-drawer-right {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes nx-tray-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes nx-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes nx-bar-rise {
+  from {
+    transform: scaleY(0);
+    opacity: 0.35;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes nx-meter-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes nx-star-bloom {
+  from {
+    opacity: 0;
+    transform: scale(0.28);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes nx-donut-draw {
+  from {
+    opacity: 0.25;
+    stroke-dashoffset: 264;
+  }
+}
+
+@keyframes nx-scan-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes nx-pulse-dot {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: 0.6;
+  }
+}
+
+.ws-main,
+.site main {
+  animation: nx-fade-in var(--dur-med) var(--ease-out-expo) both;
+}
+
+.ws-charts > .ws-card,
+.ws-actions > li,
+.ws-rows > li,
+.ws-leads > li,
+.site-steps > li,
+.site-plans > article {
+  animation: nx-rise-in 360ms var(--ease-out-expo) both;
+}
+
+.ws-charts > .ws-card:nth-child(1),
+.ws-actions > li:nth-child(1),
+.ws-rows > li:nth-child(1),
+.ws-leads > li:nth-child(1),
+.site-steps > li:nth-child(1),
+.site-plans > article:nth-child(1) { animation-delay: 20ms; }
+.ws-charts > .ws-card:nth-child(2),
+.ws-actions > li:nth-child(2),
+.ws-rows > li:nth-child(2),
+.ws-leads > li:nth-child(2),
+.site-steps > li:nth-child(2),
+.site-plans > article:nth-child(2) { animation-delay: 55ms; }
+.ws-charts > .ws-card:nth-child(3),
+.ws-actions > li:nth-child(3),
+.ws-rows > li:nth-child(3),
+.ws-leads > li:nth-child(3),
+.site-steps > li:nth-child(3),
+.site-plans > article:nth-child(3) { animation-delay: 90ms; }
+.ws-actions > li:nth-child(4),
+.ws-rows > li:nth-child(4),
+.ws-leads > li:nth-child(4) { animation-delay: 120ms; }
+.ws-actions > li:nth-child(5),
+.ws-rows > li:nth-child(5),
+.ws-leads > li:nth-child(5) { animation-delay: 150ms; }
+.ws-actions > li:nth-child(6),
+.ws-rows > li:nth-child(6),
+.ws-leads > li:nth-child(6) { animation-delay: 180ms; }
+.ws-actions > li:nth-child(n+7),
+.ws-rows > li:nth-child(n+7),
+.ws-leads > li:nth-child(n+7) { animation-delay: 210ms; }
+
+/* Chart animations */
+.nx-bar-grow {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: nx-bar-rise 520ms var(--ease-spring) both;
+}
+
+.nx-meter-fill {
+  transform-origin: left center;
+  animation: nx-meter-grow 680ms var(--ease-out-expo) both;
+}
+
+.nx-star-shape {
+  transform-origin: 150px 100px;
+  animation: nx-star-bloom 560ms var(--ease-out-expo) both;
+}
+
+.nx-donut-arc {
+  transition: opacity var(--dur-fast) ease, stroke-width var(--dur-fast) ease, filter var(--dur-fast) ease;
+  animation: nx-donut-draw 680ms var(--ease-out-expo) backwards;
+}
+
+.nx-donut-arc.is-active {
+  stroke-width: 16.5;
+  filter: drop-shadow(0 0 6px currentColor);
+}
+
+/* Drawers, overlays, explainers */
+.nx-backdrop {
+  animation: nx-fade-in var(--dur-fast) ease both;
+}
+
+.nx-drawer-right {
+  animation: nx-drawer-right var(--dur-med) var(--ease-out-expo) both;
+}
+
+.nx-tray-up {
+  animation: nx-tray-up var(--dur-med) var(--ease-out-expo) both;
+}
+
+.nx-explain-in {
+  animation: nx-rise-in 240ms var(--ease-out-expo) both;
+}
+
+.nx-scan-shimmer {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--ws-accent, #d63f14) 8%, transparent) 0%,
+    color-mix(in srgb, var(--ws-accent, #d63f14) 24%, transparent) 50%,
+    color-mix(in srgb, var(--ws-accent, #d63f14) 8%, transparent) 100%
+  );
+  background-size: 200% 100%;
+  animation: nx-scan-shimmer 1.1s linear infinite;
+}
+
+.nx-pulse-dot {
+  animation: nx-pulse-dot 1.8s ease-in-out infinite;
+}
+
+/* Smooth Light <-> Dark theme switch animation */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+html.nx-theme-animating,
+html.nx-theme-animating body,
+html.nx-theme-animating .ws-shell,
+html.nx-theme-animating .ws-side,
+html.nx-theme-animating .ws-bar,
+html.nx-theme-animating .ws-card,
+html.nx-theme-animating .ws-panel,
+html.nx-theme-animating .ws-actions,
+html.nx-theme-animating .ws-rows,
+html.nx-theme-animating .ws-leads,
+html.nx-theme-animating .ws-now,
+html.nx-theme-animating .ws-review {
+  transition:
+    background-color 360ms var(--ease-out-expo),
+    color 300ms var(--ease-out-expo),
+    border-color 300ms var(--ease-out-expo),
+    box-shadow 300ms var(--ease-out-expo);
+}
+
+.ws-theme-icon {
+  display: inline-flex;
+  transition: transform 420ms var(--ease-spring), color 220ms ease;
+}
+
+.ws-theme:hover .ws-theme-icon {
+  transform: rotate(22deg) scale(1.1);
+}
+
+.ws-theme[data-switching='true'] .ws-theme-icon {
+  transform: rotate(180deg) scale(1.15);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

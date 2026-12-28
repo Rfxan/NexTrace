@@ -5,16 +5,21 @@ import { useApi } from '../hooks/useApi'
 import { useWorkspace } from '../hooks/useWorkspace'
 import { Card, Donut, MonthBars, Split } from './charts'
 import { rupees, useTitle } from './format'
-import { Empty, Heading, Loaded, Tag } from './parts'
+import { Empty, ExplainBox, Heading, Loaded, Tag } from './parts'
 import { SearchBox } from './SearchBox'
 
 export default function TodayPage() {
   useTitle('Today')
-  const { refreshVersion, refresh } = useWorkspace()
+  const { refreshVersion, refresh, openEnquiry } = useWorkspace()
   const state = useApi(`today:${refreshVersion}`, loadToday)
   return <>
-    <Heading title="Who to call today" action={<Link className="ws-button" to="/enquiry">Add enquiry</Link>}>Ranked by how soon they are likely to buy.</Heading>
+    <Heading title="Who to call today" action={<button type="button" className="ws-button" onClick={() => openEnquiry()}>Add enquiry</button>}>
+      Ranked by how soon they are likely to buy.
+    </Heading>
     <SearchBox />
+    <ExplainBox title="How Today ranks your calls">
+      NexTrace prioritizes companies by urgency: <b>Buying now</b> (quote request = 3.0, enquiry = 2.5) → <b>Reorder due</b> (2.0, past 1.25× usual order gap) → <b>New tender/project</b> (1.0), then breaks ties by total lifetime order value (max 3 per type for variety).
+    </ExplainBox>
     <Loaded state={state} retry={refresh}>{({ actions, metrics: m, months, statuses, lead_fit: fit }) => {
       const now = Number(m.sales_90_days_paise), before = Number(m.previous_90_days_paise)
       const change = before ? Math.round((now / before - 1) * 100) : null

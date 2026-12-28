@@ -5,7 +5,8 @@ import { useApi } from '../hooks/useApi'
 import { useWorkspace } from '../hooks/useWorkspace'
 import { DataTabs } from './DataTabs'
 import { rupees, useTitle } from './format'
-import { Empty, Heading, Loaded, Notice } from './parts'
+import { Empty, ExplainBox, Heading, Loaded, Notice } from './parts'
+import { Meter } from './charts'
 
 const details: [keyof RecordDetails, string][] = [['name', 'Name'], ['gstin', 'GSTIN'], ['phone', 'Phone'], ['email', 'Email'], ['address', 'Address'], ['pin_code', 'PIN code'], ['source', 'Came from']]
 const matches: Partial<Record<keyof RecordDetails, string[]>> = { gstin: ['gstin'], phone: ['phone'], email: ['mailbox', 'domain'], address: ['address'], pin_code: ['pin'] }
@@ -32,6 +33,10 @@ export default function ReviewPage() {
   return <>
     <Heading title="Review matches">NexTrace joins records only when the evidence is clear. You decide the rest.</Heading>
     <DataTabs />
+    <ExplainBox title="Why these records are waiting here">
+      NexTrace auto-joins records only when independent evidence (GSTIN, phone, email, address, folded spelling) reaches <b>80% confidence</b> with no conflicting PANs or sister-firm numbers.
+      Anything below 80%—or any conflict—waits safely for your team here. <Link className="ws-plain" to="/how-it-works">Try the fuzzy match simulator →</Link>
+    </ExplainBox>
     {note && <Notice tone="good">{note}</Notice>}
     <Loaded state={state} retry={refresh}>{({ items: every, kept_apart: apart, value_waiting_paise: waiting }) => {
       const wanted = find.trim().toLowerCase()
@@ -120,7 +125,12 @@ function Card({ item, done }: { item: ReviewItem; done: (text: string) => void }
   return <article className="ws-review">
     <header><div><h2>{item.kind === 'wrong_join' ? `Is ${a.name} in the wrong account?` : item.question}</h2>
       <p>{item.kind === 'wrong_join' ? `It is in the account of ${item.current?.company ?? 'another company'} now. A newer record with a different GSTIN fits it better.` : `${other.rule}.`}
-        {Number(a.value_paise) > 0 && item.kind !== 'related' && ` ${rupees(a.value_paise)} of orders depends on this.`}</p></div></header>
+        {Number(a.value_paise) > 0 && item.kind !== 'related' && ` ${rupees(a.value_paise)} of orders depends on this.`}</p></div>
+      <div className="ws-review-score">
+        <span>Match score: <b>{Math.round(other.confidence * 100)}%</b> <small>(auto-join ≥ 80%)</small></span>
+        <Meter value={other.confidence} tone={other.gstin_conflict ? 'bad' : other.confidence >= 0.65 ? 'warn' : 'rest'} />
+      </div>
+    </header>
     {item.candidates.length > 1 && <label className="ws-pick">Compare with <select value={pick} onChange={(e) => setPick(Number(e.target.value))}>{item.candidates.map((c, i) => <option key={c.company_id} value={i}>{c.company}</option>)}</select></label>}
     <table><thead><tr><th scope="col"><span className="ws-hidden">Detail</span></th><th scope="col">{item.kind === 'related' ? <Link to={`/customers/${item.current?.company_id}`}>First company</Link> : 'This record'}</th>
       <th scope="col"><Link to={`/customers/${other.company_id}`}>{item.kind === 'related' ? 'Second company' : 'Possible match'}</Link></th></tr></thead>

@@ -1,16 +1,24 @@
 import { useState } from 'react'
-import { Search } from 'lucide-react'
+import { CalendarClock, MapPin, Package, PhoneCall, Search } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { searchWorkspace, type SearchResult } from '../api/workspace'
+import { useWorkspace } from '../hooks/useWorkspace'
 import { about } from './format'
 
-const examples = ['who should I call today', 'customers in Pune', 'no order in 90 days', 'who bought sensors last month']
+const examples = [
+  { q: 'who should I call today', icon: PhoneCall },
+  { q: 'customers in Pune', icon: MapPin },
+  { q: 'no order in 90 days', icon: CalendarClock },
+  { q: 'who bought sensors last month', icon: Package },
+]
+
 export function SearchBox({ start = '' }: { start?: string }) {
   const [query, setQuery] = useState(start)
   const [result, setResult] = useState<SearchResult | null>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const navigate = useNavigate()
+  const { openEnquiry } = useWorkspace()
 
   async function submit() {
     const q = query.trim()
@@ -35,7 +43,17 @@ export function SearchBox({ start = '' }: { start?: string }) {
           onChange={(event) => { setQuery(event.target.value); setResult(null); setError('') }} />
         <button className="ws-button" disabled={busy}>{busy ? 'Searching…' : 'Search'}</button>
       </form>
-      {!start && <p className="ws-examples">Try {examples.map((q) => <Link key={q} to={`/ask?q=${encodeURIComponent(q)}`}>{q}</Link>)}</p>}
+      {!start && (
+        <div className="ws-examples" aria-label="Suggested searches">
+          <span className="ws-examples-label">Try asking</span>
+          {examples.map(({ q, icon: Icon }) => (
+            <Link key={q} className="ws-chip" to={`/ask?q=${encodeURIComponent(q)}`}>
+              <Icon size={13} aria-hidden />
+              <span>{q}</span>
+            </Link>
+          ))}
+        </div>
+      )}
       <div aria-live="polite">
         {error && <p className="ws-search-note">{error}</p>}
         {result?.kind === 'pin_unknown' && <p className="ws-search-note">
@@ -47,7 +65,7 @@ export function SearchBox({ start = '' }: { start?: string }) {
         </p>}
         {result?.kind === 'company' && !result.companies.length &&
           (result.waiting ? <p className="ws-search-note">{result.waiting} {result.waiting === 1 ? 'record' : 'records'} under this name could not be matched to a company with confidence. <Link to="/review">Decide who it is</Link></p>
-            : <p className="ws-search-note"><b>Unknown.</b> Nothing in your data matches “{query.trim()}”, so there is nothing to show yet. Check the spelling, or <Link to={`/enquiry?name=${encodeURIComponent(query.trim())}`}>add it as an enquiry</Link></p>)}
+            : <p className="ws-search-note"><b>Unknown.</b> Nothing in your data matches “{query.trim()}”, so there is nothing to show yet. Check the spelling, or <button type="button" className="ws-plain" onClick={() => openEnquiry(query.trim())}>add it as an enquiry</button></p>)}
         {!!result?.companies.length && <ul className="ws-search-results">
           {result.companies.map((company) => <li key={company.id}>
             <Link to={`/customers/${company.id}`}><strong>{company.name}</strong><span>{about(company)}</span></Link>

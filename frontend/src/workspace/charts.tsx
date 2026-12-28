@@ -17,7 +17,7 @@ export function Donut({ parts, middle, unit }: { parts: Part[]; middle: string; 
   const active = parts.find((p) => p.name === on), drawn = parts.filter((p) => p.value > 0)
   const starts = drawn.map((_, i) => drawn.slice(0, i).reduce((sum, p) => sum + p.value, 0) / total * round)
   return <div className="ws-donut">
-    <svg viewBox="0 0 108 108" aria-hidden>{drawn.map((p, i) => <circle key={p.name} cx="54" cy="54" r={r} className={`line-${p.tone}`} opacity={on && on !== p.name ? .35 : 1}
+    <svg viewBox="-5 -5 118 118" aria-hidden>{drawn.map((p, i) => <circle key={p.name} cx="54" cy="54" r={r} className={`line-${p.tone} nx-donut-arc${on === p.name ? ' is-active' : ''}`} opacity={on && on !== p.name ? .35 : 1} style={{ animationDelay: `${i * 75}ms` }}
       strokeDasharray={`${Math.max(1, p.value / total * round - (drawn.length > 1 ? 2 : 0))} ${round}`} strokeDashoffset={-starts[i]} transform="rotate(-90 54 54)" onPointerEnter={() => setOn(p.name)} onPointerLeave={() => setOn(null)} />)}
       <text x="54" y="53" className="big">{active ? share(active) : middle}</text><text x="54" y="67">{active ? 'of total' : unit}</text></svg>
     <ul>{parts.map((p) => { const label = <><i className={`fill-${p.tone}`} /><span>{p.name}</span><b>{p.text ?? share(p)}</b></>
@@ -34,7 +34,7 @@ export function MonthBars({ months, label }: { months: Month[]; label: string })
     <svg viewBox={`0 0 300 ${h + 16}`} aria-hidden onPointerLeave={() => setOn(null)}><line x1="0" x2="300" y1={h} y2={h} className="axis" />
       {months.map((x, i) => { const tall = values[i] ? Math.max(3, values[i] / top * (h - 6)) : 0, left = i * w + (w - 15) / 2
         return <g key={x.month} onPointerEnter={() => setOn(i)} onPointerDown={() => setOn(i)}><rect x={i * w} y="0" width={w} height={h + 16} fill="transparent" />
-          {tall > 0 && <path className={i === shown ? 'fill-accent' : 'fill-c1'} d={`M${left} ${h}v${-(tall - 3)}q0 -3 3 -3h9q3 0 3 3v${tall - 3}z`} />}
+          {tall > 0 && <path className={`${i === shown ? 'fill-accent' : 'fill-c1'} nx-bar-grow`} style={{ animationDelay: `${i * 30}ms` }} d={`M${left} ${h}v${-(tall - 3)}q0 -3 3 -3h9q3 0 3 3v${tall - 3}z`} />}
           <text x={i * w + w / 2} y={h + 13}>{monthName(x.month).slice(0, 3)}</text></g> })}</svg>
     <table className="ws-hidden"><caption>{label}</caption><tbody>{months.map((x) => <tr key={x.month}><th scope="row">{monthName(x.month, 'long')}</th><td>{rupees(x.value_paise)}</td></tr>)}</tbody></table></figure>
 }
@@ -48,7 +48,7 @@ export function Split({ parts, legend = true, label }: { parts: Part[]; legend?:
 }
 
 export function Meter({ value, tone = 'c1' }: { value: number; tone?: Tone }) {
-  return <i className="ws-meter" aria-hidden><i className={`fill-${tone}`} style={{ width: `${Math.max(2, Math.min(100, value * 100))}%` }} /></i>
+  return <i className="ws-meter" aria-hidden><i className={`fill-${tone} nx-meter-fill`} style={{ width: `${Math.max(2, Math.min(100, value * 100))}%` }} /></i>
 }
 
 /** Ranked bars, one per row. The longest fills the width, unless `of` gives the full amount: pass 1 for shares. */
@@ -65,7 +65,7 @@ export function StarPlot({ arms, label }: { arms: { name: string; value: number 
   return <svg className="ws-star" viewBox="-14 -6 328 206" role="img" aria-label={`${label}: ${arms.map((a) => `${a.name} ${Math.round(a.value * 100)}%`).join(', ')}`}>
     {[1 / 3, 2 / 3, 1].map((size) => <polygon key={size} points={ring(size)} className="grid" />)}
     {arms.map((a, i) => { const [x, y] = at(i, 1); return <line key={a.name} x1={cx} y1={cy} x2={x} y2={y} className="grid" /> })}
-    <polygon points={arms.map((a, i) => at(i, Math.max(.03, Math.min(1, a.value))).join(',')).join(' ')} className="shape" />
+    <polygon points={arms.map((a, i) => at(i, Math.max(.03, Math.min(1, a.value))).join(',')).join(' ')} className="shape nx-star-shape" />
     {arms.map((a, i) => { const [x, y] = at(i, Math.max(.03, Math.min(1, a.value))), [tx, y1] = at(i, 1.17), ty = i === 0 ? y1 - 9 : y1, side = Math.abs(tx - cx) < 6 ? 'middle' : tx > cx ? 'start' : 'end'
       return <g key={a.name}><circle cx={x} cy={y} r="4" className="dot" /><text x={tx} y={ty} textAnchor={side}>{a.name}</text><text x={tx} y={ty + 13} textAnchor={side} className="strong">{Math.round(a.value * 100)}%</text></g> })}
   </svg>

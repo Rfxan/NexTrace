@@ -6,7 +6,7 @@ import { useWorkspace } from '../hooks/useWorkspace'
 import { Card, Meter, StarGraph } from './charts'
 import { DataTabs } from './DataTabs'
 import { day, useTitle } from './format'
-import { Heading, Loaded, Notice } from './parts'
+import { Heading, ExplainBox, Loaded, Notice } from './parts'
 
 const words: Record<string, string> = { companies: 'company records', orders: 'orders', visits: 'website visits', signals: 'public signals' }
 const health: Record<string, [string, string]> = { available: ['Working', 'good'], unreachable: ['Not reachable', 'warn'], retired: ['Retired', ''] }
@@ -18,6 +18,11 @@ export default function DataPage() {
   return <>
     <Heading title="Your data">Where every answer comes from, and how far to trust it.</Heading>
     <DataTabs />
+    <ExplainBox title="How storage &amp; new vs. old records work" always>
+      Raw uploads live in <code>company_records</code> and link via <code>record_links</code>—so separating a mistake never deletes history.
+      Re-importing an identical file skips duplicates; older timestamps cannot overwrite newer observations; field edits are logged in <code>change_log</code>.{' '}
+      <Link className="ws-plain" to="/how-it-works">See full lifecycle &amp; formulas →</Link>
+    </ExplainBox>
     {note && <Notice tone="good">{note}</Notice>}
     <Loaded state={state} retry={refresh}>{(d) => <>
       <Card title="Your sources, joined into one view" className="wide" note="Thicker lines bring more records. Dashed sources cannot be reached, so what they say counts for less.">
