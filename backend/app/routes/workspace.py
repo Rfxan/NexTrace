@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from nextrace import models as m
 from nextrace.excel import ExcelError, read_workbook
+from nextrace.freshness import india_day
 from .. import PROJECT_ROOT
 from ..database import get_session
 from ..services import pipeline_store
@@ -71,8 +72,9 @@ def info(data: Data):
 
 
 @router.get('/today')
-def today(data: Data):
-    return data.today()
+def today(data: Data, request: Request):
+    path = store_path(request)
+    return data.today(pipeline_store.read_all(path), pipeline_store.customer_calls(path))
 
 
 @router.get('/search')
@@ -81,8 +83,26 @@ def search(data: Data, q: Annotated[str, Query(min_length=1, max_length=200)]):
 
 
 @router.get('/customers')
-def customers(data: Data, q: Text = '', status: Text = ''):
-    return data.customers(q.strip(), status)
+def customers(data: Data, request: Request, q: Text = '', status: Text = ''):
+    result = data.customers(q.strip(), status)
+    calls = pipeline_store.customer_calls(store_path(request))
+    for row in result['items']:
+        row['follow_up'] = calls.get(row['id'])
+    return result
+
+
+class CustomerCall(BaseModel):
+    follow_up: date | None
+
+
+@router.put('/customers/{company_id}/follow-up', dependencies=[Depends(editor)])
+def schedule_call(company_id: CompanyID, body: CustomerCall, request: Request, data: Data):
+    if company_id not in data.companies() or not data.orders(company_id).get(company_id):
+        raise HTTPException(404, 'Customer not found in this workspace.')
+    if body.follow_up and body.follow_up < india_day(data.as_of):
+        raise HTTPException(422, 'Choose today or a later date.')
+    pipeline_store.set_customer_call(store_path(request), company_id, body.follow_up)
+    return body
 
 
 @router.get('/customers/{company_id}')

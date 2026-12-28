@@ -1,0 +1,62 @@
+NexTrace Industrial Opportunity Intelligence, version 3 upgrade report
+
+Opportunity Pathfinder extends the existing Lead Discovery workflow with stored, objective-led prospective customer rankings. The current database was migrated in place. The stack remains SQLite, SQLAlchemy, Python and NetworkX.
+
+Existing tables reused
+
+companies, company_records, record_links, identity_matches, company_identifiers, contacts and locations provide identity and account context. products, orders and order_items provide catalogue and purchase history. sessions and activity_events provide product interest. business_signals, project_requirements and requirement_product_matches supply project and product evidence. sources, evidence and identity_match_evidence provide provenance. graph_edges remains the only graph-edge system. opportunities, opportunity_evidence, opportunity_revisions and sales_actions retain the existing product-level intelligence. entities and change_log remain shared infrastructure.
+
+Existing tables modified
+
+products adds category_id for normalized category graph nodes.
+orders adds seller_company_id so prospect and purchase context can be scoped to the requesting business.
+business_signals adds location_id and project_status, keeping project/tender records in the existing table.
+graph_edges adds relationship_kind and recommendation_id, distinguishing observed business relationships from inferred sales routes.
+All original columns remain. Added seller and category attribution occupies new columns.
+
+New tables
+
+company_roles supports multiple evidence-backed business roles.
+company_capabilities stores evidenced technical/manufacturing capabilities, specialisations, services, coverage, certifications and experience.
+company_offerings associates existing catalogue products with a supplier.
+product_categories provides distinct category nodes in the existing graph.
+prospect_requests stores the sales objective and structured target/filter criteria.
+prospect_request_products stores specific catalogue selections with foreign keys.
+prospect_request_companies stores excluded companies and reference customers with foreign keys.
+prospect_evaluations stores repeatable evaluation runs, scoring weights, freshness policy, exclusions and request snapshots.
+prospect_recommendations stores ranked prospective customers, measured factors, explanations, limitations, missing data, confidence and freshness.
+prospect_recommendation_evidence links each measured recommendation factor to original source observations.
+
+Relationships and indexes
+
+New foreign keys connect roles/capabilities/offerings to existing companies, products and evidence. Request/evaluation/recommendation relationships have unique business request keys, evaluation keys, per-evaluation companies and ranks. Indexes cover company roles/capabilities, seller-attributed orders, evaluation requests, candidate companies, recommendations and graph recommendation references. Products connect to category entities. Existing customer orders produce evidence-backed CUSTOMER_OF edges. Company roles are available as graph node attributes. Company-to-project associations reuse graph_edges, supporting several companies per public project.
+
+Suggested SUGGESTED_CUSTOMER edges reference their stored recommendation and evidence. relationship_kind='suggested' remains distinct from observed routes. SQL insert/update guards and review logic prohibit verifying or converting a suggestion into an observed relationship. Establishing a real relationship requires a separate evidence-backed observed edge.
+
+Migrations
+
+migrations/003_opportunity_pathfinder.sql adds the new columns, indexes and suggestion guards. The migration runner applies versions 1 -> 2 -> 3 sequentially under BEGIN IMMEDIATE, creates the new tables and checks foreign keys before committing user_version=3. It backs up the starting database and safely skips completed migrations. An unknown schema version is rejected. The delivered data/nextrace.sqlite.pre-v3.bak is the version-2 backup. Migration tests verify every original column value remains equal immediately after upgrade.
+
+Data preservation
+
+All original primary-key rows from version 2 remain. Original customer, identity, catalogue, purchase, browsing, signal, evidence and graph values remain unchanged on their original columns. Legacy derived recommendation values, evidence allocations and actions are retained in append-only revisions before score refresh. Exact version-2 recommendation payloads are additionally archived from the pre-upgrade backup, including their original generation timestamps. data/synthetic.json is unchanged.
+
+The additive synthetic example introduces one fictional supplier and three fictional prospective customers. It reuses all nine products and the 72 original orders. The original dataset had one implicit supplier. Only its original synthetic order keys are attributed to the new demo supplier through the new seller column. This attribution is an explicit fixture assumption. Newly imported unattributed orders remain unresolved.
+
+Backend files modified
+
+models.py, db.py, migrations/__init__.py, freshness.py, analytics.py, projects.py, graph.py, provenance.py and __main__.py were extended. verify_migration.py now checks the current schema version. Existing public function signatures retain backward compatibility through optional arguments. No original seed data was regenerated.
+
+New modules are company_data.py, pathfinder.py and pathfinder_demo.py. New CLI commands are pathfinder-demo, pathfinder, prospect-results and sales-routes. Existing brief, territory and leads commands accept --requesting-business-id. Supplier-scoped next needs reuse the same projects, product catalogue, events and order history. No HTTP endpoints or frontend were built.
+
+Verification
+
+The five test scripts cover existing ingestion/deletion behaviour, version-2 project intelligence, sequential migration, objective-specific prospect ranks, seller scope, exclusions, unknown capabilities and roles, replay safety, configurable weights, evidence links, completed projects and suggested-edge guards. Test results are retained in regression_results.json, upgrade_test_results.json, migration_test_results.json, pathfinder_test_results.json and pathfinder_migration_test_results.json. report.json retains the four-workflow and database integrity results. pathfinder_preservation_report.json documents source and record preservation. Tests mutate temporary copies.
+
+The latest supplied synthetic demo evaluation is 3, at event cutoff 27 November 2026 00:00 UTC. Its top result uses an existing prospect from the original dataset. New fictional companies provide additional alternative prospects. pathfinder_demo_results.json contains all measured factors and supporting sources. sales_route_example.json contains frontend-ready graph data.
+
+Limitations and implementation decisions
+
+The default configurable weights are industry 0.15, product 0.25, project 0.20, geography 0.15, customer similarity 0.10, profile 0.05 and capabilities 0.10. Unknown factors remain null. Scores average known applicable factors and report coverage/confidence separately. Compare these outputs together when candidate completeness differs. Unconfirmed deal budgets and business potential remain null. Existing roles do not prove the absence of other roles. Explicitly denied required capabilities exclude a candidate; unknown required capabilities are retained with missing-information warnings unless strict filtering is requested.
+
+Company similarity currently uses evidenced industry/size context from the requester's successful customers. Product/project matching uses category, keywords and source evidence. Detailed technical compatibility, learned similarity and monetary business-potential estimates need richer supported data. Geography supports explicit places and South India through state mapping. The original single-supplier product-opportunity ledger remains available, with separate supplier-scoped services added for the new workflow. Complete bitemporal reconstruction, live data connectors, application access control, HTTP integration, UI and scheduled operations remain subsequent application work. All demonstrated company data is fictional.

@@ -1,0 +1,298 @@
+{
+  "verification_date": "2026-12-03",
+  "timezone": "Asia/Kolkata",
+  "status": "partial_delivery_boundary_publication_blocked",
+  "report": "GEOGRAPHIC_ENHANCEMENT_REPORT.txt",
+  "boundary": {
+    "release": "IND-ADM1-93758946",
+    "features": 36,
+    "metadata_represented_year": "2011",
+    "license": "CC BY 2.5 India",
+    "approved": false,
+    "distributed_geojson": false,
+    "active_display": "city_reference_fallback",
+    "valid_full_and_simplified_geometry": true,
+    "simplified_polygon_parts": 445,
+    "full_polygon_parts": 538,
+    "blockers": [
+      "Simplified geometry loses 93 disconnected parts relative to full geometry.",
+      "Metadata year 2011 is inconsistent with later administrative entities; current administrative compatibility is unestablished.",
+      "Diagnostic external-boundary differences persist with full geometry, including the Andaman region; these samples are not complete boundary certification.",
+      "No compatible authorized redistributable official ADM1 alternative was established."
+    ],
+    "review": "docs/GEOGRAPHIC_BOUNDARY_REVIEW.json",
+    "publication_gate_check": {
+      "command": ".venv/Scripts/python.exe -m enhancement.prepare_geoboundaries --offline --full --publish",
+      "exit_code": 1,
+      "result": "expected_refusal",
+      "message": "Publication refused: licence and official external/administrative boundary review must pass for the exact source checksum"
+    },
+    "not_verified": [
+      "Approved ADM1 asset successfully loading in the running application",
+      "Real approved state polygon hover, selection and choropleth appearance",
+      "Approved ADM1 rendering performance",
+      "Complete official external and administrative boundary compatibility"
+    ]
+  },
+  "original_profile": {
+    "frontend": "http://localhost:5173/",
+    "api": "http://127.0.0.1:8000/api",
+    "database": "data/nextrace.sqlite",
+    "reference": "2026-11-26T00:00:00Z",
+    "supplier_id": 677,
+    "national": {
+      "accounts": 28,
+      "locations": 52,
+      "cities": 8,
+      "states": 6,
+      "completed_customers": 16
+    },
+    "state_unique_accounts": {
+      "Tamil Nadu": 7,
+      "Maharashtra": 6,
+      "Karnataka": 5,
+      "Telangana": 4,
+      "Delhi": 3,
+      "Gujarat": 3
+    },
+    "karnataka_bengaluru": {
+      "accounts": 5,
+      "locations": 8,
+      "completed_customers": 2,
+      "events": 36,
+      "eligible_signals": 4,
+      "ineligible_signals": 1,
+      "active_requirements": 8,
+      "completed_value_inr": 133650
+    },
+    "empty_state": {
+      "name": "Sikkim",
+      "id": "IN-STATE-LGD-11",
+      "accounts": 0
+    },
+    "account": {
+      "id": 1,
+      "name": "RoboTech Industries Pvt Ltd",
+      "colocated_registered_and_warehouse_records": 2
+    },
+    "trajectory": {
+      "account_id": 1,
+      "filter": "orders",
+      "records": 3,
+      "order_ids": [
+        "ORD-00-00",
+        "ORD-00-01",
+        "ORD-00-02"
+      ],
+      "inspected_evidence_id": 184
+    },
+    "supplier_graph": {
+      "account_id": 677,
+      "full_graph_entities": 39,
+      "full_graph_relationships": 115,
+      "geographic_relationships_visible": true,
+      "scoped_node_inspector_visible": true
+    },
+    "pathfinder": {
+      "verification": "actual_browser_evaluation_and_network_count",
+      "supplier_id": 677,
+      "product_ids": [
+        98,
+        100,
+        101,
+        102
+      ],
+      "objective": "Enter the warehouse automation market in South India with robotics components",
+      "required_capability": "warehouse automation",
+      "exclude_unconfirmed_required_capabilities": true,
+      "target_industries": [
+        "Industrial automation",
+        "Warehousing and logistics"
+      ],
+      "region_preference": "South India",
+      "result_geography": "unrestricted",
+      "limit": 20,
+      "minimum_score": 0,
+      "results": [
+        {
+          "company_id": 680,
+          "company": "Synthetic Bayline Integration Works",
+          "city": "Bengaluru",
+          "rank": 1,
+          "score": 73.78,
+          "confidence_weight": 0.7629
+        },
+        {
+          "company_id": 687,
+          "company": "Synthetic Coromandel Warehouse Systems",
+          "city": "Chennai",
+          "rank": 2,
+          "score": 69.91,
+          "confidence_weight": 0.7629
+        }
+      ],
+      "returned_unique_companies_per_state": {
+        "Karnataka": 1,
+        "Tamil Nadu": 1
+      },
+      "evaluation_posts_before_map_inspection": 1,
+      "evaluation_posts_after_map_inspection": 1,
+      "click_to_result_ms": 3476,
+      "scores_unchanged": true
+    }
+  },
+  "enhanced_profile": {
+    "frontend": "http://127.0.0.1:5174/",
+    "api": "http://127.0.0.1:8002/api",
+    "database": "data/nextrace_demo.sqlite",
+    "reference": "2026-11-28T00:00:00Z",
+    "separate_process_configuration": true,
+    "accounts": 110,
+    "locations": 139,
+    "cities": 19,
+    "states": 11,
+    "completed_transactions": 597,
+    "eligible_signals": 52,
+    "ineligible_signals": 88,
+    "representative_state_unique_accounts": {
+      "Gujarat": 29,
+      "Tamil Nadu": 22,
+      "Haryana": 16,
+      "Karnataka": 15,
+      "Maharashtra": 15
+    },
+    "regional_counts_overlap": true,
+    "original_active_database_not_switched": true
+  },
+  "executed_checks": [
+    {
+      "name": "backend_intelligence_regressions",
+      "command": "python -m pytest tests/test_territory.py tests/test_knowledge_graph.py tests/test_trajectory.py tests/test_pathfinder.py tests/test_leads.py tests/test_next_needs.py -q",
+      "cwd": "backend",
+      "passed": 322,
+      "failed": 0,
+      "seconds": 440.56,
+      "phase": "before_additive_workspace_endpoint"
+    },
+    {
+      "name": "backend_workspace_contract_and_territory",
+      "command": "python -m pytest tests/test_geographic_enhancement.py tests/test_territory.py tests/test_api.py -q",
+      "cwd": "backend",
+      "passed": 72,
+      "failed": 0,
+      "seconds": 65.24
+    },
+    {
+      "name": "final_focused_backend",
+      "command": "python -m pytest tests/test_geographic_enhancement.py -q",
+      "cwd": "backend",
+      "passed": 6,
+      "failed": 0,
+      "seconds": 4.85
+    },
+    {
+      "name": "geographic_browser",
+      "command": "npx playwright test --config playwright.geography.config.ts",
+      "cwd": "frontend",
+      "passed": 9,
+      "failed": 0,
+      "seconds": 37.68739,
+      "raw_results": "frontend/test-results/geographic-enhancement/results.json"
+    },
+    {
+      "name": "enhanced_territory_browser",
+      "command": "npx playwright test --config playwright.territory.config.ts --grep-invert 'atlas loads actual totals|map asset failures retain'",
+      "cwd": "frontend",
+      "passed": 12,
+      "failed": 0,
+      "duration_display": "1.8m",
+      "excluded": "Two tests require the restricted official outline; it was not enabled."
+    },
+    {
+      "name": "existing_graph_and_trajectory_browser",
+      "command": "npx playwright test tests/browser/trajectory.spec.ts tests/browser/knowledge-graph.spec.ts --reporter=list",
+      "cwd": "frontend",
+      "passed": 30,
+      "failed": 8,
+      "duration_display": "9.8m",
+      "trajectory_passed": 19,
+      "graph_passed": 11,
+      "failure_summary": "Graph stats selector, interactive legend, confidence filter, requirement canvas, expanded zoom/pan, expansion retry, changed Torquevale reference, mobile legend. Not all failures were independently established as pre-existing."
+    },
+    {
+      "name": "projection_parser_and_fit",
+      "command": "node --test scripts/geography.test.mjs",
+      "cwd": "frontend",
+      "passed": 3,
+      "failed": 0
+    },
+    {
+      "name": "production_build",
+      "command": "npm run build",
+      "cwd": "frontend",
+      "status": "passed",
+      "warning": "Dependency use no memo directive warning"
+    },
+    {
+      "name": "changed_frontend_lint",
+      "status": "passed",
+      "scope": "Changed/new geography, graph workspace, territory, Pathfinder, typed API, helpers and geographic tests"
+    },
+    {
+      "name": "full_frontend_lint",
+      "command": "npm run lint",
+      "cwd": "frontend",
+      "status": "failed",
+      "errors": 1,
+      "failure": "Unchanged src/components/dashboard/NexTraceTopNav.tsx:49 react-hooks/set-state-in-effect"
+    },
+    {
+      "name": "diff_whitespace",
+      "command": "git diff --check",
+      "status": "passed"
+    }
+  ],
+  "test_count_note": "Backend runs overlap and must not be summed as distinct tests.",
+  "verified_browser_behaviors": [
+    "State and city controls, actual unique state metrics and synchronized URL/reference/supplier",
+    "All four existing Territory layers",
+    "Recognized empty region returns zero",
+    "Superseded combined workspace response cannot overwrite newer filters",
+    "Local application remains usable with external hosts blocked",
+    "Fallback markers, city hover, fit, reset and keyboard pan",
+    "Injected corrupt asset fails visibly, retains markers and exposes retry",
+    "Colocated account records remain individually inspectable without coordinate offsets",
+    "Existing scoped graph inspector is visible from geographic mode",
+    "Trajectory order dates and account-scoped evidence",
+    "Live Pathfinder ranking and no scoring POST on geographic inspection",
+    "Light/dark and representative 390x844 mobile layout"
+  ],
+  "performance": "docs/GEOGRAPHIC_ENHANCEMENT_PERFORMANCE.json",
+  "preservation": "docs/GEOGRAPHIC_ENHANCEMENT_PRESERVATION.json",
+  "screenshots": {
+    "directory": "docs/geographic-enhancement-screenshots",
+    "contains_approved_adm1": false,
+    "contains_restricted_soi_geometry": false,
+    "note": "Actual fallback states are supplied instead of the requested approved national polygon screenshot, which remains blocked.",
+    "files": [
+      "01-national-city-reference-fallback.png",
+      "02-state-account-analysis.png",
+      "03-karnataka-analysis.png",
+      "04-bengaluru-analysis.png",
+      "05-supplier-customer-coverage.png",
+      "06-account-geography.png",
+      "07-supplier-constellation-geography.png",
+      "08-trajectory-orders-geography.png",
+      "09-pathfinder-ranked-geography.png",
+      "10-dark-geographic-view.png",
+      "11-mobile-geographic-view.png",
+      "12-enhanced-110-company-state-analysis.png",
+      "13-scoped-graph-inspection.png"
+    ]
+  },
+  "git_actions": {
+    "staged": false,
+    "committed": false,
+    "pushed": false
+  }
+}

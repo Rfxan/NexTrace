@@ -1,3 +1,4 @@
+import { recordTitle } from './recordTitle'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { X, Plus, LocateFixed } from 'lucide-react'
 import { getGraphNode, getGraphEdge } from '../../api/knowledgeGraph'
@@ -14,6 +15,7 @@ import {
   Source,
   StatusBadge,
 } from '../account/Shared'
+import { edgeCaution, NATURE_VISUALS } from '../../lib/graphMapping'
 import { timestamp, weight } from '../../lib/accountFormat'
 import { NodeDetails } from './NodeDetails'
 import type { GraphSelection } from './ConstellationCanvas'
@@ -30,6 +32,7 @@ export function GraphInspector({
   locate,
   navigate,
   canExpand,
+  simple=false,
   canLocate = true,
 }: {
   companyId: string
@@ -42,6 +45,7 @@ export function GraphInspector({
   locate: (id: string) => void
   navigate: (section: string) => void
   canExpand: boolean
+  simple?:boolean
   canLocate?: boolean
 }) {
   const [mobile, setMobile] = useState(
@@ -83,18 +87,22 @@ export function GraphInspector({
       if (previous?.isConnected) previous.focus()
     }
   }, [mobile])
+  const links=selection.kind==='node'&&selection.id!==view.root_node_id
+    ?view.edges.filter(e=>e.source===selection.id||e.target===selection.id)
+      .sort((a,b)=>Number(b.source===view.root_node_id||b.target===view.root_node_id)-Number(a.source===view.root_node_id||a.target===view.root_node_id))
+    :[]
   const content = (
     <>
       <div className="graph-panel-heading">
         <div>
           <span className="graph-eyebrow">
             {selection.kind === 'node'
-              ? 'ENTITY INSPECTOR'
+              ? simple?'ACCOUNT INSIGHTS':'ENTITY INSPECTOR'
               : 'RELATIONSHIP INSPECTOR'}
           </span>
           <h3>
             {selection.kind === 'node'
-              ? 'Node details'
+              ? simple?'Record details':'Node details'
               : 'Relationship details'}
           </h3>
         </div>
@@ -112,25 +120,35 @@ export function GraphInspector({
         {(data) =>
           'node' in data ? (
             <>
-              <h4 className="graph-inspector-title">{data.node.label}</h4>
+              <h4 className="graph-inspector-title">{recordTitle(data.node)}</h4>
               <p className="graph-small">
                 {metadata.node_types.find(
                   (type) => type.entity_kind === data.node.entity_kind,
                 )?.label ?? data.node.entity_kind}{' '}
-                · entity {data.node.entity_id}
+                · {data.node.entity_kind==='orders'?data.node.label:'entity '+data.node.entity_id}
               </p>
+              {!!links.length&&<section className="co-why"><strong>Why it’s connected</strong>
+                {links.slice(0,3).map(edge=>{
+                  const from=view.nodes.find(n=>n.id===edge.source)
+                  const to=view.nodes.find(n=>n.id===edge.target)
+                  const relation=metadata.relationship_types.find(t=>t.relationship_type===edge.relationship_type)
+                  return <span key={edge.id}>{from&&recordTitle(from)} → {relation?.label??edge.relationship_type} → {to&&recordTitle(to)}
+                    <br/><b>{NATURE_VISUALS[edge.relationship_nature].label}</b>{edgeCaution(edge)?' · Check evidence':''}</span>
+                })}
+                {links.length>3&&<small>Showing 3 of {links.length} loaded connections</small>}
+              </section>}
               <div className="inline-badges">
                 <StatusBadge value={data.node.verification_status} />
                 {data.node.status && <StatusBadge value={data.node.status} />}
               </div>
-              {data.node.description && <p>{data.node.description}</p>}
-              <Facts
+              {data.node.description && !['orders','sessions','contacts'].includes(data.node.entity_kind) && <p>{data.node.description}</p>}
+              {!simple&&<Facts
                 entries={[
                   ['Exact graph ID', data.node.id],
                   ['Entity kind', data.node.entity_kind],
                   ['Confidence weight', weight(data.node.confidence)],
                 ]}
-              />
+              />}
               <NodeDetails
                 details={data.details}
                 synthetic={
@@ -147,7 +165,7 @@ export function GraphInspector({
                 </p>
               )}
               <div className="graph-inspector-actions">
-                <button
+                {!simple&&<button
                   className="button secondary"
                   onClick={() => locate(data.node.id)}
                   disabled={!canLocate}
@@ -155,14 +173,14 @@ export function GraphInspector({
                 >
                   <LocateFixed size={14} />
                   Locate star
-                </button>
+                </button>}
                 {canExpand && (
                   <button
                     className="button secondary"
                     onClick={() => expand(data.node.id)}
                   >
                     <Plus size={14} />
-                    Expand node
+                    {simple?'Load related records':'Expand node'}
                   </button>
                 )}
                 {data.node.workspace_section &&
@@ -181,7 +199,7 @@ export function GraphInspector({
                         navigate(data.node.workspace_section || 'brief')
                       }
                     >
-                      Open focal account {data.node.workspace_section}
+                      {simple?'Open account':'Open focal account'} {data.node.workspace_section}
                     </button>
                   )}
               </div>

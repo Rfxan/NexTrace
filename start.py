@@ -130,6 +130,10 @@ def sample_sign_in(store, phone):
 
 
 def serve(args):
+    if args.local_map:
+        if args.phone:
+            sys.exit('--local-map is for local noncommercial display only.')
+        os.environ['NEXTRACE_LOCAL_MAP'] = '1'
     path = database(args)
     build_website(args.rebuild)
     from app.access import team_path
@@ -335,6 +339,7 @@ def main():
     shared.add_argument('--data', help='workspace database (default: the sample workspace)')
     shared.add_argument('--reset', action='store_true', help='rebuild the sample workspace')
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter, parents=[shared])
+    parser.add_argument('--local-map', action='store_true', help='enable the local noncommercial India outline on this computer')
     parser.add_argument('--phone', action='store_true', help='allow sign-in from phones on this network')
     parser.add_argument('--port', type=int, default=8080)
     parser.add_argument('--rebuild', action='store_true', help='build the website again')

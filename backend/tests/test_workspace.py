@@ -931,7 +931,7 @@ def push(app, kind, body, key, status=200):
 
 def order(app, number, **more):
     item = get(app, '/products')['items'][0]['name']
-    return {'order_id': number, 'date': f'{datetime.now(timezone.utc):%Y-%m-%dT%H:%M:%SZ}', 'customer': 'M/s Laxmi Automation', 'phone': '+91 55512 30418',
+    return {'order_id': number, 'date': f'{datetime.fromisoformat(NOW):%Y-%m-%dT%H:%M:%SZ}', 'customer': 'M/s Laxmi Automation', 'phone': '+91 55512 30418',
             'pin_code': 560058, 'address': '12, 3rd Main Road, Peenya, Bangalore', 'items': [{'product': item, 'quantity': 2, 'price': 1500.5}, {'product': item, 'quantity': 1}], **more}
 
 
@@ -1458,3 +1458,24 @@ def test_industry_records_exclude_untrusted_links_and_disputed_facts(app, path):
         db.execute("UPDATE companies SET industry=NULL WHERE id=?", (three['customer_id'],))
     buyers = {c['customer_id'] for rank in get(app, '/leads')['benchmarks'] for c in rank['customer_summaries']}
     assert all(c['customer_id'] not in buyers for c in [one, two, three])
+
+
+def test_sales_periods_use_indian_calendar_and_monday_boundaries():
+    from app.services.workspace_service import Workspace
+    from types import SimpleNamespace
+    # A Tuesday, with Monday and New Year's Day falling in the same calendar week.
+    data = SimpleNamespace(as_of='2024-01-02T12:00:00+00:00')
+    sales = Workspace.sales_periods(data, [
+        {'order_date': '2023-12-31T18:29:59+00:00', 'total_paise': 175},
+        {'order_date': '2023-12-31T18:30:00+00:00', 'total_paise': 250},
+        {'order_date': '2024-01-01T22:00:00+00:00', 'total_paise': 100},
+    ])
+    assert sales['Daily'][-3:] == [
+        {'start': '2023-12-31', 'value_paise': '175', 'orders': 1},
+        {'start': '2024-01-01', 'value_paise': '250', 'orders': 1},
+        {'start': '2024-01-02', 'value_paise': '100', 'orders': 1},
+    ]
+    assert sales['Weekly'][-1] == {'start': '2024-01-01', 'value_paise': '350', 'orders': 2}
+    assert sales['Weekly'][-2]['orders'] == 1
+    assert sales['Weekly'][-3]['orders'] == 0
+    assert [r['value_paise'] for r in sales['Yearly']] == ['0', '0', '0', '175', '350']

@@ -128,6 +128,7 @@ test('account mini-map shows actual location types and links to the atlas',async
 
 test('constellation/geographic switching retains the existing graph viewport and inspector',async({page})=>{
   await page.goto('/accounts/13?tab=graph&g_depth=2&g_nodes=120&'+pin)
+  await page.getByRole('button',{name:'Explore',exact:true}).click()
   await page.locator('.react-flow__viewport').waitFor()
   await page.getByRole('button',{name:'Zoom in graph',exact:true}).click()
   const viewport=await page.locator('.react-flow__viewport').evaluate(el=>getComputedStyle(el).transform)
@@ -136,7 +137,7 @@ test('constellation/geographic switching retains the existing graph viewport and
   await page.getByRole('button',{name:'Constellation View',exact:true}).click()
   await expect(page.locator('.react-flow__viewport')).toHaveCSS('transform',viewport)
   await page.getByRole('button',{name:'Geographic View',exact:true}).click()
-  await page.getByRole('button',{name:'Inspect in existing graph panel'}).first().click()
+  await page.locator('.ap-card').first().click()
   await expect(page.locator('.graph-inspector')).toBeVisible()
 })
 

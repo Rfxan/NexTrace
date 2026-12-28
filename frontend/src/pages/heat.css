@@ -1,0 +1,51 @@
+.ht {color:var(--nx-text);font-size:14px;--edge:1px solid var(--ws-line);--tint:color-mix(in srgb,var(--ws-accent) 8%,var(--nx-surface))}
+.ht-full {position:fixed;inset:0;overflow:auto;z-index:9999;padding:20px;background:var(--nx-surface)}
+.ht button,.ht select,.ht-actions a {display:flex;align-items:center;justify-content:center;gap:7px;background:var(--nx-surface);color:inherit;border:var(--edge);border-radius:11px;cursor:pointer;font:inherit;font-weight:600;padding:9px 12px;min-width:0;max-width:100%;text-decoration:none}
+.ht button:hover,.ht button[aria-pressed=true],.ht-actions a:hover {color:var(--ws-accent);background:var(--tint);border-color:var(--ws-accent)}
+.ht-modes {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.ht .ht-modes button {flex-wrap:wrap;justify-content:flex-start;padding:14px;font-size:13px;border-radius:16px;text-align:left}
+.ht-modes svg {color:var(--ws-accent)}
+.ht strong {display:block;width:100%;font-size:22px;line-height:1.25;letter-spacing:-.04em}
+.ht-tools,.ht-actions {display:flex;gap:8px;flex-wrap:wrap;margin:14px 0;font-size:13px}
+.ht-tools select:first-child {max-width:min(100%,280px);margin-right:auto}
+.ht-layout {display:grid;grid-template-columns:minmax(0,1fr) minmax(285px,30%);gap:16px;align-items:start}
+.ht-map,.ht aside,.ht-compare {min-width:0;border:var(--edge);border-radius:20px;background:var(--nx-surface);padding:19px;overflow-wrap:anywhere}
+.ht h3,.ht h4 {margin:0;font-size:18px;letter-spacing:-.025em}
+.ht h4 {font-size:14px;margin:12px 0 7px}
+.ht p,.ht small {color:var(--nx-text-muted);font-size:13px;line-height:1.55;margin:7px 0 12px}
+.ht aside {max-height:795px;overflow:auto;scrollbar-width:thin}
+.ht aside section {border-top:var(--edge);margin-top:14px}
+.ht aside>button {margin-top:10px;font-size:12px}
+.ht .ht-actions a {background:var(--ws-accent);color:white}
+.ht .ht-rank,.ht-line {display:flex;justify-content:space-between;position:relative;align-items:center;text-align:left;font-size:13px;width:100%;gap:8px;padding:9px 0;border:0;color:inherit;text-decoration:none;border-radius:4px}
+.ht-rank i {position:absolute;bottom:0;height:4px;background:linear-gradient(90deg,#ffae78,#e14716);border-radius:10px}
+.ht-line b,.ht-rank b {flex:none;font-size:12px;color:var(--ws-accent)}
+.ht a.ht-line:hover {text-decoration:underline}
+.ht .india-map {min-height:0;border-radius:15px;border:var(--edge);background:radial-gradient(ellipse at 45% 45%,var(--tint),var(--nx-surface))}
+.ht .india-map>svg {height:clamp(305px,50vh,610px)}
+.ht .map-tools {position:static;padding:10px 12px}
+.ht .map-tools button {padding:4px}
+.ht .india-country {fill:color-mix(in srgb,#ffb889 18%,var(--nx-surface));stroke:#c58060;stroke-width:1.5}
+.ht .map-attribution {font-size:10px;line-height:1.4}
+.ht .map-legend {justify-content:space-between;align-items:center;padding:8px 12px}
+.ht .heat-key {display:flex;align-items:center;gap:8px}
+.ht .heat-key i {width:90px;height:9px;border-radius:9px;background:linear-gradient(90deg,#ffcca5,#ff9a60,#fa692c,#dd4016,#a91912)}
+.ht-compare,.ht-compare>div {display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:10px;align-items:center;margin-bottom:12px;font-size:13px}
+.ht-compare>div {grid-column:1/-1;margin:0;border-top:var(--edge);padding-top:8px}
+.ht-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}
+.ht-grid button {flex-direction:column;font-size:13px}
+@media(max-width:1150px){.ht .ht-modes button{padding:10px;align-content:space-between}.ht-modes svg{display:none}.ht-map,.ht aside{padding:12px}}
+@media(max-width:960px){.ht-layout{grid-template-columns:minmax(0,1fr)}.ht aside{max-height:none}}
+@media(max-width:700px){.ht-modes{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.ht .ht-modes button:first-child{grid-column:span 2;justify-content:space-between}.ht strong{width:auto;font-size:18px}.ht-tools select:first-child{width:100%;max-width:100%}.ht-tools>*{flex:auto}.ht button,.ht select{padding:8px}.ht-full{padding:10px}.ht .map-tools{padding:8px 4px}.ht .india-map>svg{height:305px}.ht-compare{padding:9px}.ht-compare select{font-size:12px;padding:6px}}
+
+.territory-workspace:has(.ht) .territory-header {margin:0 0 6px}
+.territory-workspace:has(.ht) .territory-header p {display:none}
+.territory-workspace:has(.ht) .ws-tabs {margin:0 0 12px}
+.territory-workspace:has(.ht) .filter-box {margin-bottom:10px}
+@media(min-width:1000px){
+  .territory-workspace:has(.ht) {position:relative}
+  .territory-workspace:has(.ht) .filter-bar:has(button[aria-expanded=false]:only-child) {position:absolute;right:0;top:0}
+  .ht-map .map-tools {position:absolute;top:6px;left:4px;right:4px;padding:6px}
+  .ht-map .india-map>svg {height:clamp(375px,49vh,660px)}
+  .ht-full .india-map>svg {height:60vh}
+}

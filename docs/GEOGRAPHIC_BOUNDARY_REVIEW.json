@@ -1,0 +1,127 @@
+{
+  "reviewed_at": "2026-12-03T18:15:57.841755+00:00",
+  "approved_for_distribution": false,
+  "metadata": {
+    "Continent": "Asia",
+    "UNSDG-region": "Central and Southern Asia",
+    "UNSDG-subregion": "Southern Asia",
+    "admUnitCount": "36",
+    "boundaryCanonical": "States",
+    "boundaryID": "IND-ADM1-93758946",
+    "boundaryISO": "IND",
+    "boundaryLicense": "Creative Commons Attribution 2.5 India (CC BY 2.5 IN)",
+    "boundaryName": "India",
+    "boundarySource": "DataMeet India community",
+    "boundarySourceURL": "https://creativecommons.org/licenses/by/2.5/in/",
+    "boundaryType": "ADM1",
+    "boundaryYear": "2011",
+    "boundaryYearRepresented": "2011",
+    "buildDate": "Nov 06, 2026",
+    "gjDownloadURL": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/IND/ADM1/geoBoundaries-IND-ADM1.geojson",
+    "imagePreview": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/IND/ADM1/geoBoundaries-IND-ADM1-PREVIEW.png",
+    "licenseDetail": "",
+    "licenseSource": "https://projects.datameet.org/maps/states/",
+    "maxAreaSqKM": "342169.55428846885",
+    "maxPerimeterLengthKM": "7834.414798840112",
+    "maxVertices": "112114",
+    "meanAreaSqKM": "90835.83297659826",
+    "meanPerimeterLengthKM": "2899.272178510075",
+    "meanVertices": "29680.0",
+    "minAreaSqKM": "29.90223802179011",
+    "minPerimeterLengthKM": "68.5005787977264",
+    "minVertices": "1541",
+    "simplifiedGeometryGeoJSON": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/IND/ADM1/geoBoundaries-IND-ADM1_simplified.geojson",
+    "sourceDataUpdateDate": "Mon Nov 11 12:52:47 2024",
+    "staticDownloadLink": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/IND/ADM1/geoBoundaries-IND-ADM1-all.zip",
+    "tjDownloadURL": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/IND/ADM1/geoBoundaries-IND-ADM1.topojson",
+    "worldBankIncomeGroup": "Lower-middle-income Countries"
+  },
+  "files": {
+    "metadata.json": {
+      "bytes": 2041,
+      "sha256": "4596a9ec68df1f2aa0c99e5db129dfb36a3170807d4a4083ba3ca208055e165a"
+    },
+    "india-adm1-simplified.geojson": {
+      "bytes": 5101416,
+      "sha256": "c9a7c06e804b1c9693953d2be6375f26f452ba5ae799a9d407641bcd71b3f2f5"
+    },
+    "india-adm1-full.geojson": {
+      "bytes": 46172362,
+      "sha256": "dd6318049544f0d13df2c66a53698e98be4f8b08c13916cce31933cf08dd4c40"
+    }
+  },
+  "geometry": {
+    "simplified_features": 36,
+    "full_features": 36,
+    "all_full_features_valid": true,
+    "simplified_parts": 445,
+    "full_parts": 538,
+    "part_losses": [
+      {
+        "name": "Assam",
+        "simplified_parts": 1,
+        "full_parts": 2
+      },
+      {
+        "name": "Tripura",
+        "simplified_parts": 1,
+        "full_parts": 2
+      },
+      {
+        "name": "Andaman & Nicobar",
+        "simplified_parts": 181,
+        "full_parts": 220
+      },
+      {
+        "name": "Lakshadweep",
+        "simplified_parts": 20,
+        "full_parts": 35
+      },
+      {
+        "name": "Tamil Nadu",
+        "simplified_parts": 41,
+        "full_parts": 68
+      },
+      {
+        "name": "West Bengal",
+        "simplified_parts": 123,
+        "full_parts": 127
+      },
+      {
+        "name": "Andhra Pradesh",
+        "simplified_parts": 9,
+        "full_parts": 13
+      },
+      {
+        "name": "Puducherry",
+        "simplified_parts": 23,
+        "full_parts": 25
+      }
+    ]
+  },
+  "official_comparison": {
+    "source": "Preserved local Survey of India outline; no geometry reproduced in this report",
+    "source_sha256": "51e94b13445701c13538c4755e17f6dbf84a5ea1dd89b11b2185bb15a5246a42",
+    "diagnostic_method": "Topology-preserving 0.03-degree temporary comparison meshes; every third vertex sampled, distance to opposing polygon area. Angular distances are not metre accuracy or a complete Hausdorff bound.",
+    "gb_sample_outside_official_degrees": 0.11710940611831304,
+    "official_sample_outside_gb_degrees": 1.163152175795891,
+    "same_official_point_distance_to_unsimplified_full_gb_degrees": 1.1629631709094963,
+    "official_adm1_comparison": "Not established: official ABDB administrative geometry redistribution conditions unresolved. No invented internal-boundary corrections."
+  },
+  "blockers": [
+    "Simplified download removes 93 disconnected polygon parts, including island parts; not suitable for the requested preservation requirement.",
+    "Full-resolution data does not resolve the sampled Andaman-region discrepancy against the preserved official reference. The source of this discrepancy requires investigation; no assertion is made that either representation was repaired.",
+    "Represented year 2011 conflicts with features for post-2011 Telangana, Ladakh and the merged 2020 UT; upstream pre-delimitation/shift warnings remain relevant.",
+    "Official current ADM1 compatibility has not been established. No compatible openly redistributable official replacement has been verified."
+  ],
+  "licensing": {
+    "original_licence": "CC BY 2.5 India",
+    "source_page": "https://projects.datameet.org/maps/states/",
+    "licence_url": "https://creativecommons.org/licenses/by/2.5/in/",
+    "assessment": "The published source licence permits attributed redistribution/adaptation. Retain creator credit, licence URL and modification notices. This does not establish boundary compatibility or remove source disclaimers.",
+    "source_lineage": "Metadata names DataMeet India community. DataMeet describes scraping ECI polling-station data; ECI is upstream lineage, not a separate licence grant inspected here.",
+    "official_standard": "https://surveyofindia.gov.in/documents/uploads/document-776-Final%20Approved%20Guidelines%20on%20Geospatial%20Data.pdf",
+    "alternative_investigated": "https://surveyofindia.gov.in/pages/administrative-boundary-data-base-abdb-",
+    "restricted_asset": "No original, derived official geometry or boundary screenshots copied into distributable assets."
+  }
+}

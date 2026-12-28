@@ -1,0 +1,15 @@
+{
+  "order_replay_no_double_count": true,
+  "partial_update_preserves_phone": true,
+  "change_log_recorded": true,
+  "failed_batch_rolled_back": true,
+  "failed_run_retained": true,
+  "new_order_atomic_and_replay_safe": true,
+  "new_order_graph_updated": true,
+  "signal_replay_idempotent": true,
+  "contact_deleted": true,
+  "linked_browsing_deleted": true,
+  "deletion_foreign_keys": true,
+  "scoring_after_deletion": true,
+  "unreachable_sources_reduce_scores": true
+}

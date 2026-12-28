@@ -134,7 +134,7 @@ class Workspace:
             return 'Reorder due'
         return 'Active'
 
-    def today(self):
+    def today(self, saved=None, customer_calls=None):
         companies, orders, events, signals = self.companies(), self.orders(), self.intent(), self.signals()
         since = self.now - lead_priority.SHORT
         intent = {i: [e for e in items if datetime.fromisoformat(e['event_time']) >= since] for i, items in events.items()}
@@ -146,6 +146,28 @@ class Workspace:
                     statuses[self.status(row)] += 1
         actions = self.reasons_now(companies, orders, intent, signals)
         seen, chosen, per_kind = set(), [], Counter()
+        # Keep scheduled calls ahead of suggestions, including ones outside the ranked shortlist.
+        today = india_day(self.as_of).isoformat()
+        for cid, entry in sorted((saved or {}).items(), key=lambda pair: (pair[1]['follow_up'] or '', pair[0])):
+            due = entry['follow_up']
+            if not due or due > today or cid not in companies or entry['stage'] in ('won', 'lost'):
+                continue
+            seen.add(cid)
+            company = companies[cid]
+            chosen.append({'company_id': cid, 'company': company['name'], 'city': company['city'],
+                           'is_customer': bool(orders.get(cid)), 'kind': 'Due today' if due == today else 'Overdue',
+                           'reason': 'Follow-up scheduled for ' + due + (f" · {entry['owner']}" if entry['owner'] else ''),
+                           'next_step': entry['note'] or 'Call to agree on the next step.'})
+        for cid, due in (customer_calls or {}).items():
+            if due > today or cid not in companies or not orders.get(cid) or cid in seen:
+                continue
+            seen.add(cid)
+            company = companies[cid]
+            chosen.append({'company_id': cid, 'company': company['name'], 'city': company['city'],
+                           'is_customer': True, 'kind': 'Due today' if due == today else 'Overdue',
+                           'reason': 'Customer follow-up scheduled for ' + due,
+                           'next_step': 'Check what they need next and agree on a delivery date.'})
+        chosen.sort(key=lambda item: item['kind'] != 'Overdue')
         for action in actions:  # one action per company, and a mix of reasons
             kind = action['kind'] if not action['kind'].startswith('New') else 'New'
             if action['company_id'] not in seen and per_kind[kind] < 3:
@@ -156,7 +178,9 @@ class Workspace:
         prospects = self.prospects(companies, orders, events, signals)
         fits = Counter(p['fit'] for p in prospects)
         priorities = Counter(p['priority'] for p in prospects)
-        return {**self.info(), 'actions': chosen, 'months': self.months([o for rows in orders.values() for o in rows]),
+        completed = [o for rows in orders.values() for o in rows]
+        return {**self.info(), 'actions': chosen, 'months': self.months(completed),
+                'sales_periods': self.sales_periods(completed),
                 'statuses': {name: statuses[name] for name in ('Active', 'Reorder due', 'Gone quiet')},
                 'lead_priority': {name: priorities[name] for name in lead_priority.BANDS},
                 'lead_fit': {name: fits[name] for name in ('Strong', 'Good', 'Early')}, 'metrics': {
@@ -214,6 +238,29 @@ class Workspace:
                 f"{found['title']}. Seen {self.ago(found['last_seen'])} in {found['source']}.",
                 f"Ask what {(found['category'] or 'equipment').lower()} they need.", int(row['value_paise'])))
         return actions
+
+    def sales_periods(self, orders):
+        """Calendar periods in India. The final period only includes sales through the workspace date."""
+        today = india_day(self.as_of)
+        monday = today - timedelta(days=today.weekday())
+        starts = {
+            'Daily': [today - timedelta(days=i) for i in reversed(range(7))],
+            'Weekly': [monday - timedelta(weeks=i) for i in reversed(range(12))],
+            'Yearly': [today.replace(year=today.year - i, month=1, day=1) for i in reversed(range(5))],
+        }
+        totals = {name: {start: [0, 0] for start in dates} for name, dates in starts.items()}
+        for order in orders:
+            day = india_day(order['order_date'])
+            if day > today:
+                continue
+            for name, start in (('Daily', day), ('Weekly', day - timedelta(days=day.weekday())),
+                                ('Yearly', day.replace(month=1, day=1))):
+                bucket = totals[name].get(start)
+                if bucket is not None:
+                    bucket[0] += order['total_paise']
+                    bucket[1] += 1
+        return {name: [{'start': start.isoformat(), 'value_paise': str(value), 'orders': count}
+                       for start, (value, count) in series.items()] for name, series in totals.items()}
 
     def months(self, orders):
         """Sales in each of the last twelve calendar months, empty months included."""
@@ -288,6 +335,15 @@ class Workspace:
                 row = self.customer(companies[company_id], history)
                 row['status'] = self.status(row)
                 rows.append(row)
+        bought = defaultdict(list)
+        for item in self.rows(f'''SELECT DISTINCT l.company_id,p.name FROM orders o
+                JOIN record_links l ON l.record_id=o.record_id AND l.confidence_status IN {TRUSTED}
+                JOIN order_items i ON i.order_id=o.id JOIN products p ON p.id=i.product_id
+                WHERE o.status IN {COMPLETED} AND o.order_date<=:now AND (:seller IS NULL OR o.seller_company_id=:seller)
+                ORDER BY p.name''', now=self.as_of, seller=self.seller_id):
+            bought[item['company_id']].append(item['name'])
+        for row in rows:
+            row['purchased'] = bought[row['id']]
         counts = Counter(r['status'] for r in rows)
         rows = [r for r in rows if not status or r['status'] == status]
         rows.sort(key=lambda r: (-int(r['value_paise']), r['id']))

@@ -1,6 +1,7 @@
 """Bulk-hydrated public node allowlists. Never serialize raw database rows."""
 
 from datetime import datetime
+from nextrace.freshness import india_day
 
 from ..schemas import knowledge_graph as g
 from .account_context import public_url
@@ -22,6 +23,20 @@ def source_info(row) -> g.GraphSource | None:
                          reliability=row.reliability, purpose=row.purpose)
 
 
+def order_summary(row):
+    whole, fraction = divmod(row.total_paise, 100)
+    if row.currency == "INR":
+        # Indian grouping keeps the last three digits together.
+        digits = str(whole)
+        pairs = [digits[max(0, end - 2):end] for end in range(len(digits) - 3, 0, -2)]
+        amount = "₹" + ",".join([*reversed(pairs), digits[-3:]])
+    else:
+        amount = f"{row.currency} {whole:,}"
+    if fraction:
+        amount += f".{fraction:02d}"
+    return f"{india_day(row.order_date):%d %b %Y} · {amount}"
+
+
 def public_node(projection, entity_id: int, can_expand: bool = False) -> g.GraphNode:
     kind, row = projection.rows[entity_id]
     label = str(entity_id)
@@ -36,12 +51,15 @@ def public_node(projection, entity_id: int, can_expand: bool = False) -> g.Graph
         confidence = link.confidence if link else None
     elif kind == "contacts":
         label = f"Business contact #{row.id}"
+        description = row.designation or row.purpose
     elif kind == "locations":
         label = " · ".join(filter(None, [row.address_type, row.city, row.state])) or f"Location #{row.id}"
     elif kind == "orders":
         label = row.order_number
+        description = order_summary(row)
     elif kind == "sessions":
         label = f"Browsing session #{row.id}"
+        description = india_day(row.started_at).strftime("%d %b %Y")
     elif kind == "activity_events":
         label = row.event_type.replace("_", " ").title()
     elif kind == "business_signals":

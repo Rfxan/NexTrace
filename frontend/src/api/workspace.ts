@@ -16,6 +16,7 @@ export interface Action {
 }
 export interface Month { month: string; value_paise: string; orders: number }
 export interface Today extends Info {
+  sales_periods: Record<'Daily' | 'Weekly' | 'Yearly', { start: string; value_paise: string; orders: number }[]>
   months: Month[]; statuses: Record<Status, number>; lead_priority: Record<Priority, number>
   actions: Action[]
   metrics: {
@@ -164,7 +165,10 @@ export const loadIndustryOrders = (params: string, signal: AbortSignal) =>
   apiRequest<IndustryOrderPage>('/workspace/industry-orders?' + params, signal)
 export const loadData = get<DataSummary>('data')
 export const loadBrief = (id: string) => get<Brief>(`customers/${encodeURIComponent(id)}`)
-export const loadCustomers = (params: string) => get<Info & { items: Customer[]; counts: Partial<Record<Status, number>> }>(`customers?${params}`)
+export type CustomerRow = Customer & { purchased: string[]; follow_up: string | null }
+export const scheduleCustomer = (id: number, follow_up: string | null) =>
+  send<{ follow_up: string | null }>('PUT', '/workspace/customers/' + id + '/follow-up', { follow_up })
+export const loadCustomers = (params: string) => get<Info & { items: CustomerRow[]; counts: Partial<Record<Status, number>> }>(`customers?${params}`)
 export const loadVisits = (params: string) => get<Visits>(`visits?${params}`)
 export const searchWorkspace = (q: string) => apiRequest<SearchResult>(`/workspace/search?q=${encodeURIComponent(q)}`)
 

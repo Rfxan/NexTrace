@@ -1,0 +1,63 @@
+NexTrace version 2 upgrade
+
+The existing database was migrated in place from schema version 1 to version 2. SQLite, SQLAlchemy and NetworkX remain the implementation stack. No original customer, order, product, session, source signal or synthetic input record was regenerated.
+
+Existing capabilities reused
+
+Canonical companies and fragmented source records; identity matches and links; company identifiers; contacts and multiple locations; catalogue products and order lines; web sessions and activity events; projects/tenders as business_signals; sources and evidence; graph_edges; opportunities and sales actions; ingestion runs and change logs.
+
+Schema additions
+
+Four tables were added because they represent previously missing relationships or history.
+project_requirements stores versioned category requirements extracted from existing project/tender signals.
+requirement_product_matches stores catalogue matches, relevance, explanations and evidence.
+identity_match_evidence associates existing identity decisions with their original source observations.
+opportunity_revisions stores previous recommendation payloads, source evidence allocations and sales actions.
+
+Added columns are business_signals.expires_at, record_links.confidence_status, graph_edges.confidence_status, opportunities.is_product_gap and opportunity_evidence.is_current/component. Indexes cover signal expiry, company/type/date, confidence state and new foreign-key lookups. The versioned SQL migration runs transactionally, checks foreign keys, preserves original rows and creates a pre-upgrade backup. Repeated migration is safe.
+
+Functional additions
+
+Project-to-product intelligence extracts categories from supplied project content and maps them to existing catalogue products. RoboTech's existing warehouse-automation signal maps to sensors, motors, controllers and industrial automation. Every match has a score, explanation and source-backed evidence.
+
+Product gaps identify products with no completed purchase and positive supporting activity. Missing purchases contribute no positive demand weight. RoboTech has three current gap recommendations in the shipped demo. Historical, browsing/enquiry, peer and project evidence are reused.
+
+Past/Present/Future output includes historical purchases, enquiries, interests, business signals and relationships; current profiles and eligible signals; and inferred future recommendations. Recommendation versions and extracted requirement versions remain available after refresh or source corrections. Canonical profile changes can be applied through an audited mutation service.
+
+Verified, probable, uncertain and rejected relationship states are supported. Identity decisions carry source evidence. The missing-GSTIN matching threshold is corrected for the strong name/phone/address combination. Source corrections re-evaluate affected matches and flag contradictory existing mappings as uncertain. Manual reviews retain explanations. Rejected project relationships are excluded from active project recommendations.
+
+FreshnessPolicy provides configurable type-based age limits, half-lives, last-confirmation ageing and optional explicit expiry. Expired/stale projects and tenders stop supporting active recommendations while historical records survive. Source outages lower confidence weights.
+
+Changed files and callable interfaces
+
+models.py extends existing models and declares four additional tables.
+db.py applies versioned migrations on connect().
+identity.py improves matching, decision provenance, correction handling and review.
+graph.py adds confidence state, reviewed relationships and freshness-aware projections.
+analytics.py adds project scoring, product gaps, recommendation versions and timeline output.
+ingest.py revalidates changed company identities and accepts optional as_of/policy to refresh recommendations atomically.
+__main__.py adds upgrade, projects, gaps and timeline commands plus freshness-policy configuration.
+README.txt, schema.sql, queries.sql, erd.mmd and data_dictionary.txt are updated.
+
+New modules are migrations/, projects.py, freshness.py, provenance.py and temporal.py.
+Existing search, brief, territory, leads, graph and ingestion entry points remain callable. Existing APIs here are Python functions and CLI commands. The initial package had no HTTP API routes.
+
+Useful calls are project_matches(session, company_id, as_of, policy=None), product_gaps(session, company_id, as_of), customer_timeline(session, company_id, as_of, policy=None), update_company_profile(session, company_id, changes, source_id, observed_at), review_relationship(session, edge_id, confidence_status, explanation, confidence=None), and set_source_status(session, source_id, status, as_of, policy=None).
+
+Preservation verification
+
+Immediately after migration, all original column values in all 23 existing tables matched the baseline. After enrichment, every original primary-key row still exists. All original source/operational rows and original graph relationship values remain unchanged. Derived opportunities, evidence allocations and sales actions were refreshed after retaining their legacy payloads in opportunity_revisions. All original opportunity IDs are retained. data/synthetic.json is byte-for-byte unchanged. The original database backup is data/nextrace.sqlite.pre-v2.bak.
+
+Verification
+
+verify_regressions.py exercises all 13 existing regression checks.
+verify_upgrade.py exercises 29 new feature and correction checks.
+verify_migration.py exercises five migration/preservation checks.
+report.json includes the existing 13 integrity and workflow checks.
+All checks passed. Detailed counts and results are in the accompanying JSON reports. Tests mutate temporary copies, preserving the upgraded demo. The original small identity benchmark still reports its 24 positive and six negative cases. These results describe synthetic demonstration scenarios.
+
+Remaining implementation
+
+Project matching uses deterministic category/keyword rules. Detailed electrical, mechanical, quantity and budget compatibility requires richer requirement inputs. Live external-source connectors, FastAPI routes, the mobile salesperson UI, explicit canonical-company split/reassignment, automatic refresh schedules and production retention/access controls remain application work. A complete bitemporal reconstruction of all earlier canonical profiles and identity/source states is outside this upgrade. No LLM is needed for the implemented features.
+
+Ageing defaults and the five scoring weights are configurable demonstration choices. Review them against your intended sales cycle before using real data. Recommendations express possible needs and suggested questions.

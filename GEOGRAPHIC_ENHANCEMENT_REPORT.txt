@@ -1,0 +1,359 @@
+NEXTRACE — GEOGRAPHIC INTELLIGENCE ENHANCEMENT
+Verified 3 December 2026, Asia/Kolkata
+
+STATUS: independent geographic improvements implemented and browser-verified;
+publication of India ADM1 polygons is BLOCKED by the source/boundary review.
+No approved national/state polygon asset or screenshots containing it are supplied.
+The validated city-reference fallback remains the active default. This is not a
+claim that the missing national outline has been resolved or that all P0 goals
+were achieved.
+
+1. ORIGINAL CAUSE
+
+The existing backend required NEXTRACE_LOCAL_MAP=1 AND a local restricted Survey
+of India display file. The running original workspace did not enable that opt-in.
+Map metadata therefore returned available=false and url=null; the frontend
+correctly displayed “National outline unavailable.” This was not a failed marker
+projection or a missing mapping API key. The warning was not merely hidden.
+
+2. ACTUAL SOURCE, RIGHTS AND BOUNDARY FINDINGS
+
+Official metadata was fetched from:
+https://www.geoboundaries.org/api/current/gbOpen/IND/ADM1/
+Release: IND-ADM1-93758946, gbOpen India ADM1, 36 features.
+Snapshot: 1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc
+Build date: November 6, 2026. Represented year: 2011.
+Metadata source: DataMeet India community. The upstream source page describes
+ECI polling-station data; ECI is source lineage, not a separately verified licence.
+
+Source page: https://projects.datameet.org/maps/states/
+Licence: Creative Commons Attribution 2.5 India (CC BY 2.5 IN).
+Legal terms: https://creativecommons.org/licenses/by/2.5/in/legalcode.en-gb
+The published licence permits attributed sharing/adaptation subject to creator
+credit, licence URI, applicable notices and adaptation attribution. Source
+accuracy/fitness disclaimers remain. This is separate from official boundary
+compatibility; no blanket legal clearance is asserted.
+
+Downloads use the URLs actually returned in simplifiedGeometryGeoJSON and
+gjDownloadURL, retained verbatim in data/geography/geoboundaries-source.json.
+Both were retrieved on 3 December 2026:
+
+Metadata: 2,041 bytes
+SHA-256 4596a9ec68df1f2aa0c99e5db129dfb36a3170807d4a4083ba3ca208055e165a
+Simplified GeoJSON: 5,101,416 bytes
+SHA-256 c9a7c06e804b1c9693953d2be6375f26f452ba5ae799a9d407641bcd71b3f2f5
+Full GeoJSON: 46,172,362 bytes
+SHA-256 dd6318049544f0d13df2c66a53698e98be4f8b08c13916cce31933cf08dd4c40
+
+Both versions have 36 valid Polygon/MultiPolygon features with unique original
+names and shape IDs, closed rings and longitude/latitude coordinates within the
+review extent. No geometry repair was performed. All 36 feature names map to
+the preserved LGD catalogue. Both databases' actual state names resolve; no
+company/location names, identifiers or coordinates were rewritten.
+
+Explicit aliases cover Andaman & Nicobar, Jammu & Kashmir, Orissa/Odisha,
+NCT of Delhi/Delhi, Pondicherry/Puducherry and the actual merged UT name. Historical
+Daman/Diu is not silently merged into the newer entity. Original source shape
+IDs/ISO values are preserved; the source's Mizoram IN-MA value is flagged rather
+than used as the administrative join key.
+
+Reasons the geometry is NOT distributed:
+
+- The simplified download drops 93 disconnected polygon parts: 445 versus 538
+  in full geometry. Andaman/Nicobar has 181 versus 220; Lakshadweep 20 versus 35.
+  Assam, Tripura, Tamil Nadu, West Bengal, Andhra Pradesh and Puducherry also lose
+  parts. It cannot meet the requested island/disconnected-area preservation.
+- Metadata says 2011 but features include post-2011 Telangana, Ladakh and the
+  2020 merged UT. The original source warns of shifts and pre-delimitation data,
+  including several northeastern states and Jammu and Kashmir. Presence of names
+  does not establish current correct administrative delineation.
+- A diagnostic comparison with the preserved official outline found a sampled
+  ~0.1171-degree difference off Gujarat and ~1.1632-degree difference near the
+  Andaman region. The latter is still ~1.1630 degrees from the FULL source, so
+  downloading higher resolution does not resolve it. These are angular samples
+  against temporary 0.03-degree comparison meshes, not metre accuracy or a complete
+  boundary certification. The underlying discrepancy needs investigation; neither
+  representation was manually patched, clipped or declared repaired.
+- Complete current ADM1 compatibility is unestablished. The official political
+  map and ABDB alternative were investigated. Suitable open redistribution of
+  official administrative geometry was not established. Existing official outline
+  rights are not transferred to a different product or to derived state polygons.
+
+Official references examined:
+https://surveyofindia.gov.in/pages/political-map-of-india
+https://surveyofindia.gov.in/pages/administrative-boundary-data-base-abdb-
+https://surveyofindia.gov.in/documents/uploads/document-776-Final%20Approved%20Guidelines%20on%20Geospatial%20Data.pdf
+The requested online-maps guidelines page was inaccessible through the web reader;
+the official SoI-hosted guidelines PDF supplied the paragraph xiii standard.
+
+Per the user's explicit fallback instruction, no unapproved geometry was copied
+to frontend/public, the built application or deliverable screenshots. No existing
+restricted SOI original, derived outline or map image is redistributed. Candidate
+downloads remain in Git-ignored data/geography/geoboundaries-review/.
+The public manifest approved=false is deliberate, not a placeholder claiming an
+approved map exists. Public boundary-data rendering and real polygon interactions
+remain blocked and are NOT reported as passed tests.
+
+Full machine-readable review: docs/GEOGRAPHIC_BOUNDARY_REVIEW.json.
+Licence/attribution notice: data/geography/GEOboundaries-NOTICE.txt.
+
+3. IMPLEMENTED IMPROVEMENTS
+
+Shared IndiaMap:
+- One longitude/latitude equirectangular transform for boundaries, markers and
+  relationship endpoints. Full country extent includes northeast and islands.
+- Validated separate Polygon/MultiPolygon paths preserve rings and disconnected
+  parts; no path-coordinate rounding or fabricated boundaries.
+- Conditional ADM1 state borders, selected/associated-state highlights, hover
+  context and choropleth/status styles are implemented, but not enabled with an
+  unapproved real asset. No public map-compliance claim is made.
+- Eight-version shared asset/parse cache, checksum-specific URLs for approved
+  assets, failure eviction/retry and stale-completion guards.
+- Zoom, keyboard/pointer pan, Fit India, fit selected region/relevant locations,
+  reset and responsive light/dark controls.
+- Compact maps start fitted to relevant locations. Labels reveal more on zoom.
+- Equal-coordinate grouping exposes every record for explicit selection; no
+  arbitrary first-record inspection and no artificial coordinate offsets.
+- Source warnings are in normal flow and cannot obstruct marker clicks.
+- Zero values retain a labelled minimum marker radius; scale labels use actual
+  zero rather than the positive denominator used internally for sizing.
+- Source attribution and representative-city/premises limitations stay visible.
+
+Territory Intelligence:
+- All 36 LGD state/UT choices, selected-state filtering and national return.
+- State cards show true region-level unique accounts, completed customers,
+  engagement and eligible signals for all four existing layers. City company
+  totals are never added to construct state totals.
+- Positive, zero-recorded, unavailable and explicitly excluded states remain
+  distinguishable; empty recognized regions return genuine zero results.
+- URL, supplier, city/state, product/industry filters and reference remain linked.
+- Additive GET /api/territories/workspace returns overview, city/state aggregates,
+  accounts and six products through ONE bounded read model. Existing GET endpoints
+  and their original schemas are preserved. This resolves the extra-read latency
+  exposed while testing the 110-company profile.
+
+Account and graph:
+- Account location groups distinguish registered/warehouse/primary records.
+- Account-associated states can be highlighted with an approved asset; current
+  grouped city references and region links work without one.
+- Graph geography still intersects the loaded, filtered account projection.
+  Geographic selection now visibly opens the existing scoped node/edge inspector
+  outside the hidden constellation stage. Account evidence is reused.
+- Actual observed/inferred/structural relationships keep solid teal/dashed violet/
+  dotted grey styles. Co-located links are listed; no proximity links or routes
+  are created. Unsupported entity positions remain absent.
+
+Trajectory and Pathfinder:
+- Historical order/signal/location geography, dates, observation filters and
+  evidence remain intact alongside all original Past/Present/Future views.
+- Pathfinder geography uses only the current returned candidates; unique state/
+  city company sets, names and original ranks are inspectable. Region and marker
+  selection is local to the result and does not POST or rerun the engine.
+- Existing isolated evaluation architecture, original scores/confidence and
+  temporary session behavior are unchanged.
+
+Overview has no geographic preview in this build, so it was not modified.
+No new mapping dependency, tile service, paid API, API key, commercial records,
+precise business locations or permanent environment configuration was introduced.
+
+4. ACTUAL DEMONSTRATION RESULTS
+
+Original profile: http://localhost:5173/ ; reference 2026-11-26T00:00:00Z.
+Supplier 677: 28 accounts, 52 locations, 8 cities/6 states, 16 completed customers.
+State unique-account counts: Tamil Nadu 7, Maharashtra 6, Karnataka 5,
+Telangana 4, Delhi 3, Gujarat 3.
+Karnataka/Bengaluru: 5 accounts, 8 locations, 2 completed customers, 36 events,
+4 eligible/1 ineligible signals, 8 active requirements; INR 1,33,650 completed value.
+All four layers, state/city controls, pin preservation and account drilldowns
+were exercised. Sikkim correctly returns zero recorded accounts.
+
+RoboTech #1: registered and warehouse records grouped at the same city point;
+trajectory order view retains ORD-00-00/01/02 and evidence #184. Supplier #677
+geography retains actual cross-city observed/inferred relationships. Selecting
+RoboTech opens its permitted graph inspector.
+
+Live Pathfinder rerun used supplier 677, products 98/100/101/102, warehouse
+automation capability with strict unconfirmed-capability exclusion, objective
+“Enter the warehouse automation market in South India with robotics components”,
+Industrial automation/Warehousing and logistics industries and South India region
+preference, unrestricted result geography, limit 20 and minimum score 0.
+Actual results were unchanged:
+  #1 Synthetic Bayline Integration Works, Bengaluru: 73.78, confidence 0.7629.
+  #2 Synthetic Coromandel Warehouse Systems, Chennai: 69.91, confidence 0.7629.
+Map state summaries: Karnataka 1, Tamil Nadu 1 returned company. Marker selection
+and opening its opportunity inspector left the observed POST count at ONE.
+Scores are heuristic ranks, not purchase probabilities.
+
+Separate enhanced profile: http://127.0.0.1:5174/ ; API 8002;
+reference 2026-11-28T00:00:00Z. It returned 110 accounts, 139 locations,
+19 cities/11 states, 597 completed transactions and 52 eligible/88 ineligible
+signals. State unique-account counts include Gujarat 29, Tamil Nadu 22,
+Haryana 16, Karnataka 15 and Maharashtra 15. Counts across states overlap.
+The active original 5173/8000 configuration was never silently switched.
+
+5. TESTS AND PERFORMANCE — EXECUTED, WITH LIMITS
+
+- Backend regression: 322 passed, covering territory, graph, trajectory,
+  Pathfinder, leads and next-needs (440.56 s). This preceded the additive workspace
+  endpoint. After that change, the API contract/territory/new-geography selection
+  passed 72 tests (65.24 s), and final focused geography tests passed 6 (4.85 s).
+  These runs overlap; they are not 400 distinct tests. Preserved original OpenAPI
+  paths and schema baselines remain checked; the new path count is 45.
+- New focused browser suite: 9 passed (37.7 s). Covers state/city/URL/layers,
+  true empty state, stale workspace response, external-network-blocked operation,
+  fit/reset/pan/hover, corrupt-asset fallback/retry, grouped account records,
+  visible scoped graph inspector, dated trajectory evidence and mobile dark view.
+- Existing enhanced territory tests: 12 passed (1.8 min) after consolidating
+  reads. Two tests requiring a restricted official-outline asset were explicitly
+  excluded; that asset was not enabled for testing or screenshots.
+- Existing graph/trajectory browser regression: 30 passed, 8 failed (9.8 min).
+  All 19 Trajectory tests passed. Eight older graph tests failed on current
+  selectors/visibility/expanded/mobile controls, including .graph-scoped-stats
+  absent from the current redesigned GraphWorkspace. No blanket all-green graph
+  regression claim is made, and unrelated redesign/test repairs were not added.
+- Geometry/projection/corruption/fit unit checks: 3 passed.
+- Production build passed. Non-fatal existing bundler “use no memo” dependency
+  warning remains. Lint restricted to changed/new frontend files passed.
+- FULL npm run lint was run and still fails at the unchanged dashboard
+  NexTraceTopNav.tsx:49 react-hooks/set-state-in-effect. It is recorded as FAILED,
+  not suppressed or repaired outside this task's scope.
+- git diff --check passed.
+- Actual live inspection captured no uncaught page errors or unexpected API
+  failures in the recorded original-profile run. Injected-error tests are separate.
+
+Final sampled workspace HTTP timings (three sequential reads, not a benchmark):
+  28-company profile: 176 / 143 / 142 ms.
+  110-company profile: 1184 / 740 / 715 ms.
+Browser state selection: 131 ms; zoom plus two animation frames: 82 ms.
+Live Pathfinder click-to-result: 3476 ms in the final inspected take.
+An earlier enhanced-page cold sample under concurrent tests took 7782 ms.
+ADM1 loading/rendering performance cannot be measured in the active application
+because the asset is intentionally unapproved and not loaded. No such check is
+claimed passed. Raw timings: docs/GEOGRAPHIC_ENHANCEMENT_PERFORMANCE.json.
+
+6. PRESERVATION AND SAFE FILE INVENTORY
+
+Before AND after SHA-256:
+data/nextrace.sqlite (28 companies)
+2488bc58ac93d70becd260e31f5b24c9b6a6ce0109cfb46e94f1e65e0af48172
+data/nextrace_demo.sqlite (110 companies)
+a3e4eecbefa4a9977578e3a2c89157f125b76cfcb065c7741f78c6bbcbf0355a
+Both are byte-identical. No authoritative schema, coordinates, source records,
+company/product identifiers or intelligence engine rules were changed. Test-only
+mutation fixtures use temporary copies. Live scoring writes only its isolated copy.
+No .env, persisted database default, Git index, commit or remote was changed.
+
+Modified files suitable for review/commit:
+.gitignore
+backend/app/routes/territories.py
+backend/app/schemas/territory.py
+backend/app/services/territory_service.py
+backend/tests/test_api.py (accepts only the additive workspace path; baselines retained)
+frontend/src/api/territoryIntelligence.ts
+frontend/src/api/territoryTypes.ts
+frontend/src/components/geography/IndiaMap.tsx
+frontend/src/components/geography/AccountGeographicView.tsx
+frontend/src/components/geography/AccountLocationMap.tsx
+frontend/src/components/geography/geography.css
+frontend/src/components/graph/GraphWorkspace.tsx
+frontend/src/pages/TerritoryPage.tsx
+frontend/src/pages/PathfinderPage.tsx
+docs/GEOGRAPHIC_DATA_SOURCES.md
+docs/GEOGRAPHIC_INTEGRATION.md
+
+New files suitable for review/commit:
+enhancement/prepare_geoboundaries.py
+enhancement/review_geoboundaries.py
+backend/tests/test_geographic_enhancement.py
+frontend/src/lib/geography.ts
+frontend/src/lib/indiaStates.ts
+frontend/scripts/geography.test.mjs
+frontend/playwright.geography.config.ts
+frontend/tests/geographic-enhancement/geography.spec.ts
+frontend/public/geography/india-adm1.manifest.json (approved=false; no geometry)
+frontend/public/geography/README.txt
+data/geography/geoboundaries-source.json
+data/geography/geoboundaries-validation.json
+data/geography/GEOboundaries-NOTICE.txt
+docs/GEOGRAPHIC_BOUNDARY_REVIEW.json
+docs/GEOGRAPHIC_ENHANCEMENT_VERIFICATION.json
+docs/GEOGRAPHIC_ENHANCEMENT_PRESERVATION.json
+docs/GEOGRAPHIC_ENHANCEMENT_PERFORMANCE.json
+docs/geographic-enhancement-screenshots/ (13 real fallback/inspection captures)
+GEOGRAPHIC_ENHANCEMENT_REPORT.txt
+
+Do NOT add candidate downloads, restricted SOI assets, node_modules, dist,
+temporary evaluation databases, browser test traces or unrelated pre-existing
+untracked files. No staging, committing or pushing was performed.
+
+7. EXACT STARTUP AND REPRODUCTION
+
+The original website already runs at localhost:5173 and API 127.0.0.1:8000.
+If restarting, use two PowerShell terminals from the repository root:
+
+Terminal A, original backend:
+  $env:NEXTRACE_DATABASE_PATH = (Resolve-Path .\data\nextrace.sqlite).Path
+  $env:NEXTRACE_REFERENCE_TIME = '2026-11-26T00:00:00+00:00'
+  $env:NEXTRACE_LOCAL_MAP = '0'
+  .\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
+
+Terminal B, original frontend:
+  Set-Location frontend
+  $env:VITE_API_BASE_URL = 'http://127.0.0.1:8000/api'
+  npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
+
+Open:
+http://localhost:5173/territory?supplier_id=677&as_of=2026-11-26T00%3A00%3A00Z
+
+To run the enhanced profile separately, change ONLY the environment in a new
+terminal/process, not either database or the active original server:
+  $env:NEXTRACE_DATABASE_PATH = (Resolve-Path .\data\nextrace_demo.sqlite).Path
+  $env:NEXTRACE_REFERENCE_TIME = '2026-11-28T00:00:00+00:00'
+  $env:NEXTRACE_LOCAL_MAP = '0'
+  $env:CORS_ORIGINS = 'http://127.0.0.1:5174,http://localhost:5174'
+  .\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8002
+In a separate frontend terminal:
+  Set-Location frontend
+  $env:VITE_API_BASE_URL = 'http://127.0.0.1:8002/api'
+  node scripts/preview-enhanced.mjs
+Open http://127.0.0.1:5174/territory?as_of=2026-11-28T00%3A00%3A00Z
+
+Preparation (internet required only for explicit source retrieval):
+  .\.venv\Scripts\python.exe -m pip install -r enhancement/requirements-geo.txt
+  .\.venv\Scripts\python.exe -m enhancement.prepare_geoboundaries
+  .\.venv\Scripts\python.exe -m enhancement.prepare_geoboundaries --full
+  .\.venv\Scripts\python.exe -m enhancement.review_geoboundaries
+Cached checks add --offline. The comparison script uses the preserved restricted
+outline only locally and exports statistics, never official geometry. Publication
+requires an explicit review JSON bound to source and metadata hashes, licence and
+official external/administrative compatibility, with evidence URLs and preserved
+parts/holes. --offline --full --publish was executed and refused publication for this release's current review (expected exit 1).
+
+Focused checks:
+  cd backend
+  ..\.venv\Scripts\python.exe -m pytest tests/test_geographic_enhancement.py tests/test_territory.py tests/test_api.py -q
+  cd ..\frontend
+  node --test scripts/geography.test.mjs
+  npx playwright test --config playwright.geography.config.ts
+  npm run build
+  npm run lint
+
+8. REMAINING LIMITATIONS
+
+The central P0 national/state polygon goal is NOT resolved. A compatible,
+appropriately authorized and reviewed ADM1 source is still required. Current
+screenshots intentionally show the fallback rather than an unapproved political
+map. State hover/highlighting/choropleth code is conditional and real geographic
+polygon interactions remain unverified. No manual disputed-boundary patch,
+restricted-asset redistribution or hidden-warning workaround was used.
+
+City points remain representative shared references; missing coordinates remain
+missing. Mumbai/New Delhi in the original profile still lack supported coordinate
+references. Source precision is not premises accuracy. Cross-city lines represent
+business associations, not travel, shipping or predicted movement. Latest stored
+identity/catalogue/lifecycle knowledge is not full historical reconstruction.
+
+The separate partial frontend regression/lint failures above remain visible.
+This report documents a safe partial delivery with implemented independent
+improvements, not a claim that all requested boundary or regression checks passed.
+
