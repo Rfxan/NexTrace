@@ -46,7 +46,7 @@ const ROUTE_EXPLANATIONS: { prefix: string; title: string; body: string; how?: s
     prefix: '/prospects',
     title: 'Leads — Companies that haven’t bought yet',
     body: 'These are potential new customers who look interested. Stronger leads sit higher up so you don’t waste time guessing who to contact.',
-    how: 'We give points for clues: asking for a quote (+2), visiting your website (+1), being like your best buyers (+1), or big company news (+1).',
+    how: 'Buying intent adds up to 40 points, public signals 25, product engagement 20 and industry relevance 15. Open the score to see the evidence.',
   },
   {
     prefix: '/visits',
