@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { CalendarCheck, CircleHelp, Building2, Database, HelpCircle, LogOut, MapPin, Moon, Sun, UserPlus } from 'lucide-react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useConnection } from '../hooks/useConnection'
@@ -88,9 +88,61 @@ function Shell({ session, onSignedOut }: { session?: SessionState; onSignedOut: 
 
 function ThemeButton() {
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
-  return <button className="ws-theme" onClick={() => {
-    document.documentElement.classList.toggle('dark', !dark)
-    try { localStorage.setItem('nextrace-theme', dark ? 'light' : 'dark') } catch { /* storage may be blocked */ }
-    setDark(!dark)
-  }}>{dark ? <Sun size={16} aria-hidden /> : <Moon size={16} aria-hidden />}{dark ? 'Light mode' : 'Dark mode'}</button>
+  const [switching, setSwitching] = useState(false)
+  const btnRef = useRef<HTMLButtonElement>(null)
+
+  function toggleTheme() {
+    const next = !dark
+    const root = document.documentElement
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    const applyTheme = () => {
+      root.classList.toggle('dark', next)
+      try { localStorage.setItem('nextrace-theme', next ? 'dark' : 'light') } catch { /* storage may be blocked */ }
+      setDark(next)
+    }
+
+    setSwitching(true)
+    window.setTimeout(() => setSwitching(false), 450)
+
+    const docWithVT = document as Document & {
+      startViewTransition?: (cb: () => void) => { ready: Promise<void>; finished: Promise<void> }
+    }
+
+    if (!reduced && typeof docWithVT.startViewTransition === 'function' && btnRef.current) {
+      const rect = btnRef.current.getBoundingClientRect()
+      const x = rect.left + rect.width / 2
+      const y = rect.top + rect.height / 2
+      const endRadius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))
+
+      const transition = docWithVT.startViewTransition(applyTheme)
+      void transition.ready.then(() => {
+        document.documentElement.animate(
+          {
+            clipPath: [
+              `circle(0px at ${x}px ${y}px)`,
+              `circle(${endRadius}px at ${x}px ${y}px)`,
+            ],
+          },
+          {
+            duration: 520,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            pseudoElement: '::view-transition-new(root)',
+          },
+        )
+      }).catch(() => { /* ignore aborted transition */ })
+      return
+    }
+
+    root.classList.add('nx-theme-animating')
+    applyTheme()
+    window.setTimeout(() => root.classList.remove('nx-theme-animating'), 420)
+  }
+
+  return (
+    <button ref={btnRef} className="ws-theme" data-switching={switching} onClick={toggleTheme}>
+      <span className="ws-theme-icon" aria-hidden>{dark ? <Sun size={16} /> : <Moon size={16} />}</span>
+      <span>{dark ? 'Light mode' : 'Dark mode'}</span>
+    </button>
+  )
 }

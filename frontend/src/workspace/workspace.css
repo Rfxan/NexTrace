@@ -328,3 +328,39 @@ html.dark .nx-guide-card {
 }
 .nx-guide-card-foot button:hover { background: color-mix(in srgb, #ff5a27 10%, transparent); }
 @media (max-width: 680px) { .nx-guide-banner small { display: none; } }
+
+/* Smooth Light <-> Dark theme switch animation */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) { z-index: 1; }
+::view-transition-new(root) { z-index: 9999; }
+html.nx-theme-animating,
+html.nx-theme-animating body,
+html.nx-theme-animating .ws-shell,
+html.nx-theme-animating .ws-side,
+html.nx-theme-animating .ws-bar,
+html.nx-theme-animating .ws-card,
+html.nx-theme-animating .ws-panel,
+html.nx-theme-animating .ws-actions,
+html.nx-theme-animating .ws-rows,
+html.nx-theme-animating .ws-leads,
+html.nx-theme-animating .ws-now,
+html.nx-theme-animating .ws-review {
+  transition:
+    background-color 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ws-theme-icon {
+  display: inline-flex;
+  transition: transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1), color 220ms ease;
+}
+.ws-theme:hover .ws-theme-icon { transform: rotate(22deg) scale(1.1); }
+.ws-theme[data-switching='true'] .ws-theme-icon { transform: rotate(180deg) scale(1.15); }
+@media (prefers-reduced-motion: reduce) {
+  .ws-theme-icon { transition: none !important; }
+}
