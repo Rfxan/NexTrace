@@ -2218,6 +2218,7 @@ html.dark .badge-purple {
 .lead-workspace select,
 .lead-workspace textarea,
 .territory-reference input,
+.territory-pin input,
 .territory-filters select,
 .territory-panel-heading select,
 .need-workspace input:not([type='checkbox']):not([type='radio']),
@@ -2272,6 +2273,7 @@ html.dark .badge-purple {
 /* Buttons and Action Pills across all subpages (excluding borderless text buttons, card buttons & step tabs) */
 .lead-workspace button:not(.lead-company-name):not(.pf-history-item):not(.need-company-card),
 .territory-layers button,
+.territory-pin button,
 .territory-pagination button,
 .need-workspace button:not(.lead-company-name):not(.need-company-card),
 .pf-workspace button:not(.lead-company-name):not(.pf-history-item),
@@ -2285,6 +2287,7 @@ html.dark .badge-purple {
 }
 .lead-workspace button:not(.lead-company-name):not(.pf-history-item):not(.need-company-card):hover,
 .territory-layers button:hover,
+.territory-pin button:hover,
 .territory-pagination button:hover,
 .need-workspace button:not(.lead-company-name):not(.need-company-card):hover,
 .pf-workspace button:not(.lead-company-name):not(.pf-history-item):hover,
@@ -2758,3 +2761,133 @@ html.dark .map-controls button {
   }
 }
 
+
+/* ========================================================
+   DEEP ANALYSIS READABILITY, CONTRAST & SIMPLIFIED FILTERS
+   ======================================================== */
+.lead-workspace,
+.territory-workspace,
+.need-workspace,
+.pf-workspace,
+.account-workspace,
+.collection-page {
+  --nx-text-muted: #475569;
+  --nx-text-soft: #475569;
+  --nx-border: #e2e8f0;
+  --nx-border-input: #cbd5e1;
+}
+html.dark .lead-workspace,
+html.dark .territory-workspace,
+html.dark .need-workspace,
+html.dark .pf-workspace,
+html.dark .account-workspace,
+html.dark .collection-page {
+  --nx-text-muted: #cbd5e1;
+  --nx-text-soft: #94a3b8;
+  --nx-border: rgba(255, 255, 255, 0.14);
+  --nx-border-input: rgba(255, 255, 255, 0.22);
+}
+html.dark input[type='datetime-local'] {
+  color-scheme: dark;
+}
+.lead-workspace p,
+.territory-workspace p,
+.need-workspace p,
+.pf-workspace p,
+.account-workspace p,
+.collection-page p,
+.lead-workspace small,
+.territory-workspace small,
+.need-workspace small,
+.pf-workspace small,
+.account-workspace small {
+  color: var(--nx-text-muted) !important;
+}
+.lead-workspace .eyebrow,
+.territory-workspace .eyebrow,
+.need-workspace .eyebrow,
+.pf-workspace .eyebrow,
+.account-workspace .eyebrow {
+  color: var(--nx-accent-text) !important;
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+}
+.lead-controls,
+.territory-control-panel,
+.account-header,
+.account-panel,
+.pf-builder,
+.pf-stored,
+.collection-panel,
+.lead-results-panel,
+.lead-inspection {
+  border-width: 1px !important;
+  border-color: var(--nx-border) !important;
+}
+
+/* Simplified filter bar & collapsible advanced filters */
+.nx-simple-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 14px;
+}
+.nx-simple-bar > label {
+  flex: 1 1 180px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--nx-text-muted) !important;
+}
+.nx-simple-bar > form {
+  flex: 1.5 1 240px;
+  margin: 0 !important;
+}
+.nx-filter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--nx-border);
+}
+.nx-more-filters {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--nx-border-input);
+  display: grid;
+  gap: 14px;
+}
+.nx-ref-expand {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--nx-border);
+}
+.nx-domain-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0 20px;
+}
+.nx-domain-tabs button {
+  min-height: 40px;
+  padding: 0 16px !important;
+  border-radius: 9999px !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+}
+.nx-domain-tabs button[aria-pressed='true'] {
+  background: var(--nx-primary-bg) !important;
+  color: var(--nx-primary-text) !important;
+  border-color: var(--nx-primary-bg) !important;
+}

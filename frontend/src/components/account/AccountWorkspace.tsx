@@ -47,6 +47,7 @@ export function AccountWorkspace({
   const location = useLocation()
   const requested = params.get('tab') || 'brief'
   const tab = sections.includes(requested) ? requested : 'brief'
+  const [showRefEditor, setShowRefEditor] = useState(false)
   const [evidenceId, setEvidenceId] = useState<number | string | null>(null)
   const [graphVisited, setGraphVisited] = useState(() => tab === 'graph')
   const [trajectoryVisited, setTrajectoryVisited] = useState(() => tab === 'trajectory')
@@ -155,21 +156,22 @@ export function AccountWorkspace({
             <strong>{referenceLabel}</strong>
             <time dateTime={brief.as_of}>{timestamp(brief.as_of)}</time>
           </div>
-          <TemporalReferenceControl companyId={companyId} asOf={brief.as_of} apply={applyReference} />
-          <button className="button secondary" onClick={resetReference}>
-            <RefreshCw size={14} />
-            Back to today
+          <button type="button" className="button secondary" onClick={() => setShowRefEditor((v) => !v)}>
+            {showRefEditor ? 'Hide date control' : 'Change reference date'}
           </button>
+          {showRefEditor && (
+            <div className="nx-ref-expand nx-explain-in">
+              <TemporalReferenceControl companyId={companyId} asOf={brief.as_of} apply={applyReference} />
+              <button className="button secondary" onClick={resetReference}>
+                <RefreshCw size={14} />
+                Back to today
+              </button>
+              <p className="muted" style={{ margin: '8px 0 0', fontSize: 12 }}>
+                {brief.identity_semantics} {brief.temporal_semantics}
+              </p>
+            </div>
+          )}
         </div>
-        <details className="temporal-note">
-          <summary>What this date means</summary>
-          <p>
-            {brief.identity_semantics} {brief.temporal_semantics} Reset obtains
-            the backend’s configured reference or current UTC. An explicit
-            reference can be shared using the timezone-aware as_of URL
-            parameter.
-          </p>
-        </details>
         <div className="account-metrics">
           {(web ? [
             ['Capabilities', web.capabilities, 'Distinct website claims'],

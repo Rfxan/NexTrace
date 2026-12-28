@@ -3,7 +3,7 @@ import './next-needs.css'
 import '../components/account/account.css'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowUpRight, Lightbulb, X } from 'lucide-react'
+import { ArrowUpRight, Lightbulb, SlidersHorizontal, X } from 'lucide-react'
 import { getNextNeedMetadata, getNextNeedOverview, getNextNeeds, getNextNeedDetail } from '../api/nextNeedIntelligence'
 import type { NextNeedFilters } from '../api/nextNeedIntelligence'
 import type { NeedCompany, NeedEvaluation, NextNeedQuery } from '../api/nextNeedTypes'
@@ -74,6 +74,7 @@ function ProductSearch({ initial, apply }: { initial: string; apply: (value: str
 
 export default function NextNeedPage() {
   const [params, setParams] = useSearchParams(), { refreshVersion } = useWorkspace()
+  const [moreFilters, setMoreFilters] = useState(false)
   const cid = params.get('company_id') || '', asOf = params.get('as_of') || undefined, supplier = params.get('supplier_id') || undefined
   const loadMeta = useCallback((signal: AbortSignal) => getNextNeedMetadata({ company_id: cid || undefined, supplier_id: supplier, as_of: asOf }, signal), [cid, supplier, asOf])
   const meta = useAccountIntelligence(`next-need-meta:${cid}:${supplier}:${asOf}:${refreshVersion}`, true, loadMeta)
@@ -95,39 +96,47 @@ export default function NextNeedPage() {
   const detailFilters = useMemo(() => ({ ...filters, revision_page: Number(revisionPage), revision_page_size: 10 }), [filters, revisionPage])
   const select = (key: string, value: string) => setParams(previous => { const next = new URLSearchParams(previous); next.set(key, value); if (key === 'product') next.delete('revision_page'); return next })
   const metadata = meta.data, data = result.data
-  return <div className="lead-workspace need-workspace"><header className="lead-heading"><div><span className="eyebrow">Advanced tools</span><h1>Next needs</h1><p>What a customer may need next, and why.</p></div><span className="lead-live"><Lightbulb size={18}/> Based on recorded activity</span></header>
+  return <div className="lead-workspace need-workspace"><header className="lead-heading"><div><span className="eyebrow">Deep analysis</span><h1>Next needs</h1><p>What a customer may need next, and why.</p></div><span className="lead-live"><Lightbulb size={18}/> Based on recorded activity</span></header>
     {meta.error ? <><ErrorState message={meta.error.message} onRetry={meta.retry}/><button onClick={() => setParams({})}>Reset selection</button></> : !metadata ? <LoadingState message="Reading existing accounts and catalogue options…"/> : <>
       <section className="lead-controls">
-        <div className="lead-control-top">
-          <Reference key={asOf || metadata.as_of} asOf={asOf || metadata.as_of} apply={v => change({ as_of: v, reference_mode: 'explicit' })}/>
-          <button type="button" onClick={clear}>Clear product filters</button>
-        </div>
         <CompanyPicker companies={metadata.companies} selected={cid} choose={id => change({ company_id: id })}/>
-        <div className="need-catalogue-controls">
-          <label>
-            <span>Supplier (optional)</span>
-            <select aria-label="Next-need supplier" value={supplier || ''} onChange={e => change({ supplier_id: e.target.value, product_ids: [], categories: [] })}>
-              <option value="">All suppliers</option>
-              {metadata.suppliers.map(s => <option key={s.id} value={s.id}>{s.label.replace('Fictional Demo ', '')}</option>)}
-            </select>
-          </label>
-          <label>
-            <span>Catalogue products</span>
-            <MultiChoice key={`products:${supplier}`} title="Products" choices={metadata.products} selected={filters.product_ids || []} choose={ids => change({ product_ids: ids })}/>
-          </label>
-          <label>
-            <span>Product categories</span>
-            <MultiChoice key={`categories:${supplier}`} title="Categories" choices={metadata.categories.map(c => ({ id: c, label: c }))} selected={filters.categories || []} choose={ids => change({ categories: ids })}/>
-          </label>
-          <label>
-            <span>Records added later</span>
-            <select aria-label="Next-need recording scope" value={filters.recording_scope} onChange={e => change({ recording_scope: e.target.value })}>
-              <option value="all">Show, and label them</option>
-              <option value="at_or_before_reference">Hide</option>
-            </select>
-          </label>
+        <div className="nx-filter-actions">
+          <button type="button" aria-expanded={moreFilters} onClick={() => setMoreFilters(v => !v)}>
+            <SlidersHorizontal size={14} style={{ display: 'inline', marginRight: 6 }} />
+            {moreFilters ? 'Hide catalogue & date filters ▲' : 'Catalogue & date filters ▾'}
+          </button>
+          <button type="button" onClick={clear}>Clear product filters</button>
+          <span style={{ marginLeft: 'auto', fontSize: 12 }}>As of {timestamp(asOf || metadata.as_of)}</span>
         </div>
-        <p className="lead-help">This does not predict a purchase date, stock or the chance of a sale.</p>
+        {moreFilters && (
+          <div className="nx-more-filters nx-explain-in">
+            <div className="need-catalogue-controls">
+              <label>
+                <span>Supplier (optional)</span>
+                <select aria-label="Next-need supplier" value={supplier || ''} onChange={e => change({ supplier_id: e.target.value, product_ids: [], categories: [] })}>
+                  <option value="">All suppliers</option>
+                  {metadata.suppliers.map(s => <option key={s.id} value={s.id}>{s.label.replace('Fictional Demo ', '')}</option>)}
+                </select>
+              </label>
+              <label>
+                <span>Catalogue products</span>
+                <MultiChoice key={`products:${supplier}`} title="Products" choices={metadata.products} selected={filters.product_ids || []} choose={ids => change({ product_ids: ids })}/>
+              </label>
+              <label>
+                <span>Product categories</span>
+                <MultiChoice key={`categories:${supplier}`} title="Categories" choices={metadata.categories.map(c => ({ id: c, label: c }))} selected={filters.categories || []} choose={ids => change({ categories: ids })}/>
+              </label>
+              <label>
+                <span>Records added later</span>
+                <select aria-label="Next-need recording scope" value={filters.recording_scope} onChange={e => change({ recording_scope: e.target.value })}>
+                  <option value="all">Show, and label them</option>
+                  <option value="at_or_before_reference">Hide</option>
+                </select>
+              </label>
+            </div>
+            <Reference key={asOf || metadata.as_of} asOf={asOf || metadata.as_of} apply={v => change({ as_of: v, reference_mode: 'explicit' })}/>
+          </div>
+        )}
       </section>
       {!cid ? (
         <section className="need-showcase-panel">
