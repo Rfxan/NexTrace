@@ -337,3 +337,183 @@ html.dark .ws-compare-btn.active span { color: #160a07 !important; }
 .ws-kpi-items em.down { color: var(--ws-bad); }
 .ws-step-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 20px; }
 .ws-step-footer .ws-button { display: inline-flex; align-items: center; gap: 7px; margin-top: 0; }
+
+/* Interactive Click-to-Explain Guide Mode */
+body.nx-guide-active {
+  cursor: help;
+}
+body.nx-guide-active [data-explain-ignore="true"],
+body.nx-guide-active [data-explain-ignore="true"] * {
+  cursor: pointer;
+}
+.nx-guide-banner {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9500;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px 9px 16px;
+  border-radius: 999px;
+  background: var(--nx-primary-bg, #18181b);
+  color: #ffffff;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 13px;
+  max-width: calc(100vw - 24px);
+}
+.nx-guide-banner span {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+.nx-guide-banner small {
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 12px;
+}
+.nx-guide-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff6b3d;
+  flex-shrink: 0;
+}
+.nx-guide-exit {
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.nx-guide-exit:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+.nx-guide-hover-ring {
+  position: fixed;
+  z-index: 9400;
+  pointer-events: none;
+  border-radius: 10px;
+  border: 2px dashed #ff5a27;
+  background: rgba(255, 90, 39, 0.08);
+  transition: top 90ms ease, left 90ms ease, width 90ms ease, height 90ms ease;
+}
+.nx-guide-selected-ring {
+  position: fixed;
+  z-index: 9450;
+  pointer-events: none;
+  border-radius: 10px;
+  border: 2.5px solid #ff5a27;
+  box-shadow: 0 0 0 4px rgba(255, 90, 39, 0.22);
+}
+.nx-guide-card {
+  position: fixed;
+  z-index: 9600;
+  background: var(--nx-surface, #ffffff);
+  color: var(--nx-text, #0f172a);
+  border: 1px solid var(--nx-border-input, #e2e8f0);
+  border-radius: 16px;
+  padding: 16px 18px;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.24);
+}
+html.dark .nx-guide-card {
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  border-color: rgba(255, 90, 39, 0.4);
+}
+.nx-guide-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.nx-guide-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--nx-accent-text, #bf3710);
+  background: color-mix(in srgb, #ff5a27 12%, transparent);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+.nx-guide-close {
+  border: 0;
+  background: transparent;
+  color: var(--nx-text-muted, #64748b);
+  padding: 4px;
+  border-radius: 8px;
+  display: inline-flex;
+}
+.nx-guide-close:hover {
+  background: var(--nx-surface-muted, #f1f5f9);
+  color: var(--nx-text, #0f172a);
+}
+.nx-guide-card h3 {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0 0 6px;
+  color: var(--nx-text, #0f172a);
+}
+.nx-guide-card p {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--nx-text-body, #334155);
+  margin: 0;
+}
+.nx-guide-how {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: var(--nx-surface-alt, #f8fafc);
+  border: 1px solid var(--nx-border, #e2e8f0);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--nx-text-muted, #475569);
+}
+.nx-guide-how svg {
+  color: var(--nx-accent-text, #bf3710);
+  margin-top: 2px;
+}
+.nx-guide-how b {
+  color: var(--nx-text, #0f172a);
+}
+.nx-guide-card-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--nx-border, #e2e8f0);
+}
+.nx-guide-card-foot small {
+  font-size: 11.5px;
+  color: var(--nx-text-muted, #64748b);
+}
+.nx-guide-card-foot button {
+  border: 0;
+  background: transparent;
+  color: var(--nx-accent-text, #bf3710);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 6px;
+  border-radius: 6px;
+}
+.nx-guide-card-foot button:hover {
+  background: color-mix(in srgb, #ff5a27 10%, transparent);
+}
+@media (max-width: 680px) {
+  .nx-guide-banner small { display: none; }
+}

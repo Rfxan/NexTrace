@@ -33,6 +33,104 @@ function CompanyPicker({ companies, selected, choose }: { companies: NeedCompany
 }
 
 
+function CompanyBrowser({ companies, choose }: { companies: NeedCompany[]; choose: (id: string) => void }) {
+  const [search, setSearch] = useState('')
+  const [industry, setIndustry] = useState('')
+  const [page, setPage] = useState(1)
+  const PAGE_SIZE = 12
+
+  const industries = useMemo(
+    () => Array.from(new Set(companies.map(c => c.industry || 'Industrial Enterprise'))).sort(),
+    [companies],
+  )
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase()
+    return companies.filter(c => {
+      const ind = c.industry || 'Industrial Enterprise'
+      if (industry && ind !== industry) return false
+      if (!q) return true
+      return `${c.legal_name} ${ind} ${c.id}`.toLowerCase().includes(q)
+    })
+  }, [companies, industry, search])
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
+  const safePage = Math.min(page, totalPages)
+  const visible = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
+
+  return (
+    <section className="need-showcase-panel">
+      <div className="need-showcase-header">
+        <div>
+          <span className="eyebrow">Step 1</span>
+          <h2>Choose a company</h2>
+          <p>Pick an account to see what they bought, viewed, and may need next.</p>
+        </div>
+        <span className="need-count-pill">{filtered.length} of {companies.length} accounts</span>
+      </div>
+
+      <div className="need-browser-toolbar">
+        <input
+          type="search"
+          aria-label="Filter company list"
+          placeholder="Filter by company name or ID…"
+          value={search}
+          onChange={e => { setSearch(e.target.value); setPage(1) }}
+        />
+        <select
+          aria-label="Filter by industry"
+          value={industry}
+          onChange={e => { setIndustry(e.target.value); setPage(1) }}
+        >
+          <option value="">All industries ({industries.length})</option>
+          {industries.map(ind => <option key={ind} value={ind}>{ind}</option>)}
+        </select>
+        {(search || industry) && (
+          <button type="button" onClick={() => { setSearch(''); setIndustry(''); setPage(1) }}>
+            Clear
+          </button>
+        )}
+      </div>
+
+      {!visible.length ? (
+        <div className="lead-empty">
+          <h3>No matching accounts</h3>
+          <p>Try another search term or switch industry back to “All industries”.</p>
+        </div>
+      ) : (
+        <div className="need-company-list">
+          {visible.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              className="need-company-row"
+              onClick={() => choose(c.id)}
+            >
+              <span className="need-avatar">{c.legal_name.slice(0, 2).toUpperCase()}</span>
+              <span className="need-row-main">
+                <strong>{c.legal_name}</strong>
+                <small>{c.industry || 'Industrial Enterprise'} · ID {c.id.padStart(4, '0')}</small>
+              </span>
+              <span className="need-row-cta">Open →</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div className="lead-pagination" style={{ marginTop: 18 }}>
+        <span>
+          Showing {filtered.length ? (safePage - 1) * PAGE_SIZE + 1 : 0}–{Math.min(safePage * PAGE_SIZE, filtered.length)} of {filtered.length}
+        </span>
+        <div>
+          <button type="button" disabled={safePage <= 1} onClick={() => setPage(p => Math.max(1, p - 1))}>Previous</button>
+          <span style={{ fontSize: 12, padding: '0 8px' }}>Page {safePage} of {totalPages}</span>
+          <button type="button" disabled={safePage >= totalPages} onClick={() => setPage(p => Math.min(totalPages, p + 1))}>Next</button>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 function Reference({ asOf, apply }: { asOf: string; apply: (value: string) => void }) {
   const [value, setValue] = useState(() => utcInput(asOf)), [error, setError] = useState('')
   return <form className="lead-reference" onSubmit={e => { e.preventDefault(); try { apply(awareUTC(value)); setError('') } catch { setError('Enter a valid UTC reference.') } }}><label>As of (UTC)<input aria-label="Next-need reference UTC" type="datetime-local" step="1" min="1990-01-01T00:00" max="2100-12-31T23:59:59" required value={value} onChange={e => setValue(e.target.value)}/></label><button>Use this date</button>{error && <span role="alert">{error}</span>}</form>
@@ -100,82 +198,50 @@ export default function NextNeedPage() {
   const metadata = meta.data, data = result.data
   return <div className="lead-workspace need-workspace"><header className="lead-heading"><div><span className="eyebrow">Deep analysis</span><h1>Next needs</h1><p>What a customer may need next, and why.</p></div><span className="lead-live"><Lightbulb size={18}/> Based on recorded activity</span></header>
     {meta.error ? <><ErrorState message={meta.error.message} onRetry={meta.retry}/><button onClick={() => setParams({})}>Reset selection</button></> : !metadata ? <LoadingState message="Reading existing accounts and catalogue options…"/> : <>
-      <section className="lead-controls">
-        <CompanyPicker companies={metadata.companies} selected={cid} choose={id => change({ company_id: id })}/>
-        <div className="nx-filter-actions">
-          <button type="button" aria-expanded={moreFilters} onClick={() => setMoreFilters(v => !v)}>
-            <SlidersHorizontal size={14} style={{ display: 'inline', marginRight: 6 }} />
-            {moreFilters ? 'Hide catalogue & date filters ▲' : 'Catalogue & date filters ▾'}
-          </button>
-          <button type="button" onClick={clear}>Clear product filters</button>
-          <span style={{ marginLeft: 'auto', fontSize: 12 }}>As of {timestamp(asOf || metadata.as_of)}</span>
-        </div>
-        {moreFilters && (
-          <div className="nx-more-filters nx-explain-in">
-            <div className="need-catalogue-controls">
-              <label>
-                <span>Supplier (optional)</span>
-                <select aria-label="Next-need supplier" value={supplier || ''} onChange={e => change({ supplier_id: e.target.value, product_ids: [], categories: [] })}>
-                  <option value="">All suppliers</option>
-                  {metadata.suppliers.map(s => <option key={s.id} value={s.id}>{s.label.replace('Fictional Demo ', '')}</option>)}
-                </select>
-              </label>
-              <label>
-                <span>Catalogue products</span>
-                <MultiChoice key={`products:${supplier}`} title="Products" choices={metadata.products} selected={filters.product_ids || []} choose={ids => change({ product_ids: ids })}/>
-              </label>
-              <label>
-                <span>Product categories</span>
-                <MultiChoice key={`categories:${supplier}`} title="Categories" choices={metadata.categories.map(c => ({ id: c, label: c }))} selected={filters.categories || []} choose={ids => change({ categories: ids })}/>
-              </label>
-              <label>
-                <span>Records added later</span>
-                <select aria-label="Next-need recording scope" value={filters.recording_scope} onChange={e => change({ recording_scope: e.target.value })}>
-                  <option value="all">Show, and label them</option>
-                  <option value="at_or_before_reference">Hide</option>
-                </select>
-              </label>
+      {cid && (
+        <section className="lead-controls">
+          <CompanyPicker companies={metadata.companies} selected={cid} choose={id => change({ company_id: id })}/>
+          <div className="nx-filter-actions">
+            <button type="button" aria-expanded={moreFilters} onClick={() => setMoreFilters(v => !v)}>
+              <SlidersHorizontal size={14} style={{ display: 'inline', marginRight: 6 }} />
+              {moreFilters ? 'Hide catalogue & date filters ▲' : 'Catalogue & date filters ▾'}
+            </button>
+            <button type="button" onClick={clear}>Clear product filters</button>
+            <span style={{ marginLeft: 'auto', fontSize: 12 }}>As of {timestamp(asOf || metadata.as_of)}</span>
+          </div>
+          {moreFilters && (
+            <div className="nx-more-filters nx-explain-in">
+              <div className="need-catalogue-controls">
+                <label>
+                  <span>Supplier (optional)</span>
+                  <select aria-label="Next-need supplier" value={supplier || ''} onChange={e => change({ supplier_id: e.target.value, product_ids: [], categories: [] })}>
+                    <option value="">All suppliers</option>
+                    {metadata.suppliers.map(s => <option key={s.id} value={s.id}>{s.label.replace('Fictional Demo ', '')}</option>)}
+                  </select>
+                </label>
+                <label>
+                  <span>Catalogue products</span>
+                  <MultiChoice key={`products:${supplier}`} title="Products" choices={metadata.products} selected={filters.product_ids || []} choose={ids => change({ product_ids: ids })}/>
+                </label>
+                <label>
+                  <span>Product categories</span>
+                  <MultiChoice key={`categories:${supplier}`} title="Categories" choices={metadata.categories.map(c => ({ id: c, label: c }))} selected={filters.categories || []} choose={ids => change({ categories: ids })}/>
+                </label>
+                <label>
+                  <span>Records added later</span>
+                  <select aria-label="Next-need recording scope" value={filters.recording_scope} onChange={e => change({ recording_scope: e.target.value })}>
+                    <option value="all">Show, and label them</option>
+                    <option value="at_or_before_reference">Hide</option>
+                  </select>
+                </label>
+              </div>
+              <Reference key={asOf || metadata.as_of} asOf={asOf || metadata.as_of} apply={v => change({ as_of: v, reference_mode: 'explicit' })}/>
             </div>
-            <Reference key={asOf || metadata.as_of} asOf={asOf || metadata.as_of} apply={v => change({ as_of: v, reference_mode: 'explicit' })}/>
-          </div>
-        )}
-      </section>
-      {!cid ? (
-        <section className="need-showcase-panel">
-          <div className="need-showcase-header">
-            <div>
-              <span className="eyebrow">Start here</span>
-              <h2>Choose a company</h2>
-              <p>See what they bought, what they looked at and what they may need.</p>
-            </div>
-            <span className="need-count-pill">{metadata.companies.length} Accounts Available</span>
-          </div>
-          <div className="need-company-grid">
-            {metadata.companies.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                className="need-company-card"
-                onClick={() => change({ company_id: c.id })}
-              >
-                <div className="need-card-header">
-                  <div className="need-avatar">
-                    {c.legal_name.slice(0, 2).toUpperCase()}
-                  </div>
-                  <span className="need-id-tag">ID {c.id.padStart(4, '0')}</span>
-                </div>
-                <div className="need-card-body">
-                  <strong>{c.legal_name}</strong>
-                  <span>{c.industry || 'Industrial Enterprise'}</span>
-                </div>
-                <div className="need-card-footer">
-                  <span>See next needs</span>
-                  <span className="arrow">→</span>
-                </div>
-              </button>
-            ))}
-          </div>
+          )}
         </section>
+      )}
+      {!cid ? (
+        <CompanyBrowser companies={metadata.companies} choose={id => change({ company_id: id })} />
       ) : result.error ? <><ErrorState message={result.error.message} onRetry={result.retry}/><button onClick={clear}>Reset product filters</button></> : result.loading ? <LoadingState message="Reading product observations and unchanged recommendation history…"/> : data && <>
         <div className="need-account-summary"><div><span className="eyebrow">Selected customer</span><h2>{data.overview.company?.legal_name}</h2><p>{data.overview.company?.industry || 'Industry unavailable'}</p></div><Link to={`/accounts/${cid}?${new URLSearchParams({ as_of: data.overview.as_of })}`}>Open full account <ArrowUpRight size={14}/></Link></div>
         <div className="ws-kpi-bar">

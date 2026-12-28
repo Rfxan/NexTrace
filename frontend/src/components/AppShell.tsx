@@ -20,6 +20,7 @@ import { useApi } from '../hooks/useApi'
 import { loadData, loadInfo, loadSession, signOut, type SessionState } from '../api/workspace'
 import { SignIn } from '../workspace/SignIn'
 import { QuickEnquiryDrawer } from '../workspace/QuickEnquiryDrawer'
+import { ExplainGuideOverlay } from '../workspace/ExplainGuideOverlay'
 import { day } from '../workspace/format'
 import { Logo } from './Logo'
 import '../workspace/workspace.css'
@@ -164,13 +165,15 @@ function Shell({ session, onSignedOut }: { session?: SessionState; onSignedOut: 
           <div className="ws-bar-actions">
             <button
               type="button"
+              data-explain-ignore="true"
               className={`ws-explain-toggle${explainMode ? ' active' : ''}`}
               aria-pressed={explainMode}
-              title="Toggle beginner-friendly formula and logic callouts"
+              aria-label={explainMode ? 'Exit explain' : 'Explain mode'}
+              title={explainMode ? 'Turn off interactive Explain mode' : 'Click any element to learn what it does'}
               onClick={toggleExplainMode}
             >
               <HelpCircle size={15} aria-hidden />
-              <span>Explain mode</span>
+              <span>{explainMode ? 'Exit explain' : 'Explain mode'}</span>
             </button>
             <button
               type="button"
@@ -192,6 +195,10 @@ function Shell({ session, onSignedOut }: { session?: SessionState; onSignedOut: 
         canChange={workspace.canChange}
         refresh={workspace.refresh}
         onClose={() => setEnquiryOpen(false)}
+      />
+      <ExplainGuideOverlay
+        active={explainMode}
+        onExit={toggleExplainMode}
       />
     </div>
   )

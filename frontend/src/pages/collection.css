@@ -99,3 +99,21 @@
     padding: 20px;
   }
 }
+
+html.dark .collection-panel {
+  background: var(--nx-surface);
+  border-color: var(--nx-border);
+}
+html.dark .collection-panel h2,
+html.dark .collection-status strong {
+  color: var(--nx-text);
+}
+html.dark .collection-panel input,
+html.dark .collection-panel select {
+  background: var(--nx-surface-alt);
+  border-color: var(--nx-border-input);
+  color: var(--nx-text);
+}
+html.dark .collection-facts article {
+  border-top-color: var(--nx-border);
+}
