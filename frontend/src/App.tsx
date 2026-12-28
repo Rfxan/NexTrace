@@ -1,7 +1,8 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, Outlet, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import { AppShell } from './components/AppShell'
 import { LoadingState } from './components/Feedback'
+import { PageErrorBoundary } from './components/PageErrorBoundary'
 import { useWorkspace } from './hooks/useWorkspace'
 import { NotFoundPage } from './pages/PlaceholderPage'
 import HomePage from './site/HomePage'
@@ -32,7 +33,14 @@ const CollectionPage = lazy(() => import('./pages/CollectionPage'))
 
 function Pages() {
   const context = useWorkspace()
-  return <Suspense fallback={<LoadingState message="Loading…" />}><Outlet context={context} /></Suspense>
+  const { pathname } = useLocation()
+  return (
+    <PageErrorBoundary resetKey={pathname}>
+      <Suspense fallback={<LoadingState message="Loading…" />}>
+        <Outlet context={context} />
+      </Suspense>
+    </PageErrorBoundary>
+  )
 }
 
 export default function App() {
