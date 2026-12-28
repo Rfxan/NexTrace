@@ -67,7 +67,7 @@ class LeadUpdate(BaseModel):
 
 @router.get('/info')
 def info(data: Data):
-    return data.info()
+    return {**data.info(), 'supplier_id': str(data.seller_id) if data.seller_id is not None else None}
 
 
 @router.get('/today')

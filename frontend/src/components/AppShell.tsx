@@ -39,8 +39,11 @@ function Shell({ session, onSignedOut }: { session?: SessionState; onSignedOut: 
   const toggleExplainMode = useCallback(() => setExplainMode((prev) => !prev), [])
   const { connection, refreshConnection } = useConnection()
   const refresh = useCallback(() => { refreshConnection(); setRefreshVersion((value) => value + 1) }, [refreshConnection])
-  const workspace = useMemo(() => ({ connection, refreshVersion, refresh, canChange: session?.can_change ?? false, canManage: session?.can_manage ?? false }) satisfies WorkspaceContext, [connection, refreshVersion, refresh, session])
-  const info = useApi(`info:${refreshVersion}`, loadInfo).data
+  const { data: info, error, loading } = useApi(`info:${refreshVersion}`, loadInfo)
+  const workspace = useMemo(() => ({
+    connection, refreshVersion, refresh, business: { data: info, error, loading },
+    canChange: session?.can_change ?? false, canManage: session?.can_manage ?? false,
+  }) satisfies WorkspaceContext, [connection, refreshVersion, refresh, session, info, error, loading])
   const { pathname } = useLocation()
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])
 

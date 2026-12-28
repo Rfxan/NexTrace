@@ -1,7 +1,10 @@
+import type { Info } from '../api/workspace'
+import type { ApiState } from './useApi'
 import { useOutletContext } from 'react-router-dom'
 import type { ConnectionState } from './useConnection'
 
 export interface WorkspaceContext {
+  business: ApiState<Info & { supplier_id: string | null }>
   connection: ConnectionState
   refreshVersion: number
   refresh: () => void
