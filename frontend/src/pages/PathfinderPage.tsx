@@ -4,7 +4,7 @@ import './pathfinder.css'
 import '../components/account/account.css'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowUpRight, Compass, Network, Play, X } from 'lucide-react'
+import { ArrowUpRight, Compass, Play, X } from 'lucide-react'
 import { MultiChoice } from '../components/SearchableMultiChoice'
 import { EvidenceInspector } from '../components/account/EvidenceInspector'
 import { ErrorState, LoadingState } from '../components/Feedback'
@@ -112,7 +112,7 @@ export default function PathfinderPage() {
     finally { if (current === generation.current) setRunning(false) }
   }
   const switchTab = (value: 'builder' | 'stored') => { cancel(); setSelected(undefined); setTab(value) }
-  return <div className="lead-workspace pf-workspace"><header className="lead-heading"><div><span className="eyebrow">Advanced tools</span><h1>Pathfinder</h1><p>Describe what you sell and see who may want it, with reasons.</p></div><span className="pf-engine"><Network size={18}/> Runs when you ask</span></header>
+  return <div className="lead-workspace pf-workspace"><header className="lead-heading"><div><h1>Pathfinder</h1><p>Describe what you sell and see who may want it, with reasons.</p></div></header>
     <div className="pf-workspace-tabs"><button aria-pressed={tab === 'builder'} onClick={() => switchTab('builder')}><Compass size={15}/> New search</button><button aria-pressed={tab === 'stored'} onClick={() => switchTab('stored')}>Saved searches</button></div>
     {meta.error ? <ErrorState message={meta.error.message} onRetry={meta.retry}/> : !metadata ? <LoadingState message="Reading actual supplier profiles and supported engine inputs…"/> : <>
       {tab === 'builder' && <section className="pf-builder" data-testid="pathfinder-builder"><div className="pf-builder-intro"><span className="eyebrow">Four short steps</span><h2>Tell us what you sell.</h2><p>Results are temporary and do not change your data.</p></div><nav className="pf-steps" aria-label="Evaluation builder steps">{['Business profile', 'Products & capabilities', 'Objective & preferences', 'Review & evaluate'].map((title, index) => <button key={title} aria-current={step === index ? 'step' : undefined} onClick={() => setStep(index)}><b>0{index + 1}</b>{title}</button>)}</nav>

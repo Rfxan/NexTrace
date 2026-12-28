@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { comparisonIds } from './compare'
+import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronRight, Columns2, Info, Search, SlidersHorizontal, X } from 'lucide-react'
 import { loadLeads, type Discovery, type Lead, type Pipeline } from '../api/workspace'
 import { useApi } from '../hooks/useApi'
@@ -27,15 +28,26 @@ export default function LeadsPage() {
 }
 
 function Board({ data }: { data: Discovery }) {
+  const [params, setParams] = useSearchParams()
+  const initialSelection = comparisonIds(data.items, params.get('compare'))
   const [intro, setIntro] = useState(() => {
+    if (initialSelection.length > 1) return false
     try { return !localStorage.getItem('ld-skip') && !sessionStorage.getItem('ld-seen') } catch { return true }
   })
   const [saved, setSaved] = useState<Record<number, Pipeline>>({})
   const [filters, setFilters] = useState(initial)
   const [more, setMore] = useState(false)
   const [shown, setShown] = useState(pageSize)
-  const [selected, setSelected] = useState<number[]>([])
-  const [comparing, setComparing] = useState(false)
+  const [selected, setSelected] = useState<number[]>(initialSelection)
+  const [comparing, setComparing] = useState(initialSelection.length > 1)
+  function closeComparison() {
+    setComparing(false)
+    if (params.has('compare')) {
+      const next = new URLSearchParams(params)
+      next.delete('compare')
+      setParams(next, { replace: true })
+    }
+  }
   const [report, setReport] = useState(false)
   const [evidence, setEvidence] = useState(false)
   const [detail, inspect] = useState<number | null>(null)
@@ -51,10 +63,10 @@ function Board({ data }: { data: Discovery }) {
   function toggle(id: number) {
     if (selected.includes(id)) {
       setSelected(selected.filter(other => other !== id))
-      if (picked.length <= 2) setComparing(false)
+      if (picked.length <= 2) closeComparison()
     } else if (!full) setSelected([...selected, id])
   }
-  function clear() { setComparing(false); setSelected([]) }
+  function clear() { closeComparison(); setSelected([]) }
   function save(id: number, pipeline: Pipeline) { setSaved(old => ({ ...old, [id]: pipeline })) }
   function changeSort(index: number) { setSort({ index, desc: sort.index === index ? !sort.desc : index === 3 || index === 5 }) }
   function choices(key: 'industry' | 'state' | 'city' | 'product', label: string) {
@@ -81,6 +93,10 @@ function Board({ data }: { data: Discovery }) {
       <div><h1>Lead Discovery</h1><p>Find and prioritise potential customers.</p></div>
       <div className="ld-controls">
         <button className="ld-btn" onClick={() => setIntro(true)}><Info size={16} /> How it works</button>
+        {rows.length > 1 && <button className="ld-btn" onClick={() => {
+          setSelected(comparisonIds(population, 'top', f.priority))
+          setComparing(true)
+        }}>Compare the top {Math.min(3, rows.length)}</button>}
         <button className="ld-btn primary" disabled={!canCompare} onClick={() => setComparing(true)}><Columns2 size={16} /> Compare leads</button>
       </div>
     </header>
@@ -138,8 +154,8 @@ function Board({ data }: { data: Discovery }) {
       close={() => setReport(false)} suspended={!!active || comparing}
       inspect={(id, records) => { setEvidence(records); inspect(id) }} compare={() => setComparing(true)} />}
     {intro && <Introduction data={data} close={() => setIntro(false)} />}
-    {comparing && canCompare && <Comparison suspended={!!active} fromReport={report} leads={picked} close={() => setComparing(false)} remove={toggle}
-      clear={clear} inspect={inspect} add={() => { setComparing(false); if (!report) document.querySelector<HTMLInputElement>('.ld-search input')?.focus() }} />}
+    {comparing && canCompare && <Comparison suspended={!!active} fromReport={report} leads={picked} close={closeComparison} remove={toggle}
+      clear={clear} inspect={inspect} add={() => { closeComparison(); if (!report) document.querySelector<HTMLInputElement>('.ld-search input')?.focus() }} />}
     {active && <LeadDrawer key={active.id} data={data} lead={active} saved={save} evidence={evidence} fromReport={report} close={() => { inspect(null); setEvidence(false) }}
       full={full} selected={selected.includes(active.id)} toggle={() => toggle(active.id)} />}
   </div>

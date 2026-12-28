@@ -151,10 +151,10 @@ test('a lead moves to the next stage and stays there', async ({ page }) => {
 test('on a phone the pitch fits one screen and no page scrolls sideways', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await search(page, 'laxmi automation')
-  const last = page.getByText('Usually orders', { exact: true })
+  const last = page.locator('.ws-contact')
   await expect(last).toBeVisible()
   expect((await last.boundingBox())!.y).toBeLessThan(760)
-  for (const path of ['/', '/business', '/today', '/customers', '/prospects', '/visits', '/review', '/enquiry', '/data', '/data/orders', '/data/accuracy', '/data/people']) {
+  for (const path of ['/', '/business', '/today', '/customers', '/prospects', '/prospects?compare=top', '/how', '/how?part=matching', '/how?part=leads', '/visits', '/review', '/enquiry', '/data', '/data/orders', '/data/accuracy', '/data/people']) {
     await page.goto(path)
     await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0)
@@ -333,4 +333,77 @@ test('a joined record can be separated from the brief', async ({ page }) => {
   await page.getByRole('button', { name: 'Not theirs?' }).last().click()
   await page.getByRole('button', { name: 'Separate it' }).click()
   await expect(page.getByText(/was separated and now has its own page/)).toBeVisible()
+})
+
+test('leads can be compared, and the page says why one is ahead', async ({ page }) => {
+  await page.goto('/prospects')
+  await page.getByText('Explore Leads').click()
+  await expect(page.locator('.ld-name').first()).toBeVisible()
+  const names = await page.locator('.ld-name').allInnerTexts()
+  await page.getByRole('checkbox', { name: `Compare ${names[0]}` }).check()
+  await page.getByRole('checkbox', { name: `Compare ${names[3]}` }).check()
+  await page.locator('.ld-tray .primary').click()
+  const box = page.getByRole('region', { name: 'Lead comparison' })
+  await expect(box.locator('thead')).toContainText(names[0])
+  await expect(box.locator('.ld-gap').first()).toContainText(names[3])
+  await expect(box.getByRole('columnheader')).toHaveCount(3)
+  await page.getByRole('button', { name: 'Back to results' }).click()
+  await page.getByRole('button', { name: 'Compare the top 3' }).click()
+  await expect(box.getByRole('columnheader')).toHaveCount(4)
+})
+
+test('the beginner page explains lead strength by trying it', async ({ page }) => {
+  await page.goto('/how?part=leads')
+  await expect(page.locator('.ws-result')).toHaveText('Low Priority')
+  await page.getByRole('checkbox', { name: /Direct buying intent/ }).check()
+  await expect(page.locator('.ws-result')).toHaveText('High Priority')
+  for (const name of ['In one minute', 'Matching', 'Next needs', 'New and old records', 'Technology']) {
+    await page.getByRole('button', { name, exact: true }).click()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  }
+})
+
+test('the first thing a visitor sees is the picture, with live numbers', async ({ page }) => {
+  await page.goto('/')
+  const picture = page.getByRole('region', { name: 'How NexTrace works, in one picture' })
+  await expect(picture.locator('.flow-hub')).toContainText(/\d+\s*companies\s*from \d+ messy records/)
+  await expect(picture).toBeInViewport({ ratio: .5 })
+  await picture.getByRole('link', { name: /due to reorder/ }).click()
+  await expect(page).toHaveURL(/status=Reorder/)
+  await page.goto('/today')
+  await expect(page.locator('.ws-calls li')).toHaveCount(5)
+  await expect(page.locator('.ws-calls li').first()).toContainText('Call first')
+  await page.getByRole('link', { name: /in one picture/ }).click()
+  await expect(picture).toBeVisible()
+})
+
+test('a customer page shows one thing at a time, and a late reorder as a line', async ({ page }) => {
+  await page.goto('/customers/1')
+  await expect(page.getByRole('img', { name: /Usually orders every 17 days/ })).toBeVisible()
+  for (const [tab, seen] of [['What to sell', 'What they may need next'], ['Orders', 'What they spend on']]) {
+    await expect(page.getByRole('heading', { name: seen })).toHaveCount(0)
+    await page.getByRole('button', { name: tab, exact: true }).click()
+    await expect(page.getByRole('heading', { name: seen })).toBeVisible()
+  }
+})
+
+test('advanced tools keep filters closed, show one thing per view and list companies in one place', async ({ page }) => {
+  await page.goto('/territory')
+  const show = page.getByRole('group', { name: 'What to show' })
+  await expect(page.getByRole('region', { name: 'India geographic reference map' })).toBeVisible()
+  await expect(page.locator('.territory-company')).toHaveCount(0)
+  await expect(page.getByLabel('Territory state')).toBeHidden()
+  await page.getByRole('button', { name: 'Filters', exact: true }).click()
+  await page.getByLabel('Territory state').selectOption({ label: 'Karnataka' })
+  await expect(page.locator('.filter-chip')).toHaveText('Karnataka')
+  await show.getByRole('button', { name: 'Companies', exact: true }).click()
+  await expect(page.locator('.territory-company').first()).toBeVisible()
+  await expect(page.locator('.india-map')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Clear filters' }).click()
+  await expect(page.locator('.filter-chip')).toHaveCount(0)
+  for (const path of ['/next-need', '/trajectory']) {
+    await page.goto(path)
+    await expect(page.getByRole('heading', { name: 'Choose a company' })).toBeVisible()
+    await expect(page.locator('.need-company-card, .territory-company')).toHaveCount(0)
+  }
 })

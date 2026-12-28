@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { loadAccuracy, loadToday } from '../api/workspace'
+import { loadAccuracy } from '../api/workspace'
 import { useApi } from '../hooks/useApi'
+import { Flow, MergePicture } from '../workspace/Flow'
 import { useTitle } from '../workspace/format'
 import { inr, plans } from './plans'
 import { SiteBars } from './SiteBars'
@@ -15,49 +16,33 @@ const uses = [
   { name: 'Online B2B marketplace', problem: 'One buyer appears as a Gmail account, a company order and three delivery addresses.',
     connect: 'Store accounts, orders and sessions', day: ['See new orders joined to the right customer', 'Decide on the few that are unclear', 'Hand sales one account with its full history'], result: 'One trusted view of each buyer' },
 ]
-const roles = [
-  ['Field sales', 'Plans a day of visits by PIN code, and reads a one-page brief on the phone before each meeting.'],
-  ['Inside sales', 'Works through the daily call list, starting with customers who asked for a quote.'],
-  ['Marketing', 'Builds lists by what companies need, not just where they are.'],
-  ['Leadership', 'Sees sales, overdue reorders and new leads without waiting for a spreadsheet.'],
-]
 
 export default function HomePage() {
   useTitle('Know who to call next')
   const [use, setUse] = useState(0)
-  const today = useApi('site-today', loadToday).data
   return <SiteLayout>
     <section className="site-hero">
-      <div><h1>Know which customer to call next, and what to offer.</h1>
-        <p>For companies that sell parts and equipment to other businesses. NexTrace joins your orders, website visits and public company news into one view of each customer, and gives your sales team a short call list each morning.</p>
-        <div className="site-cta"><Link className="site-button" to="/today">Open the demo</Link><a href="#pricing">See pricing</a></div></div>
-      <div className="site-preview" aria-label="Example call list">
-        <div className="site-preview-top"><strong>Who to call today</strong><span>Sample data</span></div>
-        {today?.actions.length ? <ol>{today.actions.filter((_, i) => i % 3 === 0).slice(0, 3).map((a) => <li key={a.company_id}>
-          <span>{a.kind}</span><strong>{a.company}</strong><p>{a.reason}</p></li>)}</ol>
-          : <ol><li><span>Reorder due</span><strong>A regular customer</strong><p>Usually orders every 30 days. Last order was 85 days ago.</p></li></ol>}
-      </div>
+      <h1>Know which customer to call next, and what to offer.</h1>
+      <p>For companies that sell to other businesses. NexTrace turns scattered records into one clear picture of every customer.</p>
+      <div className="site-cta"><Link className="site-button" to="/today">Open the demo</Link><a href="#how">See an example</a></div>
+      <Flow />
     </section>
 
-    <section id="how"><h2>From scattered records to a sales call</h2>
-      <ol className="site-steps">
-        <li><h3>Bring your past orders</h3><p>Export them from Tally, Zoho, Excel or your web store and upload the file. The usual column names are recognised, and lines with problems are listed for you.</p></li>
-        <li><h3>Join what belongs together</h3><p>NexTrace matches spellings, GSTINs, phones and addresses to the right company. Every join shows how sure it is, and unclear ones wait for a person.</p></li>
-        <li><h3>Act on the reason</h3><p>Your team sees who to call, why now and what to offer. Each lead then moves from new to contacted, quoted and won.</p></li>
-      </ol></section>
+    <section id="how"><h2>Four records. One customer.</h2>
+      <p className="site-lead">The same buyer is written differently in every system. NexTrace spots it, so you see their whole story in one place.</p>
+      <MergePicture /></section>
 
     <section id="who"><h2>How your company would use it</h2>
       <div className="site-tabs" role="group" aria-label="Type of company">{uses.map((u, i) => <button key={u.name} aria-pressed={use === i} onClick={() => setUse(i)}>{u.name}</button>)}</div>
       <div className="site-use"><div><h3>The problem</h3><p>{uses[use].problem}</p><h3>What you connect</h3><p>{uses[use].connect}</p></div>
-        <div><h3>A normal morning</h3><ol>{uses[use].day.map((d) => <li key={d}>{d}</li>)}</ol><p className="site-result">{uses[use].result}</p></div></div>
-      <dl className="site-roles">{roles.map(([name, text]) => <div key={name}><dt>{name}</dt><dd>{text}</dd></div>)}</dl></section>
+        <div><h3>A normal morning</h3><ol>{uses[use].day.map((d) => <li key={d}>{d}</li>)}</ol><p className="site-result">{uses[use].result}</p></div></div></section>
 
     <section id="data" className="site-data"><div><h2>Your customer data stays yours</h2>
       <p>NexTrace can run entirely on your own server. It does not need an outside AI service to work.</p></div>
-      <ul><li><strong>Every fact shows its source.</strong> You can see where it came from and when it was last seen.</li>
-        <li><strong>Disagreements stay visible.</strong> When two sources conflict, NexTrace shows both instead of picking one quietly.</li>
-        <li><strong>Missing sources do not break it.</strong> Confidence drops, and the rest keeps working.</li>
-        <li><strong>People can be removed.</strong> Find a person by name, email or phone and delete their details, without losing the company's history.</li></ul></section>
+      <ul><li><strong>Every fact shows its source.</strong></li>
+        <li><strong>Disagreements stay visible.</strong></li>
+        <li><strong>Missing sources do not break it.</strong></li>
+        <li><strong>People can be removed.</strong></li></ul></section>
 
     <Proof />
 
@@ -65,7 +50,7 @@ export default function HomePage() {
       <div className="site-plans">{plans.map((p) => <article key={p.id}><h3>{p.name}</h3><p>{p.forWho}</p>
         <p className="site-price">{p.id === 'private' && <small>from </small>}{inr(p.monthly)}<small> a month</small></p>
         <p className="site-setup">{p.id === 'private' && 'from '}{inr(p.setup)} one-time setup</p><ul>{p.includes.map((x) => <li key={x}>{x}</li>)}</ul></article>)}</div>
-      <Calculator /></section>
+      <details className="site-more"><summary>Would it pay for itself? Try your numbers</summary><Calculator /></details></section>
     <section className="site-end"><h2>See it with a sample company</h2><p>Search for a company or a PIN code, and follow the answer back to its source.</p><Link className="site-button" to="/today">Open the demo</Link></section>
   </SiteLayout>
 }

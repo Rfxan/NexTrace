@@ -1,3 +1,4 @@
+import { ComparisonContext } from './CompareLeads'
 import { useLayoutEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, ArrowUpRight, X } from 'lucide-react'
@@ -146,6 +147,7 @@ export function Comparison({ leads, remove, add, clear, close, inspect, suspende
       render: l => l.last_activity ? <Evidence item={l.last_activity} /> : 'None recorded' },
     { name: 'Missing evidence', help: 'Information to verify, without deductions.', value: l => l.missing, render: l => <Missing lead={l} /> },
     { name: 'Suggested action', help: 'Based on the most direct available evidence.', value: l => l.next_step },
+    { name: 'Customers nearby', help: 'Same city, for planning visits only.', value: l => l.city ? l.nearby_customers : 'City unknown' },
     { name: 'Pipeline stage', help: 'Team progress is independent of priority.', value: l => l.pipeline.stage },
   ]
   return <Overlay title="Compare leads" close={close} variant="compare" suspended={suspended}>
@@ -170,7 +172,7 @@ export function Comparison({ leads, remove, add, clear, close, inspect, suspende
           const best = r.numeric && !same ? Math.max(...values.map(Number)) : null
           return <tr key={r.name}><th scope="row">{r.name}<Hint label={r.name}>{r.help}</Hint></th>{leads.map((l, i) =>
             <td key={l.id} className={best !== null && values[i] === best ? 'ld-best' : ''}>{r.render ? r.render(l) : String(values[i])}</td>)}</tr>
-        })}</tbody>
+        })}{!diff && <ComparisonContext leads={leads} />}</tbody>
       </table>
       <section><h3>Why one lead ranks higher</h3>
         {leads.map((a, i) => leads.slice(i + 1).map(b => <Gap key={a.id + '-' + b.id} a={a} b={b} />))}

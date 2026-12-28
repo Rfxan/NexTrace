@@ -55,6 +55,7 @@ export interface Lead extends Company {
   last_activity: Observation | null; signal_count: number; engagement_count: number
   offers: { name: string; basis: 'Inferred' | 'Observed'; evidence: Observation }[]
   nearby_customers: number; interest: string | null; pipeline: Pipeline
+  asked: boolean; last_seen_days: number; event_count: number
 }
 export interface Discovery extends Info {
   industry_rules: IndustryRules; items: Lead[]; benchmarks: Benchmark[]; bands: Record<Priority, number>; method: string

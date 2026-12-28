@@ -1,22 +1,26 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
+const view=(page:Page,name:string)=>page.getByRole('group',{name:'What to show'}).getByRole('button',{name,exact:true}).click()
+test.beforeEach(async({page})=>{await page.addInitScript(() => sessionStorage.setItem('nextrace-filters', 'open'))})
 const pin='as_of=2026-11-26T00%3A00%3A00Z'
 test('state aggregates, selection, layers and URL remain synchronized',async({page})=>{
-  await page.goto('/territory?supplier_id=677&'+pin)
+  await page.goto('/territory?view=states&supplier_id=677&'+pin)
   const states=page.getByLabel('State and union territory analysis',{exact:true})
-  await expect(states.getByRole('button',{name:'Tamil Nadu 7 accounts',exact:true})).toBeVisible()
-  await states.getByRole('button',{name:'Karnataka 5 accounts',exact:true}).first().click()
+  await expect(states.getByRole('button',{name:'Tamil Nadu 7 companies',exact:true})).toBeVisible()
+  await states.getByRole('button',{name:'Karnataka 5 companies',exact:true}).first().click()
   await expect(page).toHaveURL(/state_id=IN-STATE-LGD-29/)
   await expect(page.getByLabel('Territory supplier')).toHaveValue('677')
+  await view(page,'Map')
   await expect(page.locator('.territory-region-panel h3')).toHaveText('Karnataka')
   await expect(page.locator('.territory-stat').first().locator('strong')).toHaveText('5')
   for(const layer of ['Your customers','Website interest','Public signals','Companies']){
-    await page.getByRole('button',{name:layer,exact:true}).click()
-    await expect(page.getByRole('button',{name:layer,exact:true})).toHaveAttribute('aria-pressed','true')
+    const choice=page.getByRole('group',{name:'Map intelligence layer'}).getByRole('button',{name:layer,exact:true})
+    await choice.click()
+    await expect(choice).toHaveAttribute('aria-pressed','true')
   }
-  await page.getByRole('button',{name:/Bengaluru: 5 accounts/}).click()
+  await page.getByRole('button',{name:/Bengaluru: 5 companies/}).click()
   await expect(page).toHaveURL(/city_id=IN-CITY-Q1355/)
   await expect(page.locator('.territory-region-panel h3')).toHaveText('Bengaluru')
-  await page.getByRole('button',{name:'Return to national view',exact:true}).click()
+  await page.getByRole('button',{name:'Show all of India',exact:true}).click()
   await expect(page).not.toHaveURL(/state_id=|city_id=/)
   await expect(page.getByLabel('Territory supplier')).toHaveValue('677')
 })
@@ -24,6 +28,7 @@ test('known empty region stays zero rather than becoming unavailable',async({pag
   await page.goto('/territory?'+pin+'&state_id=IN-STATE-LGD-11')
   await expect(page.locator('.territory-region-panel h3')).toHaveText('Sikkim')
   await expect(page.locator('.territory-stat').first().locator('strong')).toHaveText('0')
+  await view(page,'Companies')
   await expect(page.locator('.territory-company-panel')).toContainText('No accounts match')
 })
 test('late workspace responses cannot replace newer supplier filters',async({page})=>{
@@ -32,10 +37,11 @@ test('late workspace responses cannot replace newer supplier filters',async({pag
     if(new URL(route.request().url()).searchParams.get('supplier_id')==='677')await new Promise(resolve=>setTimeout(resolve,900))
     try{await route.fulfill({response})}catch{/* superseded requests may already be cancelled */}
   })
-  await page.goto('/territory?'+pin)
+  await page.goto('/territory?view=states&'+pin)
   await page.getByRole('heading',{name:'States & union territories',exact:true}).waitFor()
   await page.getByLabel('Territory supplier').selectOption('677')
   await page.getByLabel('Territory supplier').selectOption('')
+  await view(page,'Map')
   await expect(page.locator('.territory-stat').nth(2).locator('strong')).toHaveText('71')
   await page.waitForTimeout(1100)
   await expect(page.locator('.territory-stat').nth(2).locator('strong')).toHaveText('71')
@@ -68,6 +74,7 @@ test('corrupted local asset fails visibly and can retry; no stale paths remain',
 })
 test('account colocated locations expose both records and preserve account scope',async({page})=>{
   await page.goto('/accounts/1?'+pin)
+  await page.getByRole('button',{name:'Locations',exact:true}).click()
   const map=page.getByTestId('account-location-map')
   await map.locator('.city-marker').click()
   const selection=map.getByLabel('Selected geographic records')
@@ -100,10 +107,11 @@ test('trajectory orders retain dates and account-scoped provenance',async({page}
   await expect(page.getByRole('heading',{name:'Evidence #184',exact:true})).toBeVisible()
 })
 test('mobile dark map controls and state analysis remain within viewport',async({page})=>{
-  await page.setViewportSize({width:390,height:844});await page.goto('/territory?'+pin)
+  await page.setViewportSize({width:390,height:844});await page.goto('/territory?view=states&'+pin)
   await page.getByRole('heading',{name:'States & union territories',exact:true}).waitFor()
   await page.evaluate(()=>{document.documentElement.classList.add('dark');document.documentElement.dataset.theme='dark'})
   await expect(page.locator('html')).toHaveClass(/dark/)
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true)
+  await view(page,'Map')
   await expect(page.getByRole('button',{name:'Zoom in map',exact:true})).toBeVisible()
 })

@@ -2,7 +2,6 @@ import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import type { CompanyList, CompanySummary } from '../api/types'
 import { initials, label } from '../lib/format'
-import { Badge } from './Feedback'
 
 export function CompanyTable({ companies }: { companies: CompanySummary[] }) {
   const location = useLocation()
@@ -15,9 +14,8 @@ export function CompanyTable({ companies }: { companies: CompanySummary[] }) {
             <th>Industry</th>
             <th>Company size</th>
             <th title="Stored identity confidence; not a probability">
-              Identity confidence
+              How sure we are
             </th>
-            <th>Verification</th>
             <th>
               <span className="sr-only">Open profile</span>
             </th>
@@ -65,17 +63,6 @@ export function CompanyTable({ companies }: { companies: CompanySummary[] }) {
                   </span>
                   <span>{Math.round(company.identity_confidence * 100)}%</span>
                 </div>
-              </td>
-              <td>
-                <Badge
-                  tone={
-                    company.verification_status === 'synthetic'
-                      ? 'amber'
-                      : 'neutral'
-                  }
-                >
-                  {label(company.verification_status)}
-                </Badge>
               </td>
               <td>
                 <Link

@@ -4,7 +4,7 @@
 }
 .collection-panel {
   background: #ffffff;
-  border: 1px solid #f1f5f9;
+  border: 1px solid #d5dbe5;
   border-radius: 28px;
   padding: 32px;
   margin-bottom: 24px;
@@ -20,7 +20,7 @@
 .collection-panel p {
   line-height: 1.7;
   color: var(--nx-text-muted);
-  font-size: 13px;
+  font-size: 14px;
   overflow-wrap: anywhere;
 }
 .collection-panel form {
@@ -30,7 +30,7 @@
 }
 .collection-panel label {
   font-weight: 600;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--nx-text-muted);
 }
 .collection-panel input,
@@ -38,12 +38,12 @@
   width: 100%;
   min-width: 0;
   padding: 12px 16px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #d5dbe5;
   border-radius: 14px;
   background: #f8fafc;
   color: #0f172a;
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
 }
 .collection-panel input:focus,
 .collection-panel select:focus {
@@ -59,7 +59,7 @@
   border-radius: 9999px;
   padding: 12px 26px;
   font-weight: 600;
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
   transition: all 0.15s ease;
 }
@@ -74,7 +74,7 @@
   margin-bottom: 20px;
 }
 .collection-facts article {
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid #d5dbe5;
   padding: 20px 0;
 }
 .collection-facts blockquote {
@@ -85,7 +85,7 @@
   color: #9a3412;
   border-radius: 0 12px 12px 0;
   overflow-wrap: anywhere;
-  font-size: 13px;
+  font-size: 14px;
 }
 .collection-error {
   border: 1px solid #fecaca;

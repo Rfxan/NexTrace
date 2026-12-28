@@ -1,6 +1,7 @@
+import './advanced.css'
 import { useCallback } from 'react'
-import { Building2, Search, X } from 'lucide-react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Search, X } from 'lucide-react'
+import { useSearchParams } from 'react-router-dom'
 import { getCompanies } from '../api/client'
 import { useApi } from '../hooks/useApi'
 import { useWorkspace } from '../hooks/useWorkspace'
@@ -50,30 +51,20 @@ export function AccountsPage() {
       <PageHeading
         eyebrow="Advanced tools"
         title="Account explorer"
-        description="Every company on record, with the full detail behind it."
-        action={
-          <span className="heading-note">
-            <Building2 size={15} />
-            All companies on record
-          </span>
-        }
+        description="Find any company and open everything known about it."
       />
       <section className="panel accounts-panel">
         <div className="accounts-toolbar">
           <div>
             <h2>
-              Company accounts{' '}
+              Companies{' '}
               {result.data && (
                 <Badge tone="purple">
                   {result.data.total.toLocaleString()}
                 </Badge>
               )}
             </h2>
-            <p>
-              One entry per company, with every record that belongs to it.
-            </p>
           </div>
-          <Badge>View only</Badge>
         </div>
         <form
           className="account-search-form"
@@ -114,18 +105,6 @@ export function AccountsPage() {
         <p id="account-search-help" className="search-help">
           Part of a name is enough. GSTIN, web domain and phone need to be complete.
         </p>
-        <div className="results-caption">
-          <span>
-            {q ? (
-              <>
-                Search results for <strong>“{q}”</strong>
-              </>
-            ) : (
-              'All company accounts'
-            )}
-          </span>
-          <span>Sorted by company ID</span>
-        </div>
         {result.loading ? (
           <LoadingState />
         ) : result.error ? (
@@ -168,13 +147,6 @@ export function AccountsPage() {
           />
         )}
       </section>
-      <div className="directory-note">
-        <span className="status-dot purple" />
-        <p>
-          Confidence shows how sure we are that the joined records are one company.
-        </p>
-        <Link to="/">Workspace overview</Link>
-      </div>
     </>
   )
 }

@@ -17,11 +17,11 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--nx-text-muted);
   background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #d5dbe5;
   border-radius: 9999px;
   padding: 3px 8px;
 }
@@ -39,7 +39,7 @@
 .trajectory-workspace button,
 .trajectory-workspace input,
 .trajectory-workspace select {
-  font-size: 12px;
+  font-size: 14px;
 }
 .trajectory-workspace button:focus-visible,
 .trajectory-workspace summary:focus-visible,
@@ -55,7 +55,7 @@
   justify-content: space-between;
   gap: 28px;
   padding: 32px 36px;
-  border: 1px solid #f1f5f9;
+  border: 1px solid #d5dbe5;
   border-radius: 28px;
   background: #ffffff;
   margin-bottom: 24px;
@@ -67,7 +67,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.05em;
   color: var(--nx-accent-text);
@@ -81,7 +81,7 @@
   color: #0f172a;
 }
 .trajectory-hero p {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--nx-text-muted);
   line-height: 1.7;
 }
@@ -93,14 +93,14 @@
   min-width: 0;
 }
 .trajectory-hero-reference > span {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.04em;
   color: var(--nx-text-muted);
   text-transform: uppercase;
 }
 .trajectory-hero-reference time {
-  font-size: 13px;
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
   font-family: 'JetBrains Mono', monospace;
   color: #0f172a;
@@ -108,7 +108,7 @@
 .trajectory-perspectives {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  border: 1px solid #e2e8f0;
+  border: 1px solid #d5dbe5;
   border-radius: 9999px;
   padding: 6px;
   background: #ebeef4;
@@ -131,12 +131,12 @@
 }
 .trajectory-perspectives strong {
   display: block;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   color: inherit;
 }
 .trajectory-perspectives small {
-  font-size: 12px;
+  font-size: 14px;
   display: block;
   line-height: 1.4;
   margin-top: 2px;
@@ -152,10 +152,10 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid #d5dbe5;
   padding: 0 2px 18px;
   margin-bottom: 24px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--nx-text-muted);
 }
 .trajectory-window > div {
@@ -164,7 +164,7 @@
 }
 .trajectory-window button {
   padding: 6px 14px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #d5dbe5;
   border-radius: 9999px;
   background: #ffffff;
   color: var(--nx-text-muted);
@@ -215,7 +215,7 @@
 .trajectory-perspective-card {
   --accent: #2563eb;
   --accent-bg: #eff6ff;
-  border: 1px solid #f1f5f9;
+  border: 1px solid #d5dbe5;
   background: #ffffff;
   border-radius: 24px;
   padding: 26px 24px;
@@ -237,14 +237,14 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 .trajectory-card-kicker > span {
   margin-left: auto;
-  font-size: 12px;
+  font-size: 14px;
   opacity: 0.7;
 }
 .trajectory-perspective-card h3 {
@@ -255,7 +255,7 @@
   color: #0f172a;
 }
 .trajectory-perspective-card p {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.7;
   color: var(--nx-text-muted);
   min-height: 38px;
@@ -272,27 +272,27 @@
 }
 .trajectory-big-value small {
   display: inline-block;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   letter-spacing: 0;
   color: var(--nx-text-soft);
 }
 .trajectory-caption {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--nx-text-soft);
   margin: 8px 0 18px;
   display: block;
 }
 .trajectory-perspective-card dl {
   margin: 0 0 16px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .trajectory-perspective-card dl > div {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid #d5dbe5;
   padding: 10px 0;
 }
 .trajectory-perspective-card dt {
@@ -301,7 +301,7 @@
 .trajectory-perspective-card dd {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   color: #0f172a;
 }
@@ -311,12 +311,12 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #d5dbe5;
   padding: 10px 16px;
   border-radius: 9999px;
   color: #0f172a;
   background: #f8fafc;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   text-align: left;
   cursor: pointer;
@@ -331,12 +331,12 @@
   background: #fff7ed;
   border-radius: 0 16px 16px 0;
   padding: 16px 20px;
-  font-size: 12px;
+  font-size: 14px;
   color: #9a3412;
 }
 .trajectory-panel {
   background: #ffffff;
-  border: 1px solid #f1f5f9;
+  border: 1px solid #d5dbe5;
   border-radius: 24px;
   padding: 24px;
   min-width: 0;
@@ -354,17 +354,17 @@
 }
 .trajectory-panel header p,
 .trajectory-footnote {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--nx-text-muted);
   line-height: 1.75;
   margin-top: 6px;
 }
 .trajectory-panel > p {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--nx-text-muted);
 }
 .trajectory-panel h4 {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   color: #0f172a;
 }
@@ -380,13 +380,13 @@
 }
 .trajectory-coverage span {
   color: var(--nx-text-muted);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   display: block;
   margin-bottom: 6px;
 }
 .trajectory-coverage strong {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   color: #0f172a;
   display: block;
@@ -395,7 +395,7 @@
 .trajectory-coverage small {
   color: var(--nx-text-soft);
   display: block;
-  font-size: 12px;
+  font-size: 14px;
   margin-top: 3px;
 }
 .trajectory-facts {
@@ -404,12 +404,12 @@
   margin: 6px 0;
 }
 .trajectory-facts dt {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--nx-text-muted);
 }
 .trajectory-facts dd {
-  font-size: 13px;
+  font-size: 14px;
   color: #0f172a;
 }
 .trajectory-state-counts {
@@ -420,7 +420,7 @@
   margin: 12px 0;
 }
 .trajectory-state-counts > span {
-  font-size: 12px;
+  font-size: 14px;
 }
 .trajectory-state-counts > span:not(.badge) {
   display: flex;
@@ -439,17 +439,17 @@
   margin-top: 14px;
 }
 .trajectory-links .button {
-  font-size: 12px;
+  font-size: 14px;
   min-height: 34px;
   padding: 8px 14px;
   white-space: normal;
   border-radius: 9999px;
 }
 .trajectory-evidence {
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid #d5dbe5;
   margin: 16px 0;
   padding-top: 14px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--nx-text-muted);
 }
 .trajectory-evidence > span {
@@ -460,7 +460,7 @@
   flex-wrap: wrap;
 }
 .trajectory-evidence p {
-  font-size: 12px;
+  font-size: 14px;
   margin: 6px 0;
   line-height: 1.6;
 }
@@ -468,14 +468,14 @@
   margin: 8px 0;
 }
 .trajectory-evidence .evidence-button {
-  font-size: 12px;
+  font-size: 14px;
 }
 .trajectory-text-button {
   color: var(--nx-accent-text);
   border: 0;
   background: none;
   padding: 8px 0;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -483,7 +483,7 @@
   cursor: pointer;
 }
 .trajectory-muted {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--nx-text-soft);
 }
 .trajectory-caution {
@@ -491,7 +491,7 @@
   background: #fffbeb;
   padding: 12px 16px;
   color: #92400e !important;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.7;
   margin: 12px 0;
   border-radius: 0 12px 12px 0;
@@ -513,7 +513,7 @@
 }
 .trajectory-perspective-context span,
 .trajectory-perspective-context small {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--nx-text-muted);
 }
 .perspective-present .trajectory-perspective-context {
@@ -528,7 +528,7 @@
 .trajectory-workspace select {
   background: #f8fafc;
   color: #0f172a;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #d5dbe5;
   border-radius: 12px;
   padding: 9px 14px;
   min-height: 38px;
@@ -541,7 +541,7 @@
   gap: 12px;
 }
 .trajectory-workspace label {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--nx-text-muted);
 }
@@ -563,22 +563,22 @@
 }
 .trajectory-date-filters > p {
   flex-basis: 100%;
-  font-size: 12px;
+  font-size: 14px;
   color: #b45309;
 }
 .trajectory-filter-list {
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid #d5dbe5;
   margin-top: 16px;
   padding-top: 14px;
 }
 .trajectory-filter-list summary {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   color: #0f172a;
   cursor: pointer;
 }
 .trajectory-filter-list > p {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--nx-text-muted);
   padding-top: 8px;
 }
@@ -618,12 +618,12 @@
   color: #0f172a;
 }
 .trajectory-collection-heading > span {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--nx-text-soft);
 }
 .trajectory-day > h4 {
   color: var(--nx-text-muted);
-  font-size: 12px;
+  font-size: 14px;
   letter-spacing: 0.5px;
   font-weight: 600;
   margin: 4px 0 16px 40px;
@@ -644,7 +644,7 @@
   left: 13px;
   top: 25px;
   bottom: 0;
-  border-left: 1px solid #e2e8f0;
+  border-left: 1px solid #d5dbe5;
 }
 .trajectory-event:last-child:before {
   bottom: 15px;
@@ -655,7 +655,7 @@
   top: 14px;
   display: grid;
   place-items: center;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #d5dbe5;
   border-radius: 50%;
   width: 28px;
   height: 28px;
@@ -670,7 +670,7 @@
   color: var(--nx-text-muted);
 }
 .trajectory-event > details {
-  border: 1px solid #f1f5f9;
+  border: 1px solid #d5dbe5;
   background: #ffffff;
   border-radius: 16px;
   overflow: hidden;
@@ -693,21 +693,21 @@
 }
 .trajectory-event summary strong {
   display: block;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   color: #0f172a;
   overflow-wrap: anywhere;
 }
 .trajectory-event-kind {
   display: block;
-  font-size: 12px;
+  font-size: 14px;
   letter-spacing: 0.05em;
   color: var(--nx-text-muted);
   margin-bottom: 4px;
   text-transform: uppercase;
 }
 .trajectory-event-stamp {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--nx-text-soft);
   display: block;
   margin-top: 6px;
@@ -731,16 +731,16 @@
 }
 .trajectory-event-body {
   padding: 0 18px 20px;
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid #d5dbe5;
 }
 .trajectory-event-body > h4 {
   color: #0f172a;
   margin-top: 16px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
 }
 .trajectory-record {
-  border: 1px solid #f1f5f9;
+  border: 1px solid #d5dbe5;
   border-radius: 16px;
   padding: 18px;
   background: #ffffff;
@@ -766,7 +766,7 @@
   flex: 1;
 }
 .trajectory-record-title > span {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--nx-text-soft);
 }
 .trajectory-record > summary {
@@ -775,7 +775,7 @@
   justify-content: space-between;
   gap: 15px;
   cursor: pointer;
-  font-size: 12px;
+  font-size: 14px;
   list-style: none;
 }
 .trajectory-record > summary strong {
@@ -787,7 +787,7 @@
 .trajectory-record summary small {
   display: block;
   color: var(--nx-text-muted);
-  font-size: 12px;
+  font-size: 14px;
   margin-top: 4px;
 }
 .trajectory-record-body {
@@ -795,13 +795,13 @@
 }
 .trajectory-record details > summary,
 .trajectory-record summary {
-  font-size: 12px;
+  font-size: 14px;
   color: #0f172a;
   cursor: pointer;
 }
 .trajectory-record p,
 .trajectory-record li {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.7;
   color: var(--nx-text-muted);
 }
@@ -813,7 +813,7 @@
 }
 .trajectory-record .account-facts dd {
   overflow-wrap: anywhere;
-  font-size: 12px;
+  font-size: 14px;
 }
 .trajectory-record-body > ul {
   padding-left: 17px;
@@ -821,7 +821,7 @@
 }
 .trajectory-record-body h4 {
   margin-top: 16px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   color: #0f172a;
 }
@@ -842,10 +842,10 @@
 .trajectory-validity small {
   display: block;
   color: #047857;
-  font-size: 12px;
+  font-size: 14px;
 }
 .trajectory-validity strong {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   color: #065f46;
 }
@@ -863,20 +863,20 @@
   color: var(--nx-text-muted);
 }
 .trajectory-observations strong {
-  font-size: 12px;
+  font-size: 14px;
   color: #0f172a;
 }
 .trajectory-observations span {
-  font-size: 12px;
+  font-size: 14px;
 }
 .trajectory-match {
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid #d5dbe5;
   margin-top: 14px;
   padding-top: 14px;
 }
 .trajectory-match > span {
   display: block;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--nx-text-muted);
 }
 .trajectory-inline-form {
@@ -907,7 +907,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--nx-text-muted);
 }
 .trajectory-pagination select {
@@ -915,7 +915,7 @@
   min-height: 32px;
 }
 .trajectory-pagination .button {
-  font-size: 12px;
+  font-size: 14px;
   border-radius: 9999px;
 }
 .trajectory-table-scroll {
@@ -928,11 +928,11 @@
   width: 100%;
   border-collapse: collapse;
   text-align: left;
-  font-size: 12px;
+  font-size: 14px;
 }
 .trajectory-workspace caption {
   text-align: left;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--nx-text-muted);
   margin-bottom: 10px;
   font-weight: 600;
@@ -940,24 +940,24 @@
 .trajectory-workspace th {
   color: var(--nx-text-muted);
   vertical-align: top;
-  font-size: 12px;
+  font-size: 14px;
   letter-spacing: 0.03em;
   font-weight: 600;
   padding: 12px 14px;
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid #d5dbe5;
   white-space: nowrap;
   background: #f8fafc;
 }
 .trajectory-workspace td {
   padding: 14px;
   vertical-align: top;
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid #d5dbe5;
   color: #334155;
   font-variant-numeric: tabular-nums;
 }
 .trajectory-workspace td small {
   display: block;
-  font-size: 12px;
+  font-size: 14px;
   margin-top: 5px;
   color: var(--nx-text-soft);
 }
@@ -983,12 +983,12 @@
 .trajectory-revisions details summary {
   cursor: pointer;
   color: var(--nx-accent-text);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
 }
 .trajectory-later {
   display: block;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 500;
   color: #b45309;
   margin-top: 6px;
@@ -1005,11 +1005,11 @@
 }
 .trajectory-suggestions > article > p {
   color: var(--nx-text-muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 .trajectory-chart {
   background: #ffffff;
-  border: 1px solid #f1f5f9;
+  border: 1px solid #d5dbe5;
   border-radius: 20px;
   padding: 20px;
   margin: 0 0 24px;
@@ -1024,19 +1024,19 @@
   flex-wrap: wrap;
 }
 .trajectory-chart figcaption {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   color: #0f172a;
 }
 .trajectory-chart label {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--nx-text-muted);
   display: flex;
   align-items: center;
   gap: 7px;
 }
 .trajectory-chart select {
-  font-size: 12px;
+  font-size: 14px;
   padding: 6px 10px;
   min-height: 32px;
 }
@@ -1052,7 +1052,7 @@
   display: block;
 }
 .trajectory-chart text {
-  font-size: 12px;
+  font-size: 14px;
   fill: #64748b;
   font-family: inherit;
 }
@@ -1060,25 +1060,25 @@
   fill: #ff5a27;
 }
 .trajectory-chart > p {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--nx-text-muted);
   margin-top: 12px;
   line-height: 1.75;
 }
 .trajectory-semantics {
-  border: 1px solid #e2e8f0;
+  border: 1px solid #d5dbe5;
   padding: 18px 24px;
   border-radius: 16px;
   margin-top: 24px;
   color: var(--nx-text-muted);
   background: #f8fafc;
-  font-size: 12px;
+  font-size: 14px;
 }
 .trajectory-semantics summary {
   cursor: pointer;
   color: #0f172a;
   font-weight: 700;
-  font-size: 13px;
+  font-size: 14px;
 }
 .trajectory-semantics li,
 .trajectory-semantics p {
@@ -1094,17 +1094,17 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 14px;
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid #d5dbe5;
   padding-top: 18px;
   margin-top: 24px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--nx-text-soft);
 }
 .trajectory-bottom-note p {
   max-width: 730px;
 }
 .trajectory-bottom-note button {
-  font-size: 12px;
+  font-size: 14px;
   padding: 0;
   color: var(--nx-accent-text);
   background: none;
@@ -1123,7 +1123,7 @@
     gap: 7px;
   }
   .trajectory-perspectives small {
-    font-size: 12px;
+    font-size: 14px;
   }
   .trajectory-coverage {
     grid-template-columns: repeat(2, minmax(0, 1fr));

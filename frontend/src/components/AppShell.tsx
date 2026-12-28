@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { CalendarCheck, Building2, Database, GitMerge, LogOut, MapPin, Moon, Sun, UserPlus } from 'lucide-react'
+import { CalendarCheck, CircleHelp, Building2, Database, LogOut, MapPin, Moon, Sun, UserPlus } from 'lucide-react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useConnection } from '../hooks/useConnection'
 import type { WorkspaceContext } from '../hooks/useWorkspace'
@@ -15,8 +15,8 @@ const main = [
   { to: '/customers', label: 'Customers', icon: Building2 },
   { to: '/prospects', label: 'Lead Discovery', icon: UserPlus },
   { to: '/visits', label: 'Visits', icon: MapPin },
-  { to: '/review', label: 'Review', icon: GitMerge, desk: true },
   { to: '/data', label: 'Data', icon: Database },
+  { to: '/how', label: 'How it works', icon: CircleHelp, desk: true },
 ]
 const advanced = [
   ['/accounts', 'Account explorer'], ['/territory', 'Territory map'], ['/leads', 'Lead analysis'],
@@ -47,7 +47,7 @@ function Shell({ session, onSignedOut }: { session?: SessionState; onSignedOut: 
       <aside className="ws-side">
         <Link to="/" className="ws-brand" aria-label="NexTrace home"><Logo /></Link>
         <nav className="ws-nav" aria-label="Main navigation">
-          {main.map(({ to, label, icon: Icon, desk }) => <NavLink key={to} to={to} className={({ isActive }) => `${isActive ? 'active' : ''}${desk ? ' desk' : ''}`}><Icon size={19} aria-hidden /><span>{label}</span></NavLink>)}
+          {main.map(({ to, label, icon: Icon, desk }) => <NavLink key={to} to={to} className={({ isActive }) => `${isActive || to === '/data' && pathname === '/review' ? 'active' : ''}${desk ? ' desk' : ''}`}><Icon size={19} aria-hidden /><span>{label}</span></NavLink>)}
         </nav>
         <details className="ws-advanced" open={advanced.some(([to]) => pathname.startsWith(to)) || undefined}>
           <summary>Advanced tools</summary>
@@ -62,7 +62,7 @@ function Shell({ session, onSignedOut }: { session?: SessionState; onSignedOut: 
           {info && <span>{info.sample_data && <b title="Fictional companies, orders and signals">Sample data</b>} As of {day(info.as_of)}</span>}
           {connection.phase === 'disconnected' && <span role="status">Not connected</span>}
         </div>
-        <main id="content" className={[...main.map((m) => m.to), '/ask', '/enquiry'].some((to) => pathname.startsWith(to)) ? 'ws-main' : 'ws-main wide'}>
+        <main id="content" className={[...main.map((m) => m.to), '/review', '/ask', '/enquiry'].some((to) => pathname.startsWith(to)) ? 'ws-main' : 'ws-main wide'}>
           <Outlet context={workspace} />
         </main>
       </div>

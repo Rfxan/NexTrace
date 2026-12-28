@@ -13,7 +13,6 @@ export function CompanyInformation({ company }: { company: CompanySummary }) {
             <Building2 size={17} />
             Company profile
           </h2>
-          <p>Current canonical account information.</p>
         </div>
       </div>
       {company.description && (

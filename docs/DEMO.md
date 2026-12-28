@@ -12,7 +12,7 @@ NexTrace is for a **supplier's sales team**. The customers are the businesses th
 | 0:30 | Search `laxmi automation` (spelt wrongly on purpose), or type `लक्ष्मी` | "Any spelling, GSTIN, phone, email or PIN works. One screen: why now, how close they are to buying, what to offer, what to ask, what to check first." |
 | 1:15 | Open **What we know** | "Two sources disagree about the industry. We show both, with the date and how sure we are, instead of picking one quietly." |
 | 1:45 | Open **Joined records** | "Four spellings in four systems, joined into one customer, with the reason for each." |
-| 2:15 | Open **Review**, find *Nandi Machines*, press **Move it to the other account** | "This one the system got wrong. A dealer ordered with the brand's name and email and gave no phone number, so it was joined to the brand. A later record showed the dealer's own GSTIN, so NexTrace flagged its own mistake." |
+| 2:15 | Open **Data → Review matches**, find *Nandi Machines*, press **Move it to the other account** | "This one the system got wrong. A dealer ordered with the brand's name and email and gave no phone number, so it was joined to the brand. A later record showed the dealer's own GSTIN, so NexTrace flagged its own mistake." |
 | 3:00 | **Data → Add records → Public records → Use the sample file → Import** | "A tender and a job post, from two sources, become one new lead. The rumour with no known type is refused. Only the companies in the file change." |
 | 3:40 | Search `who is ready to buy`, then PIN `411026` | "Surya's PIN was typed as 141026, in Punjab. We still list it in Pune, and say to check it." |
 | 4:10 | **Data → Accuracy** | Read out both numbers below. |

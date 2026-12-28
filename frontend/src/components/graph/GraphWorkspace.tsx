@@ -260,12 +260,12 @@ export default function GraphWorkspace({
           <div className="graph-eyebrow">
             <Layers size={13} /> NEXTRACE / CONNECTED INTELLIGENCE
           </div>
-          <h2>Account Constellation</h2>
+          <h2>Customer connections</h2>
           <p>
             {graph.view?.nodes.find(
               (node) => node.id === graph.view?.root_node_id,
             )?.label ?? `Account ${companyId}`}{' '}
-            · what is connected, and why.
+            · each dot is something linked to this customer, and each line says why.
           </p>
         </div>
         <div className="graph-heading-right">

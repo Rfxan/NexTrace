@@ -106,16 +106,11 @@ test('brief entry lazy-loads graph; URL history and pinned reference survive all
       graphRequests.push(request.url())
   })
   await page.goto('/accounts/1?tab=brief&purchases_page=2')
-  await expect(
-    page.getByRole('heading', {
-      name: 'See how the records connect.',
-      exact: true,
-    }),
-  ).toBeVisible()
+  await expect(page.locator('.account-tabs')).toBeVisible()
   expect(modules).toHaveLength(0)
   expect(graphRequests).toHaveLength(0)
   const reference = new URL(page.url()).searchParams.get('as_of')
-  await page.getByRole('button', { name: 'Open the map ↗' }).click()
+  await page.locator('.account-tabs').getByRole('button', { name: 'Knowledge Graph', exact: true }).click()
   await expect(page.getByTestId('constellation-canvas')).toBeVisible()
   expect(modules.length).toBeGreaterThan(0)
   expect(new URL(page.url()).searchParams.get('tab')).toBe('graph')
@@ -140,7 +135,7 @@ test('brief entry lazy-loads graph; URL history and pinned reference survive all
   await expect(page.getByTestId('constellation-canvas')).toBeVisible()
   expect(new URL(page.url()).searchParams.get('as_of')).toBe(reference)
   await expect(page.locator('.reference-control')).toContainText(
-    'Current reference',
+    'Showing data as of now',
   )
 })
 

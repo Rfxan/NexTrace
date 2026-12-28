@@ -29,7 +29,7 @@ test('a rep plans visits by PIN, by touch', async ({ page }) => {
 
 test('every page fits, loads and is easy to touch', async ({ page }) => {
   const small: string[] = []
-  for (const path of ['/', '/business', '/today', '/customers', '/prospects', '/visits', '/review', '/enquiry', '/ask?q=who+is+ready+to+buy', '/data', '/data/orders', '/data/orders?kind=visits', '/data/orders?kind=records', '/data/accuracy', '/data/people', '/accounts', '/territory', '/leads', '/next-need', '/pathfinder', '/trajectory', '/collect']) {
+  for (const path of ['/', '/business', '/today', '/customers', '/prospects', '/prospects?compare=top', '/how', '/how?part=matching', '/how?part=leads', '/visits', '/review', '/enquiry', '/ask?q=who+is+ready+to+buy', '/data', '/data/orders', '/data/orders?kind=visits', '/data/orders?kind=records', '/data/accuracy', '/data/people', '/accounts', '/territory', '/leads', '/next-need', '/pathfinder', '/trajectory', '/collect']) {
     await page.goto(path)
     await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
     await page.waitForLoadState('networkidle')

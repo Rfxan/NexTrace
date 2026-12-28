@@ -31,3 +31,5 @@
   .site-plans article + article { border-left: 0; border-top: 1px solid var(--line); } .site-roles { grid-template-columns: 1fr 1fr; gap: 20px; } .site-foot { flex-wrap: wrap; padding: 24px 18px 34px; } .site-foot nav { margin: 0; width: 100%; }
 }
 @media (max-width: 480px) { .site-roles { grid-template-columns: 1fr; } }
+.site .site-hero { display: block; text-align: center; padding-top: 52px; } .site-hero h1 { max-width: 17em; margin: 0 auto; } .site .site-hero > p { max-width: 36em; margin: 16px auto 0; } .site-hero .site-cta { justify-content: center; } .site #how .site-lead { margin-bottom: 26px; }
+.site-more { margin-top: 26px; } .site-more summary { cursor: pointer; font-weight: 700; }

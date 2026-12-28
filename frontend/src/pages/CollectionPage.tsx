@@ -71,7 +71,7 @@ export default function CollectionPage() {
         <strong>{status?.live_workspace ? 'Live workspace' : 'Workspace setup'}</strong>
         <span>{status ? `${status.public_company_count} public company accounts` : 'Checking connection…'}</span>
       </div>
-      {status && !status.live_workspace && <p role="status">Imports require a separate live database. Follow docs/LIVE_DATA.md to configure it. You can still preview a website.</p>}
+      {status && !status.live_workspace && <p role="status">This is sample data, so you can preview a website but not add it.</p>}
       <form onSubmit={event => { event.preventDefault(); void collect() }}>
         <label htmlFor="company-website">Official company website or About page</label>
         <input id="company-website" type="url" required placeholder="https://company.com/about" value={url} disabled={busy}
@@ -81,7 +81,7 @@ export default function CollectionPage() {
           <option value="metadata">Website metadata · no API key needed</option>
           <option value="claude" disabled={!status?.claude_configured}>Claude · {status?.claude_configured ? 'configured' : 'requires server API key and model'}</option>
         </select>
-        <p className="muted">Metadata extracts the published company name and description. Claude can also extract explicitly stated industry, size, capabilities, projects, tenders, hiring and expansion announcements. Collection respects robots.txt; blocked or unreadable pages show an error.</p>
+        <p className="muted">You check every fact before it is added.</p>
         <button type="submit" className="button primary" disabled={busy || !status}>{busy ? 'Working…' : 'Collect and preview'}</button>
       </form>
     </section>
@@ -97,9 +97,5 @@ export default function CollectionPage() {
       </article>)}</div>
       <button className="button primary" disabled={busy || !status?.live_workspace} onClick={() => void save()}>{busy ? 'Importing…' : 'Import reviewed facts'}</button>
     </section>}
-    <section className="collection-panel"><h2>Connect the rest of the customer story</h2>
-      <p>Public websites provide company claims. Real purchases, shipping addresses and first-party website events need your own commerce or CRM data. Those sections stay empty until you connect those sources.</p>
-      <p>Imports retain source URLs, collection times, evidence text and changes. Reimporting the same website updates its account; it does not manufacture orders, buyer intent or verified relationships.</p>
-    </section>
   </div>
 }

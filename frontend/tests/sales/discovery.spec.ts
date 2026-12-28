@@ -16,7 +16,7 @@ test('introduction, permanent preference, keyboard score, drawer and saved pipel
   await page.reload()
   await expect(page.locator('.ld-table')).toBeVisible()
   await expect(page.locator('.intro')).toHaveCount(0)
-  await page.getByText('How it works').click()
+  await page.getByRole('button', { name: 'How it works', exact: true }).click()
   await expect(page.getByLabel('Don’t show again')).toBeChecked()
   await page.getByText('Explore Leads').click()
   const icon = page.locator('.ld-score button').first()

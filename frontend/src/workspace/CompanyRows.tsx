@@ -7,7 +7,7 @@ import { Tag } from './parts'
 
 type Row = Customer & { line: string; amount: string }
 export function CompanyRows({ rows }: { rows: Row[] }) {
-  const [shown, setShown] = useState(20)
+  const [shown, setShown] = useState(8)
   const top = Math.max(...rows.map((row) => Number(row.value_paise)), 1)
   return <>
     <ul className="ws-rows">

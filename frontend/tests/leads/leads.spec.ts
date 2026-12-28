@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 const pin = 'as_of=2026-11-28T00%3A00%3A00Z&supplier_id=677'
 test.beforeEach(async ({ page }) => {
   page.on('pageerror', error => { throw error })
+  await page.addInitScript(() => sessionStorage.setItem('nextrace-filters', 'open'))
 })
 
 test('sidebar activates real supplier catalogue discovery and live summary counts', async ({ page, request }) => {
@@ -13,9 +14,11 @@ test('sidebar activates real supplier catalogue discovery and live summary count
   const asOf = new URL(page.url()).searchParams.get('as_of')!
   const response = await request.get(`${process.env.DEMO_ORIGIN ?? 'http://127.0.0.1:8002'}/api/leads/overview?` + new URLSearchParams({ supplier_id: '677', as_of: asOf }))
   expect(response.ok()).toBeTruthy()
+  await page.getByRole('button', { name: 'Summary', exact: true }).click()
   await expect(page.locator('.lead-metrics article').first().locator('strong')).toHaveText(String((await response.json()).metrics.relevant_companies))
   await expect(page.getByLabel('Lead products').locator('option')).toHaveCount(13)
   await expect(page.getByText('PLANNED · NOT YET IMPLEMENTED')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Companies', exact: true }).click()
   await page.reload(); await expect(page.locator('.lead-result').first()).toBeVisible()
 })
 
@@ -49,6 +52,7 @@ test('geographic industry filters and empty searches are truthful', async ({ pag
   await page.getByLabel('Search discovered companies').fill('no-such-fictional-account')
   await page.getByRole('button', { name: 'Search', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'No companies match this selection' })).toBeVisible()
+  await page.getByRole('button', { name: 'Summary', exact: true }).click()
   await expect(page.locator('.lead-metrics article').first().locator('strong')).toHaveText('0')
 })
 
@@ -56,7 +60,8 @@ test('selected lead explains inferred requirements and opens existing scoped evi
   await page.goto('/leads?' + pin + '&lead=17')
   const panel = page.getByTestId('lead-inspection')
   await expect(panel.getByRole('heading', { name: 'Fictional Demo Skyloom Drone Systems' })).toBeVisible()
-  await expect(panel).toContainText('inferred category fit')
+  await expect(panel).toContainText('judged by product type')
+  await panel.getByRole('button', { name: 'Evidence', exact: true }).click()
   const evidence = panel.locator('.lead-evidence-list button').first()
   await expect(evidence).toBeVisible(); await evidence.click()
   await expect(page.getByRole('dialog')).toBeVisible()
@@ -68,12 +73,12 @@ test('selected lead explains inferred requirements and opens existing scoped evi
 test('overlapping relationships and insufficient support are clearly distinguished', async ({ page }) => {
   await page.goto('/leads?' + pin + '&lead=65')
   const panel = page.getByTestId('lead-inspection')
-  await expect(panel).toContainText('Existing completed customer')
+  await expect(panel).toContainText('Already a customer')
   await expect(panel).toContainText('Also buys from other suppliers')
   await page.getByLabel('Lead relationship').selectOption('insufficient_evidence')
   await expect(page.getByLabel('Lead population')).toHaveValue('all')
   await expect(page.getByTestId('lead-inspection')).toHaveCount(0)
-  await expect(page.locator('.lead-result').first()).toContainText('Insufficient selected-product support')
+  await expect(page.locator('.lead-result').first()).toContainText('Not enough evidence')
 })
 
 test('pagination sorting and account territory links preserve scope and reference', async ({ page }) => {
@@ -85,9 +90,10 @@ test('pagination sorting and account territory links preserve scope and referenc
   await expect(page.locator('.lead-pagination')).toContainText('Page 2')
   await expect(page.locator('.lead-company-name').first()).not.toHaveText(name!)
   await page.locator('.lead-result').first().getByRole('button', { name: 'See why' }).click()
+  await page.getByText('Open this company in another tool').click()
   const nav = page.getByRole('navigation', { name: 'Selected lead workspaces' })
-  await expect(nav.getByRole('link', { name: 'Territory Atlas' })).toHaveAttribute('href', /supplier_id=677/)
-  await expect(nav.getByRole('link', { name: 'Knowledge Graph' })).toHaveAttribute('href', /tab=graph/)
+  await expect(nav.getByRole('link', { name: 'Territory map' })).toHaveAttribute('href', /supplier_id=677/)
+  await expect(nav.getByRole('link', { name: 'Connections' })).toHaveAttribute('href', /tab=graph/)
   await nav.getByRole('link', { name: 'Account history' }).click()
   await expect(page).toHaveURL(/tab=trajectory/)
   expect(Date.parse(new URL(page.url()).searchParams.get('as_of')!)).toBe(Date.parse('2026-11-28T00:00:00Z'))
@@ -114,6 +120,7 @@ test('rapid supplier changes cannot display a late prior response', async ({ pag
   await expect(page.locator('.lead-result').first()).toBeVisible()
   await page.waitForTimeout(1000)
   const response = await request.get(`${process.env.DEMO_ORIGIN ?? 'http://127.0.0.1:8002'}/api/leads/overview?as_of=2026-11-28T00:00:00Z&supplier_id=693`)
+  await page.getByRole('button', { name: 'Summary', exact: true }).click()
   await expect(page.locator('.lead-metrics article').first().locator('strong')).toHaveText(String((await response.json()).metrics.relevant_companies))
   await expect(page.getByLabel('Lead supplier')).toHaveValue('693')
 })
@@ -129,6 +136,7 @@ test('request failures retry with real data and supplier changes dismiss old evi
   await page.getByRole('button', { name: /try again/i }).click()
   await expect(page.locator('.lead-result').first()).toBeVisible()
   await page.goto('/leads?' + pin + '&lead=17')
+  await page.getByTestId('lead-inspection').getByRole('button', { name: 'Evidence', exact: true }).click()
   await page.getByTestId('lead-inspection').locator('.lead-evidence-list button').first().click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await page.keyboard.press('Escape')

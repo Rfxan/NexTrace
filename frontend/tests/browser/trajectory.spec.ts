@@ -60,9 +60,9 @@ test('ninth section lazy-loads actual overview and preserves URL history, refere
     if (path.endsWith('/trajectory/opportunities')) hits.opportunities++
   })
   await page.goto(`/accounts/1?as_of=${encodeURIComponent(account.as_of)}&reference_mode=current`)
-  await expect(page.getByRole('button', { name: 'Open account history ↗', exact: true })).toBeVisible()
+  await expect(page.locator('.account-tabs').getByRole('button', { name: 'Account history', exact: true })).toBeVisible()
   expect(hits.overview).toBe(0)
-  await page.getByRole('button', { name: 'Open account history ↗', exact: true }).click()
+  await page.locator('.account-tabs').getByRole('button', { name: 'Account history', exact: true }).click()
   await expect(workspace(page).getByRole('heading', { name: 'Recorded history', exact: true })).toBeVisible()
   await expect(page.locator('.account-tabs button')).toHaveCount(9)
   await expect(page).toHaveURL(/tab=trajectory/)
@@ -80,7 +80,7 @@ test('ninth section lazy-loads actual overview and preserves URL history, refere
   expect(hits.timeline).toBe(timelineHits)
   await page.reload()
   await expect(workspace(page).locator('.trajectory-event').first()).toBeVisible()
-  await expect(page.locator('.reference-control')).toContainText('Current reference · pinned on entry')
+  await expect(page.locator('.reference-control')).toContainText('Showing data as of now')
   expect(new URL(page.url()).searchParams.get('as_of')).toBe(account.as_of)
 })
 
@@ -181,7 +181,7 @@ test('shared UTC selector uses metadata bounds, resets incompatible pages and su
   await expect(workspace(page).getByRole('heading', { name: 'No timeline records available', exact: true })).toBeVisible()
   const params = new URL(page.url()).searchParams
   expect(params.has('purchase_page') || params.has('t_timeline_page')).toBeFalsy()
-  await expect(page.locator('.reference-control')).toContainText('Explicit reference')
+  await expect(page.locator('.reference-control')).toContainText('a date you chose')
   await page.getByRole('button', { name: 'Back to today', exact: true }).click()
   await expect(workspace(page).getByRole('heading', { name: 'Recorded history', exact: true })).toBeVisible()
   expect(new URL(page.url()).searchParams.get('reference_mode')).toBe(account.reference_mode)
@@ -429,7 +429,7 @@ test('configured reference origin survives trajectory navigation and refresh whi
   })
   await page.goto('/accounts/1?tab=trajectory')
   await expect(workspace(page).getByRole('heading', { name: 'Recorded history', exact: true })).toBeVisible()
-  await expect(page.locator('.reference-control')).toContainText('Configured demonstration reference')
+  await expect(page.locator('.reference-control')).toContainText('Sample data date')
   const pin = new URL(page.url()).searchParams.get('as_of')
   const requests: string[] = []
   page.on('request', (request) => { const url = new URL(request.url()); if (url.pathname.includes('/companies/1/trajectory')) requests.push(url.searchParams.get('as_of') ?? '') })
@@ -437,7 +437,7 @@ test('configured reference origin survives trajectory navigation and refresh whi
   await expect(workspace(page).locator('.trajectory-event').first()).toBeVisible()
   await page.reload()
   await expect(workspace(page).locator('.trajectory-event').first()).toBeVisible()
-  await expect(page.locator('.reference-control')).toContainText('Configured demonstration reference')
+  await expect(page.locator('.reference-control')).toContainText('Sample data date')
   expect(requests.length).toBeGreaterThan(0)
   expect(requests.every((value) => value === pin)).toBeTruthy()
 })

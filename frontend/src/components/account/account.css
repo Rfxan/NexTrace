@@ -9,7 +9,7 @@
 .account-header {
   margin-bottom: 0;
   background: #ffffff;
-  border: 1px solid #f1f5f9;
+  border: 1px solid #d5dbe5;
   border-radius: 28px;
   padding: 28px 32px;
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.03);
@@ -28,7 +28,7 @@
   margin-top: 10px;
 }
 .account-header .profile-meta > span {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--nx-text-muted);
   display: inline-flex;
   align-items: center;
@@ -57,7 +57,7 @@
 }
 .header-confidence small {
   color: var(--nx-text-soft);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 500;
 }
 .reference-control {
@@ -65,7 +65,7 @@
   align-items: center;
   gap: 14px;
   padding: 16px 24px;
-  border: 1px solid #f1f5f9;
+  border: 1px solid #d5dbe5;
   border-radius: 20px;
   background: #ffffff;
   box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.02);
@@ -86,17 +86,17 @@
   flex-wrap: wrap;
 }
 .reference-control strong {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: #0f172a;
 }
 .reference-control time {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--nx-text-muted);
   font-family: 'JetBrains Mono', ui-monospace, monospace;
 }
 .temporal-note {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--nx-text-muted);
   margin: 10px 0 20px;
   line-height: 1.7;
@@ -114,7 +114,7 @@
 .account-metrics {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) repeat(4, minmax(0, 1fr));
-  border: 1px solid #f1f5f9;
+  border: 1px solid #d5dbe5;
   border-radius: 24px;
   background: #ffffff;
   margin-bottom: 24px;
@@ -126,14 +126,14 @@
   padding: 22px 20px;
   display: grid;
   gap: 6px;
-  border-right: 1px solid #f1f5f9;
+  border-right: 1px solid #d5dbe5;
 }
 .account-metric:last-child {
   border-right: 0;
 }
 .account-metric > span {
   color: var(--nx-text-muted);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -150,7 +150,7 @@
   color: #0f172a;
 }
 .account-metric small {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--nx-text-soft);
   line-height: 1.4;
 }
@@ -168,7 +168,7 @@
 .account-tabs button {
   white-space: nowrap;
   padding: 10px 18px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--nx-text-muted);
   border: 0;
@@ -200,7 +200,7 @@
   min-width: 0;
   padding: 26px 28px;
   background: #ffffff;
-  border: 1px solid #f1f5f9;
+  border: 1px solid #d5dbe5;
   border-radius: 24px;
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.03);
   color: #1e293b;
@@ -221,24 +221,24 @@
 }
 .account-panel p,
 .account-panel li {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.7;
   color: var(--nx-text-muted);
   overflow-wrap: anywhere;
 }
 .account-panel small,
 .evidence-detail small {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--nx-text-soft);
   line-height: 1.7;
 }
 .account-panel .detail-table td {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.7;
   color: #334155;
 }
 .account-panel .detail-table th {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--nx-text-muted);
 }
 .account-panel .feedback {
@@ -252,7 +252,7 @@
 }
 .account-row {
   padding: 20px 0;
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid #d5dbe5;
 }
 .account-row:first-of-type {
   border-top: 0;
@@ -271,7 +271,7 @@
   min-width: 0;
 }
 .account-facts dt {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--nx-text-muted);
   margin-bottom: 6px;
@@ -280,7 +280,7 @@
 }
 .account-facts dd {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   color: #0f172a;
   line-height: 1.7;
@@ -305,14 +305,14 @@
   gap: 6px;
   margin: 10px 0;
   max-width: 100%;
-  font-size: 12px;
+  font-size: 14px;
 }
 .evidence-button {
-  border: 1px solid #e2e8f0;
+  border: 1px solid #d5dbe5;
   color: var(--nx-text-muted);
   background: #f8fafc;
   border-radius: 9999px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   padding: 5px 12px;
   font-variant-numeric: tabular-nums;
@@ -340,7 +340,7 @@
   overflow-y: auto;
 }
 .source-info {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.9;
   margin: 14px 0 5px;
   color: var(--nx-text-muted);
@@ -357,9 +357,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 15px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--nx-text-muted);
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid #d5dbe5;
   padding-top: 16px;
   margin-top: 15px;
 }
@@ -369,7 +369,7 @@
 }
 .account-panel .button,
 .reference-control .button {
-  font-size: 12px;
+  font-size: 14px;
   min-height: 36px;
   font-weight: 600;
   border-radius: 9999px;
@@ -378,10 +378,10 @@
   height: 230px;
   width: 100%;
   min-width: 0;
-  font-size: 12px;
+  font-size: 14px;
 }
 .chart-tooltip {
-  border: 1px solid #e2e8f0;
+  border: 1px solid #d5dbe5;
   background: #ffffff;
   color: #0f172a;
   padding: 10px 16px;
@@ -394,7 +394,7 @@
 }
 .order-details {
   background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #d5dbe5;
   border-radius: 16px;
   padding: 16px;
 }
@@ -411,7 +411,7 @@
   grid-template-columns: 32px minmax(0, 1fr);
   gap: 16px;
   padding: 18px 0;
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid #d5dbe5;
 }
 .event-icon {
   color: var(--nx-accent-text);
@@ -436,7 +436,7 @@
   color: #0f172a;
 }
 .timeline-heading time {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--nx-text-soft);
   font-family: 'JetBrains Mono', monospace;
 }
@@ -449,12 +449,12 @@
   gap: 20px;
   flex-wrap: wrap;
   padding: 10px 0;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--nx-text-muted);
 }
 .account-disclosure {
   margin: 16px 0;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #d5dbe5;
   padding: 0 16px;
   border-radius: 12px;
   background: #f8fafc;
@@ -462,7 +462,7 @@
 .account-disclosure > summary {
   cursor: pointer;
   padding: 15px 0;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: #0f172a;
   line-height: 1.9;
@@ -475,7 +475,7 @@ summary:focus-visible {
   outline-offset: 3px;
 }
 .requirement-record {
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid #d5dbe5;
   margin-top: 20px;
   padding-top: 14px;
 }
@@ -483,7 +483,7 @@ summary:focus-visible {
   margin: 12px 0;
   padding: 14px 18px;
   background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #d5dbe5;
   border-left: 3px solid #ff5a27;
   border-radius: 12px;
 }
@@ -501,7 +501,7 @@ summary:focus-visible {
 }
 .record-title > span {
   white-space: nowrap;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--nx-text-muted);
 }
 .identity-match summary > span {
@@ -513,7 +513,7 @@ summary:focus-visible {
   color: #92400e;
   border-left: 3px solid #f59e0b;
   border-radius: 12px;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.8;
 }
 .account-note {
@@ -535,7 +535,7 @@ summary:focus-visible {
   font-weight: 800;
 }
 .ranking-score span {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--nx-text-muted);
 }
 .observation-preview {
@@ -548,7 +548,7 @@ summary:focus-visible {
   white-space: pre-wrap;
   padding: 12px;
   background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #d5dbe5;
   border-radius: 10px;
   color: #0f172a;
   overflow-wrap: anywhere;
@@ -563,7 +563,7 @@ summary:focus-visible {
   margin: 0;
   padding: 28px;
   border: 0;
-  border-left: 1px solid #e2e8f0;
+  border-left: 1px solid #d5dbe5;
   background: #ffffff;
   color: #0f172a;
   box-shadow: -10px 0 30px rgba(0, 0, 0, 0.08);
@@ -587,18 +587,18 @@ summary:focus-visible {
 }
 .inspector-reference {
   color: var(--nx-text-muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.8;
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid #d5dbe5;
   padding-bottom: 16px;
 }
 .evidence-detail {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.8;
   color: #334155;
 }
 .evidence-detail h4 {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   color: #0f172a;
   margin: 20px 0 8px;
@@ -624,7 +624,7 @@ summary:focus-visible {
     grid-template-columns: repeat(3, 1fr);
   }
   .account-metric {
-    border-bottom: 1px solid #f1f5f9;
+    border-bottom: 1px solid #d5dbe5;
   }
   .account-metric:nth-child(3) {
     border-right: 0;
@@ -715,7 +715,7 @@ summary:focus-visible {
   }
   .account-tabs button {
     padding: 8px 14px;
-    font-size: 12px;
+    font-size: 14px;
     flex-shrink: 0;
   }
   .account-pagination {
@@ -739,7 +739,7 @@ summary:focus-visible {
   gap: 20px;
   align-items: center;
   padding: 24px 28px;
-  border: 1px solid #f1f5f9;
+  border: 1px solid #d5dbe5;
   background: #ffffff;
   border-radius: 24px;
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.03);
@@ -752,7 +752,7 @@ summary:focus-visible {
 }
 .brief-graph-entry p {
   color: var(--nx-text-muted);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
 }
 .brief-graph-entry .button {
@@ -761,7 +761,7 @@ summary:focus-visible {
   border: 0;
   border-radius: 9999px;
   padding: 10px 20px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   transition: background 0.15s ease;
@@ -785,7 +785,7 @@ summary:focus-visible {
   background: none;
   border: 0;
   font-weight: 600;
-  font-size: 12px;
+  font-size: 14px;
   padding: 0 0 10px;
   cursor: pointer;
 }
@@ -802,7 +802,7 @@ summary:focus-visible {
   width: min(620px, calc(100vw - 80px));
   padding: 24px;
   background: #ffffff;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #d5dbe5;
   border-radius: 20px;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
   line-height: 1.65;
@@ -815,7 +815,7 @@ summary:focus-visible {
   margin-bottom: 8px;
 }
 .temporal-reference-editor p {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--nx-text-muted);
   margin: 9px 0;
 }
@@ -827,7 +827,7 @@ summary:focus-visible {
   flex-wrap: wrap;
 }
 .temporal-reference-editor label {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--nx-text-muted);
   display: flex;
@@ -844,11 +844,11 @@ summary:focus-visible {
   min-width: 0;
   width: 100%;
   color: #0f172a;
-  font-size: 13px;
+  font-size: 14px;
 }
 .temporal-reference-editor [role=alert] {
   color: #dc2626;
-  font-size: 12px;
+  font-size: 14px;
 }
 .brief-trajectory-entry {
   border: 1px solid #ffedd5 !important;
