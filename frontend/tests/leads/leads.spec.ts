@@ -151,3 +151,52 @@ test('mobile discovery and selected inspection fit the viewport', async ({ page 
   await expect(page.getByTestId('lead-inspection')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
+
+test('signal counts open matching companies and product drilldown keeps the selected signal', async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.removeItem('nextrace-filters'))
+  await page.goto('/leads?' + pin)
+  const activity = page.getByRole('button', { name: /Website activity/ })
+  const count = await activity.locator('b').innerText()
+  await activity.click()
+  await expect(activity).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.lead-results-heading h2')).toContainText(count + ' companies')
+  const first = page.locator('.la-company').first()
+  await first.locator('summary').click()
+  const product = first.locator('.la-product').first()
+  const name = (await product.innerText()).split('\n')[0]
+  await product.click()
+  await expect(page.locator('.cat-choice[aria-pressed=true]')).toHaveAccessibleName(name)
+  await expect(activity).toHaveAttribute('aria-pressed', 'true')
+  await page.getByText('Show matches', { exact: true }).click()
+  await expect(activity).toHaveAttribute('aria-pressed', 'false')
+  await expect(page.locator('.lead-results-panel')).toBeInViewport()
+})
+
+test('catalogue cards search, combine products and reset on a demo supplier change', async ({ page }) => {
+  await page.goto('/leads')
+  await expect(page.getByLabel('Lead supplier')).toHaveValue('677')
+  const search = page.getByLabel('Search catalogue')
+  await search.fill('sensor')
+  const cards = page.locator('.cat-choice:not(.cat-all)')
+  await cards.first().click()
+  await cards.nth(1).click()
+  await expect(page.locator('.cat-choice[aria-pressed=true]')).toHaveCount(2)
+  expect(new URL(page.url()).searchParams.getAll('product_ids')).toHaveLength(2)
+  await page.reload()
+  await expect(page.locator('.cat-choice[aria-pressed=true]')).toHaveCount(2)
+  await page.getByLabel('Lead supplier').selectOption('680')
+  await expect(page.locator('.cat-all')).toHaveAttribute('aria-pressed', 'true')
+  await expect(cards).toHaveCount(12)
+})
+
+test('business catalogue uses the workspace supplier even with a different supplier in the link', async ({ page }) => {
+  await page.route('**/api/workspace/info', route => route.fulfill({ json: {
+    supplier: 'Business', supplier_id: '680', sample_data: false, as_of: '2026-11-28T00:00:00Z',
+  } }))
+  await page.goto('/leads?' + pin + '&product_ids=1083')
+  await expect(page.locator('.cat-all')).toContainText('12 in catalogue')
+  await expect(page.getByLabel('Lead supplier')).toHaveCount(0)
+  await expect(page).toHaveURL(/supplier_id=680/)
+  expect(new URL(page.url()).searchParams.has('product_ids')).toBe(false)
+  await expect(page.locator('.lead-result').first()).toBeVisible()
+})

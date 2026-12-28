@@ -230,4 +230,4 @@ export const loadAccuracy = get<Accuracy>('accuracy')
 export const loadProducts = get<{ items: { id: number; name: string; category: string }[] }>('products')
 export const loadAnswer = (q: string) => get<Info & { title: string | null; ignored: string[]; corrected: { typed: string; used: string }[]; missing: string | null; order: string | null; items: Visits['items'] }>(`ask?q=${encodeURIComponent(q)}`)
 export const sampleOrdersUrl = `${API_BASE_URL}/workspace/orders/sample`
-export const loadInfo = get<Info>('info')
+export const loadInfo = get<Info & { supplier_id: string | null }>('info')

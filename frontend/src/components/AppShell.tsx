@@ -7,9 +7,9 @@ import { useApi } from '../hooks/useApi'
 import { loadInfo, loadSession, signOut, type SessionState } from '../api/workspace'
 import { SignIn } from '../workspace/SignIn'
 import { ExplainGuideOverlay } from '../workspace/ExplainGuideOverlay'
+import { NexTraceChatbot } from '../workspace/NexTraceChatbot'
 import { day } from '../workspace/format'
 import { Logo } from './Logo'
-import { PageGuard } from './PageGuard'
 import '../workspace/workspace.css'
 
 const main = [
@@ -38,10 +38,16 @@ function Shell({ session, onSignedOut }: { session?: SessionState; onSignedOut: 
   const [refreshVersion, setRefreshVersion] = useState(0)
   const [explainMode, setExplainMode] = useState(false)
   const toggleExplainMode = useCallback(() => setExplainMode((prev) => !prev), [])
+  const themeTriggerRef = useRef<(() => void) | null>(null)
+  const registerThemeToggle = useCallback((fn: () => void) => { themeTriggerRef.current = fn }, [])
+  const toggleThemeFromChat = useCallback(() => themeTriggerRef.current?.(), [])
   const { connection, refreshConnection } = useConnection()
   const refresh = useCallback(() => { refreshConnection(); setRefreshVersion((value) => value + 1) }, [refreshConnection])
-  const workspace = useMemo(() => ({ connection, refreshVersion, refresh, canChange: session?.can_change ?? false, canManage: session?.can_manage ?? false }) satisfies WorkspaceContext, [connection, refreshVersion, refresh, session])
-  const info = useApi(`info:${refreshVersion}`, loadInfo).data
+  const { data: info, error, loading } = useApi(`info:${refreshVersion}`, loadInfo)
+  const workspace = useMemo(() => ({
+    connection, refreshVersion, refresh, business: { data: info, error, loading },
+    canChange: session?.can_change ?? false, canManage: session?.can_manage ?? false,
+  }) satisfies WorkspaceContext, [connection, refreshVersion, refresh, session, info, error, loading])
   const { pathname } = useLocation()
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])
 
@@ -57,7 +63,7 @@ function Shell({ session, onSignedOut }: { session?: SessionState; onSignedOut: 
           <summary>Advanced tools</summary>
           <nav aria-label="Advanced tools">{advanced.map(([to, label]) => <NavLink key={to} to={to}>{label}</NavLink>)}</nav>
         </details>
-        <div className="ws-foot">{session?.person && <button className="ws-theme" onClick={() => void signOut().then(onSignedOut)}><LogOut size={16} aria-hidden />Sign out {session.person.name}</button>}<ThemeButton /></div>
+        <div className="ws-foot">{session?.person && <button className="ws-theme" onClick={() => void signOut().then(onSignedOut)}><LogOut size={16} aria-hidden />Sign out {session.person.name}</button>}<ThemeButton onRegisterToggle={registerThemeToggle} /></div>
       </aside>
       <div className="ws-body">
         <div className="ws-bar">
@@ -79,22 +85,27 @@ function Shell({ session, onSignedOut }: { session?: SessionState; onSignedOut: 
           </button>
         </div>
         <main id="content" className={[...main.map((m) => m.to).filter((to) => to !== '/segments'), '/review', '/ask', '/enquiry'].some((to) => pathname.startsWith(to)) ? 'ws-main' : 'ws-main wide'}>
-          <PageGuard key={pathname}><Outlet context={workspace} /></PageGuard>
+          <Outlet context={workspace} />
         </main>
       </div>
       <ExplainGuideOverlay active={explainMode} onExit={toggleExplainMode} />
+      <NexTraceChatbot
+        explainMode={explainMode}
+        onSetExplainMode={setExplainMode}
+        onToggleTheme={toggleThemeFromChat}
+      />
     </div>
   )
 }
 
-function ThemeButton() {
+function ThemeButton({ onRegisterToggle }: { onRegisterToggle: (fn: () => void) => void }) {
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
   const [switching, setSwitching] = useState(false)
   const btnRef = useRef<HTMLButtonElement>(null)
 
-  function toggleTheme() {
-    const next = !dark
+  const toggleTheme = useCallback(() => {
     const root = document.documentElement
+    const next = !root.classList.contains('dark')
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     const applyTheme = () => {
@@ -138,7 +149,11 @@ function ThemeButton() {
     root.classList.add('nx-theme-animating')
     applyTheme()
     window.setTimeout(() => root.classList.remove('nx-theme-animating'), 420)
-  }
+  }, [])
+
+  useEffect(() => {
+    onRegisterToggle(toggleTheme)
+  }, [onRegisterToggle, toggleTheme])
 
   return (
     <button ref={btnRef} className="ws-theme" data-switching={switching} onClick={toggleTheme}>

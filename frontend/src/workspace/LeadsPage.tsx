@@ -7,6 +7,7 @@ import { useApi } from '../hooks/useApi'
 import { useWorkspace } from '../hooks/useWorkspace'
 import { day, industryOf, place, useTitle } from './format'
 import { Empty, Loaded } from './parts'
+import { ErrorState } from '../components/Feedback'
 import { Hint, Introduction, Score } from './LeadInfo'
 import { LeadAnalytics } from './LeadAnalytics'
 import { Comparison, LeadDrawer, PipelineEditor, StageOptions } from './LeadDetails'
@@ -24,7 +25,20 @@ export default function LeadsPage() {
   useTitle('Lead Discovery')
   const { refreshVersion, refresh } = useWorkspace()
   const state = useApi('ws-leads:' + refreshVersion, loadLeads)
-  return <Loaded state={state} retry={refresh}>{data => <Board data={data} />}</Loaded>
+  return (
+    <Loaded state={state} retry={refresh}>
+      {(data) =>
+        !Array.isArray(data.benchmarks) || !Array.isArray(data.factors) || !data.bands ? (
+          <ErrorState
+            message="The running backend returned an older Lead Discovery format. Restart the NexTrace server (python start.py) and refresh."
+            onRetry={refresh}
+          />
+        ) : (
+          <Board data={data} />
+        )
+      }
+    </Loaded>
+  )
 }
 
 function Board({ data }: { data: Discovery }) {

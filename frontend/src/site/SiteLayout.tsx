@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Logo } from '../components/Logo'
+import { NexTraceChatbot } from '../workspace/NexTraceChatbot'
 import './site.css'
 
 export function SiteLayout({ children }: { children: ReactNode }) {
@@ -11,5 +12,6 @@ export function SiteLayout({ children }: { children: ReactNode }) {
     <main>{children}</main>
     <footer className="site-foot"><Logo /><p>Customer intelligence for companies that sell to other companies.</p>
       <nav aria-label="Footer"><Link to="/today">Demo</Link><a href="/#pricing">Pricing</a><Link to="/business">Business plan</Link></nav></footer>
+    <NexTraceChatbot />
   </div>
 }

@@ -2,6 +2,10 @@ import type { LeadMetrics, LeadSummary } from '../api/leadTypes'
 import { ArrowRight, Building2, Check, ChevronDown, FolderKanban, Handshake, MousePointerClick, Package, ShoppingBag, Bookmark, CircleHelp } from 'lucide-react'
 import { plainReason } from '../lib/plainReasons'
 
+function count(n: number, label: string, plural = label + 's') {
+  return n + ' ' + (n === 1 ? label : plural)
+}
+
 const signals = [
   ['engagement', 'Website activity', 'engaged_companies', MousePointerClick, 'blue'],
   ['project_requirement', 'Project matches', 'applicable_requirement_companies', FolderKanban, 'violet'],
@@ -28,7 +32,7 @@ export function SignalExplorer({ metrics, summary, active, choose }: {
     </div>
     <div className="la-signals">
       <h2>Explore by signal</h2>
-      <p>Pick a group to see its companies. Groups can overlap.</p>
+      <p>Select a group to see its companies. A company can appear in several groups.</p>
       {signals.slice(0, summary ? signals.length : 3).map(([key, label, metric, Icon, tone]) =>
         <button key={key} data-tone={tone} aria-pressed={key === active} onClick={() => choose(key === active ? 'all' : key)}>
           <Icon size={16}/><span>{label}</span><i><em style={{ width: share(metrics[metric]) }}/></i><b>{metrics[metric]}</b>
@@ -59,10 +63,10 @@ export function CompanyCard({ row, open, focusProduct, title }: {
       <p>Choose a product to see which other companies match it.</p>
       {products.map(p => <button className="la-product" key={p.id} onClick={() => focusProduct(p.id)}>
         <span>{p.name}<small>{[
-          p.event_count && p.event_count + ' interactions',
-          p.requirement_match_count && p.requirement_match_count + ' project matches',
-          p.completed_order_count && p.completed_order_count + ' orders with this supplier',
-          p.competitor_completed_order_count && p.competitor_completed_order_count + ' orders elsewhere',
+          p.event_count && count(p.event_count, 'interaction'),
+          p.requirement_match_count && count(p.requirement_match_count, 'project match', 'project matches'),
+          p.completed_order_count && count(p.completed_order_count, 'order') + ' with this supplier',
+          p.competitor_completed_order_count && count(p.competitor_completed_order_count, 'order') + ' elsewhere',
           row.stored_scores.some(s => s.matching_product_ids.includes(p.id)) && 'Saved suggestion',
         ].filter(Boolean).join(' · ')}</small></span><ArrowRight size={14}/>
       </button>)}

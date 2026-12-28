@@ -467,8 +467,8 @@ test('the working shown for a suggestion adds up to its saved score', async ({ p
 
 test('a page that fails says so and keeps the menu', async ({ page }) => {
   // An older server answers without the fields a newer page needs.
-  await page.route('**/api/workspace/leads*', async (route) => { const response = await route.fetch(), { items, as_of } = await response.json(); await route.fulfill({ json: { items, as_of } }) })
-  await page.goto('/prospects')
+  await page.route('**/api/workspace/today*', async (route) => { const { actions, as_of } = await (await route.fetch()).json(); await route.fulfill({ json: { actions, as_of } }) })
+  await page.goto('/today')
   await expect(page.getByRole('heading', { name: 'This page could not open' })).toBeVisible()
   await page.getByRole('link', { name: 'Customers', exact: true }).first().click()
   await expect(page.getByRole('heading', { name: 'Customers', level: 1 })).toBeVisible()
