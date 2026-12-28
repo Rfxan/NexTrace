@@ -1,4 +1,6 @@
 import './leads.css'
+import './leadAnalysis.css'
+import { CompanyCard, SignalExplorer } from './LeadSignals'
 import './advanced.css'
 import '../components/account/account.css'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -46,7 +48,7 @@ function Reference({ value, apply }: { value: string; apply: (value: string) => 
 
 function LeadInspection({ id, filters, close }: { id: string; filters: LeadFilters; close: () => void }) {
   const panel = useRef<HTMLElement>(null)
-  useEffect(() => { if (window.matchMedia('(max-width:1200px)').matches) panel.current?.scrollIntoView({ block: 'start' }) }, [id])
+  useEffect(() => { panel.current?.scrollIntoView({ block: 'start' }) }, [id])
   const load = useCallback((signal: AbortSignal) => getLeadDetail(id, filters, signal), [id, filters])
   const detail = useAccountIntelligence(`lead-detail:${id}:${JSON.stringify(filters)}`, true, load)
   const [evidence, setEvidence] = useState<string>()
@@ -98,7 +100,7 @@ export default function LeadDiscoveryPage() {
   }, [raw])
   const filterKey = JSON.stringify(filters)
   const load = useCallback(async (signal: AbortSignal) => {
-    const [overview, results] = await Promise.all([getLeadOverview(filters, signal), getLeads(filters, signal)])
+    const [overview, results] = await Promise.all([getLeadOverview({ ...filters, relationship: 'all' }, signal), getLeads(filters, signal)])
     return { overview, results }
   }, [filters])
   const result = useAccountIntelligence(`leads:${filterKey}:${refreshVersion}`, !!supplier && !!asOf && !!meta.data, load)
@@ -115,12 +117,24 @@ export default function LeadDiscoveryPage() {
     ? new Set([...(filters.product_ids || []), ...(metadata?.products.filter(p => p.category && filters.categories?.includes(p.category)).map(p => p.id) || [])]).size
     : metadata?.products.length || 0
   const select = (key: string, value: string) => setParams(previous => { const next = new URLSearchParams(previous); next.set(key, value); return next })
-  return <div className="lead-workspace">
-    <header className="lead-heading"><div><h1>Lead analysis</h1><p>Pick a product and see which companies have a reason to buy it.</p></div></header>
+  const single = !filters.categories?.length && filters.product_ids?.length === 1 ? filters.product_ids[0] : ''
+  const custom = !single && !!(filters.product_ids?.length || filters.categories?.length)
+  const focusProduct = (id: string) => change({ product_ids: id ? [id] : [], categories: [] })
+  const choose = (relationship: string) => change({ relationship, population: relationship === 'all' ? 'relevant' : 'all', view: '' })
+  return <div className="lead-workspace la">
+    <header className="lead-heading"><div><h1>Lead analysis</h1><p>Explore which companies have shown interest and what connects them to your products.</p></div></header>
     {meta.error ? <><ErrorState message={meta.error.message} onRetry={meta.retry}/><button onClick={() => setParams({})}>Reset discovery</button></> : !metadata ? <LoadingState message="Reading suppliers and catalogue choices…"/> : <>
+      <div className="la-tools">
+        <label>Supplier<select aria-label="Lead supplier" value={supplier || ''} onChange={e => change({ supplier_id: e.target.value, product_ids: [], categories: [] })}><option value="">Select a supplier</option>{metadata.suppliers.map(s => <option key={s.id} value={s.id}>{s.label.replace('Fictional Demo ', '')}</option>)}</select></label>
+        <label>Product<select aria-label="Focus on a product" value={custom ? 'custom' : single} onChange={e => focusProduct(e.target.value)}>
+          <option value="">All products ({metadata.products.length})</option>
+          {custom && <option value="custom" disabled>{selectedProductCount} products selected</option>}
+          {metadata.products.map(p => <option key={p.id} value={p.id}>{p.label}</option>)}
+        </select></label>
+      </div>
       <Views label="What to show" views={[['', 'Companies'], ['summary', 'Summary']]} value={view} onChange={v => change({ view: v })}/>
-      <FilterBox clear={clear} active={[metadata.suppliers.find(s => s.id === supplier)?.label.replace('Fictional Demo ', ''), !!(filters.product_ids?.length || filters.categories?.length) && `${selectedProductCount} products`, filters.industry, metadata.states.find(s => s.id === filters.state_id)?.name, metadata.cities.find(c => c.id === filters.city_id)?.name, filters.relationship !== 'all' && title(filters.relationship!), filters.population === 'all' && 'All companies']}>
-        <div className="lead-filter-grid"><label>Supplier<select aria-label="Lead supplier" value={supplier || ''} onChange={e => change({ supplier_id: e.target.value, product_ids: [], categories: [] })}><option value="">Select a supplier</option>{metadata.suppliers.map(s => <option key={s.id} value={s.id}>{s.label.replace('Fictional Demo ', '')}</option>)}</select></label>
+      <FilterBox clear={clear} active={[filters.q, (single || custom) && `${selectedProductCount} selected`, filters.industry, metadata.states.find(s => s.id === filters.state_id)?.name, metadata.cities.find(c => c.id === filters.city_id)?.name, filters.relationship !== 'all' && title(filters.relationship!), filters.population === 'all' && filters.relationship === 'all' && 'All companies']}>
+        <div className="lead-filter-grid">
           <label>Products <small>Choose one or more; Ctrl/⌘ to select several</small><select multiple aria-label="Lead products" value={filters.product_ids} onChange={e => change({ product_ids: [...e.target.selectedOptions].map(o => o.value) })}>{metadata.products.map(p => <option key={p.id} value={p.id}>{p.label}</option>)}</select></label>
           <label>Categories <small>Adds to the products chosen</small><select multiple aria-label="Lead categories" value={filters.categories} onChange={e => change({ categories: [...e.target.selectedOptions].map(o => o.value) })}>{metadata.categories.map(c => <option key={c}>{c}</option>)}</select></label>
           <label>Industry<select aria-label="Lead industry" value={filters.industry || ''} onChange={e => change({ industry: e.target.value })}><option value="">All industries</option>{metadata.industries.map(i => <option key={i}>{i}</option>)}</select></label>
@@ -132,17 +146,19 @@ export default function LeadDiscoveryPage() {
         <Reference key={asOf || metadata.as_of} value={asOf || metadata.as_of} apply={v => change({ as_of: v, reference_mode: 'explicit' })}/>
       </FilterBox>
       {!metadata.suppliers.length ? <p>No catalogue suppliers are available.</p> : result.error ? <><ErrorState message={result.error.message} onRetry={result.retry}/><button onClick={clear}>Reset filters</button></> : result.loading ? <LoadingState message="Finding companies…"/> : data && <>
+        {!selected && <SignalExplorer metrics={data.overview.metrics} summary={view === 'summary'} active={filters.relationship || 'all'} choose={choose}/>}
         {view === 'summary' && <div className="lead-metrics">{[
-          ['With a reason', data.overview.metrics.relevant_companies, 'companies linked to these products'],
-          ['Website interest', data.overview.metrics.engaged_companies, 'looked at these products'],
-          ['Current projects', data.overview.metrics.applicable_requirement_companies, 'companies with a likely fit'],
-          ['Your customers', data.overview.metrics.completed_customers, 'with completed orders'],
+          ['Product matches', data.overview.metrics.relevant_companies, 'with product evidence'],
+          ['Relationship only', data.overview.metrics.relationship_only_companies, 'order history without a product match'],
+          ['No evidence', data.overview.metrics.insufficient_evidence_companies, 'no order history or product match'],
         ].map(([name, value, note]) => <article key={name}><span>{name}</span><strong>{Number(value).toLocaleString()}</strong><Meter value={Number(value) / Math.max(1, data.overview.metrics.companies_considered)}/><small>{note}</small></article>)}</div>}
-        {view === '' && <div className={`lead-results-layout ${selected ? 'has-selection' : ''}`}>{!selected && <section className="lead-results-panel" aria-label="Lead results"><div className="lead-results-heading"><div><h2>{data.results.total} {filters.population === 'all' ? 'companies' : 'companies with a reason'}</h2></div></div>
-          <SearchForm key={filters.q || ''} initial={filters.q || ''} apply={v => change({ q: v })}/>
-          {!data.results.items.length ? <div className="lead-empty"><h3>No companies match this selection</h3><p>Try another product or clear the filters. No record does not mean no business.</p><button onClick={clear}>Clear filters</button></div> : data.results.items.map(row => <article className={`lead-result ${selected === row.company_id ? 'selected' : ''}`} key={row.company_id}><div className="lead-row-title"><div><button className="lead-company-name" aria-pressed={selected === row.company_id} onClick={() => select('lead', row.company_id)}>{row.legal_name}</button><p>{row.industry || 'Industry unavailable'} · {row.locations.map(p => p.city || 'Unmapped').join(', ')}</p></div><button onClick={() => select('lead', row.company_id)}>See why →</button></div><p>{plainReason(row.reasons[0])}</p><div className="lead-row-footer"><span>{row.classifications.slice(0, 2).map(title).join(' · ')}</span></div></article>)}
+        {view === '' && <div className={`lead-results-layout ${selected ? 'has-selection' : ''}`}>{!selected && <section className="lead-results-panel" aria-label="Lead results"><div className="lead-results-heading"><div><h2>{data.results.total} {filters.population === 'all' ? 'companies' : 'companies with product evidence'}</h2></div>
+          <SearchForm key={filters.q || ''} initial={filters.q || ''} apply={v => change({ q: v })}/></div>
+          {!data.results.items.length ? <div className="lead-empty"><h3>No companies match this selection</h3><p>Try another product or clear the filters. No record does not mean no business.</p><button onClick={clear}>Clear filters</button></div> : <div className="la-grid">{data.results.items.map(row =>
+            <CompanyCard key={row.company_id} row={row} title={title} open={() => select('lead', row.company_id)} focusProduct={focusProduct}/>
+          )}</div>}
           <div className="lead-pagination"><span>Page {data.results.page} of {data.results.total_pages || 1}</span><div><button disabled={data.results.page <= 1} onClick={() => change({ page: String(data.results.page - 1) })}>Previous</button><button disabled={data.results.page >= data.results.total_pages} onClick={() => change({ page: String(data.results.page + 1) })}>Next</button></div></div>
-        </section>}{selected && <LeadInspection key={`${selected}:${filterKey}:${refreshVersion}`} id={selected} filters={filters} close={() => change({})}/>}</div>}
+        </section>}{selected && <LeadInspection key={`${selected}:${filterKey}:${refreshVersion}`} id={selected} filters={filters} close={() => { const next = new URLSearchParams(params); next.delete('lead'); setParams(next) }}/>}</div>}
         <details className="lead-notes"><summary>How this list is ordered</summary><ul>{data.overview.interpretation.map(t => <li key={t}>{t}</li>)}</ul></details>
       </>}
     </>}
