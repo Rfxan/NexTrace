@@ -42,6 +42,25 @@ function renderInline(text: string): ReactNode[] {
   })
 }
 
+function renderPoint(raw: string): ReactNode {
+  const cleaned = raw.replace(/^[•\-*]\s+/, '').trim()
+  // Cleanly split "Label: plain value" rows (even when Label is bold)
+  const colonIdx = cleaned.indexOf(':')
+  if (colonIdx > 0 && colonIdx <= 34) {
+    const label = cleaned.slice(0, colonIdx).replace(/\*\*/g, '').trim()
+    const rest = cleaned.slice(colonIdx + 1).trim()
+    if (label && rest) {
+      return (
+        <>
+          <strong className="nx-chat-pt-label">{label}</strong>
+          <span className="nx-chat-pt-val">{renderInline(rest)}</span>
+        </>
+      )
+    }
+  }
+  return <span className="nx-chat-pt-val">{renderInline(cleaned)}</span>
+}
+
 function makeWelcome(pathname: string, id = nextId('welcome')): ChatMessage {
   const guide = findPageGuide(pathname)
   return {
@@ -329,9 +348,9 @@ export function NexTraceChatbot({
                       <p>{renderInline(msg.reply.summary)}</p>
 
                       {msg.reply.points && msg.reply.points.length > 0 && (
-                        <ul>
+                        <ul className="nx-chat-points">
                           {msg.reply.points.map((pt, i) => (
-                            <li key={i}>{renderInline(pt.replace(/^•\s*/, ''))}</li>
+                            <li key={i}>{renderPoint(pt)}</li>
                           ))}
                         </ul>
                       )}
