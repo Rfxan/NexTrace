@@ -1,5 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { ChartNoAxesCombined, Database, Info, ListChecks, ScanSearch, Target, X } from 'lucide-react'
+import { ArrowRight, Columns2, Info, ScanSearch, Target, X } from 'lucide-react'
 import type { Discovery, Lead, Observation } from '../api/workspace'
 import { day } from './format'
 
@@ -95,11 +95,9 @@ export function Overlay({ title, children, close, variant = '', subtitle, suspen
 }
 
 const steps = [
-  [Database, 'Collect', 'We use available sales history, customer records, catalogues, website activity and public business signals.'],
-  [ListChecks, 'Clean and organise', 'We validate records, link matching identities and flag uncertain matches for review.'],
-  [ChartNoAxesCombined, 'Establish benchmarks', 'Completed sales reveal your top industries and how many customers they represent.'],
-  [ScanSearch, 'Evaluate opportunities', 'Four factors contribute up to 100 points. Missing evidence adds zero.'],
-  [Target, 'Rank and recommend', 'Review eligible companies in score order, see supporting evidence and decide what to do next.'],
+  [Target, 'Start with the highest score', 'Choose Review lead to see which products a company may need and why it ranks first.'],
+  [ScanSearch, 'Check the evidence', 'Select the info icon beside a score to see what earned points. The score measures evidence. It can’t predict a purchase.'],
+  [Columns2, 'Compare your shortlist', 'Tick two or three companies to compare them, then open a company to save a note or set a follow-up date.'],
 ] as const
 
 export function Introduction({ data, close }: { data: Discovery; close: () => void }) {
@@ -116,17 +114,18 @@ export function Introduction({ data, close }: { data: Discovery; close: () => vo
     } catch { /* dismissal still works */ }
     close()
   }
-  return <Overlay title="How Lead Discovery Works" close={finish} variant="intro">
-    <p className="ld-muted">Understand how NexTrace turns business data into prioritised sales opportunities.</p>
+  return <Overlay title="Find your first lead" close={finish} variant="intro">
     <ol>{steps.map(([Icon, name, description], i) => <li key={name}>
       <span className="ld-step"><Icon size={19} /></span>
-      <div><h3>{i + 1}. {name}</h3><p>{description}</p>
-        {i === 3 && <><div className="ld-weights">{data.factors.map(f => <b key={f.name} style={{ width: f.maximum + '%' }}>{f.maximum}%</b>)}</div>
-          <div className="ld-key">{data.factors.map(f => <span key={f.name}>{f.name} <b>{f.maximum}%</b></span>)}</div></>}
-      </div></li>)}</ol>
-    <p className="ld-note">Scores represent available commercial evidence, not a guaranteed probability of purchase.</p>
+      <div><h3>{i + 1}. {name}</h3><p>{description}</p></div>
+    </li>)}</ol>
+    <details className="ld-note"><summary>How the 100 points add up</summary>
+      <p>Each factor has a maximum score. Missing evidence earns zero points.</p>
+      <div className="ld-weights">{data.factors.map(f => <b key={f.name} style={{ width: f.maximum + '%' }}>{f.maximum}</b>)}</div>
+      <div className="ld-key">{data.factors.map(f => <span key={f.name}>{f.name} <b>{f.maximum} pts</b></span>)}</div>
+    </details>
     <footer className="ld-line"><label><input type="checkbox" checked={skip} onChange={e => setSkip(e.target.checked)} /> Don’t show again</label>
-      <button className="ld-btn primary" onClick={finish}>Explore Leads</button></footer>
+      <button className="ld-btn primary" onClick={finish}>Explore Leads <ArrowRight size={16} /></button></footer>
   </Overlay>
 }
 

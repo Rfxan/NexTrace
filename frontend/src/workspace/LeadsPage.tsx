@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { comparisonIds } from './compare'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowDown, ArrowUp, ArrowUpDown, ChevronRight, Columns2, Info, Search, SlidersHorizontal, X } from 'lucide-react'
+import { ArrowDown, ArrowRight, ArrowUp, ArrowUpDown, ChevronRight, Columns2, Info, Radar, Search, SlidersHorizontal, X } from 'lucide-react'
 import { loadLeads, type Discovery, type Lead, type Pipeline } from '../api/workspace'
 import { useApi } from '../hooks/useApi'
 import { useWorkspace } from '../hooks/useWorkspace'
@@ -83,6 +83,7 @@ function Board({ data }: { data: Discovery }) {
     && (!f.product || l.offers.some(o => o.name === f.product))
     && l.score >= Number(f.min) && (!f.max || l.score <= Number(f.max)))
   const rows = population.filter(l => !f.priority || l.priority === f.priority)
+  const top = rows[0]
   // Stable sort retains the backend's evidence tie-breaks.
   const get = values[sort.index]
   rows.sort((a, b) => (sort.desc ? -1 : 1) * (get(a) === get(b) ? 0 : get(a) < get(b) ? -1 : 1))
@@ -90,25 +91,38 @@ function Board({ data }: { data: Discovery }) {
   const canCompare = picked.length >= 2
   return <div className={'ld' + (picked.length ? ' selecting' : '')}>
     <header className="ld-head ld-line">
-      <div><h1>Lead Discovery</h1><p>Find and prioritise potential customers.</p></div>
+      <h1>Lead Discovery</h1>
+      <button className="ld-btn" onClick={() => setIntro(true)}><Info size={16} /> How it works</button>
+    </header>
+    {top && <section className="ld-spotlight" aria-label="Top lead">
+      <div className="ld-ring" style={{ backgroundImage: 'conic-gradient(#66e4cc ' + top.score + '%, #ffffff26 0)' }}>
+        <div><strong>{top.score}</strong><span>out of 100</span></div>
+      </div>
+      <div className="ld-pick">
+        <span><Radar size={16} /> Highest score in your results</span>
+        <h2>{top.name}</h2>
+        <p>{[industryOf(top), place(top), top.interest].filter(Boolean).join(' · ')}</p>
+      </div>
       <div className="ld-controls">
-        <button className="ld-btn" onClick={() => setIntro(true)}><Info size={16} /> How it works</button>
+        <button className="ld-btn" onClick={() => inspect(top.id)}>Review lead <ArrowRight size={16} /></button>
         {rows.length > 1 && <button className="ld-btn" onClick={() => {
           setSelected(comparisonIds(population, 'top', f.priority))
           setComparing(true)
-        }}>Compare the top {Math.min(3, rows.length)}</button>}
-        <button className="ld-btn primary" disabled={!canCompare} onClick={() => setComparing(true)}><Columns2 size={16} /> Compare leads</button>
+        }}><Columns2 size={16} /> Compare the top {Math.min(3, rows.length)}</button>}
       </div>
-    </header>
+    </section>}
+    <button className="ld-text ld-jump" onClick={() => document.querySelector<HTMLInputElement>('.ld-search input')?.focus()}>
+      Jump to search and filters <ArrowDown size={15} />
+    </button>
     <LeadAnalytics industry={f.industry} filter={industry => update({ industry })} explore={() => setReport(true)} data={data} population={population} priority={f.priority} choose={priority => update({ priority })} />
     <section className="ld-results" aria-label="Lead results">
       <div className="ld-controls ld-filter">
-        <label className="ld-search"><Search size={17} /><input type="search" aria-label="Search companies" placeholder="Search companies" value={f.search} onChange={e => update({ search: e.target.value })} /></label>
+        <label className="ld-search"><Search size={17} /><input type="search" aria-label="Search companies" placeholder="Search by company name" value={f.search} onChange={e => update({ search: e.target.value })} /></label>
         {choices('industry', 'Industry')}
         <select aria-label="Priority" value={f.priority} onChange={e => update({ priority: e.target.value })}>
           <option value="">All priorities</option>{Object.keys(data.bands).map(name => <option key={name}>{name}</option>)}</select>
         <select aria-label="Pipeline stage" value={f.stage} onChange={e => update({ stage: e.target.value })}>
-          <option value="">All Leads</option><StageOptions /></select>
+          <option value="">All stages</option><StageOptions /></select>
         <button className="ld-btn" aria-expanded={more} onClick={() => setMore(!more)}><SlidersHorizontal size={15} /> More filters{extras ? ' (' + extras + ')' : ''}</button>
         <button className="ld-text" onClick={() => update(initial)}>Clear filters</button>
       </div>
@@ -132,7 +146,7 @@ function Board({ data }: { data: Discovery }) {
           </th>)}<th aria-label="Details" /></tr></thead>
           <tbody>{rows.slice(0, shown).map(l => <tr key={l.id}>
             <td><input type="checkbox" aria-label={'Compare ' + l.name} checked={selected.includes(l.id)} disabled={full && !selected.includes(l.id)} onChange={() => toggle(l.id)} /></td>
-            <td><button className="ld-name" onClick={() => inspect(l.id)}>{l.name}</button></td>
+            <td><div className="ld-company"><span aria-hidden="true">{l.name.slice(0, 2).toUpperCase()}</span><button className="ld-name" onClick={() => inspect(l.id)}>{l.name}</button></div></td>
             <td>{industryOf(l) || 'Unknown'}{l.industry_issue && <Hint label="Industry information">{l.industry_issue}</Hint>}</td>
             <td>{l.city || 'Unknown'}<small>{l.state}</small></td>
             <td><Score lead={l} open={() => inspect(l.id)} /></td>
