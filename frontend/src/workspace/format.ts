@@ -27,3 +27,17 @@ export const about = (c: { industry: string | null; industry_guessed?: boolean; 
 export function useTitle(title: string) {
   useEffect(() => { document.title = `${title} · NexTrace` }, [title])
 }
+
+export function exact(value: string) {
+  const paise = BigInt(value)
+  return '₹' + (paise / 100n).toLocaleString('en-IN') + '.' + String(paise % 100n).padStart(2, '0')
+}
+
+export function compact(value: string) {
+  const paise = BigInt(value)
+  const lakh = 10_000_000n, crore = 100n * lakh
+  if (paise < lakh) return exact(value)
+  const unit = paise >= crore ? crore : lakh
+  const hundredths = (100n * paise + unit / 2n) / unit
+  return exact(String(hundredths)) + (unit === crore ? ' Cr' : ' L')
+}

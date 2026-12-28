@@ -45,7 +45,7 @@ function SourceRow({ source: s, done }: { source: DataSummary['sources'][number]
     setBusy(true); setError('')
     try {
       const r = await setSource(s.id, status)
-      done(`${r.source} is now ${status === 'available' ? 'working' : 'marked not reachable'}. ${r.companies_affected} companies were updated. Strong leads: ${r.before.strong_leads} before, ${r.after.strong_leads} now.`)
+      done(`${r.source} is now ${status === 'available' ? 'working' : 'marked not reachable'}. ${r.companies_affected} companies were updated. High priority leads: ${r.before.high_priority_leads} before, ${r.after.high_priority_leads} now.`)
     } catch (reason) { setError(reason instanceof Error ? reason.message : 'This was not saved.') } finally { setBusy(false) }
   }
   return <li><div className="ws-row-main"><strong>{s.name}</strong>

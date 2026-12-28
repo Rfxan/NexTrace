@@ -207,7 +207,8 @@ class Changes:
                 with Session(engine) as s:
                     w = Workspace(s, self.now)
                     leads = w.prospects(w.companies(), w.orders(), w.intent(), w.signals())
-                    return {'leads': len(leads), 'strong_leads': sum(p['fit'] == 'Strong' for p in leads)}
+                    high = sum(p['priority'] == 'High Priority' for p in leads)
+                    return {'leads': len(leads), 'high_priority_leads': high, 'strong_leads': high}
             before = effect()
             with Session(engine) as s, s.begin():
                 source = updates.set_source_status(s, source_id, status)

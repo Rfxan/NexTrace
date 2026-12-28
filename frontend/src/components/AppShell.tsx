@@ -13,7 +13,7 @@ import '../workspace/workspace.css'
 const main = [
   { to: '/today', label: 'Today', icon: CalendarCheck },
   { to: '/customers', label: 'Customers', icon: Building2 },
-  { to: '/prospects', label: 'Leads', icon: UserPlus },
+  { to: '/prospects', label: 'Lead Discovery', icon: UserPlus },
   { to: '/visits', label: 'Visits', icon: MapPin },
   { to: '/review', label: 'Review', icon: GitMerge, desk: true },
   { to: '/data', label: 'Data', icon: Database },

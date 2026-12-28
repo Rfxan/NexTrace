@@ -111,8 +111,24 @@ def visits(data: Data, pin: Annotated[str, Query(pattern=r'^([1-9]\d{1,5})?$')] 
 
 
 @router.get('/leads')
-def leads(data: Data, request: Request):
-    return data.leads(pipeline_store.read_all(store_path(request)))
+def leads(data: Data, request: Request, include_purchases: bool = True):
+    return data.leads(pipeline_store.read_all(store_path(request)), include_purchases)
+
+
+@router.get('/industry-orders')
+def industry_orders(data: Data, company_id: Annotated[int, Query(ge=1)], supplier_id: Annotated[int, Query(ge=1)],
+                    industry: Annotated[str, Query(min_length=1, max_length=256)], as_of: datetime,
+                    offset: Annotated[int, Query(ge=0)] = 0, limit: Annotated[int, Query(ge=1, le=50)] = 10):
+    if as_of.tzinfo is None or as_of > data.now:
+        raise HTTPException(422, 'Use the evaluation time from Lead Discovery.')
+    # A different cutoff may change the sample supplier. Never grant access to a different seller.
+    report = Workspace(data.s, as_of.astimezone(timezone.utc))
+    if supplier_id != data.seller_id or supplier_id != report.seller_id:
+        raise HTTPException(404, 'Supplier unavailable in this workspace.')
+    page = report.industry_orders(industry, company_id, offset, limit)
+    if page is None:
+        raise HTTPException(404, 'No matching customer in this industry. Refresh Lead Discovery.')
+    return page
 
 
 @router.put('/leads/{company_id}', dependencies=[Depends(seller)])

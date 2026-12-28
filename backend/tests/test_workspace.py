@@ -701,7 +701,7 @@ def test_people_past_their_date_are_cleared(app, path):
 
 
 def test_a_person_is_found_by_device_or_address(app, path):
-    today = f'{datetime.now(timezone.utc) - timedelta(hours=2):%Y-%m-%d %H:%M}+00:00'
+    today = f'{datetime.fromisoformat(NOW) - timedelta(hours=2):%Y-%m-%d %H:%M}+00:00'
     text = 'Session ID,Time,Action,Email,Device ID,IP address\n' + ''.join(f'{v},{today},view,{e},{d},{ip}\n' for v, e, d, ip in (
         ('p-1', '', 'desk-9041', '203.0.113.77'), ('p-2', '', 'desk-9041', '203.0.113.78'), ('p-3', '', 'other-7', '203.0.113.77')))
     assert post(app, '/files/visits/import', {'text': text})['visits'] == 3
@@ -915,8 +915,7 @@ def test_leads_open_when_no_industry_is_known(app, path):
     with closing(sqlite3.connect(path)) as db, db:
         db.execute('UPDATE companies SET industry=NULL')
     leads = get(app, '/leads')['items']
-    similar = [r['text'] for lead in leads for r in lead['reasons'] if r['kind'] == 'Similar customers']
-    assert leads and all('seem to be in' in text for text in similar)  # only guesses from names are left
+    assert leads and all(lead['components'][3]['points'] == 0 for lead in leads)
 
 
 # Connected systems ---------------------------------------------------------------------------------
@@ -980,7 +979,7 @@ def test_bad_rows_are_refused_and_good_ones_kept(app):
 
 
 def test_visits_and_public_records_can_be_sent_too(app):
-    key, at = connect(app), f'{datetime.now(timezone.utc) - timedelta(hours=1):%Y-%m-%dT%H:%M:%SZ}'
+    key, at = connect(app), f'{datetime.fromisoformat(NOW) - timedelta(hours=1):%Y-%m-%dT%H:%M:%SZ}'
     assert push(app, 'visits', {'rows': [{'session': 'live-1', 'time': at, 'event': 'rfq', 'email': 'buy@lakshmiautomation.example'}]}, key)['added'] == 1
     assert push(app, 'records', {'rows': [{'company': 'Trinetra Agri Drones Pvt Ltd', 'address': '5 Gokul Road, Hubballi', 'pin': '580030', 'type': 'tender',
                                            'title': 'Won a spraying tender', 'date': at[:10], 'source': 'State tender portal'}]}, key)['customers_new'] == 1
@@ -1362,3 +1361,100 @@ def test_a_new_supplier_goes_from_empty_to_a_brief(tmp_path):
         assert today['actions'][0]['kind'] == 'Reorder due' and today['actions'][0]['company'] == 'Kaveri Robotics Pvt Ltd'
         page = brief(client, 'Kaveri Robotics')
         assert page['pitch']['offer'].startswith('Stepper motor again') and fact(page, 'industry')['state'] == 'guess'
+
+
+def test_daily_priority_matches_today_search_and_order_exclusions(reader, sample):
+    data = get(reader, '/leads')
+    rows = data['items']
+    assert len({r['id'] for r in rows}) == len(rows) > 0
+    with closing(sqlite3.connect(sample)) as db:
+        excluded = {i for i, in db.execute("""SELECT l.company_id FROM orders o JOIN record_links l USING(record_id)
+            WHERE o.order_date<=? AND (o.seller_company_id=? OR o.seller_company_id IS NULL)""", (NOW, data['supplier_id']))}
+    assert excluded.isdisjoint(r['id'] for r in rows)
+    today = get(reader, '/today')
+    for name, amount in today['lead_priority'].items():
+        ids = [r['id'] for r in rows if r['priority'] == name]
+        assert len(ids) == amount
+        assert ids == [r['id'] for r in get(reader, '/ask', q=name + ' leads')['items']]
+    for r in rows:
+        assert r['score'] == sum(c['points'] for c in r['components'])
+        assert 0 < r['score'] <= 100 and r['method'] == 'lead_priority_v1'
+        assert all('email' not in e and 'phone' not in e for c in r['components'] for e in c['records'])
+
+
+def test_benchmark_changes_after_order_import(app, path):
+    top = get(app, '/leads')['benchmarks'][0]
+    buyer = top['purchases'][0]
+    with closing(sqlite3.connect(path)) as db:
+        phone, email, gstin = db.execute("""SELECT raw_phone,raw_email,gstin FROM company_records r
+            JOIN record_links l ON l.record_id=r.id WHERE l.company_id=? AND l.confidence_status IN ('verified','probable')
+            ORDER BY gstin IS NOT NULL DESC, raw_phone IS NOT NULL DESC LIMIT 1""", (buyer['customer_id'],)).fetchone()
+    product = get(app, '/products')['items'][0]['name']
+    content = io.StringIO()
+    csv.writer(content).writerows([['Order no', 'Date', 'Customer', 'Phone', 'Email', 'GSTIN', 'Product', 'Qty'],
+        ['LD-100', '27-12-2026', buyer['customer'], phone, email, gstin, product, 1]])
+    assert post(app, '/orders/import', {'text': content.getvalue()})['orders'] == 1
+    after = get(app, '/leads')['benchmarks'][0]
+    assert after['customers'] == top['customers']
+    assert int(after['sales_paise']) > int(top['sales_paise'])
+    post(app, '/last-import/undo')
+    assert get(app, '/leads')['benchmarks'][0] == top
+
+
+def test_lead_exclusion_includes_unknown_seller_and_noncompleted_orders(app, path):
+    before = get(app, '/leads')
+    first, second = before['items'][:2]
+    with closing(sqlite3.connect(path)) as db, db:
+        for lead, seller, status in [(first, None, 'paid'), (second, before['supplier_id'], 'cancelled')]:
+            record = db.execute('SELECT record_id FROM record_links WHERE company_id=? LIMIT 1', (lead['id'],)).fetchone()[0]
+            db.execute('''UPDATE orders SET record_id=?, seller_company_id=?,status=? WHERE id=(
+                SELECT MIN(id) FROM orders WHERE seller_company_id IS NOT NULL AND status='draft')''', (record, seller, status))
+    assert {first['id'], second['id']}.isdisjoint(l['id'] for l in get(app, '/leads')['items'])
+
+
+def test_industry_report_reconciles_and_paginates(reader):
+    from app.services.lead_priority import classify
+    data = get(reader, '/leads', include_purchases=False)
+    assert data['as_of'] == NOW and data['industry_rules']['limit'] == 5
+    for b in data['benchmarks']:
+        assert 'purchases' not in b
+        buyers = b['customer_summaries']
+        assert b['customers'] == len({c['customer_id'] for c in buyers}) == len(buyers)
+        assert int(b['sales_paise']) == sum(int(c['sales_paise']) for c in buyers)
+        assert b['orders'] == sum(c['orders'] for c in buyers)
+        assert b['eligible'] == (len(buyers) >= 3)
+    b = data['benchmarks'][0]
+    c = max(b['customer_summaries'], key=lambda r: r['orders'])
+    params = dict(supplier_id=data['supplier_id'], as_of=NOW, industry=b['industry'], company_id=c['customer_id'])
+    orders = []
+    for offset in range(0, c['orders'], 3):
+        page = get(reader, '/industry-orders', **params, offset=offset, limit=3)
+        assert page['as_of'] == NOW and page['customer'] == c
+        assert len(page['items']) <= 3 and page['industry_sales_paise'] == b['sales_paise']
+        orders.extend(page['items'])
+    assert len(orders) == c['orders'] and sum(int(r['paise']) for r in orders) == int(c['sales_paise'])
+    assert orders[0]['date'] == c['latest'] and orders[-1]['date'] == c['first']
+    assert any(len(r['products']) > 1 for r in orders)
+    assert all('id' not in r and r['status'] in ('paid','fulfilled') and r['reference'] and r['source'] for r in orders)
+    for change, status in [(dict(supplier_id=999999), 404), (dict(industry='Other'), 404),
+                           (dict(as_of='2027-01-01T00:00:00Z'), 422), (dict(limit=500), 422)]:
+        assert reader.get(W + '/industry-orders', params={**params, **change}).status_code == status
+    for lead in data['items']:
+        impact = lead['industry_impact']
+        assert impact['points'] == lead['components'][3]['points']
+        assert impact['without_score'] + impact['points'] == lead['score']
+        assert impact['without_priority'] == classify(impact['without_score'])
+        assert impact['changed'] == (lead['priority'] != impact['without_priority'])
+        if lead['industry_issue'] or lead['industry'] not in {b['industry'] for b in data['benchmarks']}:
+            assert impact['points'] == 0
+
+
+def test_industry_records_exclude_untrusted_links_and_disputed_facts(app, path):
+    b = get(app, '/leads')['benchmarks'][0]
+    one, two, three = b['customer_summaries'][:3]
+    with closing(sqlite3.connect(path)) as db, db:
+        db.execute("UPDATE record_links SET confidence_status='uncertain' WHERE company_id=?", (one['customer_id'],))
+        db.execute("UPDATE evidence SET verification_status='disputed' WHERE entity_id=? AND attribute_name='industry'", (two['customer_id'],))
+        db.execute("UPDATE companies SET industry=NULL WHERE id=?", (three['customer_id'],))
+    buyers = {c['customer_id'] for rank in get(app, '/leads')['benchmarks'] for c in rank['customer_summaries']}
+    assert all(c['customer_id'] not in buyers for c in [one, two, three])

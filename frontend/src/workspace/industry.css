@@ -1,0 +1,195 @@
+/* Shared sales ranking */
+.ld-analytics header { margin-bottom: 3px; }
+.ld-analytics section > p, .ir-copy, .ir-intro, .ir-toolbar {
+  color: var(--nx-text-muted); font-size: 13.5px;
+}
+.ld-analytics section > p { margin: 0 0 8px; }
+.ld-analytics section:first-child { display: flex; flex-direction: column; }
+.ld-analytics .ld-bar { flex: 1; }
+.ld .ir-panel { container-type: inline-size; }
+.ld :is(.ir-report, .ir-panel) table { table-layout: auto; }
+.ld :is(.ir-report, .ir-panel) tbody > tr > th[scope="row"] {
+  background: transparent; color: inherit; font-size: 14px; text-align: left;
+}
+.ld :is(.ir-report, .ir-panel) :is(th,td) { vertical-align: middle; }
+.ld :is(.ir-report, .ir-panel) button.ld-info { display: inline-flex; }
+.ld :is(.ir-report, .ir-panel) .ld-trigger { text-decoration: none; white-space: nowrap; }
+.ld :is(.ir-report, .ir-panel) :focus-visible {
+  outline: 2px solid var(--ws-accent); outline-offset: 2px; scroll-margin-block: 78px;
+}
+.ld .ir-ranking :is(th,td), .ir-num, .ir-rules tr > :not(:first-child) { text-align: right; }
+.ld .ir-ranking :is(th,td):first-child, .ld .ir-ranking:not(.ir-compact) :is(th,td):is(:nth-child(2),:nth-child(5)) { text-align: left; }
+.ld .ir-ranking tbody tr { cursor: pointer; }
+.ir-ranking tbody tr:hover, .ir-stack > tbody > tr:hover:not(.ir-detail) { background: var(--nx-row-hover); }
+.ld .ir-selected, .ld .ir-selected:hover {
+  background: color-mix(in srgb,#628dc8 13%,transparent);
+  box-shadow: inset 3px 0 #638bc2;
+}
+.ld .ir-ranking .ir-industry { font-weight: 600; text-align: left; min-height: 26px; }
+.ir-rank { color: var(--nx-text-muted); font-weight: 650; }
+.ir-sales { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.ir-sales button { min-width: 75px; }
+.ir-meter { width: 78px; background: var(--ws-line); }
+.ir-meter, .ir-meter i { display: block; height: 6px; border-radius: 5px; }
+.ir-meter i { background: #7393bd; }
+.ir-good, .ir-warn { display: flex; gap: 6px; align-items: center; color: var(--ws-good); font-weight: 550; }
+.ir-warn { color: var(--ws-warn); }
+.ir-good svg, .ir-warn svg { flex-shrink: 0; }
+.ir-points { display: inline-flex; justify-content: center; min-width: 44px; border-radius: 6px; padding: 2px 8px;
+  font-size: 13.5px; font-weight: 700; background: color-mix(in srgb,currentColor 11%,transparent); }
+.ld .ir-compact :is(th,td) { padding: 4px 5px; font-size: 13.5px; }
+.ld .ir-compact thead th { background: transparent; position: static; border: 0; font-size: 12.5px; white-space: nowrap; }
+.ir-compact .ir-meter { width: clamp(38px,10cqw,82px); }
+.ir-compact .ir-sales { gap: 4px; }
+@container (max-width: 508px) {
+  .ir-compact .ir-meter { display: none; }
+  .ld .ir-compact :is(th,td) { padding-inline: 3px; }
+}
+@container (max-width: 405px) {
+  .ld .ir-compact thead th { white-space: normal; line-height: 1.2; vertical-align: bottom; font-size: 12px; }
+  .ld .ir-compact thead th:last-child { width: 54px; }
+  .ld .ir-compact thead th:nth-child(3) { width: 72px; }
+  .ir-compact .ir-sales button { min-width: 0; }
+  .ld .ir-compact .ld-trigger { min-height: 36px; }
+  .ir-compact .ir-points { min-width: 36px; padding-inline: 4px; }
+}
+
+/* The header and tab list remain outside the scrollable report. */
+.ld-dialog.ir-report { width: min(1080px,100vw - 32px); max-height: 90dvh; overflow: hidden; }
+.ir-report .ld-inside { display: flex; flex-direction: column; max-height: calc(90dvh - 2px); padding: 0; }
+.ir-report .ld-inside > header { padding: 18px 24px 9px; position: static; }
+.ir-report header small { margin-top: 3px; font-size: 14px; }
+.ir-tabs { display: flex; padding: 0 24px; gap: 24px; border-bottom: 1px solid var(--ws-line); }
+.ir-tabs button { padding: 11px 3px; color: var(--nx-text-muted); font-weight: 600; border-bottom: 3px solid transparent; }
+.ir-tabs button:hover, .ir-tabs [aria-selected=true] { color: var(--nx-text); }
+.ir-tabs [aria-selected=true] { border-color: var(--ws-accent); }
+.ir-content { min-height: 0; padding: 18px 24px 22px; overflow: auto; overscroll-behavior: contain; }
+.ld .ir-report .ir-content:focus-visible { outline-offset: -3px; }
+.ir-toolbar, .ir-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 15px; }
+.ir-toolbar label { font-weight: 600; }
+.ir-toolbar :is(input, select) { font-weight: 450; min-width: 0; max-width: 100%; }
+.ir-actions { margin: 20px 0 0; justify-content: end; }
+.ir-actions strong { margin-right: auto; }
+.ir-empty { text-align: center; padding: 22px 8px; color: var(--nx-text-muted); }
+.ir-metrics { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin: 0 0 16px;
+  border-radius: 10px; border: 1px solid var(--ws-line); padding: 12px 0; }
+.ir-metrics > div { padding: 0 16px; display: flex; flex-direction: column; justify-content: space-between; }
+.ir-metrics > div + div { border-left: 1px solid var(--ws-line); }
+.ir-metrics dt, .ir-worked dt { font-size: 13.5px; color: var(--nx-text-muted); }
+.ir-report dd { margin: 0; font-weight: 650; }
+.ir-metrics dd { font-size: 21px; }
+.ir-report h3 { margin: 0 0 9px; }
+.ir-flow { display: grid; grid-template-columns: repeat(6,1fr); margin: 0 0 19px; padding: 12px 0;
+  list-style: none; background: var(--nx-surface-muted); border-radius: 9px; }
+.ir-flow li { text-align: center; position: relative; padding: 0 18px; font-size: 13px; font-weight: 550; }
+.ir-flow li:not(:last-child)::after { content: '→'; position: absolute; right: -7px; top: 30%; color: var(--nx-text-muted); }
+.ir-flow svg { margin: 0 auto 6px; color: var(--nx-text-muted); }
+.ir-rules { display: grid; grid-template-columns: 1.1fr 1fr; align-items: start; gap: 24px; }
+.ir-rules tr > :first-child { width: 35%; }
+.ir-rules td, .ir-rules th { position: static; }
+.ir-worked { border-radius: 10px; padding: 14px 17px; border: 1px solid var(--ws-line); }
+.ir-worked h3 { margin: 0; }
+.ir-worked dl { margin: 9px 0; }
+.ir-worked dl > div, .ir-worked > .ir-good { margin-top: 3px; }
+.ir-final { border-top: 1px solid var(--ws-line); padding-top: 10px; margin-top: 10px; }
+.ir-copy { margin-top: 11px; }
+.ir-report details.ir-technical { margin-top: 7px; padding-block: 6px 0; }
+.ir-technical p { margin: 7px 0; }
+
+/* Inline customer and lead detail */
+.ir-report .ir-customers a { color: var(--nx-text); font-size: 14px; gap: 4px; }
+.ir-customers a svg { flex: none; color: var(--nx-text-muted); }
+.ir-report .ir-detail > td { background: var(--nx-surface-muted); padding: 16px; }
+.ir-report .ir-history thead th { position: static; }
+.ir-history td:last-child { white-space: nowrap; }
+.ir-history .ir-toolbar { margin-bottom: 6px; }
+.ir-report .ir-stack > tbody > tr > td:last-child button { white-space: nowrap; }
+.ir-report .ir-stack > tbody > tr:not(.ir-detail) > td:last-child { text-align: right; }
+.ir-report .ir-stack > tbody > .ir-detail > td { text-align: left; }
+.ir-leads thead th:nth-child(3), .ir-leads thead th:nth-child(5) { width: 13%; }
+.ir-leads thead th:nth-child(6) { width: 22%; }
+.ir-leads thead th:last-child, .ir-customers thead th:last-child { text-align: right; }
+.ir-equation { display: grid; grid-template-columns: 1fr .7fr 1fr; text-align: center; margin: 10px 0 14px; }
+.ir-equation > div { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; }
+.ir-equation > div + div { border-left: 1px solid var(--ws-line); }
+.ir-equation b { font-size: 23px; }
+.ir-compare { position: sticky; bottom: -22px; padding: 10px 0; border-top: 1px solid var(--ws-line); background: var(--nx-surface); }
+.ir-report button:disabled { cursor: not-allowed; opacity: .65; }
+.ir-report button svg { flex-shrink: 0; }
+
+@media (max-width: 940px) {
+  .ir-report .ir-meter { display: none; }
+  .ir-report :is(th,td) { padding: 9px 5px; }
+  .ir-flow li { padding-inline: 10px; }
+  .ir-rules { gap: 12px; }
+  .ir-rules tr > :first-child { width: auto; }
+  .ir-actions { justify-content: start; }
+  .ir-actions strong { width: 100%; }
+  .ir-report .ir-content { padding: 14px; }
+  .ir-compare { bottom: -14px; }
+  .ir-report .ir-stack > tbody > tr > td:last-child button { white-space: normal; }
+  .ir-report .ir-leads thead th:nth-child(6) { width: 18%; }
+  .ir-report .ir-leads thead th:nth-child(2) { width: 16%; }
+  .ir-report .ir-leads thead th:nth-child(4) { width: 11%; }
+  .ir-report .ir-leads thead th:nth-child(1) { width: 19%; }
+  .ir-metrics > div { padding-inline: 10px; }
+}
+@media (max-width: 760px) {
+  .ld-dialog.ir-report { width: 100vw; height: 100dvh; max-height: none; border: none; border-radius: 0; }
+  .ir-report .ld-inside { height: 100%; max-height: none; }
+  .ir-report .ld-inside > header { padding: 12px 14px 6px; }
+  .ir-tabs { display: grid; grid-template-columns: 1fr 1fr; padding: 0 12px; gap: 0 4px; }
+  .ir-tabs button { padding: 9px 0; }
+  .ir-toolbar label, .ir-toolbar .ld-controls { width: 100%; }
+  .ir-toolbar label select { flex: 1; }
+  .ir-toolbar :is(input, select) { max-width: 100%; }
+  .ir-metrics { grid-auto-flow: row; grid-template-columns: 1fr 1fr; row-gap: 10px; }
+  .ir-metrics > div:nth-child(odd) { border-left: none; }
+  .ir-metrics > div:first-child:nth-last-child(3) { grid-column: 1/-1; }
+  .ir-metrics > div:nth-child(2):nth-last-child(2) { border-left: none; }
+  .ir-metrics > div:nth-child(3):last-child { border-left: 1px solid var(--ws-line); }
+  .ir-metrics dd { font-size: 18px; }
+  .ir-flow { grid-template-columns: repeat(3,1fr); row-gap: 12px; }
+  .ir-flow li:nth-child(3)::after { content: none; }
+  .ir-flow li { font-size: 12.5px; }
+  .ir-rules, .ir-equation { grid-template-columns: 1fr; }
+  .ir-equation > div + div { border: 0; margin-top: 12px; }
+  .ir-actions .ld-btn, .ir-impact .ld-btn { width: 100%; }
+  .ir-report .ir-ranking, .ir-report .ir-ranking tbody, .ir-report .ir-stack, .ir-stack tbody { display: block; }
+  .ir-report :is(.ir-ranking,.ir-stack) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ir-report :is(.ir-ranking,.ir-stack) tbody > tr { display: grid; border-top: 1px solid var(--ws-line); padding: 10px 8px; gap: 5px; }
+  .ir-report :is(.ir-ranking,.ir-stack) tbody :is(th,td) { border: none; padding: 0; }
+  .ir-report .ir-ranking tbody > tr { grid-template-columns: auto 1fr auto; align-items: center; column-gap: 10px; }
+  .ir-report .ir-ranking td:nth-child(3) { grid-column: 2; text-align: left; }
+  .ir-report .ir-ranking td:last-child { grid-column: 3; grid-row: 1; }
+  .ir-report .ir-ranking td:nth-child(5) { grid-column: 2/-1; }
+  .ir-report .ir-ranking td:nth-child(4)::after { content: ' customers'; }
+  .ir-report .ir-sales { justify-content: start; }
+  .ir-report .ir-sales button { text-align: left; }
+  .ir-report .ir-stack td[data-label] { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px; text-align: right; }
+  .ir-report .ir-stack td[data-label]::before { content: attr(data-label); color: var(--nx-text-muted); }
+  .ir-report .ir-stack td[data-label="Products"] { display: block; }
+  .ir-report .ir-stack :is(.ld-text,a,.ld-trigger) { min-height: 32px; }
+  .ir-report .ir-stack tr.ir-detail { display: block; background: var(--nx-surface-muted); }
+  .ir-report .ir-stack tr.ir-detail > td { display: block; }
+  .ir-report .ir-history .ld-controls { width: auto; }
+  .ir-report .ir-final { flex-wrap: wrap; }
+  .ir-compare span { font-size: 12.5px; }
+  .ir-compare button { flex: none; }
+}
+@media (max-height: 480px) {
+  .ir-tabs { display: flex; overflow: auto; gap: 18px; flex: none; white-space: nowrap; }
+  .ir-report .ld-inside > header { padding-block: 5px; }
+  .ir-compare { position: static; }
+}
+
+.ld .ir-chip {
+  display: inline-flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 600;
+  margin: 5px 16px 0; padding: 6px 10px; border-radius: 16px;
+  background: color-mix(in srgb,#628dc8 14%,transparent);
+}
+.ld .ir-chip:hover { box-shadow: inset 0 0 0 1px #638bc2; }
+.ir-report .ir-history thead th { color: var(--nx-text-muted); font-size: 13px; }
+.ir-report .ir-history td[data-label="Status"]::first-letter { text-transform: uppercase; }
+.ir-report .ir-impact, .ir-report .ir-history { text-align: left; }
+.ir-report .ir-detail { scroll-margin-top: 80px; }

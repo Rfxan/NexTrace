@@ -12,7 +12,7 @@ from statistics import median
 
 from sqlalchemy import text
 
-from app.services import questions
+from app.services import questions, lead_priority
 from nextrace import models as m
 from nextrace.facts import company_facts
 from nextrace.freshness import india_day, signal_state
@@ -40,7 +40,8 @@ class Workspace:
         seller = self.rows("""SELECT c.id,c.legal_name name FROM companies c JOIN company_roles r ON r.company_id=c.id
             JOIN evidence e ON e.id=r.evidence_id JOIN sources s ON s.id=e.source_id WHERE s.reference='nextrace:setup' LIMIT 1""") or self.rows(f'''SELECT
             o.seller_company_id id, c.legal_name name FROM orders o JOIN companies c ON c.id=o.seller_company_id WHERE o.status IN {COMPLETED}
-            GROUP BY o.seller_company_id ORDER BY COUNT(*) DESC, o.seller_company_id LIMIT 1''')
+            AND julianday(o.order_date)<=julianday(:now) AND julianday(o.observed_at)<=julianday(:now)
+            GROUP BY o.seller_company_id ORDER BY COUNT(*) DESC, o.seller_company_id LIMIT 1''', now=self.as_of)
         self.seller = seller[0] if seller else None
         self.seller_id = self.seller['id'] if self.seller else None
 
@@ -70,7 +71,7 @@ class Workspace:
     def orders(self, company_id=None):
         """Completed sales by this supplier; every completed order when no supplier is recorded."""
         grouped = defaultdict(list)
-        for r in self.rows(f'''SELECT l.company_id,o.id,o.order_date,o.total_paise FROM orders o
+        for r in self.rows(f'''SELECT l.company_id,o.id,o.order_date,o.total_paise,o.observed_at,o.currency,o.seller_company_id FROM orders o
                 JOIN record_links l ON l.record_id=o.record_id AND l.confidence_status IN {TRUSTED}
                 WHERE o.status IN {COMPLETED} AND o.order_date<=:now AND (:seller IS NULL OR o.seller_company_id=:seller)
                 AND (:company IS NULL OR l.company_id=:company) ORDER BY o.order_date''',
@@ -81,11 +82,11 @@ class Workspace:
     def intent(self, company_id=None, days=90):
         since = (self.now - timedelta(days=days)).isoformat()
         grouped = defaultdict(list)
-        for r in self.rows('''SELECT w.company_id,e.event_type,e.event_time,p.name product,p.category,w.confidence sure,w.resolution_reason how,x.name source
+        for r in self.rows('''SELECT w.company_id,e.event_type,e.event_time,e.product_id,p.name product,p.category,w.confidence sure,w.resolution_reason how,x.name source
                 FROM activity_events e JOIN sessions w ON w.id=e.session_id JOIN sources x ON x.id=w.source_id LEFT JOIN products p ON p.id=e.product_id
-                WHERE w.company_id IS NOT NULL AND e.event_time<=:now AND e.event_time>=:since
+                WHERE w.company_id IS NOT NULL AND julianday(e.event_time)<=julianday(:now) AND julianday(e.event_time)>=julianday(:since)
                 AND (:company IS NULL OR w.company_id=:company) AND (:seller IS NULL OR e.product_id IS NULL OR EXISTS
-                (SELECT 1 FROM company_offerings f WHERE f.company_id=:seller AND f.product_id=e.product_id)) ORDER BY e.event_time DESC''',
+                (SELECT 1 FROM company_offerings f WHERE f.company_id=:seller AND f.product_id=e.product_id AND julianday(f.last_verified)<=julianday(:now))) ORDER BY e.event_time DESC,e.id''',
                 now=self.as_of, since=since, company=company_id, seller=self.seller_id):
             grouped[r['company_id']].append(r)
         return grouped
@@ -100,7 +101,7 @@ class Workspace:
             if signal.company_id is None or state['effective_status'] == 'not_yet_observed':
                 continue
             grouped[signal.company_id].append({
-                'type': SIGNAL_WORDS.get(signal.signal_type, signal.signal_type), 'title': signal.title,
+                'id': signal.id, 'type': SIGNAL_WORDS.get(signal.signal_type, signal.signal_type), 'title': signal.title,
                 'category': None if signal.category == 'Not stated' else signal.category, 'published_at': signal.published_at, 'last_seen': signal.last_seen,
                 'status': state['effective_status'], 'current': state['eligible'],
                 'source': source.name, 'source_status': source.status, 'confidence': signal.confidence})
@@ -134,7 +135,9 @@ class Workspace:
         return 'Active'
 
     def today(self):
-        companies, orders, intent, signals = self.companies(), self.orders(), self.intent(days=30), self.signals()
+        companies, orders, events, signals = self.companies(), self.orders(), self.intent(), self.signals()
+        since = self.now - lead_priority.SHORT
+        intent = {i: [e for e in items if datetime.fromisoformat(e['event_time']) >= since] for i, items in events.items()}
         statuses = Counter()
         for company_id in set(orders) | set(intent) | set(signals):
             if company_id in companies:
@@ -150,15 +153,17 @@ class Workspace:
                 per_kind[kind] += 1
                 chosen.append({k: v for k, v in action.items() if k not in ('urgency', 'weight')})
         recent, earlier = self.window(orders, 90, 0), self.window(orders, 180, 90)
-        prospects = self.prospects(companies, orders, self.intent(), signals)
+        prospects = self.prospects(companies, orders, events, signals)
         fits = Counter(p['fit'] for p in prospects)
+        priorities = Counter(p['priority'] for p in prospects)
         return {**self.info(), 'actions': chosen, 'months': self.months([o for rows in orders.values() for o in rows]),
                 'statuses': {name: statuses[name] for name in ('Active', 'Reorder due', 'Gone quiet')},
+                'lead_priority': {name: priorities[name] for name in lead_priority.BANDS},
                 'lead_fit': {name: fits[name] for name in ('Strong', 'Good', 'Early')}, 'metrics': {
             'sales_90_days_paise': str(recent), 'previous_90_days_paise': str(earlier),
             'customers': sum(statuses.values()), 'reorder_due': statuses['Reorder due'],
             'gone_quiet': statuses['Gone quiet'], 'leads': len(prospects),
-            'strong_leads': sum(p['fit'] == 'Strong' for p in prospects)}}
+            'high_priority_leads': priorities['High Priority'], 'strong_leads': priorities['High Priority']}}
 
     def reasons_now(self, companies, orders, intent, signals):
         """Every reason to contact a company now, most urgent first."""
@@ -235,55 +240,43 @@ class Workspace:
                 'next_step': next_step, 'urgency': urgency, 'weight': weight, 'is_customer': bool(row['order_count'])}
 
     def prospects(self, companies, orders, intent, signals):
-        """Companies with no order from us on record, ranked by independent kinds of evidence. Asking for a price counts twice."""
-        # Any order, including one with an unknown seller, rules a company out as "never ordered".
-        ordered = {r['company_id'] for r in self.rows('''SELECT DISTINCT l.company_id FROM orders o
-            JOIN record_links l ON l.record_id=o.record_id
-            WHERE o.order_date<=:now AND (:seller IS NULL OR o.seller_company_id=:seller OR o.seller_company_id IS NULL)''',
-            now=self.as_of, seller=self.seller_id)}
-        by_industry, by_city, value, unsure = Counter(), Counter(), Counter(), set()
-        for company_id, history in orders.items():
-            if company_id in companies:
-                by_industry[companies[company_id]['industry']] += 1
-                unsure |= {companies[company_id]['industry']} if companies[company_id]['industry_guessed'] else set()
-                by_city[companies[company_id]['city']] += 1
-                value[companies[company_id]['industry']] += sum(o['total_paise'] for o in history)
-        value.pop(None, None)  # customers whose industry is not known say nothing about a lead's industry
-        top = {name for name, _ in value.most_common(5)}
-        result = []
-        for company_id, company in companies.items():
-            if company_id in ordered:
-                continue
-            why, asked = [], False
-            if company['industry'] in top and by_industry[company['industry']] >= 3:
-                words = 'seem to be' if company['industry_guessed'] or company['industry'] in unsure else 'are also'
-                why.append({'kind': 'Similar customers', 'text': f"{by_industry[company['industry']]} of your customers {words} in {company['industry'].lower()}"})
-            events = intent.get(company_id, [])
-            if events:
-                strong = next((e for e in events if e['event_type'] in INTENT), None)
-                said = f"{INTENT[strong['event_type']].capitalize()} {self.ago(strong['event_time'])}" if strong else f"Viewed your products {'once' if len(events) == 1 else f'{len(events)} times'} in 90 days"
-                asked = bool(strong) and strong['event_type'] != 'add_to_cart' and self.days_since(strong['event_time']) <= 30
-                why.append({'kind': 'Asked you' if asked else 'Browsing', 'text': said})
-            live = [x for x in signals.get(company_id, []) if x['current']]
-            if live:
-                why.append({'kind': 'Public signal', 'text': f"{live[0]['title']} ({live[0]['source']}, seen {self.ago(live[0]['last_seen'])})"})
-            if not why:
-                continue
-            nearby = by_city[company['city']] if company['city'] else 0
-            interest = Counter(e['category'] for e in events if e['category']).most_common(1)
-            result.append({**company, 'fit': 'Strong' if len(why) + asked >= 3 else 'Good' if len(why) + asked == 2 else 'Early', 'reasons': sorted(why, key=lambda r: r['kind'] != 'Asked you'),
-                           'asked': asked, 'last_seen_days': min([self.days_since(e['event_time']) for e in events] + [self.days_since(x['last_seen']) for x in live], default=9999),
-                           'nearby_customers': nearby,
-                           'interest': interest[0][0] if interest else live[0]['category'] if live else None,
-                           'signal_count': len(live), 'event_count': len(events)})
-        result.sort(key=lambda p: (('Strong', 'Good', 'Early').index(p['fit']), not p['asked'], p['last_seen_days'], -p['signal_count'], -p['event_count'], p['id']))
-        return result
+        return lead_priority.evaluate(self, companies, orders, intent, signals)['items']
 
-    def leads(self, saved):
-        rows = self.prospects(self.companies(), self.orders(), self.intent(), self.signals())
-        for row in rows:
+    def leads(self, saved, include_purchases=True):
+        result = lead_priority.evaluate(self, self.companies(), self.orders(), self.intent(), self.signals(), include_purchases)
+        for row in result['items']:
             row['pipeline'] = saved.get(row['id'], {'stage': 'new', 'owner': '', 'note': '', 'follow_up': None, 'updated_at': None})
-        return {**self.info(), 'items': rows}
+        return {**self.info(), **result}
+
+    def industry_orders(self, industry, company_id, offset, limit):
+        """Recheck eligibility at the report cutoff. Fetch line items only for this page."""
+        companies = self.companies()
+        support = lead_priority.industries(self, companies)
+        history = self.orders()
+        ranks = lead_priority.benchmarks(companies, history, support, self.seller_id, self.now, False)
+        benchmark = next((b for b in ranks if b['industry'] == industry), None)
+        if not benchmark:
+            return None
+        summary = next((c for c in benchmark['customer_summaries'] if c['customer_id'] == company_id), None)
+        if not summary:
+            return None
+        eligible = lead_priority.eligible_orders(companies, {company_id: history[company_id]}, support, self.seller_id, self.now)
+        orders = sorted((o for _, _, o in eligible), key=lambda o: (o['order_date'], o['id']), reverse=True)
+        ids = [o['id'] for o in orders[offset:offset+limit]]
+        # One header value per order, regardless of line count. Expose only the business reference.
+        records = {}
+        for row in self.rows("""SELECT o.id, o.order_number reference, o.order_date date, o.status,
+                CAST(o.total_paise AS TEXT) paise, s.name source, p.name product, i.quantity
+                FROM orders o JOIN sources s ON s.id=o.source_id
+                LEFT JOIN order_items i ON i.order_id=o.id LEFT JOIN products p ON p.id=i.product_id
+                WHERE o.id IN (SELECT value FROM json_each(:ids))
+                ORDER BY o.order_date DESC,o.id DESC,i.line_number""", ids=json.dumps(ids)):
+            oid, product, quantity = row.pop('id'), row.pop('product'), row.pop('quantity')
+            record = records.setdefault(oid, {**row, 'products': []})
+            if product:
+                record['products'].append(dict(name=product, quantity=quantity))
+        return dict(as_of=self.as_of, industry=industry, customer=summary, items=list(records.values()),
+                    industry_sales_paise=benchmark['sales_paise'], industry_orders=benchmark['orders'])
 
     def customers(self, query='', status=''):
         companies, orders = self.companies(), self.orders()
@@ -408,7 +401,7 @@ class Workspace:
             return {**self.info(), 'title': None, 'ignored': [], 'corrected': [], 'missing': None, 'order': None, 'items': []}
         said = {k: asked[k] for k in ('title', 'ignored', 'corrected', 'missing')}
         f = asked['filters']
-        said['order'] = 'most urgent first' if f.get('plan') else 'strongest lead first' if f['kind'] == 'leads' else 'highest value first'
+        said['order'] = 'most urgent first' if f.get('plan') else 'highest lead score first' if f['kind'] == 'leads' else 'highest value first'
         if asked['missing'] and 'cities' not in f:
             return {**self.info(), **said, 'items': []}
         rows = self.matching(f, companies)
@@ -437,9 +430,10 @@ class Workspace:
             rows = [r for r in rows if r['id'] in here]
         rows = self.narrow(rows, f)
         if f['kind'] == 'leads':
-            why = {p['id']: p for p in self.prospects(companies, self.orders(), self.intent(), self.signals()) if p['fit'] == f.get('fit', p['fit'])}
+            why = {p['id']: p for p in self.prospects(companies, self.orders(), self.intent(), self.signals()) if p['priority'] == f.get('fit', p['priority'])}
             rows = [{**r, 'context': r['context'] if 'signal' in f or 'activity' in f else why[r['id']]['reasons'][0]['text']} for r in rows if r['id'] in why]
-            rows.sort(key=lambda r: list(why).index(r['id']))
+            positions = {cid: i for i, cid in enumerate(why)}
+            rows.sort(key=lambda r: positions[r['id']])
         if f.get('plan'):  # "who should I call in Pune": everyone there, those with a reason today first
             todo = {a['company_id']: a['reason'] for a in reversed(self.reasons_now(companies, self.orders(), self.intent(days=30), self.signals()))}
             rank = {i: n for n, i in enumerate(reversed(todo))}

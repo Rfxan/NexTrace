@@ -16,18 +16,49 @@ export interface Action {
 }
 export interface Month { month: string; value_paise: string; orders: number }
 export interface Today extends Info {
-  months: Month[]; statuses: Record<Status, number>; lead_fit: Record<Lead['fit'], number>
+  months: Month[]; statuses: Record<Status, number>; lead_priority: Record<Priority, number>
   actions: Action[]
   metrics: {
     sales_90_days_paise: string; previous_90_days_paise: string; customers: number
-    reorder_due: number; gone_quiet: number; leads: number; strong_leads: number
+    reorder_due: number; gone_quiet: number; leads: number; high_priority_leads: number
   }
 }
 export type Stage = 'new' | 'contacted' | 'qualified' | 'quoted' | 'won' | 'lost'
 export interface Pipeline { stage: Stage; owner: string; note: string; follow_up: string | null; updated_at: string | null }
+export type Priority = 'High Priority' | 'Medium Priority' | 'Low Priority' | 'Limited Evidence'
+export interface Observation { text: string; date: string; source: string; kind?: string; points?: number }
+export interface Factor { name: string; maximum: number; rule: string }
+export interface Contribution extends Factor {
+  key: string; points: number; reason: string; missing: boolean; records: Observation[]
+}
+export interface IndustryCustomer {
+  customer_id: number; customer: string; orders: number; first: string; latest: string; sales_paise: string
+}
+export interface IndustryOrderPage {
+  as_of: string; industry: string; customer: IndustryCustomer; industry_sales_paise: string; industry_orders: number
+  items: { reference: string; date: string; status: string; source: string; paise: string
+    products: { name: string; quantity: number }[] }[]
+}
+export interface IndustryRules {
+  minimum: number; limit: number; maximum: number; score_maximum: number
+  tiers: { first: number; last: number; points: number }[]
+}
+export interface Benchmark {
+  orders: number; customer_summaries: IndustryCustomer[]; eligible: boolean; reason: string; rank_points: number
+  industry: string; rank: number; sales_paise: string; customers: number; points: number
+  purchases?: { customer_id: number; customer: string; date: string; paise: string }[]
+}
 export interface Lead extends Company {
-  fit: 'Strong' | 'Good' | 'Early'; reasons: { kind: string; text: string }[]
+  industry_impact: { points: number; without_score: number; without_priority: Priority | null; changed: boolean }
+  score: number; priority: Priority; method: string; evaluated_at: string; components: Contribution[]
+  reasons: { kind: string; text: string }[]; missing: string[]; next_step: string; industry_issue: string | null
+  last_activity: Observation | null; signal_count: number; engagement_count: number
+  offers: { name: string; basis: 'Inferred' | 'Observed'; evidence: Observation }[]
   nearby_customers: number; interest: string | null; pipeline: Pipeline
+}
+export interface Discovery extends Info {
+  industry_rules: IndustryRules; items: Lead[]; benchmarks: Benchmark[]; bands: Record<Priority, number>; method: string
+  supplier_id: number | null; factors: Factor[]
 }
 export interface Signal {
   type: string; title: string; published_at: string; last_seen: string; status: string
@@ -127,7 +158,9 @@ export interface SearchResult { kind: 'company' | 'pin' | 'pin_unknown' | 'quest
 
 const get = <T,>(path: string) => (signal: AbortSignal) => apiRequest<T>(`/workspace/${path}`, signal)
 export const loadToday = get<Today>('today')
-export const loadLeads = get<Info & { items: Lead[] }>('leads')
+export const loadLeads = get<Discovery>('leads?include_purchases=false')
+export const loadIndustryOrders = (params: string, signal: AbortSignal) =>
+  apiRequest<IndustryOrderPage>('/workspace/industry-orders?' + params, signal)
 export const loadData = get<DataSummary>('data')
 export const loadBrief = (id: string) => get<Brief>(`customers/${encodeURIComponent(id)}`)
 export const loadCustomers = (params: string) => get<Info & { items: Customer[]; counts: Partial<Record<Status, number>> }>(`customers?${params}`)
@@ -176,7 +209,7 @@ export const checkFile = (kind: FileKind, text: string) => send<FileCheck>('POST
 export const importFile = (kind: FileKind, text: string) => send<FileResult>('POST', `/workspace/files/${kind}/import`, { text }, 120)
 export const sampleFileUrl = (kind: FileKind) => `${API_BASE_URL}/workspace/files/${kind}/sample`
 export const addEnquiry = (value: Record<string, string | number | null>) => send<ImportResult>('POST', '/workspace/enquiries', value)
-export const setSource = (id: number, status: string) => send<{ source: string; status: string; companies_affected: number; before: { strong_leads: number }; after: { strong_leads: number } }>('PUT', `/workspace/sources/${id}`, { status })
+export const setSource = (id: number, status: string) => send<{ source: string; status: string; companies_affected: number; before: { high_priority_leads: number }; after: { high_priority_leads: number } }>('PUT', `/workspace/sources/${id}`, { status })
 export const findPerson = (query: string) => send<{ items: FoundPerson[] }>('POST', '/workspace/people/find', { query })
 export const deletePerson = (query: string, whole_customer: boolean) => send<{ deleted_contacts: number; cleaned_records: number; deleted_visits: number; closed_customers: number }>('POST', '/workspace/people/delete', { query, whole_customer })
 export const clearExpired = () => send<{ deleted_contacts: number; deleted_visits: number }>('POST', '/workspace/people/expired')

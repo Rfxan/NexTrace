@@ -136,14 +136,16 @@ test('a person is found and deleted', async ({ page }) => {
 
 test('a lead moves to the next stage and stays there', async ({ page }) => {
   await page.goto('/prospects')
-  const card = page.locator('.ws-leads > li').first(), name = await card.getByRole('link').first().innerText()
-  await card.getByLabel(/stage/i).selectOption({ index: 1 })
-  const save = card.getByRole('button', { name: /save/i })
-  if (await save.count()) await save.click()
-  await expect(page.locator('.ws-leads > li').filter({ hasText: name })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Explore Leads' }).click()
+  const rows = page.locator('.ld-table tbody tr')
+  await page.getByLabel('Pipeline stage').selectOption('new')
+  const name = await rows.first().locator('.ld-name').innerText()
+  await rows.first().getByLabel(/Stage for/).selectOption('contacted')
+  await expect(rows.filter({ hasText: name })).toHaveCount(0)
   await page.reload()
-  await expect(page.locator('.ws-leads > li').first()).toBeVisible()
-  await expect(page.locator('.ws-leads > li').filter({ hasText: name })).toHaveCount(0)
+  await page.getByLabel('Pipeline stage').selectOption('contacted')
+  await expect(rows.filter({ hasText: name })).toHaveCount(1)
+  await expect(rows.filter({ hasText: name }).getByLabel(/Stage for/)).toHaveValue('contacted')
 })
 
 test('on a phone the pitch fits one screen and no page scrolls sideways', async ({ page }) => {

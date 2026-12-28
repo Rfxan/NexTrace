@@ -24,7 +24,8 @@ PHRASES = {
                'Project': 'projects|project|expanding|expansion|new plant|new factory', 'News': 'in the news|news'},
     'activity': {'add_to_cart': 'in their cart|in the cart|added to cart|abandoned cart|carts|cart', 'quote_request': 'asked for a quote|asked for quotes|quotation|quotations|quotes|quote|rfq',
                  'download': 'downloaded something|downloaded|downloading|downloads', 'enquiry': 'enquiries|enquiry|enquired|inquiry|inquiries', 'any': 'looked at|looking at|looking for|browsing|browsed|viewed|viewing|searched for|searching for|visited our website|on our website'},
-    'fit': {'Strong': 'strong|best fit'},
+    'fit': {'High Priority': 'high priority|strong|best fit', 'Medium Priority': 'medium priority|good fit',
+            'Low Priority': 'low priority', 'Limited Evidence': 'limited evidence'},
 }
 SAYS = {'download': ('downloaded something', 'downloaded details of {}'), 'add_to_cart': ('put something in the cart', 'put {} in the cart'), 'quote_request': ('asked for a quote', 'asked for a quote for {}'),
         'enquiry': ('sent an enquiry', 'sent an enquiry about {}'), 'any': ('visited the website', 'looked at {}')}
@@ -335,7 +336,7 @@ def _title(f, missing):
     goods = f.get('product') or f.get('category', '').lower()
     since = f.get('since_days')
     no = lambda name, text: f"{ {'activity': 'have not', 'signal': 'no'}.get(name, 'not')} {text if name in ('activity', 'signal') else text.lower()}" if name in f.get('opposite', ()) else text
-    extra = [f.get('industry'), status and no('status', status), f.get('stage') and no('stage', f['stage']), f"{f['fit']} fit" if 'fit' in f else None,
+    extra = [f.get('industry'), status and no('status', status), f.get('stage') and no('stage', f['stage']), f['fit'] if 'fit' in f else None,
              no('activity', SAYS[f['activity']][bool(goods)].format(goods)) if 'activity' in f else f"{'bought' if since is not None or 'bought' in f else 'interested in'} {goods}" if goods else None,
              (f"not in {f['without'][1]}" if f['without'][0] == 'place' else f"not {f['without'][1].lower()}") if 'without' in f else None,
              no('signal', 'current news' if f['signal'] == 'News' else f"current {f['signal'].lower()} news") if 'signal' in f else None,

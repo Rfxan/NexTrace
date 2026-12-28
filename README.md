@@ -30,7 +30,7 @@ The first time, this installs what it needs into this folder, builds the sample 
 | `python start.py backup <folder> --data data/mine.sqlite` | Save a copy of the workspace and team accounts, and delete copies older than 14 days; run it daily |
 | `python start.py tidy --data data/mine.sqlite` | Delete personal data past its keep-until date; run it daily |
 
-The sales pages are **Today, Customers, Leads, Visits, Review and Data**. See the [demo script](docs/DEMO.md) and the [matching results](docs/MATCHING_RESULTS.md), including what it gets wrong. Website visits and public records are added under **Data → Add records**.
+The sales pages are **Today, Customers, Lead Discovery, Visits, Review and Data**. See the [demo script](docs/DEMO.md) and the [matching results](docs/MATCHING_RESULTS.md), including what it gets wrong. Website visits and public records are added under **Data → Add records**.
 
 A web store or accounting system can also send records by itself. Make a key under **Data → Add records → Connect a system**, then send orders as JSON or CSV to `/api/connect/orders` (or `/products`, `/visits`, `/records`) with the header `Authorization: Bearer <key>`. The key can add records and nothing else: it cannot read anything or change a price. Bad rows are reported back by number, sending an order twice adds it once, and the page shows when each system was last heard from. Use HTTPS when the system is on another computer.
 
@@ -48,7 +48,8 @@ A `Dockerfile` for a private server is included; the commands are at the top of 
 | Account Constellation | Explore company relationships through an interactive knowledge graph with scoped evidence inspection. |
 | Trajectory Intelligence | Review recorded timelines, signal changes, and stored opportunity revisions at a selected reference time. |
 | Territory Atlas | Explore accounts and opportunities by geography. |
-| Lead Discovery | Review potential accounts and the reasons behind their ranking. |
+| Lead Discovery (sales) | Rank everyday prospects, inspect weighted evidence and compare up to three companies at `/prospects`. |
+| Lead analysis (Advanced tools) | Investigate supplier catalogue relationships and retained evaluations at `/leads`. |
 | Next-Need Intelligence | Review product opportunities informed by account context and retained evaluations. |
 | Opportunity Pathfinder | Define a supplier objective, run an evaluation, and inspect ranked results and supporting evidence. |
 | Public collection | Preview an official company website and import reviewed facts into a live workspace. |
@@ -230,7 +231,8 @@ The CLI uses its own demo reference-time default. Pass `--as-of` to choose anoth
 - [Knowledge Graph API](docs/KNOWLEDGE_GRAPH_API.md)
 - [Trajectory Intelligence API](docs/TRAJECTORY_INTELLIGENCE_API.md)
 - [Territory Intelligence API](docs/TERRITORY_INTELLIGENCE_API.md)
-- [Lead Discovery API](docs/LEAD_DISCOVERY_API.md)
+- [Daily Lead Discovery scoring](docs/LEAD_DISCOVERY_SCORING.md) and [90-second demo](docs/LEAD_DISCOVERY_DEMO_GUIDE.md)
+- [Advanced Lead analysis API](docs/LEAD_DISCOVERY_API.md)
 - [Next-Need Intelligence API](docs/NEXT_NEED_INTELLIGENCE_API.md)
 - [Opportunity Pathfinder API](docs/OPPORTUNITY_PATHFINDER_API.md)
 - [Geographic data sources](docs/GEOGRAPHIC_DATA_SOURCES.md)

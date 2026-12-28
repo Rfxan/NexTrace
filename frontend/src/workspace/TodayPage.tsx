@@ -15,7 +15,7 @@ export default function TodayPage() {
   return <>
     <Heading title="Who to call today" action={<Link className="ws-button" to="/enquiry">Add enquiry</Link>}>Ranked by how soon they are likely to buy.</Heading>
     <SearchBox />
-    <Loaded state={state} retry={refresh}>{({ actions, metrics: m, months, statuses, lead_fit: fit }) => {
+    <Loaded state={state} retry={refresh}>{({ actions, metrics: m, months, statuses, lead_priority: fit }) => {
       const now = Number(m.sales_90_days_paise), before = Number(m.previous_90_days_paise)
       const change = before ? Math.round((now / before - 1) * 100) : null
       return <div className="ws-today">
@@ -26,8 +26,9 @@ export default function TodayPage() {
             { name: 'Active', value: statuses.Active, tone: 'good', text: String(statuses.Active), to: '/customers?status=Active' },
             { name: 'Reorder due', value: m.reorder_due, tone: 'warn', text: String(m.reorder_due), to: '/customers?status=Reorder+due' },
             { name: 'Gone quiet', value: m.gone_quiet, tone: 'bad', text: String(m.gone_quiet), to: '/customers?status=Gone+quiet' }]} /></Card>
-          <Card title="New leads" big={<Link to="/prospects">{m.leads}</Link>} note="companies that have never ordered"><Split label="Leads by strength of evidence" parts={[
-            { name: 'Strong', value: fit.Strong, tone: 'c1' }, { name: 'Good', value: fit.Good, tone: 'c3' }, { name: 'Early', value: fit.Early, tone: 'rest' }]} /></Card>
+          <Card title="Lead Discovery" big={<Link to="/prospects">{m.leads}</Link>} note="prospects with supporting evidence"><Split label="Leads by priority" parts={[
+            { name: 'High Priority', value: fit['High Priority'], tone: 'good' }, { name: 'Medium Priority', value: fit['Medium Priority'], tone: 'warn' },
+            { name: 'Low Priority', value: fit['Low Priority'], tone: 'accent' }, { name: 'Limited Evidence', value: fit['Limited Evidence'], tone: 'bad' }]} /></Card>
         </div>
         {actions.length ? <ol className="ws-actions">
           {actions.map((action) => <li key={action.company_id}>

@@ -1,4 +1,6 @@
-# Lead Discovery API — Phase 5
+# Advanced Lead analysis API — Phase 5
+
+This contract describes the catalogue investigation at `/leads`. For the everyday `/prospects` workspace and `/api/workspace/leads`, see [daily Lead Discovery scoring](LEAD_DISCOVERY_SCORING.md).
 
 Four additive read-only GET endpoints use the existing V3 read-only SQLAlchemy sessions. No new evaluation, scoring run, data generation, ingestion, migration or graph materialization occurs. The original 27 paths and all 157 Phase 4 schemas are pinned in `PHASE_4_BASELINE_OPENAPI.json`; the older 20-path/138-schema checks remain as well.
 
