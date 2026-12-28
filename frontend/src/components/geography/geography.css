@@ -737,3 +737,218 @@
     margin-left: 0;
   }
 }
+
+/* Smooth zoom camera + Single-row Display popover + City drill-down + Unmapped drawer */
+.map-camera {
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.map-camera.dragging {
+  transition: none;
+}
+.heat-single-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  margin-bottom: 14px;
+}
+.heat-single-bar .territory-layers {
+  margin: 0;
+}
+.heat-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.heat-coverage-btn,
+.heat-display-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid #d5dbe5;
+  background: #ffffff;
+  color: #334155;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.heat-coverage-btn b {
+  color: var(--nx-accent-text, #bf3710);
+}
+.heat-display-btn[aria-expanded='true'],
+.heat-coverage-btn[aria-expanded='true'] {
+  border-color: #f97316;
+  color: var(--nx-text, #0f172a);
+}
+.dark .heat-coverage-btn,
+.dark .heat-display-btn {
+  background: #152136;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+.heat-display-wrap {
+  position: relative;
+}
+.heat-display-pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 40;
+  width: 280px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid #d5dbe5;
+  background: #ffffff;
+  box-shadow: 0 16px 38px rgba(15, 23, 42, 0.16);
+  display: grid;
+  gap: 12px;
+}
+.dark .heat-display-pop {
+  background: #152136;
+  border-color: #334155;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+}
+.heat-pop-row {
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--nx-text-muted);
+}
+.heat-pop-row input[type='range'] {
+  width: 100%;
+  accent-color: #f97316;
+}
+.heat-unmapped-drawer {
+  margin: 0 0 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid #fed7aa;
+  background: #fff7ed;
+  color: #7c2d12;
+  font-size: 13px;
+}
+.dark .heat-unmapped-drawer {
+  background: #2b211a;
+  border-color: #9a3412;
+  color: #fed7aa;
+}
+.heat-unmapped-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+.heat-unmapped-head button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.heat-unmapped-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 10px;
+}
+.heat-unmapped-list a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  color: #9a3412;
+  font-size: 12px;
+  font-weight: 600;
+}
+.dark .heat-unmapped-list a {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffedd5;
+}
+.city-drilldown {
+  display: grid;
+  gap: 7px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--nx-border, #e2e8f0);
+}
+.city-drill-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.city-drill-head h4 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--nx-text-muted);
+}
+.city-drill-head a {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--nx-accent-text, #bf3710);
+  white-space: nowrap;
+}
+.city-drill-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--nx-surface-alt, #f8fafc);
+  border: 1px solid var(--nx-border, #e2e8f0);
+  color: var(--nx-text, #0f172a);
+  text-decoration: none;
+  transition: border-color 140ms ease;
+}
+.dark .city-drill-item {
+  background: #1c2b42;
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #edf2fa;
+}
+.city-drill-item:hover {
+  border-color: #f97316;
+}
+.city-drill-item span {
+  min-width: 0;
+  display: grid;
+}
+.city-drill-item strong {
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.city-drill-item small {
+  font-size: 11.5px;
+  color: var(--nx-text-muted);
+}
+.city-drill-item b {
+  font-size: 12px;
+  color: var(--nx-accent-text, #bf3710);
+  white-space: nowrap;
+}
+.city-top-product {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: var(--nx-text-muted);
+}
+.city-top-product strong {
+  color: var(--nx-text, #0f172a);
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-camera {
+    transition: none;
+  }
+}

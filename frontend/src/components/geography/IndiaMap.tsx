@@ -57,10 +57,23 @@ export default function IndiaMap({
   }, [url, attempt])
   const features = url && boundary?.url === url ? boundary.features : undefined
   const failed = url && boundary?.url === url && boundary.error
-  const [view, setView] = useState(() => compact ? fitPositions(markers.filter(m=>validPosition(m.longitude,m.latitude)).map(m=>project([m.longitude,m.latitude]))) : INITIAL_CAMERA)
-  const [hover, setHover] = useState<{ title: string; lines: string[] }>()
+  const [view, setView] = useState(() => {
+    if (compact) return fitPositions(markers.filter(m => validPosition(m.longitude, m.latitude)).map(m => project([m.longitude, m.latitude])))
+    if (selected) {
+      const m = markers.find(x => x.id === selected && validPosition(x.longitude, x.latitude))
+      if (m) {
+        const pt = project([m.longitude, m.latitude])
+        const k = 2.65
+        return { k, x: 450 - pt[0] * k, y: 380 - pt[1] * k }
+      }
+    }
+    return INITIAL_CAMERA
+  })
+  const [hover, setHover] = useState<{ title: string; lines: string[]; x?: number; y?: number }>()
   const [groupId, setGroupId] = useState<string>()
+  const [dragging, setDragging] = useState(false)
   const pan = useRef<{ x: number; y: number; originX: number; originY: number } | null>(null)
+  const mapRef = useRef<HTMLElement>(null)
   const svg = useRef<SVGSVGElement>(null)
   const pattern = useId().replaceAll(':', '')
   const clipId = `clip-${pattern}`
@@ -87,6 +100,20 @@ export default function IndiaMap({
     }
     return [...groups.values()]
   }, [markers])
+  // Smoothly zoom onto selected city hotspot (and glide back out when cleared)
+  const [prevSelected, setPrevSelected] = useState<string | undefined>(selected)
+  if (!compact && prevSelected !== selected) {
+    setPrevSelected(selected)
+    if (!selected) {
+      setView(INITIAL_CAMERA)
+    } else {
+      const target = grouped.find(g => g.markers.some(m => m.id === selected))
+      if (target) {
+        const k = 2.65
+        setView({ k, x: 450 - target.point[0] * k, y: 380 - target.point[1] * k })
+      }
+    }
+  }
   // Prioritise top hotspots for readable labels so #1–#5 always stand out cleanly.
   const named = useMemo(() => {
     const boxes: [number, number, number][] = [], shown = new Set<string>(), size = (compact ? 14 : 12.5) / Math.sqrt(view.k)
@@ -126,7 +153,17 @@ export default function IndiaMap({
     setGroupId(group.key)
     if (group.markers.length === 1) onSelect?.(group.markers[0].id)
   }
-  return <section className={`india-map ${compact ? 'compact' : ''}`} aria-label="India geographic reference map">
+  const tipAt = (event: { clientX: number; clientY: number }, title: string, lines: string[]) => {
+    const rect = mapRef.current?.getBoundingClientRect()
+    if (!rect) {
+      setHover({ title, lines })
+      return
+    }
+    const x = Math.max(12, Math.min(rect.width - 250, event.clientX - rect.left + 14))
+    const y = Math.max(54, Math.min(rect.height - 150, event.clientY - rect.top - 18))
+    setHover({ title, lines, x, y })
+  }
+  return <section ref={mapRef} className={`india-map ${compact ? 'compact' : ''}`} aria-label="India geographic reference map">
     <div className="map-tools"><span><i /> {metricLabel.toUpperCase()}</span><div>
       <button aria-label="Zoom in map" title="Zoom in" onClick={() => zoom(1.3)}><Plus size={15} /></button>
       <button aria-label="Zoom out map" title="Zoom out" onClick={() => zoom(1 / 1.3)}><Minus size={15} /></button>
@@ -146,13 +183,14 @@ export default function IndiaMap({
       onPointerDown={e => {
         if ((e.target as Element).closest('[data-marker],[data-connection],[data-state]')) return
         e.currentTarget.setPointerCapture(e.pointerId)
+        setDragging(true)
         pan.current = { x: e.clientX, y: e.clientY, originX: view.x, originY: view.y }
       }}
       onPointerMove={e => {
         if (!pan.current) return
         const rect = e.currentTarget.getBoundingClientRect(), scale = Math.min(rect.width / 900, rect.height / 760)
         setView(v => ({ ...v, x: pan.current!.originX + (e.clientX - pan.current!.x) / scale, y: pan.current!.originY + (e.clientY - pan.current!.y) / scale }))
-      }} onPointerUp={() => { pan.current = null }} onPointerCancel={() => { pan.current = null }}>
+      }} onPointerUp={() => { pan.current = null; setDragging(false) }} onPointerCancel={() => { pan.current = null; setDragging(false) }}>
       <defs>
         <pattern id={pattern} width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8L8 0" className="map-unavailable-hatch" /></pattern>
         {features && (
@@ -181,7 +219,7 @@ export default function IndiaMap({
           )
         })}
       </defs>
-      <g transform={`translate(${view.x} ${view.y}) scale(${view.k})`} data-testid="map-camera">
+      <g className={dragging ? 'map-camera dragging' : 'map-camera'} transform={`translate(${view.x} ${view.y}) scale(${view.k})`} data-testid="map-camera">
         {[10, 20, 30].map(lat => <g key={lat}><path d={`M40 ${project([66, lat])[1]}H788`} className="map-grid" /><text x="48" y={project([66, lat])[1] - 5} className="map-axis">{lat}° N</text></g>)}
         {[70, 80, 90].map(lon => <g key={lon}><path d={`M${project([lon, 39])[0]} 15V729`} className="map-grid" /><text x={project([lon, 6])[0] + 5} y="720" className="map-axis">{lon}° E</text></g>)}
         {features?.map(feature => {
@@ -237,7 +275,7 @@ export default function IndiaMap({
             const labelOffset = (showDots ? radius : 5 * invK) + 6 * invK
             return <g key={group.key} data-marker="true" className={`city-marker ${chosen ? 'selected' : ''} ${group.markers[0].tone || 'teal'}`} transform={`translate(${group.point[0]} ${group.point[1]})`} role="button" tabIndex={0} aria-label={`${names}: ${formatValue(value)} ${metricLabel}`} aria-pressed={chosen}
               onClick={() => selectGroup(group)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectGroup(group) } }}
-              onMouseEnter={() => setHover({ title: names, lines: [`${formatValue(value)} ${metricLabel} (${share}% of mapped total)`, ...markerDetail.slice(0, 6)] })} onMouseLeave={() => setHover(undefined)}>
+              onMouseEnter={e => tipAt(e, names, [`${formatValue(value)} ${metricLabel} (${share}% of mapped total)`, ...markerDetail.slice(0, 6)])} onMouseMove={e => tipAt(e, names, [`${formatValue(value)} ${metricLabel} (${share}% of mapped total)`, ...markerDetail.slice(0, 6)])} onMouseLeave={() => setHover(undefined)}>
               <title>{names}: {formatValue(value)} {metricLabel} ({share}%). City reference; not exact factory premises.</title>
               {showDots ? (
                 <>
@@ -261,7 +299,7 @@ export default function IndiaMap({
       </g>
     </svg>
     {!asset.available || failed ? <div className="map-availability" role="status"><strong>Map outline unavailable</strong><span>{asset.available ? 'The outline could not be read. The dots still show the right places.' : 'The dots still show the right places.'}</span>{asset.available && <button onClick={() => { if (url) assetCache.delete(url); setBoundary(undefined); setAttempt(x => x + 1) }}>Try the map again</button>}</div> : !features ? <div className="map-availability" role="status">Loading the map…</div> : null}
-    {hover && <div className="map-tooltip" role="tooltip"><strong>{hover.title}</strong>{hover.lines.map((line, i) => <span key={i}>{line}</span>)}</div>}
+    {hover && <div className="map-tooltip" role="tooltip" style={hover.x != null && hover.y != null ? { left: hover.x, top: hover.y, right: 'auto', bottom: 'auto' } : undefined}><strong>{hover.title}</strong>{hover.lines.map((line, i) => <span key={i}>{line}</span>)}</div>}
     {!grouped.length && <p className="map-empty">No mapped cities in this selection. Other companies are in the list below.</p>}
     {selection && <div className="map-selection" aria-label="Selected geographic records"><strong>{selection.markers.length} associated record{selection.markers.length === 1 ? '' : 's'} at this city reference</strong>{selection.markers.map(marker => <button key={marker.id} onClick={() => onSelect?.(marker.id)}>{marker.name}{marker.description && <small>{marker.description}</small>}</button>)}</div>}
     <div className="map-legend">

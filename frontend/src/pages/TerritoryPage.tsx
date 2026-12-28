@@ -3,7 +3,7 @@ import './advanced.css'
 import '../components/geography/geography.css'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowUpRight, Building2, Compass, Flame, IndianRupee, MapPin, PackageCheck, Radio, Search, ShoppingBag, Sparkles, Users } from 'lucide-react'
+import { ArrowUpRight, Building2, Compass, Flame, IndianRupee, MapPin, PackageCheck, Radio, Search, ShoppingBag, SlidersHorizontal, Sparkles, TrendingUp, Users, X } from 'lucide-react'
 import { getTerritoryMetadata, getTerritoryWorkspace } from '../api/territoryIntelligence'
 import type { TerritoryFilters } from '../api/territoryIntelligence'
 import type { TerritoryMetrics, TerritoryQuery } from '../api/territoryTypes'
@@ -20,17 +20,18 @@ import { INDIA_STATES } from '../lib/indiaStates'
 import { heatColor, scaleHeat } from '../lib/geography'
 import type { HeatScale, MapRegion, MapViewMode } from '../components/geography/IndiaMap'
 const IndiaMap=lazy(()=>import('../components/geography/IndiaMap'))
-type Layer='accounts'|'coverage'|'orders'|'revenue'|'leads'|'engagement'|'signals'|'other'
+type Layer='accounts'|'coverage'|'orders'|'revenue'|'leads'|'engagement'|'signals'|'untapped'|'other'
 const kinds:Record<string,string>={all:'All companies',completed_customer:'Customers',recorded_order_only:'Incomplete orders only',stored_suggestion:'Suggested leads',other_supplier_customer:'Buys from other suppliers',unattributed_orders:'Seller not recorded',no_observed_relationship:'No orders yet'}
 const layers=[
   {id:'accounts',label:'Companies',icon:Building2},
-  {id:'coverage',label:'Your customers',icon:ShoppingBag},
+  {id:'revenue',label:'Order value',icon:IndianRupee},
+  {id:'coverage',label:'Customers',icon:ShoppingBag},
+  {id:'untapped',label:'Untapped',icon:TrendingUp},
   {id:'orders',label:'Orders',icon:PackageCheck},
-  {id:'revenue',label:'Order value (₹)',icon:IndianRupee},
-  {id:'leads',label:'Suggested leads',icon:Sparkles},
-  {id:'engagement',label:'Website interest',icon:Compass},
-  {id:'signals',label:'Public signals',icon:Radio},
-  {id:'other',label:'Other / unknown',icon:Users},
+  {id:'leads',label:'Leads',icon:Sparkles},
+  {id:'engagement',label:'Web visits',icon:Compass},
+  {id:'signals',label:'Signals',icon:Radio},
+  {id:'other',label:'Other',icon:Users},
 ] as const
 const n=(value:number|undefined)=>value??0
 function inrValue(m:TerritoryMetrics):number {
@@ -43,6 +44,11 @@ function fmtInr(val:number):string {
   if(val>=1e5)return `₹${(val/1e5).toFixed(1)} L`
   return `₹${Math.round(val).toLocaleString('en-IN')}`
 }
+function untappedScore(m:TerritoryMetrics):number {
+  const demand=n(m.stored_suggestion_companies)*15+n(m.eligible_signal_count)*8+Math.min(20,Math.round(n(m.event_count)/15))
+  if(demand<=0)return 0
+  return Math.round((demand/(1+n(m.completed_customers)))*10)/10
+}
 const metric=(m:TerritoryMetrics,layer:Layer)=>{
   if(layer==='coverage')return n(m.completed_customers)
   if(layer==='orders')return n(m.completed_order_count)
@@ -50,10 +56,11 @@ const metric=(m:TerritoryMetrics,layer:Layer)=>{
   if(layer==='leads')return n(m.stored_suggestion_companies)
   if(layer==='engagement')return n(m.event_count)
   if(layer==='signals')return n(m.eligible_signal_count)
+  if(layer==='untapped')return untappedScore(m)
   if(layer==='other')return n(m.other_supplier_customers)+n(m.unattributed_order_companies)
   return n(m.company_count)
 }
-const formatMetric=(value:number,layer:Layer)=>layer==='revenue'?fmtInr(value):Math.round(value).toLocaleString('en-IN')
+const formatMetric=(value:number,layer:Layer)=>layer==='revenue'?fmtInr(value):layer==='untapped'?value.toFixed(1):Math.round(value).toLocaleString('en-IN')
 const metricLabels:Record<Layer,string>={
   accounts:'companies',
   coverage:'customers',
@@ -62,6 +69,7 @@ const metricLabels:Record<Layer,string>={
   leads:'suggested leads',
   engagement:'website visits',
   signals:'public signals',
+  untapped:'untapped score',
   other:'other / unattributed',
 }
 const views=[['','Map'],['states','States and cities'],['companies','Companies'],['products','Products']] as const
@@ -91,9 +99,25 @@ export default function TerritoryPage() {
   const [viewMode,setViewMode]=useState<MapViewMode>('both')
   const [heatScale,setHeatScale]=useState<HeatScale>('sqrt')
   const [heatRadius,setHeatRadius]=useState(76)
+  const [displayOpen,setDisplayOpen]=useState(false)
+  const [showUnmapped,setShowUnmapped]=useState(false)
+  const unmappedLoad=useCallback(async(signal:AbortSignal)=>{
+    const first=await getTerritoryWorkspace({as_of:asOf,page:1,page_size:100,group_by:'city'},signal)
+    const all=[...first.companies.items]
+    const totalPages=Math.min(first.companies.total_pages||1,10)
+    for(let page=2;page<=totalPages;page++){
+      const next=await getTerritoryWorkspace({as_of:asOf,page,page_size:100,group_by:'city'},signal)
+      all.push(...next.companies.items)
+    }
+    return {...first,companies:{...first.companies,items:all}}
+  },[asOf])
+  const unmappedRes=useAccountIntelligence(`territory-unmapped:${asOf}:${refreshVersion}`,showUnmapped&&!!asOf,unmappedLoad)
+  const unmappedCompanies=useMemo(()=>unmappedRes.data?.companies.items.filter(c=>!c.locations.some(l=>l.latitude!=null&&l.longitude!=null))||[],[unmappedRes.data])
   const load=useCallback((signal:AbortSignal)=>getTerritoryWorkspace(filters,signal),[filters])
   const result=useAccountIntelligence(`territory:${JSON.stringify(filters)}:${refreshVersion}`,!!asOf,load)
-  const data=result.data,metadata=meta.data
+  const [lastData,setLastData]=useState<typeof result.data>()
+  if(result.data&&result.data!==lastData)setLastData(result.data)
+  const data=result.data??lastData,metadata=meta.data
   const selected=data?.regions.items.find(r=>r.region.id===filters.city_id)
   const stateRegions:MapRegion[]=INDIA_STATES.map(state=>{
     const row=data?.states.items.find(r=>r.region.id===state.id)
@@ -130,35 +154,70 @@ export default function TerritoryPage() {
         </div>
         <ReferenceEditor key={asOf||metadata.as_of} asOf={asOf||metadata.as_of} apply={value=>change({as_of:value,reference_mode:'explicit'})}/>
       </FilterBox>
-      {result.error?<><ErrorState message={result.error.message} onRetry={result.retry}/><button className="button secondary" onClick={clear}>Reset territory filters</button></>:result.loading?<LoadingState message="Reading regional accounts and stored commercial observations…"/>:data&&<>
+      {result.error?<><ErrorState message={result.error.message} onRetry={result.retry}/><button className="button secondary" onClick={clear}>Reset territory filters</button></>:!data?<LoadingState message="Reading regional accounts and stored commercial observations…"/>:<>
         {view===''&&<section className="territory-atlas-panel">
-          <div className="territory-layers" role="group" aria-label="Map intelligence layer">{layers.map(({id,label:heading,icon:Icon})=><button key={id} aria-pressed={layer===id} onClick={()=>change({layer:id,...(id==='coverage'&&!filters.supplier_id?{supplier_id:metadata.suppliers[0]?.id}:{})})}><Icon size={14}/>{heading}</button>)}</div>
-          <div className="heat-toolbar" role="group" aria-label="Heat map display controls">
-            <div className="heat-seg">
-              <Flame size={14} aria-hidden />
-              {([['both','Heat + dots'],['heatmap','Heat map'],['dots','Dots only']] as const).map(([m,lbl])=>(
-                <button key={m} type="button" aria-pressed={viewMode===m} onClick={()=>setViewMode(m)}>{lbl}</button>
-              ))}
+          <div className="heat-single-bar">
+            <div className="territory-layers" role="group" aria-label="Map intelligence layer">{layers.map(({id,label:heading,icon:Icon})=><button key={id} aria-pressed={layer===id} onClick={()=>change({layer:id,...(id==='coverage'&&!filters.supplier_id?{supplier_id:metadata.suppliers[0]?.id}:{})})}><Icon size={14}/>{heading}</button>)}</div>
+            <div className="heat-bar-right">
+              {n(data.overview.metrics.unmapped_company_count)>0&&(
+                <button type="button" className="heat-coverage-btn" aria-expanded={showUnmapped} onClick={()=>setShowUnmapped(v=>!v)} title="See which companies don't have a stored location yet">
+                  <MapPin size={13} aria-hidden />
+                  <span>{n(data.overview.metrics.mapped_company_count)} mapped · <b>{n(data.overview.metrics.unmapped_company_count)} missing</b></span>
+                </button>
+              )}
+              <div className="heat-display-wrap">
+                <button type="button" className="heat-display-btn" aria-expanded={displayOpen} onClick={()=>setDisplayOpen(v=>!v)}>
+                  <SlidersHorizontal size={13} aria-hidden />
+                  <span>Display</span>
+                </button>
+                {displayOpen&&(
+                  <div className="heat-display-pop" role="dialog" aria-label="Heat map display settings">
+                    <div className="heat-pop-row">
+                      <span>Map style</span>
+                      <div className="heat-seg">
+                        <Flame size={13} aria-hidden />
+                        {([['both','Both'],['heatmap','Heat'],['dots','Dots']] as const).map(([m,lbl])=>(
+                          <button key={m} type="button" aria-pressed={viewMode===m} onClick={()=>setViewMode(m)}>{lbl}</button>
+                        ))}
+                      </div>
+                    </div>
+                    {viewMode!=='dots'&&(
+                      <>
+                        <div className="heat-pop-row">
+                          <span>Scale</span>
+                          <div className="heat-seg">
+                            {([['sqrt','Balanced (√)'],['linear','Exact']] as const).map(([s,lbl])=>(
+                              <button key={s} type="button" aria-pressed={heatScale===s} onClick={()=>setHeatScale(s)}>{lbl}</button>
+                            ))}
+                          </div>
+                        </div>
+                        <label className="heat-pop-row">
+                          <span>Heat spread</span>
+                          <input type="range" min={38} max={120} step={2} value={heatRadius} aria-label="Heat map radius" onChange={e=>setHeatRadius(Number(e.target.value))}/>
+                        </label>
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
-            {viewMode!=='dots'&&(
-              <>
-                <div className="heat-seg" title="Exact compares raw numbers; Balanced (√) makes mid-size cities easier to spot">
-                  {([['linear','Exact'],['sqrt','Balanced (√)']] as const).map(([s,lbl])=>(
-                    <button key={s} type="button" aria-pressed={heatScale===s} onClick={()=>setHeatScale(s)}>{lbl}</button>
+          </div>
+          {showUnmapped&&(
+            <div className="heat-unmapped-drawer" role="region" aria-label="Companies without map locations">
+              <div className="heat-unmapped-head">
+                <strong>Companies without a stored location ({n(data.overview.metrics.unmapped_company_count)})</strong>
+                <button type="button" aria-label="Close unmapped list" onClick={()=>setShowUnmapped(false)}><X size={15}/></button>
+              </div>
+              <p>These accounts aren’t plotted because NexTrace never invents fake addresses or coordinates.</p>
+              {unmappedRes.loading?<p>Loading…</p>:unmappedCompanies.length?(
+                <div className="heat-unmapped-list">
+                  {unmappedCompanies.slice(0,20).map(c=>(
+                    <Link key={c.id} to={c.account_href}>{c.legal_name}<ArrowUpRight size={12}/></Link>
                   ))}
                 </div>
-                <label className="heat-slider">
-                  <span>Spread</span>
-                  <input type="range" min={38} max={120} step={2} value={heatRadius} aria-label="Heat map radius" onChange={e=>setHeatRadius(Number(e.target.value))}/>
-                </label>
-              </>
-            )}
-            <span className="heat-coverage" title="Companies without a stored location are never given fake coordinates">
-              <MapPin size={13} aria-hidden />
-              {n(data.overview.metrics.mapped_company_count)} mapped
-              {n(data.overview.metrics.unmapped_company_count)>0?` · ${n(data.overview.metrics.unmapped_company_count)} no location`:''}
-            </span>
-          </div>
+              ):<p>No unmapped companies found.</p>}
+            </div>
+          )}
           <div className="territory-atlas-grid"><div>
             <Suspense fallback={<LoadingState message="Opening geographic map…"/>}>
               <IndiaMap
@@ -187,18 +246,19 @@ export default function TerritoryPage() {
                       `${n(r.metrics.company_count)} companies · ${n(r.metrics.completed_customers)} customers`,
                       `${n(r.metrics.completed_order_count)} orders · ${fmtInr(inrValue(r.metrics))}`,
                       `${n(r.metrics.stored_suggestion_companies)} leads · ${n(r.metrics.event_count)} web visits · ${n(r.metrics.eligible_signal_count)} signals`,
+                      ...(layer==='untapped'?['Higher score = strong demand vs fewer existing customers']:[]),
                     ],
-                    tone:layer==='signals'?'amber':layer==='engagement'?'violet':layer==='revenue'?'teal':layer==='coverage'?(n(r.metrics.completed_customers)>0?'teal':n(r.metrics.stored_suggestion_companies)>0?'violet':n(r.metrics.recorded_only_customers)>0?'amber':'blue'):'teal',
+                    tone:layer==='signals'?'amber':layer==='engagement'?'violet':layer==='revenue'||layer==='untapped'?'teal':layer==='coverage'?(n(r.metrics.completed_customers)>0?'teal':n(r.metrics.stored_suggestion_companies)>0?'violet':n(r.metrics.recorded_only_customers)>0?'amber':'blue'):'teal',
                   }]
                 })}
                 onSelect={id=>change({city_id:id})}
               />
             </Suspense>
-            <p className="territory-map-note">{layer==='coverage'?'Heat & dots count customers with completed orders in each city.':layer==='orders'?'Heat & dots count completed orders by delivery place.':layer==='revenue'?'Heat & dots show exact INR value of completed orders by delivery place.':layer==='leads'?'Heat & dots count suggested leads in each city.':layer==='engagement'?'Heat & dots count website actions by companies in each city.':layer==='signals'?'Heat & dots count current public signals (old/disputed left out).':layer==='other'?'Heat & dots count companies buying from other or unknown sellers.':'Heat & dots count companies in each city. Companies with multiple addresses appear in each.'}</p>
+            <p className="territory-map-note">{layer==='untapped'?'Untapped score highlights cities with strong leads, signals, and web visits compared to existing customers — best places to expand next.':layer==='coverage'?'Counts customers with completed orders in each city.':layer==='orders'?'Counts completed orders by delivery place.':layer==='revenue'?'Shows exact INR value of completed orders by delivery place.':layer==='leads'?'Counts suggested leads in each city.':layer==='engagement'?'Counts website actions by companies in each city.':layer==='signals'?'Counts current public signals (old/disputed left out).':layer==='other'?'Counts companies buying from other or unknown sellers.':'Counts companies in each city. Companies with multiple addresses appear in each.'}</p>
           </div><aside className="territory-region-panel" aria-label="Regional analysis">
             <span className="eyebrow">By region</span><h3>{selected?.region.name||INDIA_STATES.find(s=>s.id===filters.state_id)?.name||'India · all regions'}</h3>
-            <p>{selected?.region.state||'Click a city hotspot to inspect its breakdown.'}</p>
-            {filters.city_id&&<button className="territory-clear" onClick={()=>change({city_id:undefined})}>← All cities in this selection</button>}
+            <p>{selected?.region.state||'Click a city hotspot to zoom in and see who is there.'}</p>
+            {filters.city_id&&<button className="territory-clear" onClick={()=>change({city_id:undefined})}>← Zoom out to all of India</button>}
             <div className="territory-kpi-grid">{[
               ['Companies',data.overview.metrics.company_count],['Cities',data.overview.city_count],
               filters.supplier_id?['Customers',data.overview.metrics.completed_customers]:['Orders',data.overview.metrics.completed_order_count],['Signals',data.overview.metrics.eligible_signal_count],
@@ -207,7 +267,23 @@ export default function TerritoryPage() {
               <small>Completed orders (by delivery place)</small>
               <strong>{fmtInr(inrValue(data.overview.metrics))}</strong>
             </div>
-            {(()=>{
+            {filters.city_id&&selected?(
+              <div className="city-drilldown" aria-label={`Companies in ${selected.region.name}`}>
+                <div className="city-drill-head">
+                  <h4>Companies in {selected.region.name}</h4>
+                  <Link to="/visits">Plan visits →</Link>
+                </div>
+                {data.companies.items.slice(0,6).map(c=>(
+                  <Link key={c.id} to={c.account_href} className="city-drill-item">
+                    <span><strong>{c.legal_name}</strong><small>{c.industry||'Industry unknown'}</small></span>
+                    <b>{c.completed_order_count} {c.completed_order_count===1?'order':'orders'}</b>
+                  </Link>
+                ))}
+                {data.products.items[0]&&(
+                  <p className="city-top-product">Top product: <strong>{data.products.items[0].name}</strong></p>
+                )}
+              </div>
+            ):(()=>{
               const ranked=data.regions.items.filter(r=>r.region.latitude!=null&&metric(r.metrics,layer)>0).map(r=>({r,v:metric(r.metrics,layer)})).sort((a,b)=>b.v-a.v)
               const maxV=ranked[0]?.v||1
               const sumV=ranked.reduce((s,x)=>s+x.v,0)||1
