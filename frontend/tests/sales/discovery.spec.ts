@@ -157,3 +157,21 @@ for (const [width, height] of [[1366, 768], [1440, 900], [1920, 1080], [390, 844
     })
   })
 }
+
+test('featured lead follows filters and keeps its rank when the table is sorted', async ({ page }) => {
+  const rows = await discover(page)
+  const featured = page.getByRole('region', { name: 'Top lead' })
+  const first = await rows.first().locator('.ld-name').innerText()
+  await expect(featured.locator('h2')).toHaveText(first)
+  await page.getByLabel('Sort by', { exact: true }).selectOption({ label: 'Company' })
+  await expect(featured.locator('h2')).toHaveText(first)
+  const other = await rows.locator('.ld-name').filter({ hasNotText: first }).first().innerText()
+  const search = page.getByLabel('Search companies')
+  await search.fill(other)
+  await expect(featured.locator('h2')).toHaveText(other)
+  await featured.getByText('Review lead').click()
+  await expect(page.locator('.drawer h2')).toHaveText(other)
+  await page.keyboard.press('Escape')
+  await search.fill('no-such-company-0000')
+  await expect(featured).toHaveCount(0)
+})

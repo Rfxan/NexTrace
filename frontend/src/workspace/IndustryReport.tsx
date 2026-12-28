@@ -59,7 +59,7 @@ export function IndustryPanel({ data, industry, filter, explore }: {
       <Hint label="About Industry Relevance">Your completed sales show where your business has established customer relationships.
         Prospects in qualifying industries can earn up to {data.industry_rules.maximum} lead points. Select an industry to filter the list.</Hint></h2>
       <button className="ld-text" onClick={explore}>Explore breakdown <ArrowRight size={14} /></button></header>
-    <p>How your existing customers influence new lead scores.</p>
+    <p>Select an industry to see leads in that sector.</p>
     <Ranking data={data} compact active={industry} select={name => filter(industry === name ? '' : name)} />
   </section>
 }
