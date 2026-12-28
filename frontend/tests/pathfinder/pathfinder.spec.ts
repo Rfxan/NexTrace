@@ -89,7 +89,7 @@ test('late evaluation responses cannot replace changed supplier inputs',async({p
 })
 test('Lead analysis entry preserves supplier and shared reference',async({page})=>{
  await page.goto('/leads?supplier_id=677&lead=17&'+pin)
- await page.getByRole('link',{name:'Evaluate supplier opportunities',exact:false}).click()
+ await page.getByText('Open this company in another tool').click();await page.getByRole('navigation',{name:'Selected lead workspaces'}).getByRole('link',{name:'Pathfinder'}).click()
  await expect(page.getByLabel('Pathfinder supplier',{exact:true})).toHaveValue('677');await expect(page.locator('.pf-business')).toBeVisible()
  expect(new URL(page.url()).searchParams.get('as_of')).toBeTruthy()
  expect(new URL(page.url()).searchParams.getAll('product_ids')).toHaveLength(13)

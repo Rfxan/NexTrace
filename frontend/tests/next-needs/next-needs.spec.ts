@@ -3,18 +3,20 @@ const ref = '2026-11-28T00:00:00Z'
 const pin = 'as_of=' + encodeURIComponent(ref)
 const base = '/next-need?company_id=1&' + pin
 const focused = base + '&product_ids=97&product=97'
-test.beforeEach(async ({ page }) => { page.on('pageerror', error => { throw error }) })
+test.beforeEach(async ({ page }) => { page.on('pageerror', error => { throw error }); await page.addInitScript(() => sessionStorage.setItem('nextrace-filters', 'open')) })
 
 test('standalone company search loads actual account and product summaries', async ({ page, request }) => {
   await page.goto('/next-need?' + pin)
   await expect(page.getByRole('heading', { name: 'Choose a company' })).toBeVisible()
   await page.getByLabel('Search next-need companies').fill('RoboTech')
   await page.getByLabel('Next-need company', { exact: true }).selectOption('1')
-  await expect(page.locator('.need-account-summary')).toContainText('Fictional Demo RoboTech Industries')
+  await expect(page.locator('.adv-pick')).toContainText('Fictional Demo RoboTech Industries')
   const r = await request.get(`${process.env.DEMO_ORIGIN ?? 'http://127.0.0.1:8002'}/api/companies/1/next-needs/overview?` + pin)
   expect(r.ok()).toBeTruthy()
+  await page.getByRole('button', { name: 'Summary', exact: true }).click()
   await expect(page.locator('.need-metrics article').first().locator('strong')).toHaveText(String((await r.json()).metrics.products_with_support))
   await expect(page.getByText('PLANNED · NOT YET IMPLEMENTED')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Products', exact: true }).click()
   await page.reload(); await expect(page.locator('.lead-result').first()).toBeVisible()
 })
 
@@ -39,9 +41,10 @@ test('selected product exposes reasons purchase context and distinct sales actio
   await page.goto(focused)
   const panel = page.getByTestId('next-need-inspection')
   await expect(panel.getByRole('heading', { name: '6-axis educational robot arm', exact: true })).toBeVisible()
+  await expect(panel.locator('.need-action')).toContainText(/Saved suggestion|What to do/)
+  await panel.getByRole('button', { name: 'Orders', exact: true }).click()
   await expect(panel).toContainText('What they bought')
   await expect(panel).toContainText('No reorder date is predicted')
-  await expect(panel.locator('.need-action')).toContainText(/STORED SUGGESTION|REVIEW GUIDANCE/)
   await expect(panel).toContainText('Product details')
 })
 
@@ -84,11 +87,11 @@ test('applicable project products remain visible independently of score', async 
   await page.goto('/next-need?company_id=17&' + pin + '&product=' + product.id)
   const panel = page.getByTestId('next-need-inspection')
   await expect(panel).toContainText('Applicable requirement')
-  await expect(panel).toContainText('inferred category match')
+  await expect(panel).toContainText('judged by product type')
 })
 
 test('account brief and opportunities open the company and precise product context', async ({ page }) => {
-  await page.goto('/accounts/1?' + pin)
+  await page.goto('/accounts/1?tab=opportunities&' + pin)
   await page.getByRole('link', { name: 'Open Next needs', exact: false }).click()
   await expect(page.getByLabel('Next-need company', { exact: true })).toHaveValue('1')
   expect(Date.parse(new URL(page.url()).searchParams.get('as_of')!)).toBe(Date.parse(ref))
@@ -100,6 +103,7 @@ test('account brief and opportunities open the company and precise product conte
 
 test('lead discovery carries supplier catalogue and company into Next-Need', async ({ page }) => {
   await page.goto('/leads?supplier_id=677&lead=17&' + pin)
+  await page.getByText('Open this company in another tool').click()
   await page.getByRole('navigation', { name: 'Selected lead workspaces' }).getByRole('link', { name: 'Next needs' }).click()
   await expect(page.getByLabel('Next-need company', { exact: true })).toHaveValue('17')
   await expect(page.getByLabel('Next-need supplier')).toHaveValue('677')
@@ -111,7 +115,7 @@ test('trajectory future and territory account links preserve company and pin', a
   await page.goto('/accounts/1?tab=trajectory&t_view=future&' + pin)
   await page.locator('.trajectory-workspace').getByRole('link', { name: 'Open Next needs', exact: false }).click()
   await expect(page.getByLabel('Next-need company', { exact: true })).toHaveValue('1')
-  await page.goto('/territory?supplier_id=677&q=Skyloom&' + pin)
+  await page.goto('/territory?view=companies&supplier_id=677&q=Skyloom&' + pin)
   await page.getByRole('link', { name: 'Product needs', exact: false }).click()
   await expect(page.getByLabel('Next-need company', { exact: true })).toHaveValue('17')
   await expect(page.getByLabel('Next-need supplier')).toHaveValue('677')
@@ -129,6 +133,7 @@ test('rapid account and supplier changes discard older responses and product det
   await page.waitForTimeout(1000)
   await expect(page.getByTestId('next-need-inspection')).toHaveCount(0)
   const response = await request.get(`${process.env.DEMO_ORIGIN ?? 'http://127.0.0.1:8002'}/api/companies/17/next-needs/overview?` + pin + '&supplier_id=680')
+  await page.getByRole('button', { name: 'Summary', exact: true }).click()
   await expect(page.locator('.need-metrics article').first().locator('strong')).toHaveText(String((await response.json()).metrics.products_with_support))
 })
 
@@ -140,7 +145,7 @@ test('historical references and sparse accounts have truthful empty and review s
   await page.goto('/next-need?company_id=49&' + pin)
   await expect(page.getByRole('heading', { name: 'No products match this selection' })).toBeVisible()
   await page.getByLabel('Next-need population').selectOption('all')
-  await expect(page.locator('.lead-result').first()).toContainText('Insufficient supporting context')
+  await expect(page.locator('.lead-result').first()).toContainText('Not enough evidence')
 })
 
 test('errors retry and mobile product inspection fits viewport', async ({ page }) => {

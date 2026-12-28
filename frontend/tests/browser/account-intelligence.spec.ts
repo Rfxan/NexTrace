@@ -43,6 +43,7 @@ test('all seven URL sections, history, direct links, refresh and lazy requests',
     if (match) endpoints.add(match[1])
   })
   await open(page)
+  await page.getByRole('button', { name: 'Contacts', exact: true }).click()
   await expect(page.locator('#contacts')).toBeVisible()
   expect([...endpoints]).toEqual(['brief'])
   await page.screenshot({
@@ -353,7 +354,7 @@ test('all detailed requests share the brief reference; reset obtains a new refer
   await page.getByRole('button', { name: 'Back to today' }).click()
   await expect(page.locator('.account-tabs')).toBeVisible()
   await expect(page.locator('.reference-control')).toContainText(
-    'Current reference',
+    'Showing data as of now',
   )
   await expect.poll(() => new URL(page.url()).searchParams.get('reference_mode')).toBe('current')
 })
@@ -370,7 +371,7 @@ test('explicit historical reference is labelled and rejects naive timestamps', a
     `/accounts/1?tab=purchases&as_of=${encodeURIComponent(cutoff)}`,
   )
   await expect(page.locator('.reference-control')).toContainText(
-    'Explicit reference',
+    'a date you chose',
   )
   await expect(
     section(page).getByRole('heading', { name: 'No orders available' }),
@@ -572,7 +573,7 @@ test('configured reference meaning survives explicit pinning, refresh and sectio
   ).toBeVisible()
   const initialPurchaseRequests = purchases
   await expect(page.locator('.reference-control')).toContainText(
-    'Configured demonstration reference',
+    'Sample data date',
   )
   await page
     .locator('.account-tabs')
@@ -593,7 +594,7 @@ test('configured reference meaning survives explicit pinning, refresh and sectio
   expect(purchases).toBe(initialPurchaseRequests)
   await page.reload()
   await expect(page.locator('.reference-control')).toContainText(
-    'Configured demonstration reference',
+    'Sample data date',
   )
 })
 

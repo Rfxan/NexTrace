@@ -28,6 +28,7 @@ export interface Pipeline { stage: Stage; owner: string; note: string; follow_up
 export interface Lead extends Company {
   fit: 'Strong' | 'Good' | 'Early'; reasons: { kind: string; text: string }[]
   nearby_customers: number; interest: string | null; pipeline: Pipeline
+  asked: boolean; last_seen_days: number; signal_count: number; event_count: number
 }
 export interface Signal {
   type: string; title: string; published_at: string; last_seen: string; status: string

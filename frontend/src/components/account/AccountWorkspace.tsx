@@ -2,10 +2,12 @@ import { WebsiteInsights, type WebsiteData } from './WebsiteInsights'
 import { apiRequest } from '../../api/client'
 import { useAccountIntelligence } from '../../hooks/useAccountIntelligence'
 import './account.css'
+import '../../pages/advanced.css'
 import { lazy, Suspense, useCallback, useRef, useState } from 'react'
-import { useLocation, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { Building2, Clock3, RefreshCw } from 'lucide-react'
 import type { BriefResponse } from '../../api/accountTypes'
+import { nextNeedHref } from '../../lib/nextNeedNavigation'
 import { initials, label } from '../../lib/format'
 import { money, timestamp, weight } from '../../lib/accountFormat'
 import { StatusBadge } from './Shared'
@@ -61,10 +63,10 @@ export function AccountWorkspace({
   const mode = params.get('reference_mode')
   const referenceLabel =
     mode === 'configured'
-      ? 'Configured demonstration reference'
+      ? 'Sample data date'
       : mode === 'current'
-        ? 'Current reference · pinned on entry'
-        : 'Explicit reference · event cutoff'
+        ? 'Showing data as of now'
+        : 'Showing data as of a date you chose'
   const company = brief.company
   const loadWebsite = useCallback((signal: AbortSignal) =>
     apiRequest<{website: WebsiteData | null}>(`/companies/${companyId}/website-intelligence?as_of=${encodeURIComponent(brief.as_of)}`, signal),
@@ -161,59 +163,6 @@ export function AccountWorkspace({
             Back to today
           </button>
         </div>
-        <details className="temporal-note">
-          <summary>What this date means</summary>
-          <p>
-            {brief.identity_semantics} {brief.temporal_semantics} Reset obtains
-            the backend’s configured reference or current UTC. An explicit
-            reference can be shared using the timezone-aware as_of URL
-            parameter.
-          </p>
-        </details>
-        <div className="account-metrics">
-          {(web ? [
-            ['Capabilities', web.capabilities, 'Distinct website claims'],
-            ['Sources', web.sources, 'Website domains'],
-            ['Evidence', web.evidence, 'Recorded website facts'],
-            ['Business signals', web.signals.length, 'Website announcements'],
-            ['Product matches', web.matches.length, web.sample ? 'Example catalogue' : 'Supplier catalogue'],
-          ] : [
-            [
-              'Completed purchase value',
-              money(
-                brief.purchase_summary.completed_value_paise,
-                brief.purchase_summary.currency,
-              ),
-              'Paid and fulfilled orders',
-            ],
-            [
-              'Completed orders',
-              brief.purchase_summary.completed_order_count.toLocaleString(),
-              `${brief.purchase_summary.order_count} stored orders`,
-            ],
-            [
-              'Observed activity',
-              brief.activity_summary.event_count.toLocaleString(),
-              `${brief.activity_summary.session_count} browsing sessions`,
-            ],
-            [
-              'Business signals',
-              brief.business_signals.total.toLocaleString(),
-              'Stored observations',
-            ],
-            [
-              'Stored opportunities',
-              brief.stored_opportunities.total.toLocaleString(),
-              'Includes historical evaluations',
-            ],
-          ]).map(([name, value, note]) => (
-            <div className="account-metric" key={name}>
-              <span>{name}</span>
-              <strong>{value}</strong>
-              <small>{note}</small>
-            </div>
-          ))}
-        </div>
         {website.error && <p role="alert">Website insights unavailable. <button onClick={website.retry}>Retry</button></p>}
         {web && (!brief.purchase_summary.order_count || !brief.activity_summary.session_count) &&
           <p className="website-missing">Data unavailable for {[
@@ -244,13 +193,64 @@ export function AccountWorkspace({
         <div className="account-content">
           {web && ['brief','signals','opportunities'].includes(tab) && <WebsiteInsights data={web} tab={tab} select={select}/>}
           <div hidden={tab !== 'brief'}>
+        <div className="account-metrics">
+          {(web ? [
+            ['Capabilities', web.capabilities, 'Distinct website claims'],
+            ['Sources', web.sources, 'Website domains'],
+            ['Evidence', web.evidence, 'Recorded website facts'],
+            ['Business signals', web.signals.length, 'Website announcements'],
+            ['Product matches', web.matches.length, web.sample ? 'Example catalogue' : 'Supplier catalogue'],
+          ] : [
+            [
+              'Bought in total',
+              money(
+                brief.purchase_summary.completed_value_paise,
+                brief.purchase_summary.currency,
+              ),
+              'Paid and fulfilled orders',
+            ],
+            [
+              'Completed orders',
+              brief.purchase_summary.completed_order_count.toLocaleString(),
+              `${brief.purchase_summary.order_count} stored orders`,
+            ],
+            [
+              'Website visits',
+              brief.activity_summary.event_count.toLocaleString(),
+              `${brief.activity_summary.session_count} browsing sessions`,
+            ],
+            [
+              'Business signals',
+              brief.business_signals.total.toLocaleString(),
+              'Stored observations',
+            ],
+            [
+              'Suggestions',
+              brief.stored_opportunities.total.toLocaleString(),
+              'Includes historical evaluations',
+            ],
+          ]).map(([name, value, note]) => (
+            <div className="account-metric" key={name}>
+              <span>{name}</span>
+              <strong>{value}</strong>
+              <small>{note}</small>
+            </div>
+          ))}
+        </div>
             <BriefSection
               {...shared}
               brief={brief}
-              website={!!web}
               active={tab === 'brief'}
-              navigate={select}
             />
+        <details className="temporal-note">
+          <summary>What this date means</summary>
+          <p>
+            {brief.identity_semantics} {brief.temporal_semantics} Reset obtains
+            the backend’s configured reference or current UTC. An explicit
+            reference can be shared using the timezone-aware as_of URL
+            parameter.
+          </p>
+        </details>
           </div>
           <div hidden={tab !== 'purchases'}>
             {web && !brief.purchase_summary.order_count ? <p>Data unavailable. No purchase records have been imported for this account.</p> : <PurchasesSection {...shared} active={tab === 'purchases'} />}
@@ -265,6 +265,7 @@ export function AccountWorkspace({
             <IdentitySection {...shared} active={tab === 'identity'} />
           </div>
           <div hidden={tab !== 'opportunities'}>
+            <p className="adv-count">These are saved suggestions. <Link className="ws-plain" to={nextNeedHref(companyId, brief.as_of)}>Open next needs</Link></p>
             {web && !brief.stored_opportunities.total ? null : <OpportunitiesSection
               {...shared}
               active={tab === 'opportunities'}

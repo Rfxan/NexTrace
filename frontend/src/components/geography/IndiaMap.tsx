@@ -64,6 +64,18 @@ export default function IndiaMap({ asset, markers, selected, onSelect, metricLab
     }
     return [...groups.values()]
   }, [markers])
+  // A city's name is drawn only where it does not cover one already drawn. The largest cities go first.
+  const named = useMemo(() => {
+    const boxes: [number, number, number][] = [], shown = new Set<string>(), size = (compact ? 15 : 14) / Math.sqrt(view.k)
+    for (const g of [...grouped].sort((a, b) => b.markers.reduce((s, m) => s + m.value, 0) - a.markers.reduce((s, m) => s + m.value, 0))) {
+      const [x, y] = g.point, wide = 18 / Math.sqrt(view.k) + g.markers[0].name.length * size * .6
+      const dot = 9 / Math.sqrt(view.k)
+      if (grouped.some((o) => o !== g && Math.abs(o.point[1] - y) < dot + size / 2 && o.point[0] > x && o.point[0] - dot < x + wide)) continue
+      if (boxes.some(([bx, by, bw]) => Math.abs(by - y) < size * 1.3 && x < bx + bw && bx < x + wide)) continue
+      boxes.push([x, y, wide]); shown.add(g.key)
+    }
+    return shown
+  }, [grouped, view.k, compact])
   const regionIndex = useMemo(() => new Map(regions.map(r => [r.id, r])), [regions])
   const maximumValue = Math.max(0, ...grouped.map(g => g.markers.reduce((sum, m) => sum + m.value, 0)))
   const maximum = Math.max(1,maximumValue)
@@ -127,23 +139,23 @@ export default function IndiaMap({ asset, markers, selected, onSelect, metricLab
           const [a, b] = [project(c.source), project(c.target)]
           return <path key={c.id} data-connection="true" d={`M${a[0]} ${a[1]}L${b[0]} ${b[1]}`} className={`map-relationship ${c.nature}`} role="button" tabIndex={0} aria-label={c.label} onClick={() => onConnectionSelect?.(c.id)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onConnectionSelect?.(c.id) } }}><title>{c.label} · business association, not a route</title></path>
         })}
-        {grouped.map((group, index) => {
+        {grouped.map((group) => {
           const value = group.markers.reduce((sum, m) => sum + m.value, 0), chosen = group.markers.some(m => m.id === selected) || group.key === groupId
           const radius = (4 + Math.sqrt(Math.max(0, value) / maximum) * 8) / Math.sqrt(view.k), names = group.markers.map(m => m.name).join(' / ')
           return <g key={group.key} data-marker="true" className={`city-marker ${chosen ? 'selected' : ''} ${group.markers[0].tone || 'teal'}`} transform={`translate(${group.point[0]} ${group.point[1]})`} role="button" tabIndex={0} aria-label={`${names}: ${value} ${metricLabel}`} aria-pressed={chosen}
             onClick={() => selectGroup(group)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectGroup(group) } }}
             onMouseEnter={() => setHover({ title: names, lines: [`${value} ${metricLabel}`, ...group.markers.map(m => m.description || 'Shared city reference; not verified premises')] })} onMouseLeave={() => setHover(undefined)}>
             <title>{names}: {value} {metricLabel}. Shared city reference; not a facility.</title><circle r={radius + 5 / Math.sqrt(view.k)} className="city-halo" /><circle r={radius} className="city-core" /><circle r={1.6 / Math.sqrt(view.k)} fill="#fff" />
-            {(chosen || view.k >= 1.8 || index % 3 === 0) && <text x={radius + 5 / Math.sqrt(view.k)} y="4" className="city-label" style={{ fontSize: (compact ? 13 : 11) / Math.sqrt(view.k) }}>{group.markers[0].name}</text>}
+            {(chosen || named.has(group.key)) && <text x={radius + 5 / Math.sqrt(view.k)} y="4" className="city-label" style={{ fontSize: (compact ? 15 : 14) / Math.sqrt(view.k) }}>{group.markers[0].name}</text>}
           </g>
         })}
       </g>
     </svg>
-    {!asset.available || failed ? <div className="map-availability" role="status"><strong>Map outline unavailable</strong><span>{asset.available ? 'The local boundary asset could not be read. City references and regional analysis remain available.' : asset.reason}</span>{asset.available && <button onClick={() => { if (url) assetCache.delete(url); setBoundary(undefined); setAttempt(x => x + 1) }}>Try the map again</button>}</div> : !features ? <div className="map-availability" role="status">Loading the map…</div> : null}
+    {!asset.available || failed ? <div className="map-availability" role="status"><strong>Map outline unavailable</strong><span>{asset.available ? 'The outline could not be read. The dots still show the right places.' : 'The dots still show the right places.'}</span>{asset.available && <button onClick={() => { if (url) assetCache.delete(url); setBoundary(undefined); setAttempt(x => x + 1) }}>Try the map again</button>}</div> : !features ? <div className="map-availability" role="status">Loading the map…</div> : null}
     {hover && <div className="map-tooltip" role="tooltip"><strong>{hover.title}</strong>{hover.lines.map((line, i) => <span key={i}>{line}</span>)}</div>}
     {!grouped.length && <p className="map-empty">No mapped cities in this selection. Other companies are in the list below.</p>}
     {selection && <div className="map-selection" aria-label="Selected geographic records"><strong>{selection.markers.length} associated record{selection.markers.length === 1 ? '' : 's'} at this city reference</strong>{selection.markers.map(marker => <button key={marker.id} onClick={() => onSelect?.(marker.id)}>{marker.name}{marker.description && <small>{marker.description}</small>}</button>)}</div>}
-    <div className="map-legend"><span><i className="legend-dot" /> Marker size: {metricLabel} · 0–{maximumValue}. </span><span>Companies in the same city are grouped</span>{regions.some(r=>r.value!==null) ? <span>{features && asset.state_polygons?'State scale':'State summaries'}: 0–{regionMaximumValue} {metricLabel}{features && asset.state_polygons?' · grey: zero · hatched: unavailable · muted: excluded':' · state boundaries not displayed'}</span> : regions.length>0 ? <span>Associated states highlighted when approved boundaries are available; no regional metric in this scope.</span> : null}{onNationalView && <button onClick={() => { onNationalView(); setView(INITIAL_CAMERA) }}>Return to national view</button>}</div>
+    <div className="map-legend"><span><i className="legend-dot" /> A bigger dot means more {metricLabel} (up to {maximumValue})</span>{onNationalView && <button onClick={() => { onNationalView(); setView(INITIAL_CAMERA) }}>Show all of India</button>}</div>
     <footer className="map-attribution">{features ? asset.attribution : 'City reference plane · no substitute national boundary'}{features && asset.terms && <><br />{asset.terms}</>}<br />City points: Wikidata CC0 / stored references · LGD administrative names · representative city locations, not verified premises · equirectangular display</footer>
   </section>
 }

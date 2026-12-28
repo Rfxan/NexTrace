@@ -1,0 +1,34 @@
+/* Shared look of the Advanced tools: one thing per view, text you can read, borders you can see. */
+.ws-main.wide .eyebrow, .ws-main.wide .trajectory-eyebrow { display: none; }
+.ws-main.wide h1 { font-size: 28px; }
+.ws-main.wide .ws-tabs { margin: 4px 0 18px; }
+.filter-box { margin: 0 0 20px; }
+.filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.ws-main.wide .filter-bar .ws-button { display: inline-flex; align-items: center; gap: 7px; }
+.filter-chip { padding: 5px 11px; border-radius: 99px; background: color-mix(in srgb, var(--ws-accent) 9%, transparent); color: var(--nx-text); font-size: 14px; font-weight: 600; }
+.ws-main.wide .filter-bar.filter-bar.filter-bar .filter-clear { padding: 6px 4px !important; border: 0 !important; background: none !important; color: var(--ws-accent) !important; font-size: 14px !important; font-weight: 600 !important; text-decoration: underline !important; text-underline-offset: 3px !important; cursor: pointer !important; }
+.filter-body { margin-top: 12px; padding: 18px; border: 1px solid var(--ws-line); border-radius: 12px; background: var(--nx-surface); }
+.ws-main.wide .filter-body[hidden] { display: none; }
+.ws-main.wide .filter-body label { color: var(--nx-text); font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.ws-main.wide .filter-body input:not([type=checkbox]), .ws-main.wide .filter-body select { min-height: 42px; border: 1px solid var(--nx-text-soft); border-radius: 8px; background: var(--nx-surface); color: var(--nx-text); font-size: 15px; }
+.ws-main.wide .filter-body .territory-filters, .ws-main.wide .filter-body .lead-filter-grid, .ws-main.wide .filter-body .need-catalogue-controls, .ws-main.wide .filter-body .lead-result-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 14px; margin: 14px 0 0; }
+.adv-more { margin: 14px 0 0; } .adv-more > summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+.adv-count { margin: 0 0 14px; color: var(--nx-text-muted); font-size: 15px; } .adv-count b { color: var(--nx-text); }
+.adv-back { display: inline-flex; margin: 0 0 14px; }
+.adv-pick { max-width: 720px; padding: 22px; border: 1px solid var(--ws-line); border-radius: 12px; background: var(--nx-surface); } .adv-pick h2 { margin: 0 0 4px; font-size: 20px; } .adv-pick > p { margin: 0 0 14px; color: var(--nx-text-muted); font-size: 15px; }
+.ws-main.wide .account-tabs { flex-wrap: wrap; overflow: visible; }
+.ws-main.wide .lead-results-layout.has-selection { display: block; } .ws-main.wide .lead-inspection { position: static; max-height: none; width: auto; max-width: 860px; }
+.ws-main.wide .territory-stat { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; min-height: 0; margin: 0; padding: 11px 0; border: 0; border-bottom: 1px solid var(--ws-line); border-radius: 0; background: none; box-shadow: none; }
+.ws-main.wide .territory-stat span { font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--nx-text); } .ws-main.wide .territory-stat strong { margin: 0; font-size: 20px; }
+.ws-main.wide .territory-bottom-grid { display: block; margin: 0; }
+.ws-main.wide .ws-tabs.ws-tabs.ws-tabs > button { padding: 10px 2px !important; border: 0 !important; border-bottom: 2px solid transparent !important; border-radius: 0 !important; background: none !important; color: var(--nx-text-muted) !important; font-size: 15px !important; font-weight: 600 !important; box-shadow: none !important; }
+.ws-main.wide .ws-tabs.ws-tabs.ws-tabs > button[aria-pressed=true] { border-bottom-color: var(--ws-accent) !important; color: var(--nx-text) !important; }
+.ws-main.wide .filter-bar.filter-bar.filter-bar .ws-button { padding: 8px 14px !important; border: 1px solid var(--nx-text-soft) !important; border-radius: 8px !important; background: var(--nx-surface) !important; color: var(--nx-text) !important; font-size: 15px !important; }
+.ws-main.wide .account-tabs { gap: 4px 20px; padding: 0; border: 0; border-bottom: 1px solid var(--ws-line); border-radius: 0; background: none; box-shadow: none; }
+.ws-main.wide .account-tabs button, .ws-main.wide .account-tabs button.selected { padding: 10px 2px !important; border: 0 !important; border-bottom: 2px solid transparent !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; color: var(--nx-text-muted) !important; font-size: 15px !important; font-weight: 600 !important; } .ws-main.wide .account-tabs button.selected { border-bottom-color: var(--ws-accent) !important; color: var(--nx-text) !important; }
+.ws-main.wide .reference-control { gap: 10px; margin: 0 0 10px; padding: 0; border: 0; background: none; box-shadow: none; } .ws-main.wide .reference-control > div:first-of-type { display: flex; flex-wrap: wrap; gap: 0 10px; align-items: baseline; }
+.ws-main.wide .account-metric span { letter-spacing: 0; text-transform: none; }
+.ws-main.wide .adv-pick { margin: 0 0 16px; } .ws-main.wide .adv-pick .ws-plain { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.ws-main.wide .map-availability { border-color: var(--ws-line); background: var(--nx-surface); color: var(--nx-text-muted); } .ws-main.wide .map-availability strong { color: var(--nx-text); }
+.ws-main.wide .lead-inspection-top button { display: inline-flex; align-items: center; gap: 7px; }
+.ws-main.wide .lead-result { padding: 14px 0; } .ws-main.wide .lead-row-footer { margin-top: 2px; }

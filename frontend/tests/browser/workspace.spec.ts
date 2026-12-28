@@ -48,13 +48,16 @@ test('real company search, profile relationships, and directory return', async (
   await expect(page.locator('#identifiers tbody tr')).toHaveCount(
     detail.identifiers.length,
   )
+  await page.getByRole('button', { name: 'Locations', exact: true }).click()
   await expect(page.locator('#locations .related-card')).toHaveCount(
     detail.locations.length,
   )
+  await page.getByRole('button', { name: 'Contacts', exact: true }).click()
   await expect(page.locator('#contacts .related-card')).toHaveCount(
     detail.contacts.length,
   )
   if (detail.description) {
+    await page.getByRole('button', { name: 'Profile', exact: true }).click()
     await expect(page.locator('.company-description')).toHaveText(
       detail.description,
     )
@@ -185,12 +188,14 @@ test('implemented territory and trajectory pages support navigation, refresh and
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(name)
     await expect(nav.getByRole('link', { name, exact: true })).toHaveAttribute('aria-current', 'page')
     if (url === '/territory') {
-      await expect(page.getByRole('heading', { name: 'Companies across India', exact: true })).toBeVisible()
       await expect(page.locator('.territory-stat').first().locator('strong')).toHaveText(
         territory.metrics.company_count.toLocaleString('en-US'),
       )
+      await expect(page.getByLabel('Territory supplier')).toBeHidden()
+      await page.getByRole('button', { name: 'Filters', exact: true }).click()
       await expect(page.getByLabel('Territory supplier')).toBeVisible()
       await expect(page.getByRole('group', { name: 'Map intelligence layer' }).getByRole('button')).toHaveCount(4)
+      await page.getByRole('group', { name: 'What to show' }).getByRole('button', { name: 'Companies', exact: true }).click()
       await page.getByLabel('Search territory companies').fill(sample.legal_name)
       await page.getByRole('button', { name: 'Search', exact: true }).click()
       await page.locator('.territory-company').getByRole('link', { name: sample.legal_name, exact: true }).click()

@@ -16,7 +16,7 @@ export function CompanyIdentifiers({
             <Fingerprint size={17} />
             Company identifiers <Badge>{identifiers.length}</Badge>
           </h2>
-          <p>Source-linked identifiers associated with this account.</p>
+          <p>Numbers and web addresses that belong to this company.</p>
         </div>
       </div>
       {identifiers.length ? (

@@ -21,13 +21,13 @@
 }
 .lead-heading p {
   color: var(--nx-text-muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 .lead-live {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.05em;
   color: #065f46;
@@ -41,7 +41,7 @@
 .lead-results-panel,
 .lead-inspection,
 .lead-notes {
-  border: 1px solid #f1f5f9;
+  border: 1px solid #d5dbe5;
   border-radius: 24px;
   background: #ffffff;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
@@ -55,7 +55,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid #d5dbe5;
   padding-bottom: 18px;
   margin-bottom: 18px;
 }
@@ -70,7 +70,7 @@
   flex-direction: column;
   gap: 7px;
   min-width: 0;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--nx-text-muted);
   text-transform: uppercase;
@@ -80,7 +80,7 @@
 .lead-workspace select {
   font: inherit;
   background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #d5dbe5;
   border-radius: 12px;
   color: #0f172a;
   padding: 10px 14px;
@@ -97,7 +97,7 @@
 }
 .lead-workspace button {
   font: inherit;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #d5dbe5;
   border-radius: 9999px;
   padding: 8px 18px;
   background: #f1f5f9;
@@ -120,7 +120,7 @@
   gap: 14px;
 }
 .lead-filter-grid label small {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--nx-text-soft);
   line-height: 1.3;
   text-transform: none;
@@ -134,7 +134,7 @@
 .lead-filter-grid option {
   padding: 6px 10px;
   border-radius: 6px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .lead-filter-grid option:checked {
   background: #18181b;
@@ -142,7 +142,7 @@
 }
 .lead-help,
 .lead-caution {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--nx-text-muted);
   line-height: 1.7;
   margin: 14px 0 0;
@@ -155,13 +155,13 @@
 }
 .lead-metrics article {
   padding: 22px 24px;
-  border: 1px solid #f1f5f9;
+  border: 1px solid #d5dbe5;
   border-radius: 20px;
   background: #ffffff;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
 }
 .lead-metrics span {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.04em;
   color: var(--nx-text-muted);
@@ -177,7 +177,7 @@
   color: #0f172a;
 }
 .lead-metrics small {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--nx-text-soft);
 }
 .lead-results-layout {
@@ -220,7 +220,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #d5dbe5;
   border-radius: 9999px;
   padding: 8px 16px;
   background: #f8fafc;
@@ -233,11 +233,11 @@
   padding: 0;
   min-width: 0;
   color: #0f172a;
-  font-size: 13px;
+  font-size: 14px;
   outline: none;
 }
 .lead-search button {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   background: #18181b;
   color: #ffffff;
@@ -255,7 +255,7 @@
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
 }
 .lead-result {
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid #d5dbe5;
   padding: 20px 0;
 }
 .lead-result:first-of-type {
@@ -282,7 +282,7 @@
 }
 .lead-row-title p,
 .lead-result > p {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--nx-text-muted);
   line-height: 1.7;
   margin: 4px 0;
@@ -294,16 +294,16 @@
   margin: 10px 0;
 }
 .lead-badges span {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #d5dbe5;
   border-radius: 9999px;
   padding: 4px 10px;
   color: var(--nx-text-muted);
   background: #f8fafc;
 }
 .lead-support {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   border-radius: 9999px;
   padding: 4px 10px;
@@ -317,23 +317,23 @@
   border: 1px solid #a7f3d0;
 }
 .lead-row-footer {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--nx-text-soft);
   line-height: 1.6;
   margin-top: 14px;
 }
 .lead-row-footer button {
-  font-size: 12px;
+  font-size: 14px;
   white-space: nowrap;
   background: #f1f5f9;
   color: #0f172a;
   border-radius: 9999px;
 }
 .lead-pagination {
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid #d5dbe5;
   padding-top: 18px;
   margin-top: 10px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--nx-text-muted);
 }
 .lead-pagination > div {
@@ -341,11 +341,11 @@
   gap: 8px;
 }
 .lead-pagination button {
-  font-size: 12px;
+  font-size: 14px;
 }
 .lead-empty {
   padding: 35px 5px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.7;
   color: var(--nx-text-muted);
 }
@@ -358,7 +358,7 @@
   overflow: auto;
 }
 .lead-inspection-top .eyebrow {
-  font-size: 12px;
+  font-size: 14px;
 }
 .lead-inspection-top button {
   padding: 6px;
@@ -375,7 +375,7 @@
 .lead-inspection > p,
 .lead-inspection li,
 .lead-inspection details {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--nx-text-muted);
   line-height: 1.8;
 }
@@ -385,7 +385,7 @@
   color: #0f172a;
   margin: 24px 0 12px;
   padding-top: 18px;
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid #d5dbe5;
 }
 .lead-inspection ul {
   padding-left: 18px;
@@ -393,25 +393,25 @@
 .lead-product {
   padding: 14px 16px;
   background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #d5dbe5;
   border-radius: 14px;
   margin: 10px 0;
   overflow-wrap: anywhere;
 }
 .lead-product strong {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   color: #0f172a;
 }
 .lead-product small {
   display: block;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--nx-text-muted);
   line-height: 1.7;
   margin-top: 6px;
 }
 .lead-product p {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.7;
   color: var(--nx-text-muted);
 }
@@ -423,13 +423,13 @@
   overflow: auto;
 }
 .lead-workspace .lead-evidence {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   padding: 5px 10px;
   margin: 4px 4px 0 0;
   background: #f1f5f9;
   color: #334155;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #d5dbe5;
   border-radius: 9999px;
 }
 .lead-navigation {
@@ -443,9 +443,9 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #d5dbe5;
   padding: 10px 14px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--nx-accent-text);
   background: #ffffff;
@@ -460,7 +460,7 @@
 .lead-notes {
   margin-top: 24px;
   padding: 20px 24px;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.8;
   color: var(--nx-text-muted);
 }

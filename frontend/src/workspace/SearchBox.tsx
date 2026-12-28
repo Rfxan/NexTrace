@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { searchWorkspace, type SearchResult } from '../api/workspace'
 import { about } from './format'
 
-const examples = ['who should I call today', 'customers in Pune', 'no order in 90 days', 'who bought sensors last month']
+const examples = ['customers in Pune', 'who bought sensors last month']
 export function SearchBox({ start = '' }: { start?: string }) {
   const [query, setQuery] = useState(start)
   const [result, setResult] = useState<SearchResult | null>(null)

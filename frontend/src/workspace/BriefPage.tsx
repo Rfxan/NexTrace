@@ -5,7 +5,7 @@ import { decide, loadBrief, recordAnswer, type Brief, type Fact, type LinkedReco
 import { useApi } from '../hooks/useApi'
 import { useWorkspace } from '../hooks/useWorkspace'
 import { day, industryOf, place, rupees, useTitle } from './format'
-import { Card, Donut, MonthBars, Split, StarGraph, StageTrack, StarPlot, Strength } from './charts'
+import { Card, Donut, MonthBars, ReorderLine, Split, StarGraph, StageTrack, StarPlot, Strength } from './charts'
 import { Heading, Loaded, Notice, Tag } from './parts'
 import type { Tone } from './shares'
 
@@ -30,7 +30,7 @@ export default function BriefPage() {
   </>
 }
 
-const tabs = [['', 'What to sell'], ['facts', 'What we know'], ['records', 'Joined records']] as const
+const tabs = [['', 'Before you call'], ['sell', 'What to sell'], ['orders', 'Orders'], ['facts', 'What we know'], ['records', 'Joined records']] as const
 function BriefBody({ data, done }: { data: Brief; done: (text: string) => void }) {
   const c = data.company, p = data.pitch
   const [params, setParams] = useSearchParams()
@@ -41,6 +41,9 @@ function BriefBody({ data, done }: { data: Brief; done: (text: string) => void }
     <Heading title={c.name} action={<Tag>{c.status}</Tag>}>
       {[industryOf(c), [place(c), c.pin_code].filter(Boolean).join(' ')].filter(Boolean).join(' · ')}
     </Heading>
+    <div className="ws-tabs" role="group" aria-label="More about this company">{tabs.map(([id, name]) => <button key={id} aria-pressed={tab === id}
+      onClick={() => setParams(id ? { show: id } : {}, { replace: true, preventScrollReset: true })}>{name}{id === 'records' && ` (${data.records.length})`}</button>)}</div>
+    {tab === 'facts' ? <Facts data={data} done={done} /> : tab === 'records' ? <Records data={data} done={done} /> : tab === 'orders' ? <Orders data={data} /> : tab === 'sell' ? <Selling data={data} /> : <>
     <dl className="ws-now">
       <div><dt>Why now</dt><dd>{p.why}</dd></div>
       <div><dt>Stage</dt><dd className="ws-stage-row"><StageTrack step={data.stage.step} name={data.stage.name} />{data.stage.confidence !== null && <small>{data.stage.step === 1 ? `From ${data.stage.source}` : `${percent(data.stage.confidence)} sure it was them`}</small>}</dd></div>
@@ -48,33 +51,36 @@ function BriefBody({ data, done }: { data: Brief; done: (text: string) => void }
       <div><dt>Ask</dt><dd>{p.ask}</dd></div>
       {p.careful && <div className="careful"><dt>Check first</dt><dd>{p.careful}</dd></div>}
     </dl>
+    {(phone || email) && <p className="ws-contact">{phone && <a href={`tel:${phone.replace(/[^+\d]/g, '')}`}><Phone size={16} aria-hidden />{phone}</a>}
+      {email && <a href={`mailto:${email}`}><Mail size={16} aria-hidden />{email}</a>}</p>}
+    {c.usual_gap_days !== null && c.days_since_order !== null && <Card title={c.days_since_order > c.usual_gap_days ? `${c.days_since_order - c.usual_gap_days} days past the usual order date` : 'The next order is not due yet'} className="wide"><ReorderLine since={c.days_since_order} gap={c.usual_gap_days} /></Card>}
+    </>}
+  </>
+}
+
+function Orders({ data }: { data: Brief }) {
+  const c = data.company, rest = Number(data.products_total_paise) - data.products.reduce((sum, p) => sum + Number(p.value_paise), 0)
+  if (!data.products.length) return <p className="ws-muted">No orders from you on record.</p>
+  return <>
     <dl className="ws-facts tight">
       <div><dt>Bought from you</dt><dd>{c.order_count ? rupees(c.value_paise) : 'Nothing yet'}</dd></div>
       <div><dt>Orders</dt><dd>{c.order_count}</dd></div>
       <div><dt>Last order</dt><dd>{c.last_order ? day(c.last_order) : 'None'}</dd></div>
       <div><dt>Usually orders</dt><dd>{c.usual_gap_days ? `Every ${c.usual_gap_days} days` : 'Not enough orders'}</dd></div>
     </dl>
-    {(phone || email) && <p className="ws-contact">{phone && <a href={`tel:${phone.replace(/[^+\d]/g, '')}`}><Phone size={16} aria-hidden />{phone}</a>}
-      {email && <a href={`mailto:${email}`}><Mail size={16} aria-hidden />{email}</a>}</p>}
-    <div className="ws-tabs" role="group" aria-label="More about this company">{tabs.map(([id, name]) => <button key={id} aria-pressed={tab === id}
-      onClick={() => setParams(id ? { show: id } : {}, { replace: true, preventScrollReset: true })}>{name}{id === 'records' && ` (${data.records.length})`}</button>)}</div>
-    {tab === 'facts' ? <Facts data={data} done={done} /> : tab === 'records' ? <Records data={data} done={done} /> : <Selling data={data} />}
+    <div className="ws-charts two" role="group" aria-label="Charts" tabIndex={0}>
+      <Card title="Orders, last 12 months"><MonthBars months={data.months} label="Orders by month" /></Card>
+      <Card title="What they spend on"><Donut middle={rupees(data.products_total_paise)} unit="all time" parts={[
+        ...data.products.map((p, i) => ({ name: p.name, value: Number(p.value_paise), tone: `c${i + 1}` as Tone })), ...(rest > 0 ? [{ name: 'Others', value: rest, tone: 'rest' as const }] : [])]} /></Card>
+    </div>
+    <details><summary>Quantities and last order dates</summary><ul className="ws-lines">{data.products.map((p) => <li key={p.name}><strong>{p.name}</strong>
+      <span>{p.quantity} units in {p.orders} {p.orders === 1 ? 'order' : 'orders'}, last on {day(p.last_order)}</span></li>)}</ul></details>
   </>
 }
 
 function Selling({ data }: { data: Brief }) {
-  const live = data.signals.filter((s) => s.current), old = data.signals.filter((s) => !s.current)
-  const c = data.company, best = data.pitches[0], rest = Number(data.products_total_paise) - data.products.reduce((sum, p) => sum + Number(p.value_paise), 0)
-  const due = c.last_order && c.usual_gap_days ? new Date(Date.parse(c.last_order) + c.usual_gap_days * 864e5).toISOString() : null
-  return <><div className="ws-charts" role="group" aria-label="Charts" tabIndex={0}>
-    {c.order_count > 0 && <Card title="Orders, last 12 months" note={due && `Next order ${Date.parse(due) < Date.parse(data.as_of) ? 'was expected' : 'expected'} around ${day(due)}`}><MonthBars months={data.months} label="Orders by month" /></Card>}
-    {data.products.length > 0 && <Card title="What they spend on"><Donut middle={rupees(data.products_total_paise)} unit="all time" parts={[
-      ...data.products.map((p, i) => ({ name: p.name, value: Number(p.value_paise), tone: `c${i + 1}` as Tone })), ...(rest > 0 ? [{ name: 'Others', value: rest, tone: 'rest' as const }] : [])]} /></Card>}
-    {best && <Card title={`Why offer the ${best.product}`}><StarPlot label="Strength of each reason" arms={[
-      { name: 'Past orders', value: best.parts.history }, { name: 'Browsing', value: best.parts.browsing }, { name: 'News', value: best.parts.external },
-      { name: 'Projects', value: best.parts.project }, { name: 'Similar buyers', value: best.parts.peers }]} /></Card>}
-  </div>
-  <div className="ws-brief">
+  const live = data.signals.filter((s) => s.current), old = data.signals.filter((s) => !s.current), best = data.pitches[0]
+  return <><div className="ws-brief">
     <section className="ws-pitch"><h2>What they may need next</h2>
       {data.pitches.length ? <ol>{data.pitches.map((p) => <li key={p.product}>
         <div><strong>{p.product}</strong><span>{rupees(p.price_paise)} each</span></div>
@@ -82,22 +88,22 @@ function Selling({ data }: { data: Brief }) {
         <small><Strength level={p.strength === 'Strong' ? 3 : p.strength === 'Fair' ? 2 : 1} />{p.strength} evidence{p.sources.length > 0 && ` from ${p.sources.join(', ')}`}</small>
       </li>)}</ol> : <p className="ws-muted">Unknown. There is not enough evidence to suggest a product.</p>}
     </section>
-    <section><h2>What they buy</h2>
-      {data.products.length ? <ul>{data.products.map((p) => <li key={p.name}><strong>{p.name}</strong>
-        <span>{p.quantity} units in {p.orders} {p.orders === 1 ? 'order' : 'orders'}, last on {day(p.last_order)}</span></li>)}</ul>
-        : <p className="ws-muted">No orders from you on record.</p>}
-    </section>
-    <section><h2>What they are looking at</h2>
+    {best && <Card title={`Why offer the ${best.product}`}><StarPlot label="Strength of each reason" arms={[
+      { name: 'Past orders', value: best.parts.history }, { name: 'Browsing', value: best.parts.browsing }, { name: 'News', value: best.parts.external },
+      { name: 'Projects', value: best.parts.project }, { name: 'Similar buyers', value: best.parts.peers }]} /></Card>}
+  </div>
+  <div className="ws-brief ws-after">
+    <details><summary>What they are looking at ({data.browsing.length})</summary>
       {data.browsing.length ? <ul>{data.browsing.map((b, i) => <li key={i}><strong>{verbs[b.event_type] ?? b.event_type} {b.product}</strong>
         <span>{day(b.event_time)}, {b.source}. {b.how}, so {percent(b.sure)} sure it was them</span></li>)}</ul> : <p className="ws-muted">No website visits in the last 90 days.</p>}
       <p className="ws-inferred"><b>Buying stage: {data.stage.name ?? 'Unknown'}.</b> {data.stage.why}{data.stage.seen && ` on ${day(data.stage.seen)}`}{data.stage.source && `, from ${data.stage.source}`}.</p>
-    </section>
-    <section><h2>News about them</h2>
+    </details>
+    <details><summary>News about them ({live.length})</summary>
       {live.length ? <ul>{live.map((s, i) => <li key={i}><strong>{s.title}</strong>
         <span>{s.source}, last seen {day(s.last_seen)}</span></li>)}</ul> : <p className="ws-muted">Nothing current from public sources.</p>}
-      {old.length > 0 && <details><summary>{old.length} older or disputed</summary><ul>{old.map((s, i) => <li key={i}>
-        <strong>{s.title}</strong><span>{s.status === 'conflicting' ? 'Sources disagree' : `No longer current (${s.status})`} · {s.source}, {day(s.last_seen)}</span></li>)}</ul></details>}
-    </section>
+      {old.length > 0 && <><p className="ws-muted">{old.length} older or disputed</p><ul>{old.map((s, i) => <li key={i}>
+        <strong>{s.title}</strong><span>{s.status === 'conflicting' ? 'Sources disagree' : `No longer current (${s.status})`} · {s.source}, {day(s.last_seen)}</span></li>)}</ul></>}
+    </details>
   </div></>
 }
 
