@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { CalendarCheck, CircleHelp, Building2, Database, LogOut, MapPin, Moon, Sun, UserPlus } from 'lucide-react'
+import { CalendarCheck, CircleHelp, Building2, Database, HelpCircle, LogOut, MapPin, Moon, Sun, UserPlus } from 'lucide-react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useConnection } from '../hooks/useConnection'
 import type { WorkspaceContext } from '../hooks/useWorkspace'
 import { useApi } from '../hooks/useApi'
 import { loadInfo, loadSession, signOut, type SessionState } from '../api/workspace'
 import { SignIn } from '../workspace/SignIn'
+import { ExplainGuideOverlay } from '../workspace/ExplainGuideOverlay'
 import { day } from '../workspace/format'
 import { Logo } from './Logo'
 import '../workspace/workspace.css'
@@ -34,6 +35,8 @@ export function AppShell() {
 
 function Shell({ session, onSignedOut }: { session?: SessionState; onSignedOut: (state: SessionState) => void }) {
   const [refreshVersion, setRefreshVersion] = useState(0)
+  const [explainMode, setExplainMode] = useState(false)
+  const toggleExplainMode = useCallback(() => setExplainMode((prev) => !prev), [])
   const { connection, refreshConnection } = useConnection()
   const refresh = useCallback(() => { refreshConnection(); setRefreshVersion((value) => value + 1) }, [refreshConnection])
   const workspace = useMemo(() => ({ connection, refreshVersion, refresh, canChange: session?.can_change ?? false, canManage: session?.can_manage ?? false }) satisfies WorkspaceContext, [connection, refreshVersion, refresh, session])
@@ -61,11 +64,24 @@ function Shell({ session, onSignedOut }: { session?: SessionState; onSignedOut: 
           {info?.supplier && <strong>{info.supplier}</strong>}
           {info && <span>{info.sample_data && <b title="Fictional companies, orders and signals">Sample data</b>} As of {day(info.as_of)}</span>}
           {connection.phase === 'disconnected' && <span role="status">Not connected</span>}
+          <button
+            type="button"
+            data-explain-ignore="true"
+            className={`ws-explain-toggle${explainMode ? ' active' : ''}`}
+            aria-pressed={explainMode}
+            aria-label={explainMode ? 'Exit explain' : 'Explain mode'}
+            title={explainMode ? 'Turn off interactive Explain mode' : 'Click any element to learn what it does'}
+            onClick={toggleExplainMode}
+          >
+            <HelpCircle size={15} aria-hidden />
+            <span>{explainMode ? 'Exit explain' : 'Explain mode'}</span>
+          </button>
         </div>
         <main id="content" className={[...main.map((m) => m.to), '/review', '/ask', '/enquiry'].some((to) => pathname.startsWith(to)) ? 'ws-main' : 'ws-main wide'}>
           <Outlet context={workspace} />
         </main>
       </div>
+      <ExplainGuideOverlay active={explainMode} onExit={toggleExplainMode} />
     </div>
   )
 }
