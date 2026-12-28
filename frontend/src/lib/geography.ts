@@ -40,3 +40,27 @@ export function fitPositions(points: Position[]): Camera {
   const k = Math.max(.75, Math.min(6, 720 / Math.max(90, right - left), 570 / Math.max(90, bottom - top)))
   return { k, x: 450 - (left + right) / 2 * k, y: 380 - (top + bottom) / 2 * k }
 }
+
+/** Perceptual 5-stop thermal palette (cool blue -> cyan -> yellow -> orange -> hot red). */
+export function heatColor(t: number): string {
+  const clamped = Math.max(0, Math.min(1, t))
+  const stops: [number, [number, number, number]][] = [
+    [0, [37, 99, 235]],
+    [0.28, [6, 182, 212]],
+    [0.54, [250, 204, 21]],
+    [0.78, [249, 115, 22]],
+    [1, [220, 38, 38]],
+  ]
+  for (let i = 1; i < stops.length; i++) {
+    const [t1, c1] = stops[i - 1]
+    const [t2, c2] = stops[i]
+    if (clamped <= t2) {
+      const u = (clamped - t1) / (t2 - t1 || 1)
+      const r = Math.round(c1[0] + (c2[0] - c1[0]) * u)
+      const g = Math.round(c1[1] + (c2[1] - c1[1]) * u)
+      const b = Math.round(c1[2] + (c2[2] - c1[2]) * u)
+      return `rgb(${r}, ${g}, ${b})`
+    }
+  }
+  return 'rgb(220, 38, 38)'
+}

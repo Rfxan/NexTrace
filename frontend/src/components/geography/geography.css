@@ -460,3 +460,206 @@
     padding: 8px 12px;
   }
 }
+
+/* Multi-Metric Territory Heat Map */
+.heat-layer {
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+.dark .heat-layer {
+  mix-blend-mode: screen;
+}
+.heat-blob {
+  transition: r 220ms ease, opacity 220ms ease;
+}
+.heat-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin: 12px 0 14px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid #d5dbe5;
+  background: #f8fafc;
+}
+.dark .heat-toolbar {
+  background: #152136;
+  border-color: #334155;
+}
+.heat-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #d5dbe5;
+}
+.heat-seg > svg {
+  margin-left: 7px;
+  margin-right: 2px;
+  color: #f97316;
+}
+.dark .heat-seg {
+  background: #0f172a;
+  border-color: #334155;
+}
+.heat-seg button {
+  border: 0;
+  background: transparent;
+  color: #475569;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.dark .heat-seg button {
+  color: #cbd5e1;
+}
+.heat-seg button[aria-pressed='true'] {
+  background: #18181b;
+  color: #ffffff;
+}
+.dark .heat-seg button[aria-pressed='true'] {
+  background: #ff6b3d;
+  color: #16100e;
+}
+.heat-slider {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--nx-text-muted);
+}
+.heat-slider input[type='range'] {
+  width: 96px;
+  accent-color: #f97316;
+  cursor: pointer;
+}
+.heat-coverage {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--nx-text-muted);
+  white-space: nowrap;
+}
+.heat-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  flex: 1;
+  min-width: 220px;
+}
+.heat-legend-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--nx-text-muted);
+  white-space: nowrap;
+}
+.heat-ramp-wrap {
+  display: grid;
+  gap: 3px;
+  min-width: 190px;
+  flex: 0 1 260px;
+}
+.heat-ramp {
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2563eb 0%, #06b6d4 28%, #facc15 54%, #f97316 78%, #dc2626 100%);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+}
+.dark .heat-ramp {
+  border-color: rgba(255, 255, 255, 0.18);
+}
+.heat-ramp-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--nx-text-muted);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+}
+.heat-top-list {
+  display: grid;
+  gap: 7px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--nx-border, #e2e8f0);
+}
+.heat-top-list h4 {
+  margin: 0 0 2px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--nx-text-muted);
+}
+.heat-top-list button {
+  display: grid;
+  gap: 5px;
+  width: 100%;
+  padding: 7px 9px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: var(--nx-surface-alt, #f8fafc);
+  color: var(--nx-text, #0f172a);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+.heat-top-list button:hover,
+.heat-top-list button.active {
+  border-color: #f97316;
+  background: var(--nx-surface, #ffffff);
+}
+.dark .heat-top-list button {
+  background: #1c2b42;
+  color: #edf2fa;
+}
+.dark .heat-top-list button:hover,
+.dark .heat-top-list button.active {
+  border-color: #ff7c4a;
+  background: #23344e;
+}
+.heat-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+}
+.heat-top-row b {
+  color: var(--nx-accent-text, #bf3710);
+  margin-right: 4px;
+}
+.heat-top-row small {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--nx-text-muted);
+  white-space: nowrap;
+}
+.heat-top-track {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.22);
+  overflow: hidden;
+}
+.heat-top-track i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+@media (max-width: 680px) {
+  .heat-coverage {
+    margin-left: 0;
+  }
+}
