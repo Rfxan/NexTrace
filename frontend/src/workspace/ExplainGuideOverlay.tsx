@@ -26,195 +26,196 @@ interface ActiveGuide {
 const ROUTE_EXPLANATIONS: { prefix: string; title: string; body: string; how?: string }[] = [
   {
     prefix: '/today',
-    title: 'Today — Daily Call List',
-    body: 'Shows who your sales team should call first today, grouped into urgent buying signals, overdue repeat orders, and new leads.',
-    how: 'Prioritises direct quote requests first, then customers past 1.25× their usual gap between orders.',
+    title: 'Today — Your morning call list',
+    body: 'Think of this as your to-do list for the day. It puts the most urgent customers right at the top so you know who to call first.',
+    how: 'People who asked for a price come first. Then regular buyers who are running late on their usual order.',
   },
   {
     prefix: '/customers/',
-    title: 'Customer Brief',
-    body: 'A single-page briefing for one customer: their order rhythm, what they buy, why they might need more, and how to pitch them.',
-    how: 'Combines orders, website interest, project signals, and similar-industry peer patterns.',
+    title: 'Customer page — Everything in one place',
+    body: 'This is a quick cheat sheet for one customer before you call them. You can see what they usually buy, when they last ordered, and what to offer next.',
+    how: 'It pulls together their past orders, website visits, and news so you never have to dig through spreadsheets.',
   },
   {
     prefix: '/customers',
-    title: 'Customers Directory',
-    body: 'Everyone who has already bought from you, sorted by total sales value so you can spot your biggest and most overdue buyers.',
-    how: 'Status is Active (normal), Reorder due (>1.25× median gap), or Gone quiet (>max(180d, 3× gap)).',
+    title: 'Customers — People who already buy from you',
+    body: 'A list of every company that has bought from you before, with your biggest spenders at the top.',
+    how: 'Green ("Active") = buying on schedule. Yellow ("Reorder due") = running late. Red ("Gone quiet") = hasn’t bought in a long time.',
   },
   {
     prefix: '/prospects',
-    title: 'Leads (Prospects)',
-    body: 'Companies that have not bought from you yet, ranked by how strong the buying evidence is right now.',
-    how: 'Points: +2 direct enquiry ≤30d, +1 browsing ≤90d, +1 top-5 industry peers, +1 current public signal.',
+    title: 'Leads — Companies that haven’t bought yet',
+    body: 'These are potential new customers who look interested. Stronger leads sit higher up so you don’t waste time guessing who to contact.',
+    how: 'We give points for clues: asking for a quote (+2), visiting your website (+1), being like your best buyers (+1), or big company news (+1).',
   },
   {
     prefix: '/visits',
-    title: 'Field Visits Planner',
-    body: 'Groups nearby customers and leads by PIN code or city so field sales reps can plan efficient day trips.',
+    title: 'Visits — Plan your road trips',
+    body: 'Groups nearby customers and leads by city or area code (PIN). Super handy when a salesperson is visiting a town and wants to drop by multiple offices in one day.',
   },
   {
     prefix: '/review',
-    title: 'Review Queue',
-    body: 'Possible duplicate company records where NexTrace is not yet 80% sure they belong together. A person confirms or rejects each pair once.',
-    how: 'Prevents risky auto-merges between sister units, shared offices, or conflicting PAN/GSTIN numbers.',
+    title: 'Review — Double-check possible duplicates',
+    body: 'Sometimes two records look almost the same — like "Lakshmi Engg" and "Laxmi Engineering". When NexTrace isn’t 100% sure they’re the same company, it puts them here for you to say Yes or No.',
+    how: 'You only decide once. NexTrace plays it safe so it never accidentally mixes up two different companies.',
   },
   {
     prefix: '/data/accuracy',
-    title: 'Accuracy Benchmarks',
-    body: 'Shows how well NexTrace matches real Indian company names and messy test records before trusting it in production.',
-    how: 'Tested on 13,429 real register records plus 834 deliberately hard synthetic records.',
+    title: 'Accuracy — How often NexTrace gets it right',
+    body: 'Think of this as NexTrace’s report card. It proves how accurately we match messy company names before you trust it with real work.',
+    how: 'We tested it on 13,429 real Indian company names with typos and shared offices, plus 834 extra-tricky fake names.',
   },
   {
     prefix: '/data/orders',
-    title: 'Orders Import & Check',
-    body: 'View imported sales orders and check whether any rows had missing or malformed columns.',
+    title: 'Orders — Check your sales records',
+    body: 'Shows the order spreadsheets loaded into NexTrace and flags any rows that have missing details or typos.',
   },
   {
     prefix: '/data/people',
-    title: 'People & Privacy Removal',
-    body: 'Search for an individual contact by name, email, or phone and remove their personal details without erasing company order history.',
+    title: 'People — Remove a contact’s personal info',
+    body: 'Need to delete someone’s name, phone, or email for privacy? Search for them here and remove just their details — the company’s order history stays safe.',
   },
   {
     prefix: '/data',
-    title: 'Data Sources & Health',
-    body: 'Shows what data is loaded, how many records exist, and which items need attention or import.',
+    title: 'Data — What’s inside NexTrace',
+    body: 'Shows a quick health check of all your imported files, how many companies are stored, and if anything needs your attention.',
   },
   {
     prefix: '/how-it-works',
-    title: 'How It Works',
-    body: 'An interactive beginner guide with a live fuzzy-match simulator, the 5-step data lifecycle, and every formula NexTrace uses.',
+    title: 'How it works — Try it yourself',
+    body: 'A beginner-friendly playground! Type two messy company names to watch NexTrace compare them live, and see every simple rule it uses.',
   },
   {
     prefix: '/accounts/',
-    title: 'Deep Account Workspace',
-    body: 'Full evidence-backed view of one account across 9 focused tabs: Brief, Identity, Purchases, Activity, Signals, Opportunities, Graph, Evidence, and Trajectory.',
+    title: 'Full company file — Every single detail',
+    body: 'The deep-dive folder for one company. Everything is split into neat tabs (Brief, Purchases, Activity, Graph, etc.) so nothing feels cramped.',
   },
   {
     prefix: '/accounts',
-    title: 'Account Explorer',
-    body: 'Every resolved company entity in the database with its identity confidence score and verification status.',
-    how: 'Confidence reflects how strongly linked records (GSTIN, PAN, phone, domain, name, address) agree.',
+    title: 'Account explorer — Complete company directory',
+    body: 'Every single company in NexTrace, all in one searchable list. The little bar shows how sure we are that merged records really belong to the same company.',
+    how: 'Higher bar = more matching clues (like the same tax ID, phone number, website, or address).',
   },
   {
     prefix: '/territory',
-    title: 'Territory Map',
-    body: 'Geographic map of India showing where customers, leads, and product demand are concentrated by state, city, and PIN code.',
+    title: 'Territory map — Where your business is',
+    body: 'A map of India showing where your customers and sales live. Great for spotting which cities are booming and which areas have untapped buyers.',
   },
   {
     prefix: '/leads',
-    title: 'Lead Analysis',
-    body: 'Deep-dive lead scoring tool that filters prospects by industry, product interest, date, and evidence type.',
+    title: 'Lead analysis — Dig deeper into new buyers',
+    body: 'Like the regular Leads list, but with extra filters so you can narrow down by industry, product type, or date to see exactly why a company made the list.',
   },
   {
     prefix: '/next-need',
-    title: 'Next Needs',
-    body: 'Inspects one customer at a time to show which products they may need next, backed by past purchases, site visits, and project matches.',
+    title: 'Next needs — What might they buy next?',
+    body: 'Pick one customer and NexTrace suggests products they might need soon — like a smart shopping helper for your sales team.',
+    how: 'Based on what they bought before, what pages they browsed on your website, and projects they’re working on.',
   },
   {
     prefix: '/pathfinder',
-    title: 'Pathfinder',
-    body: 'Multi-step guided query builder to find the best companies to target for a specific product or category.',
+    title: 'Pathfinder — Find buyers for a specific product',
+    body: 'Have a product you want to sell? Answer a few quick steps and Pathfinder hunts down the best companies to pitch it to.',
   },
   {
     prefix: '/trajectory',
-    title: 'Account History (Trajectory)',
-    body: 'Pick any company to see how its orders, signals, and recommendation scores evolved over time.',
+    title: 'Account history — Time machine for a company',
+    body: 'Pick any company to see how things changed over time — their past orders, website visits, and when their buying interest went up or down.',
   },
   {
     prefix: '/collect',
-    title: 'Read a Website',
-    body: 'Previews and extracts public facts (name, industry, capabilities) from a company website while keeping source URLs and quotes.',
+    title: 'Read a website — Pull public info automatically',
+    body: 'Paste a company’s website link and NexTrace grabs public facts (like their name and what they do), saving the exact quote so you can verify it.',
   },
   {
     prefix: '/enquiry',
-    title: 'Add Enquiry',
-    body: 'Logs a new inbound enquiry or quote request and immediately checks if it matches an existing company.',
+    title: 'Add enquiry — Log a new call or email',
+    body: 'Someone just called or emailed asking for a product? Type it in here and NexTrace immediately checks if they’re already in your system.',
   },
   {
     prefix: '/ask',
-    title: 'Natural Language Search Results',
-    body: 'Answers plain-English questions like "customers in Pune" or "who should I call today" by filtering live workspace records.',
+    title: 'Search results — Plain-English answers',
+    body: 'You typed a question like a normal sentence (for example, "customers in Pune"), and NexTrace found the matching companies for you.',
   },
 ]
 
 const NAV_EXPLANATIONS: Record<string, Explanation> = {
   '/today': {
-    kind: 'Navigation',
+    kind: 'Menu',
     title: 'Today',
-    body: 'Opens your daily call list — the fastest way to see which customers need a call right now.',
-    how: 'Orders buying requests first, then overdue reorders, then fresh opportunities.',
+    body: 'Your morning call list! Shows who to call first so you don’t miss hot buyers or late repeat orders.',
+    how: 'Quote requests go first, then regular customers who are overdue for an order.',
   },
   '/customers': {
-    kind: 'Navigation',
+    kind: 'Menu',
     title: 'Customers',
-    body: 'Opens the list of existing buyers sorted by total revenue, with quick filters for Active, Reorder due, and Gone quiet.',
+    body: 'See everyone who already buys from you, biggest spenders first. Great for spotting loyal buyers or anyone drifting away.',
   },
   '/prospects': {
-    kind: 'Navigation',
+    kind: 'Menu',
     title: 'Leads',
-    body: 'Opens prospects that have not bought yet, scored by enquiry, website browsing, peer fit, and public news.',
+    body: 'See potential new customers who haven’t bought yet, ranked from hottest to coldest so you know where to start.',
   },
   '/visits': {
-    kind: 'Navigation',
+    kind: 'Menu',
     title: 'Visits',
-    body: 'Groups customers and leads by city or PIN code so you can plan in-person visits efficiently.',
+    body: 'Plan in-person visits by grouping nearby customers and leads in the same city or area.',
   },
   '/review': {
-    kind: 'Navigation',
+    kind: 'Menu',
     title: 'Review',
-    body: 'Opens uncertain duplicate company pairs waiting for a quick human yes/no decision.',
-    how: 'The badge number shows how many pairs sit below the 80% automatic-join threshold.',
+    body: 'Check possible duplicate companies that look similar and simply click Yes (same company) or No (different companies).',
+    how: 'The little number badge shows how many pairs are waiting for a quick check.',
   },
   '/data': {
-    kind: 'Navigation',
+    kind: 'Menu',
     title: 'Data',
-    body: 'Inspects data sources, order imports, accuracy benchmarks, and privacy controls for removing personal contacts.',
+    body: 'See what files are loaded, check your orders, view accuracy proof, or delete someone’s personal contact info.',
   },
   '/how-it-works': {
-    kind: 'Navigation',
+    kind: 'Menu',
     title: 'How it works',
-    body: 'Opens the interactive guide where you can test fuzzy name matching, inspect formulas, and see how records flow.',
+    body: 'A fun, hands-on guide that explains how NexTrace matches messy names and picks who to call — no tech skills needed.',
   },
   '/accounts': {
     kind: 'Deep analysis',
     title: 'Account explorer',
-    body: 'Searchable directory of every company record with confidence scores and access to the full 9-tab dossier.',
+    body: 'Browse every company stored in NexTrace and open their full, detailed folder.',
   },
   '/territory': {
     kind: 'Deep analysis',
     title: 'Territory map',
-    body: 'Visualises demand across Indian states, cities, and PIN codes to spot regional opportunities.',
+    body: 'Look at a map of India to see which cities and states have the most customers and opportunities.',
   },
   '/leads': {
     kind: 'Deep analysis',
     title: 'Lead analysis',
-    body: 'Advanced multi-filter workspace to inspect why specific prospects match your products.',
+    body: 'A power-user version of Leads with extra filters to see why specific companies look interested.',
   },
   '/next-need': {
     kind: 'Deep analysis',
     title: 'Next needs',
-    body: 'Predicts and explains which products a chosen customer is most likely to need next.',
+    body: 'Pick one company to see what products they’re most likely to need next — and why.',
   },
   '/pathfinder': {
     kind: 'Deep analysis',
     title: 'Pathfinder',
-    body: 'Step-by-step targeting wizard to discover the right companies for a specific product or goal.',
+    body: 'A simple step-by-step helper to find the best companies to sell a specific product to.',
   },
   '/trajectory': {
     kind: 'Deep analysis',
     title: 'Account history',
-    body: 'Timeline view showing how a company’s purchases, signals, and scores changed across past dates.',
+    body: 'Rewind the clock on any company to see their past orders and how their interest changed over time.',
   },
   '/collect': {
     kind: 'Deep analysis',
     title: 'Read a website',
-    body: 'Collects structured facts from a company’s official website while attaching source URLs and quotes.',
+    body: 'Paste a company website URL to automatically pull basic public info about what they do.',
   },
   '/': {
-    kind: 'Navigation',
+    kind: 'Menu',
     title: 'NexTrace Home',
-    body: 'Returns to the public overview page explaining what NexTrace does, pricing, and benchmark results.',
+    body: 'Takes you back to the main welcome page with the big overview, pricing, and accuracy proof.',
   },
 }
 
@@ -222,19 +223,19 @@ const KEYWORD_EXPLANATIONS: { match: RegExp; info: Explanation }[] = [
   {
     match: /add enquiry/i,
     info: {
-      kind: 'Action button',
+      kind: 'Button',
       title: 'Add enquiry',
-      body: 'Opens a quick drawer to log a new phone call, email, or quote request without leaving your current page.',
-      how: 'Runs the same fuzzy matcher in real time to spot if the company already exists in NexTrace.',
+      body: 'Got a new phone call or email from a buyer? Click here to jot it down fast without losing your place.',
+      how: 'It automatically checks if that company is already in NexTrace — even if the spelling is slightly off.',
     },
   },
   {
     match: /dark mode|light mode/i,
     info: {
-      kind: 'Theme switch',
+      kind: 'Look & feel',
       title: 'Light / Dark mode',
-      body: 'Switches the workspace palette between light and dark mode with a smooth circular reveal animation.',
-      how: 'Your preference is saved automatically in your browser (localStorage).',
+      body: 'Flips the screen between bright white (great for daytime) and dark charcoal (easier on the eyes at night).',
+      how: 'Your browser remembers your choice next time you open NexTrace.',
     },
   },
   {
@@ -242,131 +243,131 @@ const KEYWORD_EXPLANATIONS: { match: RegExp; info: Explanation }[] = [
     info: {
       kind: 'Account',
       title: 'Sign out',
-      body: 'Ends your current workspace session and returns to the sign-in screen.',
+      body: 'Logs you out safely when you’re done using the workspace.',
     },
   },
   {
     match: /sample data/i,
     info: {
-      kind: 'Data badge',
+      kind: 'Heads-up',
       title: 'Sample data',
-      body: 'Indicates this workspace is displaying fictional companies, orders, and signals for safe exploration.',
+      body: 'These are pretend companies, orders, and numbers so you can click around and learn safely without breaking anything real.',
     },
   },
   {
     match: /as of /i,
     info: {
-      kind: 'Reference date',
-      title: 'Reference date ("As of")',
-      body: 'All recency checks, overdue labels, and timelines are calculated relative to this snapshot date.',
-      how: 'Change it in Deep analysis pages to "time travel" and inspect what the data looked like earlier.',
+      kind: 'Date',
+      title: 'Snapshot date ("As of")',
+      body: 'Everything you see — like "20 days ago" or "overdue" — is counted from this date.',
+      how: 'Think of it as the date printed on top of a newspaper.',
     },
   },
   {
     match: /deep analysis/i,
     info: {
-      kind: 'Sidebar group',
+      kind: 'Folder',
       title: 'Deep analysis tools',
-      body: 'Expandable section holding advanced investigation screens like the Territory map, Next needs, Pathfinder, and Account history.',
+      body: 'Extra detective tools for when you want to zoom in — like maps, product suggestions, and company timelines. Click to open or close the list.',
     },
   },
   {
     match: /show charts|hide charts/i,
     info: {
-      kind: 'View toggle',
+      kind: 'Button',
       title: 'Show / Hide charts',
-      body: 'Toggles visual summary charts on or off so you can focus strictly on the list when you want less clutter.',
+      body: 'Hides the colorful graphs when you just want a clean, simple list — or brings them back when you want the big picture.',
     },
   },
   {
     match: /compare/i,
     info: {
-      kind: 'Comparison',
+      kind: 'Button',
       title: 'Compare leads',
-      body: 'Selects two or more companies so you can compare their buying signals, strength scores, and product fits side by side.',
+      body: 'Lets you put two or more companies side by side to quickly see who is the better prospect to call first.',
     },
   },
   {
     match: /reorder due/i,
     info: {
-      kind: 'Status filter',
+      kind: 'Filter',
       title: 'Reorder due',
-      body: 'Filters to repeat buyers who have gone longer than usual since their last order.',
-      how: 'Triggered when days since last order > 1.25 × the customer’s median gap between orders.',
+      body: 'Shows regular customers who are running late on their usual order. Good time for a friendly check-in call!',
+      how: 'Example: if a shop usually orders every 30 days, after about 38 days we flag them as "Reorder due".',
     },
   },
   {
     match: /gone quiet/i,
     info: {
-      kind: 'Status filter',
+      kind: 'Filter',
       title: 'Gone quiet',
-      body: 'Filters to past buyers who have not ordered for a very long time and may have switched suppliers.',
-      how: 'Triggered when gap exceeds max(180 days, 3 × usual median order gap).',
+      body: 'Shows old customers who haven’t bought in a very long time. They might have forgotten about you or switched to another seller.',
+      how: 'If someone skips orders for 6+ months (or 3× their usual gap), they show up here.',
     },
   },
   {
     match: /\bactive\b/i,
     info: {
-      kind: 'Status filter',
+      kind: 'Filter',
       title: 'Active customers',
-      body: 'Buyers who are ordering within their normal expected rhythm.',
+      body: 'Happy, regular buyers who are ordering right on schedule — nothing urgent to worry about.',
     },
   },
   {
     match: /strong|buying now/i,
     info: {
-      kind: 'Signal badge',
+      kind: 'Priority label',
       title: 'Strong / Buying now',
-      body: 'Highest-priority buying signal — usually backed by a recent quote request, enquiry, or multiple agreeing sources.',
-      how: 'Lead strength ≥ 3 points: +2 enquiry ≤30d, +1 browsing ≤90d, +1 top-5 industry peers, +1 public signal.',
+      body: 'Hot lead! This company showed real signs they want to buy soon, so call them first.',
+      how: 'They usually asked for a quote recently, browsed your products, and look a lot like your best buyers.',
     },
   },
   {
     match: /catalogue & date filters|extra filters|more filters|filters/i,
     info: {
-      kind: 'Filter panel',
+      kind: 'Filter menu',
       title: 'Extra filters',
-      body: 'Expands optional controls (like supplier, category, date range, or late records) without cluttering the screen by default.',
+      body: 'Opens optional narrowing tools (like picking a date or category). We keep them tucked away so the screen stays clean.',
     },
   },
   {
     match: /clear|reset/i,
     info: {
-      kind: 'Reset control',
-      title: 'Clear / Reset filters',
-      body: 'Removes your active search or filter selections and restores the default view.',
+      kind: 'Button',
+      title: 'Clear / Reset',
+      body: 'Wipes away your search or filters and puts everything back to normal.',
     },
   },
   {
     match: /previous|next/i,
     info: {
-      kind: 'Pagination',
-      title: 'Page navigation',
-      body: 'Moves backward or forward through results so the page stays fast, compact, and easy to scan.',
+      kind: 'Page buttons',
+      title: 'Previous / Next page',
+      body: 'Flips to the earlier or next batch of results so you aren’t stuck scrolling forever.',
     },
   },
   {
     match: /search/i,
     info: {
-      kind: 'Search',
+      kind: 'Search box',
       title: 'Search',
-      body: 'Filters records by name, industry, GSTIN, phone, or plain-English question.',
+      body: 'Type a company name, phone number, city, or even a simple question to find what you need in a second.',
     },
   },
   {
     match: /see why|open full account|open account|open history/i,
     info: {
-      kind: 'Drill-down',
-      title: 'Inspect details',
-      body: 'Opens the detailed evidence panel or full account page so you can verify the exact reasons and sources.',
+      kind: 'Button',
+      title: 'Take a closer look',
+      body: 'Opens the details behind this item so you can see the actual proof and reasons instead of blindly trusting a score.',
     },
   },
   {
     match: /refresh|retry/i,
     info: {
-      kind: 'Control',
-      title: 'Refresh data',
-      body: 'Reloads the latest data from the NexTrace backend for this view.',
+      kind: 'Button',
+      title: 'Refresh',
+      body: 'Grabs the newest data from the server, just like refreshing a web page.',
     },
   },
 ]
@@ -434,71 +435,71 @@ function explainElement(el: HTMLElement, pathname: string): Explanation {
   if (el.tagName === 'INPUT') {
     const placeholder = el.getAttribute('placeholder') || ''
     return {
-      kind: 'Input field',
-      title: el.getAttribute('aria-label') || placeholder || 'Text input',
+      kind: 'Text box',
+      title: el.getAttribute('aria-label') || placeholder || 'Type here',
       body: placeholder
-        ? `Type here to filter or enter a value (${placeholder.replace(/…$/, '')}).`
-        : 'Enter a value here to update the results or simulation on this page.',
+        ? `Click here and type what you’re looking for (${placeholder.replace(/…$/, '')}).`
+        : 'Type here to change what’s shown on the page.',
     }
   }
   if (el.tagName === 'SELECT') {
     return {
-      kind: 'Dropdown menu',
-      title: el.getAttribute('aria-label') || 'Choose an option',
-      body: 'Lets you pick one option to filter, sort, or switch which record this view displays.',
+      kind: 'Dropdown',
+      title: el.getAttribute('aria-label') || 'Pick an option',
+      body: 'Click to open a short list and pick one choice to narrow down what you see.',
     }
   }
   if (el.classList.contains('ws-donut') || el.closest('.ws-donut')) {
     return {
       kind: 'Chart',
-      title: 'Breakdown donut chart',
-      body: 'Shows how your total sales or records split across categories. Hover or click a segment or legend row to highlight it.',
+      title: 'Pie / Donut chart',
+      body: 'Shows how the big total splits into smaller pieces — bigger slice means bigger share! Point at a slice or label to spotlight it.',
     }
   }
   if (el.classList.contains('ws-rhythm') || el.closest('.ws-rhythm')) {
     return {
       kind: 'Timeline',
-      title: 'Order rhythm timeline',
-      body: 'Compares days since the last order against this customer’s normal gap between orders.',
-      how: 'Safe zone is up to 1.25× median gap. Beyond that turns Reorder due; beyond max(180d, 3× gap) turns Gone quiet.',
+      title: 'Order rhythm bar',
+      body: 'Shows if this customer is buying on time or running late — kind of like a progress bar for their usual shopping habit.',
+      how: 'Green zone = right on schedule. Past the line = overdue for a check-in call.',
     }
   }
   if (el.classList.contains('ws-star') || el.closest('.ws-star')) {
     return {
       kind: 'Chart',
-      title: 'Pitch weight breakdown',
-      body: 'Visualises why NexTrace recommends this pitch across five weighted evidence areas.',
-      how: 'Weights: Projects 30%, Browsing 25%, History 15%, External signals 15%, Peer buyers 15%.',
+      title: 'Why we suggest this',
+      body: 'A quick visual showing the 5 reasons behind this pitch — bigger shape means stronger proof.',
+      how: 'What counts most: upcoming projects (30%), website visits (25%), past orders (15%), news (15%), and similar buyers (15%).',
     }
   }
   if (el.tagName === 'TH') {
     return {
-      kind: 'Table column',
-      title: text || 'Column header',
-      body: `Describes the “${text || 'value'}” field shown for each row in this table.`,
+      kind: 'Column label',
+      title: text || 'Column heading',
+      body: `This tells you what each row’s “${text || 'item'}” column means.`,
     }
   }
   if (el.tagName === 'BUTTON' || el.getAttribute('role') === 'tab') {
     return {
       kind: el.getAttribute('role') === 'tab' ? 'Tab' : 'Button',
-      title: text || 'Action button',
+      title: text || 'Clickable button',
       body: text
-        ? `Clicks “${text}” to update, switch, or open this part of the workspace.`
-        : 'Triggers the action represented by this control.',
+        ? `Click “${text}” to switch views, filter the list, or open more details.`
+        : 'Click this button to run its action.',
     }
   }
   if (el.tagName === 'SUMMARY') {
     return {
       kind: 'Expandable section',
-      title: text || 'Toggle section',
-      body: 'Click to expand or collapse extra options and explanations while keeping the page tidy.',
+      title: text || 'Click to open',
+      body: 'Click to peek inside for extra options — click again to tuck them neatly back away.',
     }
   }
   if (el.classList.contains('need-company-row') || el.classList.contains('need-company-card')) {
     return {
-      kind: 'Account picker',
-      title: text || 'Select company',
-      body: 'Selects this company to load its predicted next product needs, past purchases, website interest, and project matches.',
+      kind: 'Company',
+      title: text || 'Pick a company',
+      body: 'Click this company to see what products they might want to buy next, based on their past orders and browsing.',
     }
   }
 
@@ -506,7 +507,7 @@ function explainElement(el: HTMLElement, pathname: string): Explanation {
   const route = ROUTE_EXPLANATIONS.find((r) => pathname.startsWith(r.prefix))
   if (route) {
     return {
-      kind: text && el.tagName.match(/^H[1-3]$/) ? 'Page heading' : 'Section',
+      kind: text && el.tagName.match(/^H[1-3]$/) ? 'Page title' : 'About this page',
       title: text && text.length < 48 ? text : route.title,
       body: route.body,
       how: route.how,
@@ -514,9 +515,9 @@ function explainElement(el: HTMLElement, pathname: string): Explanation {
   }
 
   return {
-    kind: 'Workspace element',
-    title: text || 'NexTrace interface',
-    body: 'Part of the NexTrace workspace. Click any button, tab, chart, filter, or sidebar item to see how it works.',
+    kind: 'Helper',
+    title: text || 'NexTrace screen',
+    body: 'Click any button, menu item, chart, or filter on this screen and I’ll explain it in plain English.',
   }
 }
 
@@ -694,7 +695,7 @@ function GuideSession({ pathname, onExit }: { pathname: string; onExit: () => vo
               <div className="nx-guide-how">
                 <Sparkles size={13} aria-hidden />
                 <span>
-                  <b>How it works:</b> {selected.info.how}
+                  <b>In simple terms:</b> {selected.info.how}
                 </span>
               </div>
             )}
