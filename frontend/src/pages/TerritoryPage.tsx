@@ -17,7 +17,7 @@ import { label } from '../lib/format'
 import { exactMoney } from '../lib/territoryFormat'
 import { nextNeedHref } from '../lib/nextNeedNavigation'
 import { INDIA_STATES } from '../lib/indiaStates'
-import { heatColor } from '../lib/geography'
+import { heatColor, scaleHeat } from '../lib/geography'
 import type { HeatScale, MapRegion, MapViewMode } from '../components/geography/IndiaMap'
 const IndiaMap=lazy(()=>import('../components/geography/IndiaMap'))
 type Layer='accounts'|'coverage'|'orders'|'revenue'|'leads'|'engagement'|'signals'|'other'
@@ -89,8 +89,8 @@ export default function TerritoryPage() {
   const layer=(layers.some(x=>x.id===params.get('layer'))?params.get('layer'):'accounts') as Layer
   const view=params.get('view')||''
   const [viewMode,setViewMode]=useState<MapViewMode>('both')
-  const [heatScale,setHeatScale]=useState<HeatScale>('log')
-  const [heatRadius,setHeatRadius]=useState(82)
+  const [heatScale,setHeatScale]=useState<HeatScale>('sqrt')
+  const [heatRadius,setHeatRadius]=useState(76)
   const load=useCallback((signal:AbortSignal)=>getTerritoryWorkspace(filters,signal),[filters])
   const result=useAccountIntelligence(`territory:${JSON.stringify(filters)}:${refreshVersion}`,!!asOf,load)
   const data=result.data,metadata=meta.data
@@ -142,14 +142,14 @@ export default function TerritoryPage() {
             </div>
             {viewMode!=='dots'&&(
               <>
-                <div className="heat-seg">
-                  {([['log','Log scale'],['linear','Linear']] as const).map(([s,lbl])=>(
+                <div className="heat-seg" title="Exact compares raw numbers; Balanced (√) makes mid-size cities easier to spot">
+                  {([['linear','Exact'],['sqrt','Balanced (√)']] as const).map(([s,lbl])=>(
                     <button key={s} type="button" aria-pressed={heatScale===s} onClick={()=>setHeatScale(s)}>{lbl}</button>
                   ))}
                 </div>
                 <label className="heat-slider">
-                  <span>Radius</span>
-                  <input type="range" min={40} max={130} step={2} value={heatRadius} aria-label="Heat map radius" onChange={e=>setHeatRadius(Number(e.target.value))}/>
+                  <span>Spread</span>
+                  <input type="range" min={38} max={120} step={2} value={heatRadius} aria-label="Heat map radius" onChange={e=>setHeatRadius(Number(e.target.value))}/>
                 </label>
               </>
             )}
@@ -199,24 +199,27 @@ export default function TerritoryPage() {
             <span className="eyebrow">By region</span><h3>{selected?.region.name||INDIA_STATES.find(s=>s.id===filters.state_id)?.name||'India · all regions'}</h3>
             <p>{selected?.region.state||'Click a city hotspot to inspect its breakdown.'}</p>
             {filters.city_id&&<button className="territory-clear" onClick={()=>change({city_id:undefined})}>← All cities in this selection</button>}
-            <div>{[
+            <div className="territory-kpi-grid">{[
               ['Companies',data.overview.metrics.company_count],['Cities',data.overview.city_count],
-              filters.supplier_id?['Customers',data.overview.metrics.completed_customers]:['Completed orders',data.overview.metrics.completed_order_count],['Public signals',data.overview.metrics.eligible_signal_count],
-            ].map(([heading,value])=><article className="territory-stat" key={String(heading)}><span>{heading}</span><strong>{n(value as number|undefined).toLocaleString('en-IN')}</strong></article>)}</div>
-            <p>Completed orders, by delivery place</p><p className="territory-value">{exactMoney(data.overview.metrics.purchase_totals||[])}</p>
+              filters.supplier_id?['Customers',data.overview.metrics.completed_customers]:['Orders',data.overview.metrics.completed_order_count],['Signals',data.overview.metrics.eligible_signal_count],
+            ].map(([heading,value])=><article className="territory-kpi" key={String(heading)}><span>{heading}</span><strong>{n(value as number|undefined).toLocaleString('en-IN')}</strong></article>)}</div>
+            <div className="territory-revenue-box">
+              <small>Completed orders (by delivery place)</small>
+              <strong>{fmtInr(inrValue(data.overview.metrics))}</strong>
+            </div>
             {(()=>{
               const ranked=data.regions.items.filter(r=>r.region.latitude!=null&&metric(r.metrics,layer)>0).map(r=>({r,v:metric(r.metrics,layer)})).sort((a,b)=>b.v-a.v)
               const maxV=ranked[0]?.v||1
               const sumV=ranked.reduce((s,x)=>s+x.v,0)||1
               if(!ranked.length)return null
               return <div className="heat-top-list" aria-label="Top hotspots">
-                <h4>Top hotspots · {metricLabels[layer]}</h4>
+                <h4>Top 5 hotspots · {metricLabels[layer]}</h4>
                 {ranked.slice(0,5).map(({r,v},idx)=>{
-                  const t=heatScale==='log'?Math.log1p(v)/Math.log1p(maxV):v/maxV
+                  const t=scaleHeat(v,maxV,heatScale)
                   const pct=((v/sumV)*100).toFixed(0)
                   return <button key={r.region.id} type="button" className={filters.city_id===r.region.id?'active':''} onClick={()=>change({city_id:r.region.id})}>
                     <div className="heat-top-row"><span><b>#{idx+1}</b> {r.region.name}</span><small>{formatMetric(v,layer)} · {pct}%</small></div>
-                    <div className="heat-top-track"><i style={{width:`${Math.max(6,t*100)}%`,background:heatColor(t)}}/></div>
+                    <div className="heat-top-track"><i style={{width:`${Math.max(8,t*100)}%`,background:heatColor(t)}}/></div>
                   </button>
                 })}
               </div>

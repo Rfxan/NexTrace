@@ -3,11 +3,11 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Focus, Minus, Plus, RotateCcw, Scan } from 'lucide-react'
 import { apiRequest } from '../../api/client'
 import type { MapAsset } from '../../api/territoryTypes'
-import { fitPositions, heatColor, INITIAL_CAMERA, parseBoundary, project, validPosition } from '../../lib/geography'
+import { fitPositions, heatColor, INITIAL_CAMERA, parseBoundary, project, scaleHeat, validPosition } from '../../lib/geography'
 import type { Position } from '../../lib/geography'
 
 export type MapViewMode = 'dots' | 'heatmap' | 'both'
-export type HeatScale = 'linear' | 'log'
+export type HeatScale = 'linear' | 'sqrt'
 export interface MapMarker { id: string; name: string; latitude: number; longitude: number; value: number; tone?: string; description?: string; stateId?: string; detailLines?: string[] }
 export interface MapRegion { id: string; name: string; value: number | null; excluded?: boolean; associated?: boolean; metrics?: Record<string, number | null> }
 export interface MapConnection { id: string; source: Position; target: Position; label: string; nature: 'observed' | 'inferred' | 'structural' }
@@ -64,6 +64,7 @@ export default function IndiaMap({
   const svg = useRef<SVGSVGElement>(null)
   const pattern = useId().replaceAll(':', '')
   const clipId = `clip-${pattern}`
+  const blurId = `blur-${pattern}`
   const heatGradPrefix = `heat-${pattern}`
   const zoom = useCallback((factor: number) => setView(v => {
     const k = Math.max(.75, Math.min(8, v.k * factor))
@@ -86,15 +87,19 @@ export default function IndiaMap({
     }
     return [...groups.values()]
   }, [markers])
-  // A city's name is drawn only where it does not cover one already drawn. The largest cities go first.
+  // Prioritise top hotspots for readable labels so #1–#5 always stand out cleanly.
   const named = useMemo(() => {
-    const boxes: [number, number, number][] = [], shown = new Set<string>(), size = (compact ? 15 : 14) / Math.sqrt(view.k)
-    for (const g of [...grouped].sort((a, b) => b.markers.reduce((s, m) => s + m.value, 0) - a.markers.reduce((s, m) => s + m.value, 0))) {
-      const [x, y] = g.point, wide = 18 / Math.sqrt(view.k) + g.markers[0].name.length * size * .6
-      const dot = 9 / Math.sqrt(view.k)
-      if (grouped.some((o) => o !== g && Math.abs(o.point[1] - y) < dot + size / 2 && o.point[0] > x && o.point[0] - dot < x + wide)) continue
-      if (boxes.some(([bx, by, bw]) => Math.abs(by - y) < size * 1.3 && x < bx + bw && bx < x + wide)) continue
-      boxes.push([x, y, wide]); shown.add(g.key)
+    const boxes: [number, number, number][] = [], shown = new Set<string>(), size = (compact ? 14 : 12.5) / Math.sqrt(view.k)
+    const sorted = [...grouped].sort((a, b) => b.markers.reduce((s, m) => s + m.value, 0) - a.markers.reduce((s, m) => s + m.value, 0))
+    for (const g of sorted) {
+      const val = g.markers.reduce((s, m) => s + m.value, 0)
+      if (val <= 0 && !compact) continue
+      const [x, y] = g.point
+      const wide = 22 / Math.sqrt(view.k) + g.markers[0].name.length * size * 0.56
+      const h = size * 1.45
+      if (boxes.some(([bx, by, bw]) => Math.abs(by - y) < h && x < bx + bw && bx < x + wide)) continue
+      boxes.push([x, y, wide])
+      shown.add(g.key)
     }
     return shown
   }, [grouped, view.k, compact])
@@ -102,17 +107,11 @@ export default function IndiaMap({
   const maximumValue = Math.max(0, ...grouped.map(g => g.markers.reduce((sum, m) => sum + m.value, 0)))
   const maximum = Math.max(1, maximumValue)
   const totalValue = grouped.reduce((sum, g) => sum + g.markers.reduce((s, m) => s + Math.max(0, m.value), 0), 0)
-  const normalize = (v: number) => {
-    const pos = Math.max(0, v)
-    if (maximumValue <= 0) return 0
-    return heatScale === 'log'
-      ? Math.log1p(pos) / Math.log1p(maximumValue)
-      : pos / maximumValue
-  }
+  const normalize = (v: number) => scaleHeat(v, maximumValue, heatScale)
   const showHeat = !compact && (viewMode === 'heatmap' || viewMode === 'both')
   const showDots = compact || viewMode === 'dots' || viewMode === 'both'
-  const midpointValue = heatScale === 'log'
-    ? Math.expm1(Math.log1p(maximumValue) / 2)
+  const midpointValue = heatScale === 'sqrt'
+    ? maximumValue * 0.25
     : maximumValue / 2
   const regionMaximumValue = Math.max(0, ...regions.filter(r => !r.excluded).map(r => r.value ?? 0))
   const regionMaximum = Math.max(1, regionMaximumValue)
@@ -163,20 +162,21 @@ export default function IndiaMap({
             ))}
           </clipPath>
         )}
+        <filter id={blurId} x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation={Math.max(8, heatRadius * 0.22)} />
+        </filter>
         {showHeat && grouped.map((group, idx) => {
           const val = group.markers.reduce((sum, m) => sum + Math.max(0, m.value), 0)
           if (val <= 0) return null
           const t = normalize(val)
-          const peakOpacity = 0.28 + t * 0.56
-          const midColor = heatColor(Math.max(0, t - 0.24))
-          const outerColor = heatColor(Math.max(0, t - 0.52))
           const peakColor = heatColor(t)
+          const midColor = heatColor(Math.max(0, t * 0.62))
+          const opacity = 0.24 + t * 0.62
           return (
             <radialGradient key={group.key} id={`${heatGradPrefix}-${idx}`} cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor={peakColor} stopOpacity={peakOpacity} />
-              <stop offset="36%" stopColor={midColor} stopOpacity={peakOpacity * 0.62} />
-              <stop offset="70%" stopColor={outerColor} stopOpacity={peakOpacity * 0.26} />
-              <stop offset="100%" stopColor={outerColor} stopOpacity={0} />
+              <stop offset="0%" stopColor={peakColor} stopOpacity={opacity} />
+              <stop offset="48%" stopColor={midColor} stopOpacity={opacity * 0.45} />
+              <stop offset="100%" stopColor={midColor} stopOpacity={0} />
             </radialGradient>
           )
         })}
@@ -197,55 +197,67 @@ export default function IndiaMap({
             onKeyDown={e => { if ((e.key === 'Enter' || e.key === ' ') && region && !region.excluded) { e.preventDefault(); onStateSelect?.(feature.id) } }}><title>{description.title + '\n' + description.lines.join('\n')}</title></path>
         })}
         {showHeat && (
-          <g className="heat-layer" clipPath={features ? `url(#${clipId})` : undefined} aria-hidden="true">
-            {grouped.map((group, idx) => {
-              const val = group.markers.reduce((sum, m) => sum + Math.max(0, m.value), 0)
-              if (val <= 0) return null
-              const t = normalize(val)
-              const r = (heatRadius * (0.58 + t * 0.62)) / Math.sqrt(view.k)
-              return (
-                <circle
-                  key={`heat-${group.key}`}
-                  cx={group.point[0]}
-                  cy={group.point[1]}
-                  r={r}
-                  fill={`url(#${heatGradPrefix}-${idx})`}
-                  className="heat-blob"
-                />
-              )
-            })}
+          <g className="heat-layer" clipPath={features ? `url(#${clipId})` : undefined} filter={`url(#${blurId})`} aria-hidden="true">
+            {[...grouped]
+              .sort((a, b) => a.markers.reduce((s, m) => s + m.value, 0) - b.markers.reduce((s, m) => s + m.value, 0))
+              .map((group) => {
+                const idx = grouped.indexOf(group)
+                const val = group.markers.reduce((sum, m) => sum + Math.max(0, m.value), 0)
+                if (val <= 0) return null
+                const t = normalize(val)
+                const r = (heatRadius * (0.50 + t * 0.58)) / Math.sqrt(view.k)
+                return (
+                  <circle
+                    key={`heat-${group.key}`}
+                    cx={group.point[0]}
+                    cy={group.point[1]}
+                    r={r}
+                    fill={`url(#${heatGradPrefix}-${idx})`}
+                    className="heat-blob"
+                  />
+                )
+              })}
           </g>
         )}
         {connections.filter(c => validPosition(...c.source) && validPosition(...c.target)).map(c => {
           const [a, b] = [project(c.source), project(c.target)]
           return <path key={c.id} data-connection="true" d={`M${a[0]} ${a[1]}L${b[0]} ${b[1]}`} className={`map-relationship ${c.nature}`} role="button" tabIndex={0} aria-label={c.label} onClick={() => onConnectionSelect?.(c.id)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onConnectionSelect?.(c.id) } }}><title>{c.label} · business association, not a route</title></path>
         })}
-        {grouped.map((group) => {
-          const value = group.markers.reduce((sum, m) => sum + m.value, 0), chosen = group.markers.some(m => m.id === selected) || group.key === groupId
-          const radius = (4 + Math.sqrt(Math.max(0, value) / maximum) * 8) / Math.sqrt(view.k), names = group.markers.map(m => m.name).join(' / ')
-          const share = totalValue > 0 ? ((Math.max(0, value) / totalValue) * 100).toFixed(1) : '0.0'
-          const markerDetail = group.markers.flatMap(m => m.detailLines || (m.description ? [m.description] : []))
-          const heatColorDot = heatColor(normalize(value))
-          return <g key={group.key} data-marker="true" className={`city-marker ${chosen ? 'selected' : ''} ${group.markers[0].tone || 'teal'}`} transform={`translate(${group.point[0]} ${group.point[1]})`} role="button" tabIndex={0} aria-label={`${names}: ${formatValue(value)} ${metricLabel}`} aria-pressed={chosen}
-            onClick={() => selectGroup(group)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectGroup(group) } }}
-            onMouseEnter={() => setHover({ title: names, lines: [`${formatValue(value)} ${metricLabel} (${share}% of mapped total)`, ...markerDetail.slice(0, 6)] })} onMouseLeave={() => setHover(undefined)}>
-            <title>{names}: {formatValue(value)} {metricLabel} ({share}%). City reference; not exact factory premises.</title>
-            {showDots ? (
-              <>
-                <circle r={radius + 5 / Math.sqrt(view.k)} className="city-halo" style={showHeat ? { fill: heatColorDot, opacity: 0.25 } : undefined} />
-                <circle r={radius} className="city-core" style={showHeat ? { fill: heatColorDot } : undefined} />
-                <circle r={1.6 / Math.sqrt(view.k)} fill="#fff" />
-              </>
-            ) : (
-              <>
-                {/* Invisible interactive hit target in pure Heat Map mode */}
-                <circle r={Math.max(11, radius + 4) / Math.sqrt(view.k)} fill="transparent" />
-                <circle r={(chosen ? 5 : 2.6) / Math.sqrt(view.k)} fill={chosen ? '#0f172a' : '#fff'} fillOpacity={0.9} stroke={heatColorDot} strokeWidth={1.6 / Math.sqrt(view.k)} />
-              </>
-            )}
-            {(chosen || named.has(group.key)) && <text x={(showDots ? radius : 5 / Math.sqrt(view.k)) + 5 / Math.sqrt(view.k)} y="4" className="city-label" style={{ fontSize: (compact ? 15 : 14) / Math.sqrt(view.k) }}>{group.markers[0].name}</text>}
-          </g>
-        })}
+        {[...grouped]
+          .sort((a, b) => a.markers.reduce((s, m) => s + m.value, 0) - b.markers.reduce((s, m) => s + m.value, 0))
+          .map((group) => {
+            const value = group.markers.reduce((sum, m) => sum + m.value, 0), chosen = group.markers.some(m => m.id === selected) || group.key === groupId
+            const radius = (4.5 + Math.sqrt(Math.max(0, value) / maximum) * 8.5) / Math.sqrt(view.k), names = group.markers.map(m => m.name).join(' / ')
+            const share = totalValue > 0 ? ((Math.max(0, value) / totalValue) * 100).toFixed(1) : '0.0'
+            const markerDetail = group.markers.flatMap(m => m.detailLines || (m.description ? [m.description] : []))
+            const dotColor = heatColor(normalize(value))
+            const invK = 1 / Math.sqrt(view.k)
+            const showLbl = chosen || named.has(group.key)
+            const fontSize = (compact ? 14 : 11.5) * invK
+            const labelOffset = (showDots ? radius : 5 * invK) + 6 * invK
+            return <g key={group.key} data-marker="true" className={`city-marker ${chosen ? 'selected' : ''} ${group.markers[0].tone || 'teal'}`} transform={`translate(${group.point[0]} ${group.point[1]})`} role="button" tabIndex={0} aria-label={`${names}: ${formatValue(value)} ${metricLabel}`} aria-pressed={chosen}
+              onClick={() => selectGroup(group)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectGroup(group) } }}
+              onMouseEnter={() => setHover({ title: names, lines: [`${formatValue(value)} ${metricLabel} (${share}% of mapped total)`, ...markerDetail.slice(0, 6)] })} onMouseLeave={() => setHover(undefined)}>
+              <title>{names}: {formatValue(value)} {metricLabel} ({share}%). City reference; not exact factory premises.</title>
+              {showDots ? (
+                <>
+                  <circle r={radius + 4 * invK} className="city-halo" style={showHeat ? { fill: dotColor, opacity: 0.22 } : undefined} />
+                  <circle r={radius} className="city-core" style={showHeat ? { fill: dotColor } : undefined} />
+                  <circle r={1.8 * invK} fill="#fff" />
+                </>
+              ) : (
+                <>
+                  <circle r={Math.max(12, radius + 4 * invK)} fill="transparent" />
+                  <circle r={(chosen ? 5.5 : 3.2) * invK} fill={chosen ? '#fff' : dotColor} stroke="#fff" strokeWidth={1.6 * invK} />
+                </>
+              )}
+              {showLbl && (
+                <text x={labelOffset} y={3.8 * invK} className={`city-label${chosen ? ' is-selected' : ''}`} style={{ fontSize }}>
+                  {group.markers[0].name}
+                </text>
+              )}
+            </g>
+          })}
       </g>
     </svg>
     {!asset.available || failed ? <div className="map-availability" role="status"><strong>Map outline unavailable</strong><span>{asset.available ? 'The outline could not be read. The dots still show the right places.' : 'The dots still show the right places.'}</span>{asset.available && <button onClick={() => { if (url) assetCache.delete(url); setBoundary(undefined); setAttempt(x => x + 1) }}>Try the map again</button>}</div> : !features ? <div className="map-availability" role="status">Loading the map…</div> : null}
@@ -256,7 +268,7 @@ export default function IndiaMap({
       {showHeat ? (
         <div className="heat-legend" aria-label="Heat map intensity scale">
           <span className="heat-legend-label">
-            Intensity ({heatScale === 'log' ? 'log scale' : 'linear'}) · {metricLabel}:
+            {heatScale === 'sqrt' ? 'Balanced scale (√)' : 'Exact scale'} · {metricLabel}:
           </span>
           <div className="heat-ramp-wrap">
             <div className="heat-ramp" />

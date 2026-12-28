@@ -461,16 +461,90 @@
   }
 }
 
-/* Multi-Metric Territory Heat Map */
+/* Multi-Metric Territory Heat Map — Clean Studio Theme */
+.india-map {
+  background: radial-gradient(circle at 48% 48%, #f8fafc 0%, #e9eef5 100%);
+}
+.india-map .india-country {
+  fill: #ffffff;
+  stroke: #94a3b8;
+  stroke-width: 1.35;
+}
+.dark .india-map {
+  background: radial-gradient(circle at 48% 48%, #132036 0%, #0b1220 100%);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+.dark .india-map .india-country {
+  fill: #172338;
+  stroke: #475569;
+  stroke-width: 1.35;
+}
 .heat-layer {
   pointer-events: none;
-  mix-blend-mode: multiply;
+  mix-blend-mode: normal;
+  opacity: 0.88;
 }
 .dark .heat-layer {
-  mix-blend-mode: screen;
+  mix-blend-mode: normal;
+  opacity: 0.92;
 }
 .heat-blob {
   transition: r 220ms ease, opacity 220ms ease;
+}
+.city-label.is-selected {
+  font-weight: 800;
+}
+.territory-kpi-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 12px 0;
+}
+.territory-kpi {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--nx-surface-alt, #f8fafc);
+  border: 1px solid var(--nx-border, #e2e8f0);
+  display: grid;
+  gap: 2px;
+}
+.dark .territory-kpi {
+  background: #1a263b;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+.territory-kpi span {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--nx-text-muted);
+}
+.territory-kpi strong {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--nx-text, #0f172a);
+  line-height: 1.2;
+}
+.territory-revenue-box {
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: color-mix(in srgb, #f97316 9%, var(--nx-surface-alt, #f8fafc));
+  border: 1px solid color-mix(in srgb, #f97316 26%, transparent);
+  display: grid;
+  gap: 2px;
+  margin-bottom: 4px;
+}
+.territory-revenue-box small {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--nx-text-muted);
+}
+.territory-revenue-box strong {
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--nx-accent-text, #c2410c);
+  letter-spacing: -0.02em;
+}
+.territory-region-panel {
+  padding-bottom: 72px;
 }
 .heat-toolbar {
   display: flex;
@@ -574,7 +648,7 @@
 .heat-ramp {
   height: 10px;
   border-radius: 999px;
-  background: linear-gradient(90deg, #2563eb 0%, #06b6d4 28%, #facc15 54%, #f97316 78%, #dc2626 100%);
+  background: linear-gradient(90deg, #38bdf8 0%, #2dd4bf 32%, #fbbf24 58%, #f97316 80%, #e11d48 100%);
   border: 1px solid rgba(15, 23, 42, 0.12);
 }
 .dark .heat-ramp {
