@@ -9,18 +9,19 @@ import { SignIn } from '../workspace/SignIn'
 import { ExplainGuideOverlay } from '../workspace/ExplainGuideOverlay'
 import { day } from '../workspace/format'
 import { Logo } from './Logo'
+import { PageGuard } from './PageGuard'
 import '../workspace/workspace.css'
 
 const main = [
   { to: '/today', label: 'Today', icon: CalendarCheck },
   { to: '/customers', label: 'Customers', icon: Building2 },
   { to: '/prospects', label: 'Lead Discovery', icon: UserPlus },
-  { to: '/visits', label: 'Visits', icon: MapPin },
+  { to: '/segments', label: 'Territory & Segments', icon: MapPin },
   { to: '/data', label: 'Data', icon: Database },
   { to: '/how', label: 'How it works', icon: CircleHelp, desk: true },
 ]
 const advanced = [
-  ['/accounts', 'Account explorer'], ['/territory', 'Territory map'], ['/leads', 'Lead analysis'],
+  ['/accounts', 'Account explorer'], ['/leads', 'Lead analysis'],
   ['/next-need', 'Next needs'], ['/pathfinder', 'Pathfinder'], ['/trajectory', 'Account history'], ['/collect', 'Read a website'],
 ]
 
@@ -50,7 +51,7 @@ function Shell({ session, onSignedOut }: { session?: SessionState; onSignedOut: 
       <aside className="ws-side">
         <Link to="/" className="ws-brand" aria-label="NexTrace home"><Logo /></Link>
         <nav className="ws-nav" aria-label="Main navigation">
-          {main.map(({ to, label, icon: Icon, desk }) => <NavLink key={to} to={to} className={({ isActive }) => `${isActive || to === '/data' && pathname === '/review' ? 'active' : ''}${desk ? ' desk' : ''}`}><Icon size={19} aria-hidden /><span>{label}</span></NavLink>)}
+          {main.map(({ to, label, icon: Icon, desk }) => <NavLink key={to} to={to} className={({ isActive }) => `${isActive || to === '/data' && pathname === '/review' || to === '/segments' && pathname === '/territory' ? 'active' : ''}${desk ? ' desk' : ''}`}><Icon size={19} aria-hidden /><span>{label}</span></NavLink>)}
         </nav>
         <details className="ws-advanced" open={advanced.some(([to]) => pathname.startsWith(to)) || undefined}>
           <summary>Advanced tools</summary>
@@ -77,8 +78,8 @@ function Shell({ session, onSignedOut }: { session?: SessionState; onSignedOut: 
             <span>{explainMode ? 'Exit explain' : 'Explain mode'}</span>
           </button>
         </div>
-        <main id="content" className={[...main.map((m) => m.to), '/review', '/ask', '/enquiry'].some((to) => pathname.startsWith(to)) ? 'ws-main' : 'ws-main wide'}>
-          <Outlet context={workspace} />
+        <main id="content" className={[...main.map((m) => m.to).filter((to) => to !== '/segments'), '/review', '/ask', '/enquiry'].some((to) => pathname.startsWith(to)) ? 'ws-main' : 'ws-main wide'}>
+          <PageGuard key={pathname}><Outlet context={workspace} /></PageGuard>
         </main>
       </div>
       <ExplainGuideOverlay active={explainMode} onExit={toggleExplainMode} />

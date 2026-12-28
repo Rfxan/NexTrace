@@ -91,11 +91,11 @@ test('applicable project products remain visible independently of score', async 
 })
 
 test('account brief and opportunities open the company and precise product context', async ({ page }) => {
-  await page.goto('/accounts/1?tab=opportunities&' + pin)
+  await page.goto('/accounts/1?tab=opportunities&show=records&' + pin)
   await page.getByRole('link', { name: 'Open Next needs', exact: false }).click()
   await expect(page.getByLabel('Next-need company', { exact: true })).toHaveValue('1')
   expect(Date.parse(new URL(page.url()).searchParams.get('as_of')!)).toBe(Date.parse(ref))
-  await page.goto('/accounts/1?tab=opportunities&' + pin)
+  await page.goto('/accounts/1?tab=opportunities&show=records&' + pin)
   await page.locator('.opportunity-record').first().getByRole('link', { name: 'Review product in Next needs' }).click()
   await expect(page.getByTestId('next-need-inspection')).toBeVisible()
   expect(new URL(page.url()).searchParams.getAll('product_ids')).toHaveLength(1)

@@ -457,6 +457,7 @@ test('trajectory currency buckets, exact large decimal strings and unsafe eviden
   await expect(workspace(page)).toContainText('Company #9223372036854775806')
   await expect(workspace(page)).toContainText('₹92,23,37,20,36,85,47,758.07')
   await expect(workspace(page)).toContainText('8 inspectable · 2 unavailable · 7 omitted from preview')
+  await workspace(page).getByText('Sellers, dates and evidence').click()
   await workspace(page).getByRole('button', { name: 'Inspect evidence 9007199254740993', exact: true }).click()
   await expect(page.getByRole('dialog')).toContainText('integer outside JavaScript’s safe range')
   await expect(page.getByRole('dialog').locator('.evidence-detail')).toHaveCount(0)

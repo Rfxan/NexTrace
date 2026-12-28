@@ -48,7 +48,7 @@ export function Split({ parts, legend = true, label }: { parts: Part[]; legend?:
 }
 
 export function Meter({ value, tone = 'c1' }: { value: number; tone?: Tone }) {
-  return <i className="ws-meter" aria-hidden><i className={`fill-${tone}`} style={{ width: `${Math.max(2, Math.min(100, value * 100))}%` }} /></i>
+  return <i className="ws-meter" aria-hidden><i className={`fill-${tone}`} style={{ width: value > 0 ? `${Math.max(2, Math.min(100, value * 100))}%` : 0 }} /></i>
 }
 
 /** Ranked bars, one per row. The longest fills the width, unless `of` gives the full amount: pass 1 for shares. */

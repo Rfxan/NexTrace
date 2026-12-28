@@ -9,6 +9,7 @@ import type { TerritoryFilters } from '../api/territoryIntelligence'
 import type { TerritoryMetrics, TerritoryQuery } from '../api/territoryTypes'
 import { useAccountIntelligence } from '../hooks/useAccountIntelligence'
 import { useWorkspace } from '../hooks/useWorkspace'
+import { TerritoryHeading } from '../workspace/TerritoryHeading'
 import { ErrorState, LoadingState } from '../components/Feedback'
 import { FilterBox } from '../components/FilterBox'
 import { Views } from '../workspace/parts'
@@ -64,7 +65,7 @@ export default function TerritoryPage() {
   const clear=()=>setParams(previous=>{const next=new URLSearchParams();for(const k of ['as_of','reference_mode','layer','view']){const v=previous.get(k);if(v)next.set(k,v)}return next})
   const filterSelect=(title:string,key:string,options:Array<{id:string;label:string}>,extra?:Record<string,string|undefined>)=><label>{title}<select aria-label={`Territory ${title.toLowerCase()}`} value={params.get(key)||''} onChange={e=>change({[key]:e.target.value,...extra})}><option value="">All {title.toLowerCase().replace(/y$/,"ie")}s</option>{options.map(o=><option key={o.id} value={o.id}>{o.label}</option>)}</select></label>
   return <div className="territory-workspace">
-    <header className="territory-header"><div><h1>Territory map</h1><p>See where your customers and leads are.</p></div></header>
+    <TerritoryHeading/>
     {meta.error?<ErrorState message={meta.error.message} onRetry={meta.retry}/>:!metadata?<LoadingState message="Loading the map and filters…"/>:<>
       <Views label="What to show" views={views} value={view} onChange={id=>change({view:id||undefined})}/>
       <FilterBox clear={()=>{setSearch('');clear()}} active={[metadata.suppliers.find(s=>s.id===filters.supplier_id)?.label.replace('Fictional Demo ',''),INDIA_STATES.find(s=>s.id===filters.state_id)?.name,metadata.cities.find(c=>c.id===filters.city_id)?.name,filters.pin_code&&`PIN ${filters.pin_code}`,filters.industry,filters.category,metadata.products.find(p=>p.id===filters.product_id)?.label]}>
@@ -102,7 +103,7 @@ export default function TerritoryPage() {
               ['Companies',data.overview.metrics.company_count],['Cities',data.overview.city_count],
               filters.supplier_id?['Customers',data.overview.metrics.completed_customers]:['Completed orders',data.overview.metrics.completed_order_count],['Public signals',data.overview.metrics.eligible_signal_count],
             ].map(([heading,value])=><article className="territory-stat" key={String(heading)}><span>{heading}</span><strong>{n(value as number|undefined).toLocaleString('en-IN')}</strong></article>)}</div>
-            <p>Completed orders, by delivery place</p><p className="territory-value">{exactMoney(data.overview.metrics.purchase_totals||[])}</p>
+            <p>{filters.supplier_id?'Completed orders from this supplier, by delivery place':'Completed orders from all suppliers, by delivery place. Choose yours under Filters.'}</p><p className="territory-value">{exactMoney(data.overview.metrics.purchase_totals||[])}</p>
             {layer==='coverage'&&<div className="coverage-key"><span><i/>Customer</span><span><i/>Incomplete orders only</span><span><i/>Suggested lead</span><span><i/>Other</span></div>}
           </aside></div>
         </section>}

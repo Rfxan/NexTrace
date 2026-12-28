@@ -93,7 +93,8 @@ export interface Brief extends Info {
 }
 export interface BuyingStage { name: string | null; step: number; why: string; seen: string | null; source: string | null; confidence: number | null; how: string | null }
 export interface Visits extends Info {
-  items: (Customer & { context: string; stage: string | null })[]
+  items: (Customer & { context: string; stage: string | null; cities: string[]; categories: string[]; doubt?: string
+    lead_score: number | null; action: { rank: number; kind: string; reason: string; next_step: string } | null })[]
   options: Record<'stages' | 'cities' | 'districts' | 'pins' | 'industries' | 'categories', string[]>
 }
 export interface DataSummary extends Info {

@@ -1,3 +1,4 @@
+import { StoryPicture } from '../account/Pictures'
 import './trajectory.css'
 import '../geography/geography.css'
 import { lazy, Suspense, useCallback, useLayoutEffect, useRef, useState } from 'react'
@@ -68,7 +69,7 @@ export default function TrajectoryWorkspace({ website, companyId, asOf, active, 
         <WebsiteInsights data={website} tab="signals" select={navigate}/>
       </>}
       {view === 'future' && <WebsiteInsights data={website} tab="opportunities" select={navigate}/>}
-    </> : <Resource result={overview}>{(data) => view === 'overview' ? <TrajectoryOverview data={data} select={select} navigate={navigate} /> : <div className="trajectory-perspective-context">
+    </> : <Resource result={overview}>{(data) => view === 'overview' ? <><StoryPicture companyId={companyId} asOf={asOf} active={active} /><TrajectoryOverview data={data} select={select} navigate={navigate} /></> : <div className="trajectory-perspective-context">
       {view === 'past' ? <><strong>{data.past.timeline_item_count} recorded timeline items</strong><span>{data.past.purchases.completed_order_count} completed orders · {data.past.activity.event_count} activity events</span></> : view === 'present' ? <><strong>{data.present.recent_activity.summary.event_count} recent observed events · {data.present.signal_count} signals</strong><span>Inclusive window: {timestamp(data.present.recent_activity.window_from)} — {timestamp(data.present.recent_activity.window_to)}</span><small>{data.present.eligible_signal_count} eligible signals · {data.present.active_requirement_version_count} active requirement versions. Engagement is not verified demand.</small></> : <><strong>{data.future.stored_product_opportunity_count} product headers · {data.future.stored_revision_count} retained revisions · {data.future.stored_suggested_customer_count} customer suggestions</strong><span>{data.future.interpretation}</span></>}
     </div>}</Resource>}
     <Resource result={metadata}>{(data) => <>

@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowUpRight, X } from 'lucide-react'
 import { saveLead, type Discovery, type Lead, type Pipeline, type Stage } from '../api/workspace'
 import { nextNeedHref } from '../lib/nextNeedNavigation'
 import { pathfinderHref } from '../lib/pathfinderNavigation'
+import { tieBreak } from './compare'
 import { industryOf, place } from './format'
 import { Breakdown, Evidence, Hint, Overlay, Score } from './LeadInfo'
 
@@ -109,10 +110,7 @@ export function LeadDrawer({ data, lead, selected, full, toggle, saved, close, e
 
 function Gap({ a, b }: { a: Lead; b: Lead }) {
   const net = a.score - b.score
-  const tie = a.components[0].points !== b.components[0].points ? 'higher buying intent'
-    : a.last_activity?.date !== b.last_activity?.date ? 'more recent eligible activity'
-    : a.signal_count !== b.signal_count ? 'more eligible public signals'
-    : a.engagement_count !== b.engagement_count ? 'more product interactions' : ''
+  const tie = tieBreak(a, b)
   const signed = (n: number) => (n > 0 ? '+' : '') + n
   const gains = a.components.filter((f, i) => f.points > b.components[i].points).map(f => f.name.toLowerCase())
   const losses = a.components.filter((f, i) => f.points < b.components[i].points).map(f => f.name.toLowerCase())

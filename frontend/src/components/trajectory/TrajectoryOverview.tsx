@@ -44,6 +44,7 @@ export function TrajectoryOverview({ data, select, navigate }: { data: Trajector
         <button onClick={() => select('future')}>See what may come next <ArrowRight size={14} /></button>
       </section>
     </div>
+    <details className="adv-more"><summary>Sellers, dates and evidence</summary><div className="trajectory-stack">
     <p className="trajectory-interpretation">{data.interpretation}</p>
     <div className="trajectory-two-columns">
       <TemporalPanel title="Purchase attribution" note="Only paid or fulfilled orders count. Orders with no supplier on record stay unassigned, and currencies are never added together.">
@@ -57,5 +58,6 @@ export function TrajectoryOverview({ data, select, navigate }: { data: Trajector
     </div>
     <Coverage coverage={data.coverage} />
     <TemporalPanel title="Account provenance" note="The bounded preview is separate from complete availability counts."><TrajectoryEvidence evidence={data.evidence} /></TemporalPanel>
+    </div></details>
   </div>
 }

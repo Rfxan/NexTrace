@@ -134,10 +134,13 @@ class Workspace:
             return 'Reorder due'
         return 'Active'
 
+    def lately(self, events):
+        since = self.now - lead_priority.SHORT
+        return {i: [e for e in items if datetime.fromisoformat(e['event_time']) >= since] for i, items in events.items()}
+
     def today(self):
         companies, orders, events, signals = self.companies(), self.orders(), self.intent(), self.signals()
-        since = self.now - lead_priority.SHORT
-        intent = {i: [e for e in items if datetime.fromisoformat(e['event_time']) >= since] for i, items in events.items()}
+        intent = self.lately(events)
         statuses = Counter()
         for company_id in set(orders) | set(intent) | set(signals):
             if company_id in companies:
@@ -501,6 +504,8 @@ class Workspace:
             row = self.customer({**company, 'city': match['city'], 'state': match['state'], 'pin_code': match['pin_code'],
                                  'district': match['district']}, orders.get(company_id, []))
             row['status'] = self.status(row)
+            row['categories'] = sorted(interest)
+            row['cities'] = sorted({p['city'] for p in places[company_id] if p['city']})
             events, live = intent.get(company_id, []), [x for x in signals.get(company_id, []) if x['current']]
             row['context'] = (f"{INTENT[events[0]['event_type']].capitalize()} {self.ago(events[0]['event_time'])}"
                               if events and events[0]['event_type'] in INTENT else
@@ -511,7 +516,7 @@ class Workspace:
             if stage and row['stage'] != stage:
                 continue
             if match.get('doubt'):
-                row['context'] = match['doubt']
+                row['context'] = row['doubt'] = match['doubt']
             elif buying['step'] >= 2:
                 row['context'] = f"{buying['why']} {self.ago(buying['seen'])}"
             rows.append(row)
@@ -522,6 +527,18 @@ class Workspace:
             'stages': list(reversed(STAGES)), 'cities': options('city'), 'districts': options('district'), 'pins': options('pin_code'),
             'industries': sorted({c['industry'] for c in companies.values() if c['industry']}),
             'categories': sorted({r['category'] for r in self.rows('SELECT DISTINCT category FROM products') if r['category']})}}
+
+    def segments(self, **filters):
+        """Companies in a territory or segment, each with its lead score and today's reason to contact it."""
+        result = self.visits(**filters)
+        companies, orders, events, signals = self.companies(), self.orders(), self.intent(), self.signals()
+        scores = {p['id']: p['score'] for p in self.prospects(companies, orders, events, signals)}
+        actions = {}
+        for rank, a in enumerate(self.reasons_now(companies, orders, self.lately(events), signals)):
+            actions.setdefault(a['company_id'], {'rank': rank, 'kind': a['kind'], 'reason': a['reason'], 'next_step': a['next_step']})
+        for row in result['items']:
+            row['lead_score'], row['action'] = scores.get(row['id']), actions.get(row['id'])
+        return result
 
     def brief(self, company_id):
         company = self.companies().get(company_id)
