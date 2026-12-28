@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { APIRequestContext } from '@playwright/test'
 import type { CompanyDetail, CompanyList } from '../../src/api/types'
 
-const api = 'http://127.0.0.1:8000/api'
+const api = `${process.env.API_ORIGIN ?? 'http://127.0.0.1:8000'}/api`
 let javascriptErrors: string[]
 
 async function directory(
@@ -21,53 +21,6 @@ test.beforeEach(async ({ page }) => {
 
 test.afterEach(() => {
   expect(javascriptErrors).toEqual([])
-})
-
-test('overview shows real totals, branding, demo provenance and no console errors', async ({
-  page,
-  request,
-}) => {
-  const consoleErrors: string[] = []
-  page.on('console', (message) => {
-    if (message.type() === 'error') consoleErrors.push(message.text())
-  })
-  const records = await directory(request)
-  await page.goto('/')
-  await expect(page).toHaveTitle('Overview · NexTrace')
-  await expect(page.locator('.brand')).toContainText('NexTrace')
-  await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/nextrace.svg')
-  await expect(
-    page.getByRole('heading', { name: 'Intelligence overview' }),
-  ).toBeVisible()
-  await expect(
-    page
-      .locator('.metric-card')
-      .filter({ hasText: 'Total companies' })
-      .locator('.metric-value'),
-  ).toHaveText(records.total.toLocaleString('en-US'))
-  await expect(page.getByTestId('connection-status')).toContainText('Connected')
-  const complete = await directory(request, 100)
-  if (
-    complete.total > 0 &&
-    complete.items.length === complete.total &&
-    complete.items.every((item) => item.verification_status === 'synthetic')
-  ) {
-    await expect(page.getByText('DEMO DATA', { exact: true })).toHaveAttribute(
-      'title',
-      /fictional demonstration business records/,
-    )
-  }
-  await expect(
-    page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link'),
-  ).toHaveCount(7)
-  await expect(
-    page.getByText(records.items[0].legal_name, { exact: true }),
-  ).toBeVisible()
-  expect(consoleErrors).toEqual([])
-  await page.screenshot({
-    path: test.info().outputPath('overview-desktop.png'),
-    fullPage: true,
-  })
 })
 
 test('real company search, profile relationships, and directory return', async ({
@@ -106,7 +59,7 @@ test('real company search, profile relationships, and directory return', async (
       detail.description,
     )
   }
-  await page.getByRole('link', { name: 'Back to account directory' }).click()
+  await page.getByRole('link', { name: 'Back to all companies' }).click()
   await expect(input).toHaveValue(sample.legal_name.toUpperCase())
 })
 
@@ -120,7 +73,7 @@ test('GSTIN, domain and phone search use actual account identifiers', async ({
   ).json()
   await page.goto('/accounts')
   await expect(
-    page.getByText(/Names, including original source names/),
+    page.getByText(/Part of a name is enough/),
   ).toBeVisible()
   for (const kind of ['gstin', 'domain', 'phone']) {
     const identifier = detail.identifiers.find((item) => item.kind === kind)
@@ -188,10 +141,11 @@ test('implemented Pathfinder supports sidebar navigation, actual supplier catalo
   expect(response.ok()).toBeTruthy()
   const metadata = await response.json()
   expect(metadata.businesses.length).toBeGreaterThan(0)
-  await page.goto('/')
-  const link = page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Opportunity Pathfinder', exact: true })
+  await page.goto('/today')
+  await page.locator('summary').filter({ hasText: 'Advanced tools' }).click()
+  const link = page.getByRole('navigation', { name: 'Advanced tools' }).getByRole('link', { name: 'Pathfinder', exact: true })
   await link.click()
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Opportunity Pathfinder')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Pathfinder')
   await expect(link).toHaveAttribute('aria-current', 'page')
   await page.getByLabel('Pathfinder supplier', { exact: true }).selectOption(metadata.businesses[0].id)
   await expect(page.locator('.pf-business')).toContainText(metadata.businesses[0].name)
@@ -213,11 +167,12 @@ test('implemented territory and trajectory pages support navigation, refresh and
   const territory = await response.json()
   const sample = (await directory(request)).items[0]
   for (const [url, name] of [
-    ['/territory', 'Territory Intelligence'],
-    ['/trajectory', 'Trajectory Intelligence'],
+    ['/territory', 'Territory map'],
+    ['/trajectory', 'Account history'],
   ]) {
-    await page.goto('/')
-    const nav = page.getByRole('navigation', { name: 'Main navigation' })
+    await page.goto('/today')
+    await page.locator('summary').filter({ hasText: 'Advanced tools' }).click()
+    const nav = page.getByRole('navigation', { name: 'Advanced tools' })
     await nav.getByRole('link', { name, exact: true }).click()
     await expect(page).toHaveURL(new RegExp(`${url}(?:\\?|$)`))
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(name)
@@ -230,7 +185,7 @@ test('implemented territory and trajectory pages support navigation, refresh and
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(name)
     await expect(nav.getByRole('link', { name, exact: true })).toHaveAttribute('aria-current', 'page')
     if (url === '/territory') {
-      await expect(page.getByRole('heading', { name: 'India Territory Atlas', exact: true })).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'Companies across India', exact: true })).toBeVisible()
       await expect(page.locator('.territory-stat').first().locator('strong')).toHaveText(
         territory.metrics.company_count.toLocaleString('en-US'),
       )
@@ -247,84 +202,16 @@ test('implemented territory and trajectory pages support navigation, refresh and
       await page.getByRole('button', { name: 'Search accounts', exact: true }).click()
       const account = page.locator('.territory-company').filter({ hasText: sample.legal_name })
       await expect(account).toHaveCount(1)
-      await account.getByRole('link', { name: 'Open trajectory', exact: true }).click()
+      await account.getByRole('link', { name: 'Open history', exact: true }).click()
       await expect(page).toHaveURL(new RegExp(`/accounts/${sample.id}\\?`))
       expect(new URL(page.url()).searchParams.get('tab')).toBe('trajectory')
       expect(Date.parse(new URL(page.url()).searchParams.get('as_of') ?? '')).toBe(Date.parse(asOf))
       await expect(page.locator('.trajectory-workspace').getByRole('heading', {
-        name: 'Trajectory Intelligence', exact: true,
+        name: 'Account history', exact: true,
       })).toBeVisible()
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(sample.legal_name)
     }
   }
-})
-
-test('automatic polling detects disconnection, database failure and recovery', async ({
-  page,
-}) => {
-  await page.clock.install()
-  let fault: 'none' | 'offline' | 'database' = 'none'
-  let requests = 0
-  await page.route('**/api/health', async (route) => {
-    requests += 1
-    if (fault === 'offline') await route.abort('connectionrefused')
-    else if (fault === 'database')
-      await route.fulfill({
-        status: 503,
-        json: {
-          status: 'degraded',
-          database: 'unavailable',
-          version: 'test-failure',
-        },
-      })
-    else await route.continue()
-  })
-  await page.goto('/')
-  await expect(page.getByTestId('connection-status')).toContainText('Connected')
-  expect(requests).toBe(1) // Includes React Strict Mode's setup/cleanup cycle.
-  fault = 'offline'
-  await page.clock.runFor(31_000)
-  await expect(page.getByTestId('connection-status')).toContainText(
-    'Disconnected',
-  )
-  await expect(
-    page.locator('.metric-value.status-value').first(),
-  ).toContainText('Disconnected')
-  fault = 'database'
-  await page.clock.runFor(31_000)
-  await expect(page.getByTestId('connection-status')).toContainText(
-    'Database unavailable',
-  )
-  fault = 'none'
-  await page.clock.runFor(31_000)
-  await expect(page.getByTestId('connection-status')).toContainText('Connected')
-  expect(requests).toBe(4)
-})
-
-test('manual refresh cannot overlap an in-flight health request', async ({
-  page,
-}) => {
-  let requests = 0
-  let release!: () => void
-  const held = new Promise<void>((resolve) => {
-    release = resolve
-  })
-  await page.route('**/api/health', async (route) => {
-    requests += 1
-    await held
-    await route.continue()
-  })
-  await page.goto('/')
-  await expect(page.getByTestId('connection-status')).toContainText(
-    'Connecting',
-  )
-  await expect.poll(() => requests).toBe(1)
-  await page
-    .getByRole('button', { name: 'Refresh workspace data' })
-    .click({ clickCount: 3 })
-  expect(requests).toBe(1)
-  release()
-  await expect(page.getByTestId('connection-status')).toContainText('Connected')
 })
 
 test('a delayed old search cannot replace the current results', async ({
@@ -365,26 +252,14 @@ test('a delayed old search cannot replace the current results', async ({
   await expect(input).toHaveValue(second.legal_name)
 })
 
-test('mobile navigation, keyboard search and profile content remain usable', async ({
+test('mobile keyboard search and profile content remain usable', async ({
   page,
   request,
 }) => {
   const sample = (await directory(request)).items[0]
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/')
-  await expect(page.getByText('DEMO DATA', { exact: true })).toBeVisible()
-  await page.getByRole('button', { name: 'Open navigation' }).click()
-  await page
-    .getByRole('navigation', { name: 'Main navigation' })
-    .getByRole('link', { name: 'Account Intelligence' })
-    .click()
-  await expect(
-    page.getByRole('navigation', { name: 'Main navigation' }),
-  ).toBeHidden()
-  await page.keyboard.press('Control+k')
-  await expect(
-    page.getByRole('searchbox', { name: 'Search all companies' }),
-  ).toBeFocused()
+  await page.goto('/accounts')
+  await page.getByRole('searchbox', { name: 'Search company directory' }).focus()
   await page.keyboard.type(sample.legal_name)
   await page.keyboard.press('Enter')
   await page
@@ -405,51 +280,17 @@ test('mobile navigation, keyboard search and profile content remain usable', asy
   })
 })
 
-test('an incomplete directory sample never labels a future workspace fully synthetic', async ({
-  page,
-}) => {
-  let metadataRead = false
-  await page.route('**/api/companies?**', async (route) => {
-    if (
-      new URL(route.request().url()).searchParams.get('page_size') === '100'
-    ) {
-      const response = await route.fetch()
-      const actual: CompanyList = await response.json()
-      // Model an incomplete future directory without inventing any company rows.
-      await route.fulfill({
-        response,
-        json: { ...actual, total: actual.items.length + 1 },
-      })
-      metadataRead = true
-    } else await route.continue()
-  })
-  await page.goto('/')
-  await expect.poll(() => metadataRead).toBe(true)
-  await page.waitForLoadState('networkidle')
-  await expect(page.getByText('DEMO DATA', { exact: true })).toHaveCount(0)
-})
-
-test('a stalled health request times out and reports disconnection', async ({
-  page,
-}) => {
-  let release!: () => void
-  const held = new Promise<void>((resolve) => {
-    release = resolve
-  })
-  await page.route('**/api/health', async (route) => {
-    await held
-    await route.abort().catch(() => {})
-  })
-  await page.goto('/')
-  await expect(page.getByTestId('connection-status')).toContainText(
-    'Connecting',
-  )
-  try {
-    await expect(page.getByTestId('connection-status')).toContainText(
-      'Disconnected',
-      { timeout: 20_000 },
-    )
-  } finally {
-    release()
-  }
+test('a lost connection is shown, and clears when it returns', async ({ page }) => {
+  await page.clock.install()
+  let offline = false
+  await page.route('**/api/health', (route) => offline ? route.abort('connectionrefused') : route.continue())
+  await page.goto('/accounts')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Account explorer')
+  await expect(page.getByText('Not connected')).toHaveCount(0)
+  offline = true
+  await page.clock.runFor(31_000)
+  await expect(page.getByText('Not connected')).toBeVisible()
+  offline = false
+  await page.clock.runFor(31_000)
+  await expect(page.getByText('Not connected')).toHaveCount(0)
 })

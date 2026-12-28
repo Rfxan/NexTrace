@@ -1,7 +1,15 @@
 """Event-time ageing without deleting or relabelling historical source records."""
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from math import isfinite
+
+INDIA = timezone(timedelta(hours=5, minutes=30))
+
+
+def india_day(value):
+    """The calendar date in India of a stored moment. An order dated 1 December is stored as 30 November 18:30 UTC."""
+    return datetime.fromisoformat(value).astimezone(INDIA).date()
+
 
 @dataclass(frozen=True)
 class FreshnessPolicy:

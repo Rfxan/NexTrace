@@ -46,8 +46,9 @@ def materialize(s, entity_ids=None):
                     relations.append((link.company_id,row.id,'COMPANY_PLACED_ORDER',link.confidence))
                     if row.seller_company_id:
                         relations.append((link.company_id,row.seller_company_id,'CUSTOMER_OF',link.confidence))
-                for item in s.scalars(select(OrderItem).where(OrderItem.order_id==row.id)):
-                    relations.append((row.id,item.product_id,'ORDER_CONTAINS_PRODUCT',.95))
+                # One product can be on several lines of an order, but it is one link.
+                for product_id in s.scalars(select(OrderItem.product_id).where(OrderItem.order_id==row.id).distinct().order_by(OrderItem.product_id)):
+                    relations.append((row.id,product_id,'ORDER_CONTAINS_PRODUCT',.95))
             elif isinstance(row,WebSession) and row.company_id:
                 relations.append((row.company_id,row.id,'COMPANY_HAS_SESSION',row.confidence))
             elif isinstance(row,ActivityEvent):

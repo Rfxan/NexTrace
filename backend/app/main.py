@@ -10,7 +10,9 @@ from .database import create_readonly_engine
 from .routes import account_intelligence, companies, health, knowledge_graph, trajectory, territories, leads, next_needs, pathfinder
 from .services.pathfinder_service import EvaluationRuntime
 from .middleware import PathfinderCors
-from .routes import collection
+from .access import BrowserRules, SignInGate
+from .routes import collection, connect, team, workspace
+from .web import mount_website
 
 logger = logging.getLogger(__name__)
 
@@ -35,10 +37,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         version="0.1.0",
         lifespan=lifespan,
     )
+    application.add_middleware(SignInGate, settings=configuration)
     application.add_middleware(
         PathfinderCors,
         allow_origins=list(configuration.cors_origins),
     )
+    application.add_middleware(BrowserRules)
 
     @application.exception_handler(SQLAlchemyError)
     async def database_error(request: Request, exc: SQLAlchemyError):
@@ -62,6 +66,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(next_needs.router, prefix="/api")
     application.include_router(pathfinder.router, prefix="/api")
     application.include_router(collection.router, prefix="/api")
+    application.include_router(workspace.router, prefix="/api")
+    application.include_router(connect.router, prefix="/api")
+    application.include_router(team.router, prefix="/api")
+    if configuration.web_dir:
+        mount_website(application, configuration.web_dir)  # last, so API routes win
     return application
 
 

@@ -48,13 +48,13 @@ export function AccountsPage() {
   return (
     <>
       <PageHeading
-        eyebrow="WORKSPACE / ACCOUNTS"
-        title="Account Intelligence"
-        description="Find a company. Understand the account behind it."
+        eyebrow="Advanced tools"
+        title="Account explorer"
+        description="Every company on record, with the full detail behind it."
         action={
           <span className="heading-note">
             <Building2 size={15} />
-            Live company directory
+            All companies on record
           </span>
         }
       />
@@ -70,10 +70,10 @@ export function AccountsPage() {
               )}
             </h2>
             <p>
-              Canonical profiles, connected to their original source identity.
+              One entry per company, with every record that belongs to it.
             </p>
           </div>
-          <Badge>READ-ONLY</Badge>
+          <Badge>View only</Badge>
         </div>
         <form
           className="account-search-form"
@@ -112,8 +112,7 @@ export function AccountsPage() {
           </button>
         </form>
         <p id="account-search-help" className="search-help">
-          Names, including original source names, support partial matches. Use a
-          full GSTIN, domain or phone number.
+          Part of a name is enough. GSTIN, web domain and phone need to be complete.
         </p>
         <div className="results-caption">
           <span>
@@ -172,8 +171,7 @@ export function AccountsPage() {
       <div className="directory-note">
         <span className="status-dot purple" />
         <p>
-          Identity confidence reflects stored matching evidence. Verification
-          labels, including synthetic data, are shown directly from the source.
+          Confidence shows how sure we are that the joined records are one company.
         </p>
         <Link to="/">Workspace overview</Link>
       </div>

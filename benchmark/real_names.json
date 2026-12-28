@@ -1,0 +1,112 @@
+{
+ "made_on": "2026-12-27",
+ "source": "GLEIF register of legal entity identifiers, CC0",
+ "now": {
+  "companies": 13429,
+  "pin_codes": 133,
+  "sharing_an_office": 1727,
+  "records": 20143,
+  "seconds": 166,
+  "match_rate": 0.9278,
+  "false_merge_rate": 0.0091,
+  "joined_pairs": 6286,
+  "wrongly_joined_pairs": 57,
+  "same_company_pairs": 6714,
+  "after_import": {
+   "joined": 6229,
+   "first": 63,
+   "listed": 422,
+   "missed": 0,
+   "second_pages": 3,
+   "look_alikes": 0,
+   "look_alikes_questioned": 0
+  },
+  "records_with_a_question": 1948,
+  "cases": [
+   {
+    "case": "Typing mistake in name",
+    "total": 1119,
+    "right": 1016
+   },
+   {
+    "case": "Legal form left out",
+    "total": 1119,
+    "right": 1032
+   },
+   {
+    "case": "Indian spelling variant",
+    "total": 1119,
+    "right": 1039
+   },
+   {
+    "case": "Words shortened",
+    "total": 1119,
+    "right": 1042
+   },
+   {
+    "case": "Legal form written short",
+    "total": 1119,
+    "right": 1045
+   },
+   {
+    "case": "New phone, same address",
+    "total": 1119,
+    "right": 1055
+   }
+  ]
+ },
+ "before": {
+  "companies": 13429,
+  "sharing_an_office": 1727,
+  "records": 20143,
+  "seconds": 103,
+  "match_rate": 0.9313,
+  "false_merge_rate": 0.1944,
+  "joined_pairs": 7762,
+  "wrongly_joined_pairs": 1509,
+  "same_company_pairs": 6714,
+  "after_import": {
+   "joined": 6253,
+   "first": 68,
+   "listed": 393,
+   "missed": 0,
+   "second_pages": 1,
+   "look_alikes": 0,
+   "look_alikes_questioned": 0
+  },
+  "records_with_a_question": 2178,
+  "cases": [
+   {
+    "case": "Typing mistake in name",
+    "total": 1119,
+    "right": 1011
+   },
+   {
+    "case": "Legal form left out",
+    "total": 1119,
+    "right": 1038
+   },
+   {
+    "case": "Indian spelling variant",
+    "total": 1119,
+    "right": 1043
+   },
+   {
+    "case": "Words shortened",
+    "total": 1119,
+    "right": 1044
+   },
+   {
+    "case": "Legal form written short",
+    "total": 1119,
+    "right": 1055
+   },
+   {
+    "case": "New phone, same address",
+    "total": 1119,
+    "right": 1062
+   }
+  ],
+  "pin_codes": 133
+ }
+}

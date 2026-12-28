@@ -112,6 +112,10 @@ export default function GraphWorkspace({
     loadMetadata,
   )
   const metadata = metadataResult.data?.metadata ?? graph.metadata
+  // Keep the filters on screen, as they were, while a changed filter reloads the map.
+  const [lastMetadata, setLastMetadata] = useState(metadata)
+  if (metadata && metadata !== lastMetadata) setLastMetadata(metadata)
+  const shownMetadata = metadata ?? lastMetadata
   const limits = graphLimits(metadata)
   const container = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
@@ -261,7 +265,7 @@ export default function GraphWorkspace({
             {graph.view?.nodes.find(
               (node) => node.id === graph.view?.root_node_id,
             )?.label ?? `Account ${companyId}`}{' '}
-            · Interactive relationship network &amp; scoped evidence.
+            · what is connected, and why.
           </p>
         </div>
         <div className="graph-heading-right">
@@ -294,7 +298,7 @@ export default function GraphWorkspace({
           aria-label="Toggle legend and filters"
         >
           <SlidersHorizontal size={14} />
-          Filters &amp; Toggles <span>{filterCount(query)}</span>
+          Filters <span>{filterCount(query)}</span>
         </button>
         <form
           className="graph-search"
@@ -426,25 +430,11 @@ export default function GraphWorkspace({
               </button>
             )}
           </div>
-          {graph.loading ? (
-            <div className="graph-loading">
-              <LoadingState message="Mapping the account constellation…" />
-            </div>
-          ) : graph.error ? (
-            <div className="graph-loading">
-              <ErrorState message={graph.error.message} onRetry={graph.retry} />
-              <button className="button secondary" onClick={resetFilters}>
-                Reset graph filters
-              </button>
-            </div>
-          ) : (
-            graph.view &&
-            metadata && (
-              <div className="graph-canvas-shell">
-                <div className="graph-stage-canvas">
-                  {legendOpen && metadata && (
+          <div className="graph-canvas-shell">
+            <div className="graph-stage-canvas">
+                  {legendOpen && shownMetadata && (
                     <GraphLegend
-                      metadata={metadata}
+                      metadata={shownMetadata}
                       query={query}
                       change={change}
                       reset={resetFilters}
@@ -454,6 +444,19 @@ export default function GraphWorkspace({
                       metadataError={metadataResult.error?.message}
                     />
                   )}
+              {graph.loading ? (
+                <div className="graph-loading">
+                  <LoadingState message="Loading the connections…" />
+                </div>
+              ) : graph.error ? (
+                <div className="graph-loading">
+                  <ErrorState message={graph.error.message} onRetry={graph.retry} />
+                  <button className="button secondary" onClick={resetFilters}>
+                    Reset graph filters
+                  </button>
+                </div>
+              ) : graph.view && metadata && (
+                <>
                   {active && (
                     <ConstellationCanvas
                       key={graph.key}
@@ -547,10 +550,14 @@ export default function GraphWorkspace({
                       }
                     />
                   )}
-                </div>
+                </>
+              )}
+            </div>
+            {!graph.loading && !graph.error && graph.view && metadata && (
+              <>
                 {graph.view.nodes.length === 1 && (
                   <div className="graph-notice">
-                    Only the focal company was returned.{' '}
+                    Nothing else is connected to this company yet.{' '}
                     {filterCount(query) ? (
                       <>
                         Filters remove connecting paths before traversal.{' '}
@@ -689,9 +696,9 @@ export default function GraphWorkspace({
                     </button>
                   </div>
                 )}
-              </div>
-            )
-          )}
+              </>
+            )}
+          </div>
         </div>
       </div>
       {recordsOpen && graph.view && metadata && (
@@ -703,7 +710,7 @@ export default function GraphWorkspace({
         />
       )}
       <details className="graph-scope-note">
-        <summary>Scope, evidence & reference semantics</summary>
+        <summary>What this shows</summary>
         <p>
           {metadata?.scope_note} {metadata?.temporal_note}{' '}
           {metadata?.confidence_note} Counts are account-scoped, not global.

@@ -17,9 +17,9 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  color: #475569;
+  color: var(--nx-text-muted);
   background: #f8fafc;
   border: 1px solid #e2e8f0;
   border-radius: 9999px;
@@ -67,10 +67,10 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.05em;
-  color: #ff5a27;
+  color: var(--nx-accent-text);
   text-transform: uppercase;
 }
 .trajectory-hero h2 {
@@ -82,7 +82,7 @@
 }
 .trajectory-hero p {
   font-size: 13px;
-  color: #64748b;
+  color: var(--nx-text-muted);
   line-height: 1.7;
 }
 .trajectory-hero-reference {
@@ -93,10 +93,10 @@
   min-width: 0;
 }
 .trajectory-hero-reference > span {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.04em;
-  color: #64748b;
+  color: var(--nx-text-muted);
   text-transform: uppercase;
 }
 .trajectory-hero-reference time {
@@ -122,7 +122,7 @@
   background: transparent;
   border: 0;
   border-radius: 9999px;
-  color: #64748b;
+  color: var(--nx-text-muted);
   padding: 10px 18px;
   text-align: left;
   min-width: 0;
@@ -136,7 +136,7 @@
   color: inherit;
 }
 .trajectory-perspectives small {
-  font-size: 10px;
+  font-size: 12px;
   display: block;
   line-height: 1.4;
   margin-top: 2px;
@@ -156,7 +156,7 @@
   padding: 0 2px 18px;
   margin-bottom: 24px;
   font-size: 12px;
-  color: #64748b;
+  color: var(--nx-text-muted);
 }
 .trajectory-window > div {
   display: flex;
@@ -167,7 +167,7 @@
   border: 1px solid #e2e8f0;
   border-radius: 9999px;
   background: #ffffff;
-  color: #64748b;
+  color: var(--nx-text-muted);
   font-weight: 600;
   cursor: pointer;
 }
@@ -237,7 +237,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -257,7 +257,7 @@
 .trajectory-perspective-card p {
   font-size: 12px;
   line-height: 1.7;
-  color: #64748b;
+  color: var(--nx-text-muted);
   min-height: 38px;
 }
 .trajectory-big-value {
@@ -275,11 +275,11 @@
   font-size: 13px;
   font-weight: 500;
   letter-spacing: 0;
-  color: #94a3b8;
+  color: var(--nx-text-soft);
 }
 .trajectory-caption {
-  font-size: 11px;
-  color: #94a3b8;
+  font-size: 12px;
+  color: var(--nx-text-soft);
   margin: 8px 0 18px;
   display: block;
 }
@@ -296,7 +296,7 @@
   padding: 10px 0;
 }
 .trajectory-perspective-card dt {
-  color: #64748b;
+  color: var(--nx-text-muted);
 }
 .trajectory-perspective-card dd {
   font-variant-numeric: tabular-nums;
@@ -355,13 +355,13 @@
 .trajectory-panel header p,
 .trajectory-footnote {
   font-size: 12px;
-  color: #64748b;
+  color: var(--nx-text-muted);
   line-height: 1.75;
   margin-top: 6px;
 }
 .trajectory-panel > p {
   font-size: 12px;
-  color: #64748b;
+  color: var(--nx-text-muted);
 }
 .trajectory-panel h4 {
   font-size: 13px;
@@ -379,8 +379,8 @@
   min-width: 0;
 }
 .trajectory-coverage span {
-  color: #64748b;
-  font-size: 11px;
+  color: var(--nx-text-muted);
+  font-size: 12px;
   font-weight: 600;
   display: block;
   margin-bottom: 6px;
@@ -393,9 +393,9 @@
   overflow-wrap: anywhere;
 }
 .trajectory-coverage small {
-  color: #94a3b8;
+  color: var(--nx-text-soft);
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   margin-top: 3px;
 }
 .trajectory-facts {
@@ -404,9 +404,9 @@
   margin: 6px 0;
 }
 .trajectory-facts dt {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  color: #64748b;
+  color: var(--nx-text-muted);
 }
 .trajectory-facts dd {
   font-size: 13px;
@@ -439,7 +439,7 @@
   margin-top: 14px;
 }
 .trajectory-links .button {
-  font-size: 11px;
+  font-size: 12px;
   min-height: 34px;
   padding: 8px 14px;
   white-space: normal;
@@ -449,8 +449,8 @@
   border-top: 1px solid #f1f5f9;
   margin: 16px 0;
   padding-top: 14px;
-  font-size: 11px;
-  color: #64748b;
+  font-size: 12px;
+  color: var(--nx-text-muted);
 }
 .trajectory-evidence > span {
   display: flex;
@@ -460,7 +460,7 @@
   flex-wrap: wrap;
 }
 .trajectory-evidence p {
-  font-size: 11px;
+  font-size: 12px;
   margin: 6px 0;
   line-height: 1.6;
 }
@@ -468,10 +468,10 @@
   margin: 8px 0;
 }
 .trajectory-evidence .evidence-button {
-  font-size: 11px;
+  font-size: 12px;
 }
 .trajectory-text-button {
-  color: #ff5a27;
+  color: var(--nx-accent-text);
   border: 0;
   background: none;
   padding: 8px 0;
@@ -483,8 +483,8 @@
   cursor: pointer;
 }
 .trajectory-muted {
-  font-size: 11px;
-  color: #94a3b8;
+  font-size: 12px;
+  color: var(--nx-text-soft);
 }
 .trajectory-caution {
   border-left: 3px solid #f59e0b;
@@ -514,7 +514,7 @@
 .trajectory-perspective-context span,
 .trajectory-perspective-context small {
   font-size: 12px;
-  color: #64748b;
+  color: var(--nx-text-muted);
 }
 .perspective-present .trajectory-perspective-context {
   border-color: #10b981;
@@ -541,9 +541,9 @@
   gap: 12px;
 }
 .trajectory-workspace label {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  color: #64748b;
+  color: var(--nx-text-muted);
 }
 .trajectory-date-filters label,
 .trajectory-inline-form label {
@@ -578,8 +578,8 @@
   cursor: pointer;
 }
 .trajectory-filter-list > p {
-  font-size: 11px;
-  color: #64748b;
+  font-size: 12px;
+  color: var(--nx-text-muted);
   padding-top: 8px;
 }
 .trajectory-filter-list > div {
@@ -597,7 +597,7 @@
 }
 .trajectory-filter-list label span {
   margin-left: auto;
-  color: #94a3b8;
+  color: var(--nx-text-soft);
 }
 .trajectory-filter-list input {
   width: 15px;
@@ -618,11 +618,11 @@
   color: #0f172a;
 }
 .trajectory-collection-heading > span {
-  font-size: 11px;
-  color: #94a3b8;
+  font-size: 12px;
+  color: var(--nx-text-soft);
 }
 .trajectory-day > h4 {
-  color: #64748b;
+  color: var(--nx-text-muted);
   font-size: 12px;
   letter-spacing: 0.5px;
   font-weight: 600;
@@ -660,14 +660,14 @@
   width: 28px;
   height: 28px;
   background: #ffffff;
-  color: #ff5a27;
+  color: var(--nx-accent-text);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 }
 .trajectory-event.inferred .trajectory-event-marker {
   color: #8b5cf6;
 }
 .trajectory-event.structural .trajectory-event-marker {
-  color: #64748b;
+  color: var(--nx-text-muted);
 }
 .trajectory-event > details {
   border: 1px solid #f1f5f9;
@@ -700,15 +700,15 @@
 }
 .trajectory-event-kind {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.05em;
-  color: #64748b;
+  color: var(--nx-text-muted);
   margin-bottom: 4px;
   text-transform: uppercase;
 }
 .trajectory-event-stamp {
-  font-size: 11px;
-  color: #94a3b8;
+  font-size: 12px;
+  color: var(--nx-text-soft);
   display: block;
   margin-top: 6px;
   overflow-wrap: anywhere;
@@ -722,7 +722,7 @@
 }
 .trajectory-event summary:after {
   content: '+';
-  color: #94a3b8;
+  color: var(--nx-text-soft);
   font-weight: 700;
   flex-shrink: 0;
 }
@@ -757,7 +757,7 @@
   align-items: flex-start;
   gap: 10px;
   margin-bottom: 10px;
-  color: #ff5a27;
+  color: var(--nx-accent-text);
 }
 .trajectory-record-title h4 {
   color: #0f172a;
@@ -766,8 +766,8 @@
   flex: 1;
 }
 .trajectory-record-title > span {
-  font-size: 11px;
-  color: #94a3b8;
+  font-size: 12px;
+  color: var(--nx-text-soft);
 }
 .trajectory-record > summary {
   display: flex;
@@ -786,8 +786,8 @@
 }
 .trajectory-record summary small {
   display: block;
-  color: #64748b;
-  font-size: 11px;
+  color: var(--nx-text-muted);
+  font-size: 12px;
   margin-top: 4px;
 }
 .trajectory-record-body {
@@ -803,7 +803,7 @@
 .trajectory-record li {
   font-size: 12px;
   line-height: 1.7;
-  color: #475569;
+  color: var(--nx-text-muted);
 }
 .trajectory-record .account-facts {
   margin: 14px 0;
@@ -817,7 +817,7 @@
 }
 .trajectory-record-body > ul {
   padding-left: 17px;
-  color: #475569;
+  color: var(--nx-text-muted);
 }
 .trajectory-record-body h4 {
   margin-top: 16px;
@@ -842,7 +842,7 @@
 .trajectory-validity small {
   display: block;
   color: #047857;
-  font-size: 11px;
+  font-size: 12px;
 }
 .trajectory-validity strong {
   font-size: 12px;
@@ -860,14 +860,14 @@
   display: flex;
   flex-direction: column;
   gap: 5px;
-  color: #475569;
+  color: var(--nx-text-muted);
 }
 .trajectory-observations strong {
   font-size: 12px;
   color: #0f172a;
 }
 .trajectory-observations span {
-  font-size: 11px;
+  font-size: 12px;
 }
 .trajectory-match {
   border-top: 1px solid #f1f5f9;
@@ -876,8 +876,8 @@
 }
 .trajectory-match > span {
   display: block;
-  font-size: 11px;
-  color: #64748b;
+  font-size: 12px;
+  color: var(--nx-text-muted);
 }
 .trajectory-inline-form {
   display: flex;
@@ -907,15 +907,15 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 11px;
-  color: #64748b;
+  font-size: 12px;
+  color: var(--nx-text-muted);
 }
 .trajectory-pagination select {
   padding: 6px 10px;
   min-height: 32px;
 }
 .trajectory-pagination .button {
-  font-size: 11px;
+  font-size: 12px;
   border-radius: 9999px;
 }
 .trajectory-table-scroll {
@@ -932,15 +932,15 @@
 }
 .trajectory-workspace caption {
   text-align: left;
-  font-size: 11px;
-  color: #64748b;
+  font-size: 12px;
+  color: var(--nx-text-muted);
   margin-bottom: 10px;
   font-weight: 600;
 }
 .trajectory-workspace th {
-  color: #64748b;
+  color: var(--nx-text-muted);
   vertical-align: top;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.03em;
   font-weight: 600;
   padding: 12px 14px;
@@ -957,9 +957,9 @@
 }
 .trajectory-workspace td small {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   margin-top: 5px;
-  color: #94a3b8;
+  color: var(--nx-text-soft);
 }
 .trajectory-revisions {
   min-width: 1030px;
@@ -982,13 +982,13 @@
 }
 .trajectory-revisions details summary {
   cursor: pointer;
-  color: #ff5a27;
-  font-size: 11px;
+  color: var(--nx-accent-text);
+  font-size: 12px;
   font-weight: 600;
 }
 .trajectory-later {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
   color: #b45309;
   margin-top: 6px;
@@ -1004,8 +1004,8 @@
   color: #0f172a;
 }
 .trajectory-suggestions > article > p {
-  color: #64748b;
-  font-size: 11px;
+  color: var(--nx-text-muted);
+  font-size: 12px;
 }
 .trajectory-chart {
   background: #ffffff;
@@ -1029,14 +1029,14 @@
   color: #0f172a;
 }
 .trajectory-chart label {
-  font-size: 11px;
-  color: #64748b;
+  font-size: 12px;
+  color: var(--nx-text-muted);
   display: flex;
   align-items: center;
   gap: 7px;
 }
 .trajectory-chart select {
-  font-size: 11px;
+  font-size: 12px;
   padding: 6px 10px;
   min-height: 32px;
 }
@@ -1052,7 +1052,7 @@
   display: block;
 }
 .trajectory-chart text {
-  font-size: 11px;
+  font-size: 12px;
   fill: #64748b;
   font-family: inherit;
 }
@@ -1060,8 +1060,8 @@
   fill: #ff5a27;
 }
 .trajectory-chart > p {
-  font-size: 11px;
-  color: #64748b;
+  font-size: 12px;
+  color: var(--nx-text-muted);
   margin-top: 12px;
   line-height: 1.75;
 }
@@ -1070,7 +1070,7 @@
   padding: 18px 24px;
   border-radius: 16px;
   margin-top: 24px;
-  color: #64748b;
+  color: var(--nx-text-muted);
   background: #f8fafc;
   font-size: 12px;
 }
@@ -1097,16 +1097,16 @@
   border-top: 1px solid #f1f5f9;
   padding-top: 18px;
   margin-top: 24px;
-  font-size: 11px;
-  color: #94a3b8;
+  font-size: 12px;
+  color: var(--nx-text-soft);
 }
 .trajectory-bottom-note p {
   max-width: 730px;
 }
 .trajectory-bottom-note button {
-  font-size: 11px;
+  font-size: 12px;
   padding: 0;
-  color: #ff5a27;
+  color: var(--nx-accent-text);
   background: none;
   border: 0;
   cursor: pointer;
@@ -1123,7 +1123,7 @@
     gap: 7px;
   }
   .trajectory-perspectives small {
-    font-size: 9px;
+    font-size: 12px;
   }
   .trajectory-coverage {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1213,4 +1213,13 @@
     animation: none !important;
     transition: none !important;
   }
+}
+.website-perspectives :is(dt, dd) {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.website-perspectives dd {
+  text-align: right;
+  max-width: 60%;
 }

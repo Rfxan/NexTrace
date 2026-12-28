@@ -21,7 +21,7 @@ test('public collection reviews claims before import and links the account', asy
   await page.goto('/collect')
   await page.getByLabel('Official company website or About page').fill('https://industrial.test/')
   await page.getByRole('button', { name: 'Collect and preview' }).click()
-  await expect(page.getByRole('heading', { name: 'Review source claims' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Check before adding' })).toBeVisible()
   expect(imports).toBe(0)
   await expect(page.getByRole('option', { name: /Claude/ })).toBeDisabled()
   await page.getByRole('button', { name: 'Import reviewed facts' }).click()

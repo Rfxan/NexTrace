@@ -171,7 +171,10 @@ class TerritoryData:
         self.locations_by_company=defaultdict(list)
         self.loc={r.id:r for r in self.locations}
         self.places={r.id:location_place(r) for r in self.locations}
-        for r in self.locations:self.locations_by_company[r.company_id].append(r)
+        for r in self.locations:
+            self.locations_by_company[r.company_id].append(r)
+            if self.places[r.id].country_id == 'IN':
+                self.places[r.id]._pin_code = r.pin_code
         self.presence={cid:[self.places[r.id] for r in self.locations_by_company[cid]] or [UNKNOWN] for cid in self.companies}
         self.roles=bounded(s,m.CompanyRole,10000)
         self.products={r.id:r for r in bounded(s,m.Product,5000)}
@@ -255,6 +258,8 @@ class TerritoryData:
 
     def geo_matches(self,place,region=None):
         q=self.q
+        if q.pin_code and place._pin_code != q.pin_code:
+            return False
         return all(not value or getattr(place,name)==value for name,value in [('country_id',q.country_id),('state_id',q.state_id),('city_id',q.city_id)]) and (region is None or region_of(place,region.level).id==region.id)
 
     def order_place(self,row):
@@ -306,7 +311,7 @@ class TerritoryData:
         opportunities=[r for r in self.filtered_opportunities if r.company_id in ids]
         sessions={r.session_id for r in events} if q.product_id or q.category else {r.id for r in self.sessions.values() if r.company_id in ids}
         count=lambda state:sum(state in self.classifications[cid] for cid in ids)
-        unresolved=region is None and not any([q.country_id,q.state_id,q.city_id,q.industry,q.role,q.q,q.relationship!='all'])
+        unresolved=region is None and not any([q.country_id,q.state_id,q.city_id,q.pin_code,q.industry,q.role,q.q,q.relationship!='all'])
         return t.TerritoryMetrics(company_count=len(ids),location_count=len(locs),mapped_company_count=len(mapped),unmapped_company_count=len(ids-mapped),
             order_count=len(orders),completed_order_count=len(completed),unlocated_order_count=sum(self.order_place(r).id==UNKNOWN.id for r in orders),
             completed_customers=count('completed_customer'),recorded_order_companies=count('recorded_order_relationship'),recorded_only_customers=count('recorded_order_only'),

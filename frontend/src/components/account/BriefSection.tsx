@@ -27,7 +27,8 @@ export function BriefSection({
   brief,
   active,
   navigate,
-}: SectionProps & { brief: BriefResponse; navigate: (tab: string) => void }) {
+  website,
+}: SectionProps & { website?: boolean; brief: BriefResponse; navigate: (tab: string) => void }) {
   const load = useCallback(
     (signal: AbortSignal) => getCompany(companyId, signal),
     [companyId],
@@ -37,22 +38,22 @@ export function BriefSection({
     <div className="account-stack">
       <div className="brief-graph-entry">
         <div>
-          <span className="eyebrow">CONNECTED ACCOUNT INTELLIGENCE</span>
-          <h2>See how the evidence connects.</h2>
+          <span className="eyebrow">Connections</span>
+          <h2>See how the records connect.</h2>
           <p>
-            Explore this account’s relationships in the Account Constellation.
+            A map of this company’s orders, visits, people and public records.
           </p>
         </div>
         <button className="button secondary" onClick={() => navigate('graph')}>
-          Open Knowledge Graph ↗
+          Open the map ↗
         </button>
       </div>
       <div className="brief-graph-entry brief-trajectory-entry">
-        <div><span className="eyebrow">PAST · PRESENT · STORED POSSIBILITIES</span><h2>Explore the account through time.</h2><p>Recorded history, reference-time intelligence and retained opportunity evaluations.</p></div>
-        <button className="button secondary" onClick={() => navigate('trajectory')}>Open Trajectory Intelligence ↗</button>
+        <div><span className="eyebrow">History</span><h2>See the account over time.</h2><p>What happened, what is happening now and what may come next.</p></div>
+        <button className="button secondary" onClick={() => navigate('trajectory')}>Open account history ↗</button>
       </div>
       <CompanyInformation company={brief.company} />
-      <div className="brief-graph-entry"><div><span className="eyebrow">PRODUCT CONTEXT · STORED INTELLIGENCE</span><h2>Investigate what could be relevant next.</h2><p>Observed purchases, recorded interest, applicable requirements and unchanged retained evaluations.</p></div><Link className="button secondary" to={nextNeedHref(companyId, brief.as_of)}>Open Next-Need Intelligence ↗</Link></div>
+      <div className="brief-graph-entry"><div><span className="eyebrow">Next needs</span><h2>See what they may need next.</h2><p>Based on what they bought, looked at and announced.</p></div><Link className="button secondary" to={nextNeedHref(companyId, brief.as_of)}>Open next needs ↗</Link></div>
       <CompanyLocations locations={brief.locations} />
       <Suspense fallback={<p className="muted">Loading geographic context…</p>}><AccountLocationMap companyId={companyId} asOf={brief.as_of} active={active} locations={brief.locations}/></Suspense>
       <Resource result={profile}>
@@ -107,12 +108,12 @@ export function BriefSection({
           )}
         </Panel>
       </div>
-      <Panel title="Purchases & observed engagement">
+      {(!website || !!(brief.purchase_summary.order_count || brief.activity_summary.session_count)) && <Panel title="Purchases & observed engagement">
         <Facts
           entries={[
             [
               'Completed purchase value',
-              money(
+              website && !brief.purchase_summary.order_count ? 'Data unavailable' : money(
                 brief.purchase_summary.completed_value_paise,
                 brief.purchase_summary.currency,
               ),
@@ -125,7 +126,7 @@ export function BriefSection({
               'Most recent activity',
               timestamp(brief.activity_summary.most_recent_event),
             ],
-            ['Browsing sessions', brief.activity_summary.session_count],
+            ['Browsing sessions', website && !brief.activity_summary.session_count ? 'Data unavailable' : brief.activity_summary.session_count],
           ]}
         />
         <div className="account-actions">
@@ -142,8 +143,8 @@ export function BriefSection({
             Explore activity
           </button>
         </div>
-      </Panel>
-      <Panel
+      </Panel>}
+      {(!website || !!(brief.business_signals.total)) && <Panel
         title={`Business signals · ${brief.business_signals.total}`}
         note="Up to five previews; eligibility follows the backend freshness policy."
       >
@@ -171,8 +172,8 @@ export function BriefSection({
         >
           View all business signals
         </button>
-      </Panel>
-      <Panel
+      </Panel>}
+      {(!website || !!(brief.stored_opportunities.total)) && <Panel
         title={`Stored opportunities · ${brief.stored_opportunities.total}`}
         note="Ranking scores, not purchase probabilities. Legacy recommendations are supplier unattributed."
       >
@@ -203,7 +204,7 @@ export function BriefSection({
         >
           View all opportunities
         </button>
-      </Panel>
+      </Panel>}
       <Panel
         title={`Evidence availability · ${brief.evidence_total}`}
         note="Account provenance, including explicitly cited peer evidence."

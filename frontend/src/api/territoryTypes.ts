@@ -1,6 +1,5 @@
-// Phase 4 OpenAPI types plus the additive typed territory workspace response.
-// Identifiers and paise remain strings; original contracts are unchanged.
-// Source SHA-256: c0663a39a2251c331511cb8952d3bf775ea91e108fd0ddd38b53bcdde80e7864
+// Generated from actual Phase 4 OpenAPI; identifiers and paise remain strings.
+// Source SHA-256: 5860b153f7a6e9e0bf4d9a435bedac5a547007f69a6f530b1e95b784413003f2
 
 export interface AccountGeography {
   as_of: string
@@ -237,6 +236,7 @@ export interface TerritoryQuery {
   country_id?: string | null
   state_id?: string | null
   city_id?: string | null
+  pin_code?: string | null
   industry?: string | null
   role?: string | null
   product_id?: string | null

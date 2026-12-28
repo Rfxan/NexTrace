@@ -20,7 +20,7 @@ export function CompanyIdentifiers({
         </div>
       </div>
       {identifiers.length ? (
-        <div className="table-scroll">
+        <div className="table-scroll" role="group" aria-label="Table" tabIndex={0}>
           <table className="detail-table">
             <thead>
               <tr>

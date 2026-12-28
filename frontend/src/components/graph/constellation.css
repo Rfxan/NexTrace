@@ -39,7 +39,7 @@ html.dark .graph-workspace {
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.05em;
-  color: #ff5a27;
+  color: var(--nx-accent-text);
   text-transform: uppercase;
 }
 .graph-heading h2 {
@@ -521,12 +521,12 @@ html.dark .star-label {
   align-items: center;
   margin-top: 2px;
   font-size: calc(9px * var(--label-scale, 1));
-  color: #64748b;
+  color: var(--nx-text-muted);
   line-height: 1.25;
   font-weight: 500;
 }
 html.dark .star-label small {
-  color: #94a3b8;
+  color: var(--nx-text-soft);
 }
 .star-label small > svg {
   width: calc(9.5px * var(--label-scale, 1));
@@ -542,7 +542,7 @@ html.dark .star-label small {
   font-weight: 700;
 }
 .focal-star .star-label small {
-  color: #ff5a27;
+  color: var(--nx-accent-text);
   font-weight: 700;
   letter-spacing: 0.05em;
 }
@@ -566,7 +566,7 @@ html.dark .star-label small {
 }
 .star-expand:hover {
   border-color: #a855f7;
-  color: #a855f7;
+  color: var(--nx-kind-categories);
 }
 .constellation-star .react-flow__handle {
   opacity: 0;
@@ -667,7 +667,7 @@ html.dark .relationship-caution {
   color: var(--nx-text, #0f172a);
 }
 .graph-panel-heading h3 > svg {
-  color: #a855f7;
+  color: var(--nx-kind-categories);
 }
 .graph-small {
   font-size: 11px;
@@ -692,7 +692,7 @@ html.dark .relationship-caution {
 .graph-reset-link {
   background: none;
   border: none;
-  color: #a855f7;
+  color: var(--nx-kind-categories);
   font-size: 11px;
   font-weight: 600;
   padding: 2px 6px;
@@ -906,7 +906,7 @@ html.dark .relationship-caution {
   border-bottom: 1px solid var(--graph-glass-border);
 }
 .graph-edge-direction > span {
-  color: #a855f7;
+  color: var(--nx-kind-categories);
   font-weight: 700;
   margin: 0 4px;
 }
@@ -1021,7 +1021,7 @@ html.dark .graph-notice {
   border-color: rgba(255, 90, 39, 0.35);
 }
 .graph-notice button {
-  color: #ff5a27;
+  color: var(--nx-accent-text);
   border: 0;
   background: transparent;
   padding: 2px 6px;
@@ -1061,7 +1061,7 @@ html.dark .graph-warning {
   border-top: 1px solid var(--graph-border);
 }
 .graph-response-status > span:nth-child(2) {
-  color: #a855f7;
+  color: var(--nx-kind-categories);
   font-weight: 600;
 }
 .graph-loading {

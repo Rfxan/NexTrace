@@ -345,7 +345,7 @@ function EdgeDetails({
               ['Evaluation ID', edge.recommendation.evaluation_id],
               ['Ranking score', `${edge.recommendation.score} / 100`],
               ['Stored rank', edge.recommendation.rank],
-              ['Evaluation cutoff', timestamp(edge.recommendation.as_of)],
+              ['Data up to', timestamp(edge.recommendation.as_of)],
               ['Recorded', timestamp(edge.recommendation.recorded_at)],
             ]}
           />

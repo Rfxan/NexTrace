@@ -3,11 +3,11 @@
 from ..schemas import knowledge_graph as g
 
 ENTITY_LABELS = {
-    "companies": "Company", "company_records": "Source identity record",
-    "contacts": "Business contact (minimal)", "locations": "Business location",
-    "orders": "Order", "sessions": "Browsing session (minimal)",
-    "activity_events": "Observed activity", "business_signals": "Business signal / project",
-    "project_requirements": "Extracted project requirement", "company_capabilities": "Company capability",
+    "companies": "Company", "company_records": "Customer record",
+    "contacts": "Contact", "locations": "Address",
+    "orders": "Order", "sessions": "Website visit",
+    "activity_events": "Website action", "business_signals": "Public signal",
+    "project_requirements": "Project requirement", "company_capabilities": "What they can do",
     "products": "Product", "product_categories": "Product category",
 }
 

@@ -9,7 +9,7 @@ import type {
   SignalsResponse,
 } from '../../src/api/accountTypes'
 
-const api = 'http://127.0.0.1:8000/api/companies'
+const api = `${process.env.API_ORIGIN ?? 'http://127.0.0.1:8000'}/api/companies`
 async function brief(request: APIRequestContext): Promise<BriefResponse> {
   return (await request.get(`${api}/1/brief`)).json()
 }
@@ -350,12 +350,12 @@ test('all detailed requests share the brief reference; reset obtains a new refer
   expect(refs.length).toBeGreaterThanOrEqual(7)
   expect(refs.every((ref) => ref === pinned)).toBeTruthy()
   await page.keyboard.press('Escape')
-  await page.getByRole('button', { name: 'Reset reference' }).click()
+  await page.getByRole('button', { name: 'Back to today' }).click()
   await expect(page.locator('.account-tabs')).toBeVisible()
   await expect(page.locator('.reference-control')).toContainText(
     'Current reference',
   )
-  expect(new URL(page.url()).searchParams.get('reference_mode')).toBe('current')
+  await expect.poll(() => new URL(page.url()).searchParams.get('reference_mode')).toBe('current')
 })
 
 test('explicit historical reference is labelled and rejects naive timestamps', async ({
@@ -692,7 +692,7 @@ test('switching company or reference discards old evidence and delayed account r
   })
   await open(page, 'purchases')
   await expect.poll(() => seen).toBeTruthy()
-  await page.getByRole('link', { name: 'Back to account directory' }).click()
+  await page.getByRole('link', { name: 'Back to all companies' }).click()
   await page
     .locator('.company-link')
     .filter({ hasText: other.legal_name })

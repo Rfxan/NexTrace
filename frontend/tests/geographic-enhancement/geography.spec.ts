@@ -9,7 +9,7 @@ test('state aggregates, selection, layers and URL remain synchronized',async({pa
   await expect(page.getByLabel('Territory supplier')).toHaveValue('677')
   await expect(page.locator('.territory-region-panel h3')).toHaveText('Karnataka')
   await expect(page.locator('.territory-stat').first().locator('strong')).toHaveText('5')
-  for(const layer of ['Supplier customer coverage','Observed product engagement','Applicable business signals','Account concentration']){
+  for(const layer of ['Your customers','Website interest','Public signals','Companies']){
     await page.getByRole('button',{name:layer,exact:true}).click()
     await expect(page.getByRole('button',{name:layer,exact:true})).toHaveAttribute('aria-pressed','true')
   }
@@ -45,7 +45,7 @@ test('fallback, fit, reset, hover and keyboard pan remain usable without externa
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message))
   await page.route('**/*',route=>{const host=new URL(route.request().url()).hostname;return ['localhost','127.0.0.1'].includes(host)?route.continue():route.abort()})
   await page.goto('/territory?'+pin)
-  await expect(page.getByText('National outline unavailable',{exact:true})).toBeVisible()
+  await expect(page.getByText('Map outline unavailable',{exact:true})).toBeVisible()
   const marker=page.locator('.city-marker').first();await marker.hover()
   await expect(page.getByRole('tooltip')).toContainText('city reference')
   await page.getByRole('button',{name:'Fit selected region or locations',exact:true}).click()
@@ -60,11 +60,11 @@ test('corrupted local asset fails visibly and can retry; no stale paths remain',
   await page.route('**/api/territories/metadata?*',async route=>{const r=await route.fetch();const data=await r.json();data.map_asset.available=true;data.map_asset.url='/territories/map';await route.fulfill({response:r,json:data})})
   await page.route('**/api/territories/map',r=>r.fulfill({json:{type:'FeatureCollection',features:[{geometry:{type:'Point',coordinates:[77,13]}}]}}))
   await page.goto('/territory?'+pin)
-  await expect(page.getByText('National outline unavailable',{exact:true})).toBeVisible()
+  await expect(page.getByText('Map outline unavailable',{exact:true})).toBeVisible()
   await expect(page.locator('.city-marker')).toHaveCount(6)
   await expect(page.locator('.india-outline')).toHaveCount(0)
-  await page.getByRole('button',{name:'Retry map asset',exact:true}).click()
-  await expect(page.getByText('National outline unavailable',{exact:true})).toBeVisible()
+  await page.getByRole('button',{name:'Try the map again',exact:true}).click()
+  await expect(page.getByText('Map outline unavailable',{exact:true})).toBeVisible()
 })
 test('account colocated locations expose both records and preserve account scope',async({page})=>{
   await page.goto('/accounts/1?'+pin)
@@ -102,7 +102,7 @@ test('trajectory orders retain dates and account-scoped provenance',async({page}
 test('mobile dark map controls and state analysis remain within viewport',async({page})=>{
   await page.setViewportSize({width:390,height:844});await page.goto('/territory?'+pin)
   await page.getByRole('heading',{name:'States & union territories',exact:true}).waitFor()
-  await page.getByLabel('Switch to dark mode',{exact:true}).click()
+  await page.evaluate(()=>{document.documentElement.classList.add('dark');document.documentElement.dataset.theme='dark'})
   await expect(page.locator('html')).toHaveClass(/dark/)
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true)
   await expect(page.getByRole('button',{name:'Zoom in map',exact:true})).toBeVisible()

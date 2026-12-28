@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { APIRequestContext, Page } from '@playwright/test'
 import type { GraphResponse } from '../../src/api/graphTypes'
 
-const api = 'http://127.0.0.1:8000/api/companies'
+const api = `${process.env.API_ORIGIN ?? 'http://127.0.0.1:8000'}/api/companies`
 async function open(
   page: Page,
   request: APIRequestContext,
@@ -100,7 +100,7 @@ test('brief entry lazy-loads graph; URL history and pinned reference survive all
   const modules: string[] = []
   const graphRequests: string[] = []
   page.on('request', (request) => {
-    if (request.url().includes('/src/components/graph/'))
+    if (/\/(src\/components\/graph\/|assets\/GraphWorkspace-.*\.js)/.test(request.url()))
       modules.push(request.url())
     if (request.url().includes('/api/companies/1/graph'))
       graphRequests.push(request.url())
@@ -108,14 +108,14 @@ test('brief entry lazy-loads graph; URL history and pinned reference survive all
   await page.goto('/accounts/1?tab=brief&purchases_page=2')
   await expect(
     page.getByRole('heading', {
-      name: 'See how the evidence connects.',
+      name: 'See how the records connect.',
       exact: true,
     }),
   ).toBeVisible()
   expect(modules).toHaveLength(0)
   expect(graphRequests).toHaveLength(0)
   const reference = new URL(page.url()).searchParams.get('as_of')
-  await page.getByRole('button', { name: 'Open Knowledge Graph ↗' }).click()
+  await page.getByRole('button', { name: 'Open the map ↗' }).click()
   await expect(page.getByTestId('constellation-canvas')).toBeVisible()
   expect(modules.length).toBeGreaterThan(0)
   expect(new URL(page.url()).searchParams.get('tab')).toBe('graph')
@@ -170,12 +170,9 @@ test('default constellation, twelve-entry legend, scoped counts and directional 
       page.getByRole('checkbox', { name: `Show ${type.label}`, exact: true }),
     ).toBeChecked()
   }
-  await expect(page.locator('.graph-scoped-stats')).toContainText(
-    `${graph.nodes.length} displayed stars`,
-  )
-  await expect(page.locator('.graph-scoped-stats')).toContainText(
-    `${graph.metadata.scope_node_count} nodes / ${graph.metadata.scope_edge_count} relationships`,
-  )
+  await expect(page.locator('.graph-scoped-pills')).toContainText(`${graph.nodes.length} stars`)
+  await expect(page.locator('.graph-scoped-pills')).toContainText(`${graph.edges.length} edges`)
+  await expect(page.locator('.graph-scoped-pills')).toContainText(`${graph.metadata.scope_node_count} scope nodes`)
   for (const edge of graph.edges) {
     const path = page.locator(
       `.react-flow__edge[data-id="${edge.id}"] .react-flow__edge-path`,
@@ -320,9 +317,7 @@ test('progressive expansion deduplicates and preserves existing positions and pi
   ).toBeVisible()
   expect(requests).toHaveLength(1)
   expect(new URL(requests[0]).searchParams.get('as_of')).toBe(asOf)
-  expect(await page.locator('.react-flow__node').count()).toBeGreaterThan(
-    graph.nodes.length,
-  )
+  await expect.poll(() => page.locator('.react-flow__node').count()).toBeGreaterThan(graph.nodes.length)
   for (const [id, style] of before)
     expect(
       await page
@@ -362,11 +357,9 @@ test('interactive legend applies server entity, nature and exact relationship fi
   await expect(
     page.locator('.constellation-star[data-entity-kind="orders"]'),
   ).toHaveCount(3)
-  await page
-    .getByRole('checkbox', { name: 'Show inferred relationships', exact: true })
-    .click()
+  await page.locator('.edge-toggle-pills label').filter({ hasText: /inferred/i }).click()
   await expect(page.locator('[data-nature="inferred"]')).toHaveCount(0)
-  await page.getByRole('button', { name: 'All natures' }).click()
+  await page.getByRole('button', { name: 'All links' }).click()
   await page
     .locator('summary')
     .filter({ hasText: 'Exact relationship types' })
@@ -572,9 +565,9 @@ test('zoom, pan, drag, fit, layout reset, local search, expanded view and metada
   await page.getByRole('button', { name: 'Fit graph to view' }).click()
   const oldView = await viewport.getAttribute('style')
   const canvas = (await page.getByTestId('constellation-canvas').boundingBox())!
-  await page.mouse.move(canvas.x + 40, canvas.y + 150)
+  await page.mouse.move(canvas.x + canvas.width / 2 + 150, canvas.y + canvas.height - 60)
   await page.mouse.down()
-  await page.mouse.move(canvas.x + 95, canvas.y + 195, { steps: 5 })
+  await page.mouse.move(canvas.x + canvas.width / 2 + 205, canvas.y + canvas.height - 15, { steps: 5 })
   await page.mouse.up()
   await expect(viewport).not.toHaveAttribute('style', oldView!)
   await page
@@ -649,11 +642,9 @@ test('failed expansion retries without losing the graph and superseded filter re
       /* Superseded request was aborted. */
     }
   })
-  await page
-    .getByRole('checkbox', { name: 'Show inferred relationships', exact: true })
-    .click()
+  await page.locator('.edge-toggle-pills label').filter({ hasText: /inferred/i }).click()
   await expect.poll(() => filteredSeen).toBeTruthy()
-  await page.getByRole('button', { name: 'All natures' }).click()
+  await page.getByRole('button', { name: 'All links' }).click()
   await expect(page.locator('.react-flow__node')).toHaveCount(
     graph.nodes.length,
   )
@@ -742,7 +733,7 @@ test('Torquevale account and changed reference discard stale selection, evidence
   await expect(page.getByRole('dialog')).toBeVisible()
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: 'Close graph inspector' }).click()
-  await page.getByRole('link', { name: 'Back to account directory' }).click()
+  await page.getByRole('link', { name: 'Back to all companies' }).click()
   await page
     .getByRole('searchbox', { name: 'Search company directory' })
     .fill('Torquevale')
@@ -769,7 +760,7 @@ test('Torquevale account and changed reference discard stale selection, evidence
   await expect(
     page.locator('.constellation-star[data-entity-kind="orders"]'),
   ).toHaveCount(0)
-  await expect(page.locator('.graph-scoped-stats')).toContainText('2000-01-01')
+  await expect(page.locator('.reference-control')).toContainText('2000-01-01')
 })
 
 test('mobile graph, collapsible legend, keyboard list, modal focus trap and evidence stacking', async ({
@@ -784,9 +775,6 @@ test('mobile graph, collapsible legend, keyboard list, modal focus trap and evid
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBeTruthy()
-  await page
-    .getByRole('button', { name: 'Collapse legend and filters' })
-    .click()
   await page.getByTestId('constellation-canvas').scrollIntoViewIfNeeded()
   await shot(page, '11-mobile-graph', true)
   await records(page)
@@ -851,7 +839,7 @@ test('rapid company switching ignores a delayed graph and cancels an inactive ex
   })
   await page.goto('/accounts/1?tab=graph')
   await expect.poll(() => seen).toBeTruthy()
-  await page.getByRole('link', { name: 'Back to account directory' }).click()
+  await page.getByRole('link', { name: 'Back to all companies' }).click()
   await page
     .getByRole('searchbox', { name: 'Search company directory' })
     .fill('Torquevale')

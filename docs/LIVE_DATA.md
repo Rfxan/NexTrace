@@ -97,9 +97,26 @@ consented identity signals to that contract. Public company observations should
 support candidate matching; they must not automatically attach a personal email,
 shipping address or anonymous browsing session to a company.
 
-The current public workflow is company-source onboarding. It does not yet supply
-search-engine discovery, registry/GST verification, recurring refresh, public
-project/tender ingestion or production-ready prospect recommendations.
+## Website signals and product matches
+
+Choose Claude and review the source quotes before importing. Project, tender,
+hiring and expansion claims appear under Business Signals. Older imports need a
+new Claude preview and review to extract these fields. Undated claims stay in
+the evidence ledger, separate from published events and historical forecasts.
+Collection time cannot establish whether a tender is open or a job is current.
+
+The account brief and Opportunities tab show potential product matches.
+The API uses the latest observation batch per page and claim type at the chosen
+cutoff. Earlier evidence is retained. A source must be available and the claim
+collected within 90 days to contribute. The matches use product names,
+categories and a small phrase dictionary. They generate questions for a sales
+conversation without creating orders, opportunity scores or CRM records.
+
+The catalogue comes from other non-synthetic suppliers' company offerings.
+When none are linked, a labelled example catalogue illustrates the workflow.
+No example products are inserted into the workspace. Opening a brief makes
+no Claude request. The read endpoint is
+`GET /api/companies/{company_id}/website-intelligence?as_of=...`.
 
 ## Checks
 

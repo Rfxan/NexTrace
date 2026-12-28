@@ -29,7 +29,7 @@
 }
 .account-header .profile-meta > span {
   font-size: 12px;
-  color: #64748b;
+  color: var(--nx-text-muted);
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -52,12 +52,12 @@
   font-size: 32px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  color: #ff5a27;
+  color: var(--nx-accent-text);
   letter-spacing: -0.02em;
 }
 .header-confidence small {
-  color: #94a3b8;
-  font-size: 11px;
+  color: var(--nx-text-soft);
+  font-size: 12px;
   font-weight: 500;
 }
 .reference-control {
@@ -75,7 +75,7 @@
   position: relative;
 }
 .reference-control > svg {
-  color: #ff5a27;
+  color: var(--nx-accent-text);
   flex-shrink: 0;
 }
 .reference-control > div {
@@ -92,12 +92,12 @@
 }
 .reference-control time {
   font-size: 12px;
-  color: #64748b;
+  color: var(--nx-text-muted);
   font-family: 'JetBrains Mono', ui-monospace, monospace;
 }
 .temporal-note {
   font-size: 12px;
-  color: #64748b;
+  color: var(--nx-text-muted);
   margin: 10px 0 20px;
   line-height: 1.7;
 }
@@ -105,7 +105,7 @@
   cursor: pointer;
   width: fit-content;
   font-weight: 600;
-  color: #ff5a27;
+  color: var(--nx-accent-text);
 }
 .temporal-note p {
   max-width: 1000px;
@@ -132,8 +132,8 @@
   border-right: 0;
 }
 .account-metric > span {
-  color: #64748b;
-  font-size: 11px;
+  color: var(--nx-text-muted);
+  font-size: 12px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -150,8 +150,8 @@
   color: #0f172a;
 }
 .account-metric small {
-  font-size: 11px;
-  color: #94a3b8;
+  font-size: 12px;
+  color: var(--nx-text-soft);
   line-height: 1.4;
 }
 .account-tabs {
@@ -170,7 +170,7 @@
   padding: 10px 18px;
   font-size: 13px;
   font-weight: 600;
-  color: #64748b;
+  color: var(--nx-text-muted);
   border: 0;
   border-radius: 9999px;
   background: transparent;
@@ -223,13 +223,13 @@
 .account-panel li {
   font-size: 13px;
   line-height: 1.7;
-  color: #475569;
+  color: var(--nx-text-muted);
   overflow-wrap: anywhere;
 }
 .account-panel small,
 .evidence-detail small {
-  font-size: 11px;
-  color: #94a3b8;
+  font-size: 12px;
+  color: var(--nx-text-soft);
   line-height: 1.7;
 }
 .account-panel .detail-table td {
@@ -238,8 +238,8 @@
   color: #334155;
 }
 .account-panel .detail-table th {
-  font-size: 11px;
-  color: #64748b;
+  font-size: 12px;
+  color: var(--nx-text-muted);
 }
 .account-panel .feedback {
   min-height: 0;
@@ -271,9 +271,9 @@
   min-width: 0;
 }
 .account-facts dt {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  color: #64748b;
+  color: var(--nx-text-muted);
   margin-bottom: 6px;
   text-transform: uppercase;
   letter-spacing: 0.03em;
@@ -305,14 +305,14 @@
   gap: 6px;
   margin: 10px 0;
   max-width: 100%;
-  font-size: 11px;
+  font-size: 12px;
 }
 .evidence-button {
   border: 1px solid #e2e8f0;
-  color: #475569;
+  color: var(--nx-text-muted);
   background: #f8fafc;
   border-radius: 9999px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   padding: 5px 12px;
   font-variant-numeric: tabular-nums;
@@ -328,7 +328,7 @@
 .more-evidence summary {
   cursor: pointer;
   padding: 4px 6px;
-  color: #64748b;
+  color: var(--nx-text-muted);
   font-weight: 600;
 }
 .more-evidence > span {
@@ -343,11 +343,11 @@
   font-size: 12px;
   line-height: 1.9;
   margin: 14px 0 5px;
-  color: #475569;
+  color: var(--nx-text-muted);
 }
 .source-info small {
   display: block;
-  color: #94a3b8;
+  color: var(--nx-text-soft);
 }
 .source-info .badge {
   margin: 0 5px;
@@ -358,7 +358,7 @@
   justify-content: space-between;
   gap: 15px;
   font-size: 12px;
-  color: #64748b;
+  color: var(--nx-text-muted);
   border-top: 1px solid #f1f5f9;
   padding-top: 16px;
   margin-top: 15px;
@@ -378,7 +378,7 @@
   height: 230px;
   width: 100%;
   min-width: 0;
-  font-size: 11px;
+  font-size: 12px;
 }
 .chart-tooltip {
   border: 1px solid #e2e8f0;
@@ -414,7 +414,7 @@
   border-top: 1px solid #f1f5f9;
 }
 .event-icon {
-  color: #ff5a27;
+  color: var(--nx-accent-text);
   background: #fff0eb;
   display: grid;
   place-items: center;
@@ -436,13 +436,13 @@
   color: #0f172a;
 }
 .timeline-heading time {
-  font-size: 11px;
-  color: #94a3b8;
+  font-size: 12px;
+  color: var(--nx-text-soft);
   font-family: 'JetBrains Mono', monospace;
 }
 .activity-timeline p {
   margin: 6px 0;
-  color: #475569;
+  color: var(--nx-text-muted);
 }
 .event-breakdown {
   display: flex;
@@ -450,7 +450,7 @@
   flex-wrap: wrap;
   padding: 10px 0;
   font-size: 12px;
-  color: #64748b;
+  color: var(--nx-text-muted);
 }
 .account-disclosure {
   margin: 16px 0;
@@ -501,8 +501,8 @@ summary:focus-visible {
 }
 .record-title > span {
   white-space: nowrap;
-  font-size: 11px;
-  color: #64748b;
+  font-size: 12px;
+  color: var(--nx-text-muted);
 }
 .identity-match summary > span {
   margin-right: 8px;
@@ -530,13 +530,13 @@ summary:focus-visible {
   flex-shrink: 0;
 }
 .ranking-score strong {
-  color: #ff5a27;
+  color: var(--nx-accent-text);
   font-size: 28px;
   font-weight: 800;
 }
 .ranking-score span {
-  font-size: 11px;
-  color: #64748b;
+  font-size: 12px;
+  color: var(--nx-text-muted);
 }
 .observation-preview {
   max-width: 280px;
@@ -586,7 +586,7 @@ summary:focus-visible {
   color: #0f172a;
 }
 .inspector-reference {
-  color: #64748b;
+  color: var(--nx-text-muted);
   font-size: 12px;
   line-height: 1.8;
   border-bottom: 1px solid #f1f5f9;
@@ -751,7 +751,7 @@ summary:focus-visible {
   margin: 6px 0;
 }
 .brief-graph-entry p {
-  color: #64748b;
+  color: var(--nx-text-muted);
   font-size: 13px;
   line-height: 1.6;
 }
@@ -781,7 +781,7 @@ summary:focus-visible {
   position: relative;
 }
 .temporal-reference-editor > button {
-  color: #ff5a27;
+  color: var(--nx-accent-text);
   background: none;
   border: 0;
   font-weight: 600;
@@ -816,7 +816,7 @@ summary:focus-visible {
 }
 .temporal-reference-editor p {
   font-size: 12px;
-  color: #64748b;
+  color: var(--nx-text-muted);
   margin: 9px 0;
 }
 .temporal-reference-editor form {
@@ -827,9 +827,9 @@ summary:focus-visible {
   flex-wrap: wrap;
 }
 .temporal-reference-editor label {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  color: #475569;
+  color: var(--nx-text-muted);
   display: flex;
   gap: 7px;
   flex-direction: column;
@@ -879,3 +879,8 @@ summary:focus-visible {
     gap: 12px;
   }
 }
+.website-insights { margin-bottom: 1rem; overflow-wrap: anywhere; }
+.website-claim blockquote { margin: .8rem 0; padding: .65rem 1rem; border-left: 3px solid #da6538; background: #dc683812; }
+.website-claim .account-actions { align-items: center; flex-wrap: wrap; }
+.website-claim a { text-decoration: underline; }
+.account-workspace .website-missing { font-size: .95rem; font-weight: 500; margin: 0 0 1rem; }

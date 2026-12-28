@@ -1,0 +1,334 @@
+import { expect, test, type Page } from '@playwright/test'
+
+async function search(page: Page, words: string) {
+  await page.goto('/today')
+  await page.getByRole('searchbox').or(page.getByRole('textbox', { name: /Search by company/ })).first().fill(words)
+  await page.keyboard.press('Enter')
+}
+
+test('a misspelt name opens the brief, with conflicts and unknowns shown', async ({ page }) => {
+  await search(page, 'laxmi automation')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lakshmi Automation Pvt Ltd')
+  for (const label of ['Why now', 'Stage', 'Offer', 'Ask', 'Check first']) await expect(page.getByText(label, { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'What we know' }).click()
+  await expect(page.getByText('Sources disagree', { exact: true }).first()).toBeVisible()
+  await page.getByRole('button', { name: /Joined records/ }).click()
+  await expect(page.getByText('match confidence').first()).toBeVisible()
+})
+
+test('a plain question gives a list', async ({ page }) => {
+  await search(page, 'customers in Pune')
+  await expect(page).toHaveURL(/\/ask\?q=/)
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Pune')
+})
+
+test('an order file is checked, imported and matched, and a repeat adds nothing', async ({ page }) => {
+  await page.goto('/data/orders')
+  await page.getByRole('button', { name: 'Use the sample file' }).click()
+  await page.getByRole('button', { name: /^Import \d+ order/ }).click()
+  await expect(page.getByText(/orders? added\./)).toBeVisible()
+  await expect(page.getByText('Added to a customer').first()).toBeVisible()
+  await page.getByRole('button', { name: 'Use the sample file' }).click()
+  await expect(page.getByText(/already imported and skipped/)).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Import \d+ order/ })).toHaveCount(0)
+})
+
+test('a file with mistakes says which lines to fix', async ({ page }) => {
+  await page.goto('/data/orders')
+  await page.setInputFiles('input[type=file]', { name: 'bad.csv', mimeType: 'text/csv', buffer: Buffer.from('Bill No,Bill Date,Party,Item,Qty\n1,1-9-2026,Someone,Rocket engine,1\n') })
+  await expect(page.getByText(/is not in your catalogue/)).toBeVisible()
+})
+
+test('an unknown company is said to be unknown, and can be added', async ({ page }) => {
+  await search(page, 'Tata Motors')
+  await expect(page.getByText(/Nothing in your data matches/)).toBeVisible()
+  await page.getByRole('link', { name: 'add it as an enquiry' }).click()
+  await expect(page.getByLabel('Company name')).toHaveValue('Tata Motors')
+  await search(page, '110001')
+  await expect(page.getByText(/No companies on record at PIN 110001 \(Delhi\)/)).toBeVisible()
+  await search(page, 'Rakesh Kumar')
+  await expect(page.getByRole('link', { name: 'Decide who it is' })).toBeVisible()
+})
+
+test('visits can be filtered by buying stage, reordered and downloaded', async ({ page }) => {
+  await page.goto('/visits')
+  await page.getByLabel('Buying stage').selectOption('Ready to buy')
+  await expect(page.locator('.ws-rows > li').first()).toContainText('Ready to buy')
+  await page.getByLabel('Order by').selectOption('Ordered most recently')
+  const days = await page.locator('.ws-row-value span').allInnerTexts()
+  const numbers = days.map((d) => d.endsWith('today') ? 0 : d.endsWith('yesterday') ? 1 : Number(/(\d+) days/.exec(d)?.[1] ?? 1e9))
+  expect(numbers).toEqual([...numbers].sort((a, b) => a - b))
+  const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download list' }).click()])
+  expect(file.suggestedFilename()).toBe('nextrace-list.csv')
+})
+
+test('website visits and public records can be added', async ({ page }) => {
+  await page.goto('/data/orders?kind=visits')
+  await page.getByRole('button', { name: 'Use the sample file' }).click()
+  await page.getByRole('button', { name: 'Import 3 visits' }).click()
+  await expect(page.getByText(/buying stage was “Unknown”, now “Ready to buy”/)).toBeVisible()
+  await expect(page.getByText(/shared by 2 companies/)).toBeVisible()
+  await page.getByRole('button', { name: 'Public records' }).click()
+  await page.getByRole('button', { name: 'Use the sample file' }).click()
+  await page.getByRole('button', { name: 'Import 3 records' }).click()
+  await expect(page.getByText(/new company, buying stage “Planning”/)).toBeVisible()
+  await page.getByRole('link', { name: 'Trinetra Agri Drones Pvt Ltd' }).first().click()
+  await page.getByRole('button', { name: 'What we know' }).click()
+  await expect(page.getByText(/2 independent sources agree/).first()).toBeVisible()
+})
+
+test('an enquiry from a known customer is recognised', async ({ page }) => {
+  await page.goto('/today')
+  await page.getByRole('link', { name: 'Add enquiry' }).click()
+  await page.getByLabel('Company name').fill('LAKSHMI AUTOMATION')
+  await page.getByLabel('Phone').fill('+91 55512 30418')
+  await page.getByLabel('Email').fill('accounts@lakshmiautomation.example')
+  await page.getByRole('button', { name: 'Save and check' }).click()
+  await expect(page.getByText('Added to a customer')).toBeVisible()
+})
+
+test('a person can correct a wrong join', async ({ page }) => {
+  await page.goto('/review')
+  const card = page.locator('article', { hasText: 'Is Nandi Machines in the wrong account?' })
+  await card.getByRole('button', { name: 'Move it to the other account' }).click()
+  await expect(page.getByText(/^Moved from Nandi Machines Pvt Ltd to Nandi Machines, GSTIN 33/)).toBeVisible()
+  await expect(card).toHaveCount(0)
+})
+
+test('look-alikes with different GSTINs are explained, and many duplicates are settled at once', async ({ page, request }) => {
+  await page.goto('/review')
+  await expect(page.locator('.ws-apart tbody tr').first()).toContainText('Kaveri')
+  const words = ['Aravinda', 'Bhagirathi', 'Chandrahas', 'Dharmapala', 'Gangotri', 'Harishchandra', 'Jagadamba']
+  const product = (await (await request.get('/api/workspace/products')).json()).items[0].name
+  const lines = words.flatMap((w, n) => [`D-${n}a,26-12-2026,${w} Castings,98220000${10 + n},"${n + 1} Mill Road, Coimbatore",641021,${product},1`, `D-${n}b,26-12-2026,${w}a Castings Pvt Ltd,98330000${10 + n},"${n + 40} Lake View, Coimbatore",641021,${product},1`])
+  const sent = await request.post('/api/workspace/orders/import', { headers: { 'x-nextrace-import': '1' }, data: { text: `Order no,Date,Customer,Phone,Address,PIN,Product,Qty\n${lines.join('\n')}` } })
+  expect(sent.ok()).toBeTruthy()
+  await page.reload()
+  await page.getByLabel('Find in this list').fill('castings')
+  await page.getByRole('checkbox', { name: 'Select these 7' }).check()
+  await page.getByRole('button', { name: 'Different, keep 7 separate' }).click()
+  await expect(page.getByText('7 pairs stay separate. NexTrace will not ask again.')).toBeVisible()
+  await expect(page.locator('.ws-duplicates')).toHaveCount(0)
+})
+
+test('losing a source is shown and can be undone', async ({ page }) => {
+  await page.goto('/data')
+  await page.getByRole('button', { name: 'Mark not reachable' }).first().click()
+  await expect(page.getByText(/is now marked not reachable\. \d+ companies were updated/)).toBeVisible({ timeout: 25_000 })
+  await page.getByRole('button', { name: 'Mark working' }).first().click()
+  await expect(page.getByText(/is now working/)).toBeVisible({ timeout: 25_000 })
+})
+
+test('a person is found and deleted', async ({ page }) => {
+  await search(page, 'laxmi automation')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lakshmi Automation Pvt Ltd')
+  const email = (await page.locator('.ws-contact a[href^="mailto:"]').innerText()).trim()
+  await page.goto('/data/people')
+  await page.getByLabel(/^Full name, email, phone/).fill(email)
+  await page.getByRole('button', { name: 'Find', exact: true }).click()
+  await page.getByRole('button', { name: "Delete this person's data" }).click()
+  await page.getByRole('button', { name: 'Yes, delete for good' }).click()
+  await expect(page.getByText(/^Deleted\./)).toBeVisible()
+  await page.getByLabel(/^Full name, email, phone/).fill(email)
+  await page.getByRole('button', { name: 'Find', exact: true }).click()
+  await expect(page.getByText(/No person is held/)).toBeVisible()
+})
+
+test('a lead moves to the next stage and stays there', async ({ page }) => {
+  await page.goto('/prospects')
+  const card = page.locator('.ws-leads > li').first(), name = await card.getByRole('link').first().innerText()
+  await card.getByLabel(/stage/i).selectOption({ index: 1 })
+  const save = card.getByRole('button', { name: /save/i })
+  if (await save.count()) await save.click()
+  await expect(page.locator('.ws-leads > li').filter({ hasText: name })).toHaveCount(0)
+  await page.reload()
+  await expect(page.locator('.ws-leads > li').first()).toBeVisible()
+  await expect(page.locator('.ws-leads > li').filter({ hasText: name })).toHaveCount(0)
+})
+
+test('on a phone the pitch fits one screen and no page scrolls sideways', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await search(page, 'laxmi automation')
+  const last = page.getByText('Usually orders', { exact: true })
+  await expect(last).toBeVisible()
+  expect((await last.boundingBox())!.y).toBeLessThan(760)
+  for (const path of ['/', '/business', '/today', '/customers', '/prospects', '/visits', '/review', '/enquiry', '/data', '/data/orders', '/data/accuracy', '/data/people']) {
+    await page.goto(path)
+    await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0)
+  }
+})
+
+test('questions say how they were read, and an empty place lists nobody', async ({ page }) => {
+  await search(page, 'customers in Bangalor')
+  await expect(page.getByRole('heading', { name: 'Customers in Bengaluru' })).toBeVisible()
+  await expect(page.getByText('Read “bangalor” as “Bengaluru”.')).toBeVisible()
+  await search(page, 'customers in Mumbai')
+  await expect(page.getByText('No companies on record in Mumbai')).toBeVisible()
+  await search(page, 'what should I pitch to Lakshmi Automation')
+  await expect(page.getByRole('heading', { level: 1, name: /Lakshmi Automation/ })).toBeVisible()
+})
+
+test('a connected system sends an order with its own key', async ({ page, playwright }) => {
+  await page.goto('/data/orders?kind=connect')
+  await page.getByLabel('Name of the system').fill('Web store')
+  await page.getByRole('button', { name: 'Make a key' }).click()
+  const key = await page.locator('.ws-newkey code').first().innerText()
+  expect(key).toMatch(/^nt_/)
+  await expect(page.getByText('Nothing sent yet')).toBeVisible()
+  const outside = await playwright.request.newContext()
+  const { items } = await (await outside.get('http://127.0.0.1:8123/api/workspace/products')).json()
+  const row = { order_number: 'WEB-1', order_date: '2026-12-26', customer_name: 'M/s Laxmi Automation', phone: '+91 55512 30418', pin_code: '560058',
+    address: '12, 3rd Main Road, Peenya, Bangalore', items: [{ product: items[0].name, quantity: 2 }] }
+  const send = (token: string) => outside.post('http://127.0.0.1:8123/api/connect/orders', { headers: { authorization: `Bearer ${token}` }, data: { rows: [row] } })
+  expect((await send('nt_guess')).status()).toBe(401)
+  expect(await (await send(key)).json()).toMatchObject({ added: 1, customers_matched: 1 })
+  expect(await (await send(key)).json()).toMatchObject({ added: 0, already_known: 1 })
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/key.png`, fullPage: true })
+  await page.reload()
+  await expect(page.getByText('Working', { exact: true })).toBeVisible()
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/connected.png` })
+  await page.getByRole('button', { name: 'Disconnect' }).click()
+  await page.getByRole('button', { name: 'Yes, stop its key' }).click()
+  await expect(page.getByText('No system is connected yet')).toBeVisible()
+  expect((await send(key)).status()).toBe(401)
+})
+
+test('a product list is read however Excel saved it, and an Excel register becomes orders', async ({ page }) => {
+  await page.goto('/data/orders?kind=products')
+  const choose = (name: string, buffer: Buffer) => page.locator('input[type=file]').setInputFiles({ name, mimeType: 'text/csv', buffer })
+  await choose('prices.xlsx.csv', Buffer.from('PK\x03\x04workbook', 'latin1'))
+  await expect(page.getByText(/This workbook is damaged or protected/)).toBeVisible()
+  await choose('prices.xls', Buffer.from('\xd0\xcf\x11\xe0old', 'latin1'))
+  await expect(page.getByText(/This is an older Excel file/)).toBeVisible()
+  // \xb0 is the degree sign in the older Windows encoding, and is not valid UTF-8.
+  await choose('prices.csv', Buffer.from('Item Name,Item Code,Group,Rate\nBevel gear 90\xb0,BG-90,Gears,"1,250.00/Nos"\nNo rate,NR-1,Gears,ask\n', 'latin1'))
+  await expect(page.getByRole('heading', { name: 'prices.csv: 1 product ready' })).toBeVisible()
+  await expect(page.getByText("Price 'ask' is not readable")).toBeVisible()
+  await page.getByRole('button', { name: 'Import 1 product' }).click()
+  await expect(page.getByText('1 product added and 0 updated')).toBeVisible()
+  const { items } = await (await page.request.get('/api/workspace/products')).json()
+  expect(items.map((x: { name: string }) => x.name)).toContain('Bevel gear 90°')
+  // The same buttons take a workbook: first the price list, then a register exported by Tally.
+  const files = '../backend/tests/files/'
+  await page.locator('input[type=file]').setInputFiles(files + 'price-list.xlsx')
+  await page.getByRole('button', { name: 'Import 2 products' }).click()
+  await expect(page.getByText('2 products added and 0 updated')).toBeVisible()
+  await page.goto('/data/orders')
+  await page.locator('input[type=file]').setInputFiles(files + 'tally-register.xlsx')
+  await expect(page.getByRole('heading', { name: 'tally-register.xlsx: 2 orders ready' })).toBeVisible()
+  await expect(page.getByText('Only the first sheet, “Sales Register”, was read. Not read: Notes.')).toBeVisible()
+  await page.getByRole('button', { name: 'Import 2 orders' }).click()
+  await expect(page.getByText('2 orders added. 2 companies')).toBeVisible()
+  // It was the wrong file: take it out again, and the same file can go in later.
+  const customers = async () => (await (await page.request.get('/api/workspace/customers')).json()).items.length
+  const before = await customers()
+  await expect(page.getByText('Last file: 2 orders and 2 new companies')).toBeVisible()
+  await page.getByRole('button', { name: 'Undo this file' }).click()
+  await page.getByRole('button', { name: 'Yes, undo it' }).click()
+  await expect(page.getByText('Undone. 2 orders and 2 new companies taken out.')).toBeVisible()
+  await expect(page.getByText('2 orders added. 2 companies')).toHaveCount(0)
+  expect(await customers()).toBe(before - 2)
+})
+
+test('an answer from the customer is saved, and a list can be downloaded', async ({ page }) => {
+  await page.goto('/ask?q=customers%20in%20bangalore')
+  const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download list' }).click()])
+  expect(file.suggestedFilename()).toMatch(/^[a-z0-9-]+\.csv$/)
+  await search(page, 'meru instruments')
+  await page.getByRole('button', { name: 'What we know' }).click()
+  const size = page.locator('.ws-known li').filter({ has: page.getByRole('heading', { name: 'Number of people' }) })
+  await size.getByRole('button', { name: /Add the answer|Update/ }).click()
+  await size.getByRole('textbox').fill('about ninety')
+  await size.getByRole('button', { name: 'Save' }).click()
+  await expect(size.getByRole('alert')).toContainText('Give a number of people')
+  await size.getByRole('textbox').fill('90')
+  await size.getByRole('button', { name: 'Save' }).click()
+  await expect(page.getByText('Number of people saved as “90”')).toBeVisible()
+  await expect(page.getByText(/Told to your sales team/).first()).toBeVisible()
+})
+
+test('no page asks another computer for anything, and the browser enforces it', async ({ page }) => {
+  const outside: string[] = [], blocked: string[] = []
+  page.on('request', (r) => { const { protocol, hostname } = new URL(r.url()); if (protocol.startsWith('http') && hostname !== '127.0.0.1') outside.push(r.url()) })
+  page.on('console', (m) => { if (/Content Security Policy|Refused to/.test(m.text())) blocked.push(m.text()) })
+  for (const url of ['/', '/business', '/today', '/customers', '/customers/1', '/prospects', '/visits', '/ask?q=customers%20in%20pune', '/enquiry', '/review', '/data', '/data/orders', '/data/accuracy', '/data/people',
+    '/accounts', '/accounts/1', '/accounts/1?tab=graph', '/territory', '/leads', '/next-need', '/pathfinder', '/trajectory', '/collect']) {
+    await page.goto(url)
+    await page.waitForLoadState('networkidle')
+  }
+  expect(outside).toEqual([])
+  expect(blocked).toEqual([])
+  expect(await page.evaluate(() => document.fonts.check("16px 'Plus Jakarta Sans'", '₹'))).toBe(true)
+  const refused = await page.evaluate(() => fetch('https://example.com/').then(() => 'sent', () => 'refused'))
+  expect(refused).toBe('refused')
+})
+
+test('a customer who trades in their own name can be deleted completely', async ({ page }) => {
+  await page.goto('/enquiry')
+  const made = await page.request.post('/api/workspace/enquiries', { headers: { 'x-nextrace-import': '1' }, data: { customer_name: 'Devika Ranganathan', phone: '9845066123', address: '3 Temple Street Bengaluru', pin_code: '560003' } })
+  expect(made.ok()).toBeTruthy()
+  await page.goto('/data/people')
+  const box = page.getByRole('textbox', { name: /Full name, email, phone/ })
+  await box.fill('98450 66123')
+  await page.getByRole('button', { name: 'Find', exact: true }).click()
+  await page.getByRole('checkbox', { name: /Devika Ranganathan is this person's own name/ }).check()
+  await page.getByRole('button', { name: "Delete this person's data" }).click()
+  await page.getByRole('button', { name: 'Yes, delete for good' }).click()
+  await expect(page.getByText(/1 customer left every list/)).toBeVisible()
+  await box.fill('Devika Ranganathan')
+  await page.getByRole('button', { name: 'Find', exact: true }).click()
+  await expect(page.getByText(/No person is held under exactly that/)).toBeVisible()
+})
+
+test('text can be read against its background in light and dark', async ({ page }) => {
+  for (const theme of ['light', 'dark']) {
+    await page.addInitScript((name) => localStorage.setItem('nextrace-theme', name), theme)
+    for (const url of ['/', '/business', '/today', '/customers', '/review', '/data', '/data/accuracy', '/accounts']) {
+      await page.goto(url)
+      await page.waitForLoadState('networkidle')
+      const faint = await page.evaluate(() => {
+        const paint = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!
+        const rgba = (css: string) => { paint.clearRect(0, 0, 1, 1); paint.fillStyle = css; paint.fillRect(0, 0, 1, 1); return [...paint.getImageData(0, 0, 1, 1).data] }
+        const light = (c: number[]) => { const [r, g, b] = c.map((v) => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b }
+        const behind = (from: Element | null) => { for (let e = from; e; e = e.parentElement) { const c = rgba(getComputedStyle(e).backgroundColor); if (c[3] > 250) return c } return [255, 255, 255] }
+        return [...document.querySelectorAll('h1, h2, th, td, dt, dd, p')].filter((e) => e.textContent?.trim() && e.getClientRects().length).flatMap((e) => {
+          const [x, y] = [light(rgba(getComputedStyle(e).color)), light(behind(e))].sort((a, b) => b - a), ratio = (x + .05) / (y + .05)
+          return ratio < 4.4 ? [`${e.tagName} ${e.textContent!.trim().slice(0, 30)} ${ratio.toFixed(1)}`] : []
+        })
+      })
+      expect(faint, `${theme} ${url}`).toEqual([])
+    }
+  }
+})
+
+test('sign-in keeps strangers out and limits what sales can do', async ({ page }) => {
+  await page.goto('http://127.0.0.1:8124/today')
+  await page.getByLabel('Name').fill('arun')
+  const password = page.getByLabel('Password', { exact: true })
+  await password.fill('wrong-password')
+  await expect(password).toHaveAttribute('type', 'password')
+  await page.getByRole('button', { name: 'Show password' }).click()
+  await expect(password).toHaveAttribute('type', 'text')
+  await expect(password).toHaveValue('wrong-password')
+  await page.getByRole('button', { name: 'Hide password' }).click()
+  await expect(password).toHaveAttribute('type', 'password')
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await expect(page.getByRole('alert')).toBeVisible()
+  await password.fill('browser-test-2')
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await expect(page.getByRole('heading', { name: 'Who to call today' })).toBeVisible()
+  await page.goto('http://127.0.0.1:8124/data/orders')
+  await expect(page.getByText('Only a manager can add orders here.')).toBeVisible()
+  await page.getByRole('button', { name: /Sign out/ }).click()
+  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible()
+})
+
+// Last, because it leaves two companies called Lakshmi.
+test('a joined record can be separated from the brief', async ({ page }) => {
+  await search(page, 'laxmi automation')
+  await page.getByRole('button', { name: /Joined records/ }).click()
+  await page.getByRole('button', { name: 'Not theirs?' }).last().click()
+  await page.getByRole('button', { name: 'Separate it' }).click()
+  await expect(page.getByText(/was separated and now has its own page/)).toBeVisible()
+})

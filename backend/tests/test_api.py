@@ -222,8 +222,15 @@ def test_swagger_and_openapi(client):
     pathfinder_paths = {'/api/pathfinder/metadata', '/api/pathfinder/evaluate', '/api/pathfinder/evaluations',
         '/api/pathfinder/evaluations/{evaluation_id}', '/api/pathfinder/evaluations/{evaluation_id}/companies/{company_id}',
         '/api/pathfinder/sessions/{token}/companies/{company_id}'}
-    collection_paths = {'/api/collection/status', '/api/collection/preview', '/api/collection/import'}
-    assert len(paths) == 45
+    collection_paths = {'/api/companies/{company_id}/website-intelligence', '/api/collection/status', '/api/collection/preview', '/api/collection/import'}
+    workspace = {path: set(methods) for path, methods in paths.items() if path.startswith(('/api/workspace/', '/api/session', '/api/connect/'))}
+    paths = {path: methods for path, methods in paths.items() if path not in workspace}
+    assert {path for path, methods in workspace.items() if methods != {'get'}} == {
+        '/api/session', '/api/workspace/enquiries', '/api/workspace/leads/{company_id}', '/api/workspace/orders/check', '/api/workspace/orders/import',
+        '/api/workspace/files/{kind}/check', '/api/workspace/files/{kind}/import', '/api/workspace/files/excel', '/api/workspace/last-import/undo',
+        '/api/workspace/people/delete', '/api/workspace/people/expired', '/api/workspace/people/find', '/api/workspace/review/separate', '/api/workspace/review/{record_id}',
+        '/api/workspace/sources/{source_id}', '/api/connect/{kind}', '/api/workspace/customers/{company_id}/answers', '/api/workspace/connections', '/api/workspace/connections/remove'}
+    assert len(paths) == 46
     assert set(paths) == original_paths | territory_paths | lead_paths | next_need_paths | pathfinder_paths | collection_paths | {'/api/territories/workspace'}
     post_paths = {'/api/pathfinder/evaluate', '/api/collection/preview', '/api/collection/import'}
     assert all(set(methods) == ({'post'} if path in post_paths else {'get'}) for path, methods in paths.items())
@@ -258,6 +265,19 @@ def test_swagger_and_openapi(client):
         "$ref": "#/components/schemas/AccountGeography"
     }
     assert {"200", "404"} <= set(paths["/api/territories/map"]["get"]["responses"])
+    # Check the optional PIN addition, then compare every pre-existing field
+    # with the frozen contracts from before the filter was introduced.
+    from copy import deepcopy
+    document = deepcopy(document)
+    paths = document['paths']
+    query = document['components']['schemas']['TerritoryQuery']
+    pin_schema = query['properties'].pop('pin_code')
+    assert 'pin_code' not in query.get('required', [])
+    assert pin_schema['anyOf'][0]['pattern'] == '^[1-9][0-9]{5}$'
+    for path, endpoint in paths.items():
+        if path.startswith('/api/territories/') and path != '/api/territories/map':
+            params = endpoint['get']['parameters']
+            params.remove({'name':'pin_code', 'in':'query', 'required':False, 'schema':pin_schema})
     phase4 = json.loads((PROJECT_ROOT / 'docs/PHASE_4_BASELINE_OPENAPI.json').read_text(encoding='utf8'))
     assert len(phase4['paths']) == 27
     assert len(phase4['components']['schemas']) == 157

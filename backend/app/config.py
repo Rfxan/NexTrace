@@ -47,6 +47,9 @@ class Settings:
     database_path: Path
     cors_origins: tuple[str, ...] = DEFAULT_CORS_ORIGINS
     reference_time: str | None = None
+    web_dir: Path | None = None
+    allow_changes: bool = False
+    require_sign_in: bool = False
 
     def __post_init__(self):
         if self.reference_time is not None:
@@ -68,4 +71,8 @@ class Settings:
             path = PROJECT_ROOT / path
         origins = parse_cors_origins(os.getenv("CORS_ORIGINS", ",".join(DEFAULT_CORS_ORIGINS)))
         reference = os.getenv("NEXTRACE_REFERENCE_TIME", "").strip() or None
-        return cls(database_path=path.resolve(), cors_origins=origins, reference_time=reference)
+        web = os.getenv("NEXTRACE_WEB_DIR", "").strip()
+        return cls(database_path=path.resolve(), cors_origins=origins, reference_time=reference,
+                   web_dir=(PROJECT_ROOT / web).resolve() if web else None,
+                   allow_changes=os.getenv("NEXTRACE_ALLOW_CHANGES", "") == "1",
+                   require_sign_in=os.getenv("NEXTRACE_REQUIRE_SIGN_IN", "") == "1")

@@ -6,7 +6,41 @@ NexTrace brings company records, purchases, business signals, and source evidenc
 
 The repository includes a React web app, a FastAPI backend, a Python intelligence layer, and populated SQLite databases for local exploration. Demo records are explicitly labelled synthetic. Public company collection uses a separate live database.
 
-## Explore the workspace
+## Start in one command
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
+python start.py
+```
+
+The first time, this installs what it needs into this folder, builds the sample workspace and website, and opens the browser. It took about a minute on our laptop; later starts take a few seconds. It needs Python 3.12 or newer, Node.js 24 and, the first time only, the internet. On Windows you can double-click `NexTrace.cmd` instead.
+
+| Command | What it does |
+| --- | --- |
+| `python start.py --reset` | Rebuild the sample data, ending today |
+| `python start.py --phone` | Let phones on the same Wi-Fi sign in (not encrypted, so sample data only) |
+| `python start.py new data/mine.sqlite --supplier "My Company" --catalogue products.csv` | Start an empty workspace for a real supplier |
+| `python start.py --data data/mine.sqlite` | Open that workspace |
+| `python start.py person "Asha" --role manager --data data/mine.sqlite` | Add a person, or change a password |
+| `python start.py import orders.csv --data data/mine.sqlite` | Import an order file |
+| `python start.py inbox <folder> --data data/mine.sqlite` | Import every new order file (CSV or Excel) in a folder; run it on a schedule |
+| `python start.py undo --data data/mine.sqlite` | Take out the last file imported, if nothing has changed since |
+| `python start.py products products.csv --data data/mine.sqlite` | Add products or update prices |
+| `python start.py backup <folder> --data data/mine.sqlite` | Save a copy of the workspace and team accounts, and delete copies older than 14 days; run it daily |
+| `python start.py tidy --data data/mine.sqlite` | Delete personal data past its keep-until date; run it daily |
+
+The sales pages are **Today, Customers, Leads, Visits, Review and Data**. See the [demo script](docs/DEMO.md) and the [matching results](docs/MATCHING_RESULTS.md), including what it gets wrong. Website visits and public records are added under **Data → Add records**.
+
+A web store or accounting system can also send records by itself. Make a key under **Data → Add records → Connect a system**, then send orders as JSON or CSV to `/api/connect/orders` (or `/products`, `/visits`, `/records`) with the header `Authorization: Bearer <key>`. The key can add records and nothing else: it cannot read anything or change a price. Bad rows are reported back by number, sending an order twice adds it once, and the page shows when each system was last heard from. Use HTTPS when the system is on another computer.
+
+To time a larger made-up workspace, run `python -m benchmark.scale`.
+
+Browser tests run from `frontend/`, each on a throwaway copy of the data: `npm run test:sales` (daily work), `npm run test:phones` (iPhone and Android engines; run `npx playwright install webkit` once first) and `npm run test:tools` (Advanced tools).
+
+A `Dockerfile` for a private server is included; the commands are at the top of the file. The image was built from this `Dockerfile` with Buildah, which builds the same images as Docker, and the app inside it set up, signed in and imported orders. That build ran without root, so the one command that hands the workspace folder to the app's own user was skipped. Docker itself was not installed on the computer this was made on, so check that step on your first `docker build`. Add people first with `start.py person`, and put HTTPS in front of it. On a server, the Territory map shows cities without the India outline, because that file is licensed for local use only.
+
+## Explore the analysis tools
 
 | Workspace | What you can do |
 | --- | --- |
@@ -60,6 +94,42 @@ npm.cmd run dev
 
 Stop either server with `Ctrl+C` in its terminal. On macOS or Linux, use `.venv/bin/python` in place of `.venv\Scripts\python.exe` and `npm` in place of `npm.cmd`.
 
+## Run the local hackathon demo
+
+Keep the live workspace on port 5173. The demo uses a separate copy of the
+110-company synthetic dataset. From the repository root, run
+`.\.venv\Scripts\python.exe enhancement/prepare_pin_demo.py` once. It assigns
+illustrative PINs to demo locations using city examples from the smaller
+synthetic fixture. These are not verified premises. The script refuses to
+overwrite an existing demo copy.
+
+Start the demo API in a separate PowerShell terminal from the repository root.
+The optional national outline requires the local Survey of India display
+asset described in the [geography guide](docs/GEOGRAPHIC_INTEGRATION.md).
+That asset stays outside Git and is for the local educational demo only.
+
+```powershell
+$env:NEXTRACE_DATABASE_PATH='data/nextrace_pin_demo.sqlite'
+$env:NEXTRACE_LOCAL_MAP='1'
+$env:NEXTRACE_REFERENCE_TIME='2026-11-28T00:00:00Z'
+$env:CORS_ORIGINS='http://127.0.0.1:5174'
+cd backend
+..\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8002
+```
+
+In another terminal from the repository root, start the demo frontend.
+
+```powershell
+$env:VITE_API_BASE_URL='http://127.0.0.1:8002/api'
+$env:VITE_WORKSPACE_DATA_MODE='demo'
+cd frontend
+node scripts/preview-enhanced.mjs
+```
+
+Open [Territory Intelligence](http://127.0.0.1:5174/territory), enter
+`560001`, and select **Apply PIN**. The filter matches exact stored Indian
+location PINs. **Clear PIN** keeps the other filters in place.
+
 ## Configuration
 
 Defaults support the local demo without environment files. To customize them, copy `backend/.env.example` to `backend/.env` and `frontend/.env.example` to `frontend/.env`. Restart the affected server after changing configuration.
@@ -92,7 +162,7 @@ NEXTRACE_LIVE_DATABASE_PATH=data/nextrace-live.sqlite
 
 Open `/collect`, enter an official HTTPS company website, preview the extracted facts, and review them before importing. Basic metadata extraction requires no model API key. Optional Claude extraction uses server-side `ANTHROPIC_API_KEY` and `ANTHROPIC_MODEL` settings.
 
-Imported website claims retain source evidence and are labelled unverified. This is a local operator workflow; authentication, scheduled collection, and CRM integrations are not configured. See the [live collection guide](docs/LIVE_DATA.md) for setup, extraction limits, and data handling.
+Imported website claims retain source evidence and are labelled unverified. Website collection is a local operator workflow without scheduling, and there are no CRM integrations. See the [live collection guide](docs/LIVE_DATA.md) for setup, extraction limits, and data handling.
 
 ## Architecture
 
@@ -122,6 +192,12 @@ Run frontend checks from `frontend/`:
 ```powershell
 npm.cmd run build
 npm.cmd run lint
+```
+
+Check every sales workflow in a browser, on a throwaway copy of the sample data (run `python start.py` once first):
+
+```powershell
+npm.cmd run test:sales
 ```
 
 With both servers running, check the frontend API integration:

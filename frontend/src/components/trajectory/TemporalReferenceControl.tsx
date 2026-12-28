@@ -17,11 +17,11 @@ export function TemporalReferenceControl({ companyId, asOf, apply }: { companyId
   const minimum = metadata.data?.limits.minimum_query_time
   const maximum = metadata.data?.limits.maximum_query_time
   return <div className="temporal-reference-selector">
-    <button ref={trigger} className="button secondary" aria-expanded={open} onClick={() => setOpen((previous) => !previous)}><CalendarClock size={14} /> Change reference</button>
+    <button ref={trigger} className="button secondary" aria-expanded={open} onClick={() => setOpen((previous) => !previous)}><CalendarClock size={14} /> Change date</button>
     {open && <section className="temporal-reference-editor" aria-label="Reference time selector" onKeyDown={(event) => { if (event.key === 'Escape') { event.preventDefault(); close() } }}>
-      <button className="trajectory-text-button" type="button" onClick={close}>Close reference selector</button>
-      <h3>Explore at a reference time</h3>
-      <p>All account, trajectory, constellation and evidence requests share this UTC pin.</p>
+      <button className="trajectory-text-button" type="button" onClick={close}>Close date picker</button>
+      <h3>See this account as of a date</h3>
+      <p>Everything on this page uses the date you choose.</p>
       {metadata.loading ? <LoadingState message="Loading supported date bounds…" /> : metadata.error ? <ErrorState message={metadata.error.message} onRetry={metadata.retry} /> : <>
         <form onSubmit={(event) => {
           event.preventDefault()
@@ -32,13 +32,13 @@ export function TemporalReferenceControl({ companyId, asOf, apply }: { companyId
           } catch (reason) { setError(reason instanceof Error ? reason.message : 'Invalid reference time.') }
         }}>
           <label>Reference date and time (UTC)<input aria-label="Reference date and time (UTC)" type="datetime-local" step="1" required value={value} min={utcInput(minimum)} max={utcInput(maximum)} onChange={(event) => setValue(event.target.value)} /></label>
-          <button className="button secondary" type="submit" disabled={!minimum || !maximum}>Apply reference</button>
+          <button className="button secondary" type="submit" disabled={!minimum || !maximum}>Use this date</button>
         </form>
         <p>Supported inputs: {timestamp(minimum ?? null)} — {timestamp(maximum ?? null)}.</p>
         <p>Available primary records: {timestamp(metadata.data?.coverage.timeline_primary_time_range.minimum ?? null)} — {timestamp(metadata.data?.coverage.timeline_primary_time_range.maximum ?? null)}. Coverage is not continuous history.</p>
       </>}
       {error && <p role="alert">{error}</p>}
-      <p>Changing the pin reads existing data. Identity and lifecycle remain latest stored knowledge.</p>
+      <p>This only changes what is shown. Company details are always the latest we have.</p>
     </section>}
   </div>
 }

@@ -19,7 +19,7 @@
 }
 .collection-panel p {
   line-height: 1.7;
-  color: #475569;
+  color: var(--nx-text-muted);
   font-size: 13px;
   overflow-wrap: anywhere;
 }
@@ -31,7 +31,7 @@
 .collection-panel label {
   font-weight: 600;
   font-size: 12px;
-  color: #475569;
+  color: var(--nx-text-muted);
 }
 .collection-panel input,
 .collection-panel select {

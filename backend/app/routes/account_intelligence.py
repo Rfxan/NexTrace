@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from ..database import get_session
 from ..schemas import account_intelligence as a
 from ..services import account_service as service
+from ..services.website_intelligence import website_intelligence
 from ..services.account_context import AccountContext
 
 router = APIRouter(prefix="/companies/{company_id}", tags=["Account Intelligence"], responses={
@@ -66,3 +67,8 @@ def opportunities(context: Context, page: PageNumber = 1, page_size: PageSize = 
 @router.get("/evidence", response_model=a.EvidenceResponse, summary="Read bounded account provenance; optionally resolve an evidence ID in this account")
 def evidence(context: Context, page: PageNumber = 1, page_size: PageSize = 20, evidence_id: OptionalID = None):
     return service.evidence(context, page, page_size, evidence_id)
+
+
+@router.get("/website-intelligence")
+def website_summary(context: Context):
+    return {"website": website_intelligence(context)}
