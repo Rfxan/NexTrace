@@ -219,7 +219,8 @@
 .need-detail-tabs button {
   font-size: 12px;
   font-weight: 600;
-  padding: 8px 16px;
+  padding: 6px 12px;
+  white-space: nowrap;
   border-radius: 9999px;
   border: 1px solid #e2e8f0;
   background: #ffffff;

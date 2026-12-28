@@ -2891,3 +2891,15 @@ html.dark input[type='datetime-local'] {
   color: var(--nx-primary-text) !important;
   border-color: var(--nx-primary-bg) !important;
 }
+
+.nx-simple-bar > .lead-search {
+  flex: 2 1 260px;
+}
+.lead-results-layout.has-selection {
+  grid-template-columns: minmax(0, 1fr) minmax(350px, 0.9fr);
+}
+@media (max-width: 1120px) {
+  .lead-results-layout.has-selection {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -65,9 +65,7 @@ export default function GraphWorkspace({
     registerCancellation?.(cancelPending)
     return () => registerCancellation?.(null)
   }, [registerCancellation, cancelPending])
-  const [legendOpen, setLegendOpen] = useState(() =>
-    typeof window === 'undefined' ? true : window.innerWidth >= 1024,
-  )
+  const [legendOpen, setLegendOpen] = useState(false)
   const [selection, setSelection] = useState<{
     key: string
     value: GraphSelection

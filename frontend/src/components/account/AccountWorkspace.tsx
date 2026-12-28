@@ -59,13 +59,6 @@ export function AccountWorkspace({
   const registerGraphCancellation = useCallback((cancel: (() => void) | null) => {
     graphCancellation.current = cancel
   }, [])
-  const mode = params.get('reference_mode')
-  const referenceLabel =
-    mode === 'configured'
-      ? 'Configured demonstration reference'
-      : mode === 'current'
-        ? 'Current reference · pinned on entry'
-        : 'Explicit reference · event cutoff'
   const company = brief.company
   const loadWebsite = useCallback((signal: AbortSignal) =>
     apiRequest<{website: WebsiteData | null}>(`/companies/${companyId}/website-intelligence?as_of=${encodeURIComponent(brief.as_of)}`, signal),
@@ -150,15 +143,33 @@ export function AccountWorkspace({
             <small>How sure we are, from 0 to 1</small>
           </div>
         </section>
-        <div className="reference-control">
-          <Clock3 size={16} />
-          <div>
-            <strong>{referenceLabel}</strong>
-            <time dateTime={brief.as_of}>{timestamp(brief.as_of)}</time>
+        <div className="ws-kpi-bar" style={{ marginTop: 14, marginBottom: 16 }}>
+          <div className="ws-kpi-items">
+            {(web ? [
+              ['Capabilities', web.capabilities],
+              ['Sources', web.sources],
+              ['Evidence', web.evidence],
+              ['Signals', web.signals.length],
+              ['Matches', web.matches.length],
+            ] : [
+              ['Purchase value', money(brief.purchase_summary.completed_value_paise, brief.purchase_summary.currency)],
+              ['Completed orders', brief.purchase_summary.completed_order_count.toLocaleString()],
+              ['Activity events', brief.activity_summary.event_count.toLocaleString()],
+              ['Business signals', brief.business_signals.total.toLocaleString()],
+              ['Stored opportunities', brief.stored_opportunities.total.toLocaleString()],
+            ]).map(([name, value]) => (
+              <span key={String(name)}><small>{name}</small> <b>{value}</b></span>
+            ))}
           </div>
-          <button type="button" className="button secondary" onClick={() => setShowRefEditor((v) => !v)}>
-            {showRefEditor ? 'Hide date control' : 'Change reference date'}
-          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <span style={{ fontSize: 12, color: 'var(--nx-text-muted)' }}>
+              <Clock3 size={13} style={{ display: 'inline', verticalAlign: 'text-bottom', marginRight: 4 }} />
+              <time dateTime={brief.as_of}>{timestamp(brief.as_of)}</time>
+            </span>
+            <button type="button" className="button secondary" style={{ minHeight: 34, padding: '4px 12px', fontSize: 12 }} onClick={() => setShowRefEditor((v) => !v)}>
+              {showRefEditor ? 'Close date' : 'Change date'}
+            </button>
+          </div>
           {showRefEditor && (
             <div className="nx-ref-expand nx-explain-in">
               <TemporalReferenceControl companyId={companyId} asOf={brief.as_of} apply={applyReference} />
@@ -171,50 +182,6 @@ export function AccountWorkspace({
               </p>
             </div>
           )}
-        </div>
-        <div className="account-metrics">
-          {(web ? [
-            ['Capabilities', web.capabilities, 'Distinct website claims'],
-            ['Sources', web.sources, 'Website domains'],
-            ['Evidence', web.evidence, 'Recorded website facts'],
-            ['Business signals', web.signals.length, 'Website announcements'],
-            ['Product matches', web.matches.length, web.sample ? 'Example catalogue' : 'Supplier catalogue'],
-          ] : [
-            [
-              'Completed purchase value',
-              money(
-                brief.purchase_summary.completed_value_paise,
-                brief.purchase_summary.currency,
-              ),
-              'Paid and fulfilled orders',
-            ],
-            [
-              'Completed orders',
-              brief.purchase_summary.completed_order_count.toLocaleString(),
-              `${brief.purchase_summary.order_count} stored orders`,
-            ],
-            [
-              'Observed activity',
-              brief.activity_summary.event_count.toLocaleString(),
-              `${brief.activity_summary.session_count} browsing sessions`,
-            ],
-            [
-              'Business signals',
-              brief.business_signals.total.toLocaleString(),
-              'Stored observations',
-            ],
-            [
-              'Stored opportunities',
-              brief.stored_opportunities.total.toLocaleString(),
-              'Includes historical evaluations',
-            ],
-          ]).map(([name, value, note]) => (
-            <div className="account-metric" key={name}>
-              <span>{name}</span>
-              <strong>{value}</strong>
-              <small>{note}</small>
-            </div>
-          ))}
         </div>
         {website.error && <p role="alert">Website insights unavailable. <button onClick={website.retry}>Retry</button></p>}
         {web && (!brief.purchase_summary.order_count || !brief.activity_summary.session_count) &&

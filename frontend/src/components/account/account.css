@@ -156,13 +156,13 @@
 }
 .account-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
-  overflow-x: auto;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
   padding: 6px;
   background: #ebeef4;
-  border-radius: 9999px;
-  width: fit-content;
+  border-radius: 16px;
+  width: 100%;
   max-width: 100%;
 }
 .account-tabs button {
@@ -233,8 +233,8 @@
   line-height: 1.7;
 }
 .account-panel .detail-table td {
-  font-size: 12px;
-  line-height: 1.7;
+  font-size: 12.5px;
+  line-height: 1.5;
   color: #334155;
 }
 .account-panel .detail-table th {

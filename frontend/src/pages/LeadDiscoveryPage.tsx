@@ -13,7 +13,6 @@ import { EvidenceInspector } from '../components/account/EvidenceInspector'
 import { exactMoney } from '../lib/territoryFormat'
 import { awareUTC, utcInput } from '../lib/trajectoryFormat'
 import { timestamp } from '../lib/accountFormat'
-import { pathfinderHref } from '../lib/pathfinderNavigation'
 import { nextNeedHref } from '../lib/nextNeedNavigation'
 
 const names: Record<string, string> = {
@@ -44,23 +43,35 @@ function LeadInspection({ id, filters, close }: { id: string; filters: LeadFilte
   useEffect(() => { if (window.matchMedia('(max-width:1200px)').matches) panel.current?.scrollIntoView({ block: 'start' }) }, [id])
   const load = useCallback((signal: AbortSignal) => getLeadDetail(id, filters, signal), [id, filters])
   const detail = useAccountIntelligence(`lead-detail:${id}:${JSON.stringify(filters)}`, true, load)
+  const [tab, setTab] = useState<'summary' | 'projects' | 'sources'>('summary')
   const [evidence, setEvidence] = useState<string>()
+  const [allEv, setAllEv] = useState(false)
   const data = detail.data
-  return <aside ref={panel} className="lead-inspection" aria-label="Selected lead inspection" data-testid="lead-inspection">
-    <div className="lead-inspection-top"><span className="eyebrow">Company</span><button aria-label="Close lead inspection" onClick={close}><X size={17}/></button></div>
-    {detail.error ? <ErrorState message={detail.error.message} onRetry={detail.retry}/> : detail.loading ? <LoadingState message="Reading this account’s supporting observations…"/> : data && <>
+  return <aside ref={panel} className="lead-inspection nx-explain-in" aria-label="Selected lead inspection" data-testid="lead-inspection">
+    <div className="lead-inspection-top"><span className="eyebrow">Company details</span><button aria-label="Close lead inspection" onClick={close}><X size={17}/></button></div>
+    {detail.error ? <ErrorState message={detail.error.message} onRetry={detail.retry}/> : detail.loading ? <LoadingState message="Loading account details…"/> : data && <>
       <h2>{data.company.legal_name}</h2><p>{data.company.industry || 'Industry unavailable'} · {data.company.locations.map(p => p.city || 'Unmapped').join(', ')}</p>
-      <div className="lead-badges">{data.company.classifications.map(c => <span key={c}>{title(c)}</span>)}</div>
-      <h3>Why this company is listed</h3><ul>{data.supporting_reasons.map((r, i) => <li key={i}>{r.text}</li>)}</ul>
-      <p className="lead-caution">{data.company.ranking_method}. These observations do not confirm a purchasing commitment.</p>
-      <h3>Products in this selection</h3>{data.company.relevant_products.length ? data.company.relevant_products.map(p => <article className="lead-product" key={p.id}><strong>{p.name}</strong><small>{p.category} · {p.event_count} interactions · {p.requirement_match_count} requirement matches · {p.completed_order_count} selected-supplier orders · {p.competitor_completed_order_count} other-supplier orders</small></article>) : <p>Nothing links this company to these products yet.</p>}
-      <h3>Likely requirements</h3>{data.requirements.length ? data.requirements.map(r => <article className="lead-product" key={`${r.id}:${r.product_id}`}><strong>{r.category} · product #{r.product_id}</strong><p>{r.reason}</p><small>Likely fit, judged by product type {r.relevance.toLocaleString(undefined, { style: 'percent' })}</small>{r.evidence_ids.map(e => <button className="lead-evidence" key={e} onClick={() => setEvidence(e)}>Evidence #{e}</button>)}</article>) : <p>No current requirement matches. Expired or disputed projects are left out.</p>}
-      <h3>Relevant business signals</h3>{data.signals.length ? data.signals.map(s => <article className="lead-product" key={s.id}><strong>{s.title}</strong><div className="lead-badges"><span>{title(s.effective_status)}</span><span>{s.eligible ? 'Eligible observation' : 'Not eligible for demand'}</span></div><small>{timestamp(s.published_at)} · source {s.source_status} · stored confidence {s.confidence.toLocaleString(undefined, { style: 'percent' })}</small>{s.evidence_ids.map(e => <button className="lead-evidence" key={e} onClick={() => setEvidence(e)}>Evidence #{e}</button>)}</article>) : <p>No relevant public signals.</p>}
-      <h3>Saved suggestion for this supplier</h3>{data.company.stored_scores.length ? data.company.stored_scores.map(s => <article className="lead-product" key={s.recommendation_id}><strong>{s.score.toFixed(2)} / 100 · retained rank {s.rank}</strong><p>{s.qualification}</p><small>Request #{s.request_id} · {s.scoring_method}<br/>Data up to {timestamp(s.evaluated_as_of)}<br/>Recorded {timestamp(s.recorded_at)} · stored confidence {s.confidence.toLocaleString(undefined, { style: 'percent' })}</small></article>) : <p>No saved suggestion for this supplier.</p>}
-      <h3>Completed purchases from selected supplier</h3><p>{exactMoney(data.company.purchase_totals)}</p>
-      <h3>Evidence for this company</h3><div className="lead-evidence-list">{data.evidence_ids.length ? data.evidence_ids.map(e => <button className="lead-evidence" key={e} onClick={() => setEvidence(e)}>Evidence #{e}</button>) : <p>No evidence to show for this company.</p>}</div>
-      <nav className="lead-navigation" aria-label="Selected lead workspaces">{Object.entries(data.company.navigation).map(([key, href]) => <Link key={key} to={href}>{({ account: 'Account explorer', graph: 'Knowledge Graph', trajectory: 'Account history', territory: 'Territory Atlas' })[key]} <ArrowUpRight size={13}/></Link>)}<Link to={nextNeedHref(id, data.as_of, { supplier_id: data.supplier_id || undefined, product_ids: data.effective_product_ids })} title={data.effective_product_ids.length > 50 ? 'Opens broader catalogue context; this product union exceeds the target selection limit.' : undefined}>Next needs <ArrowUpRight size={13}/></Link><Link to={pathfinderHref(data.as_of, data.supplier_id, data.effective_product_ids)} title={data.effective_product_ids.length > 50 ? 'Opens broader supplier catalogue scope; this product selection exceeds the target limit.' : 'Opens supplier discovery across candidates, preserving this catalogue selection and reference; not restricted to this lead.'}>Evaluate supplier opportunities <ArrowUpRight size={13}/></Link></nav>
-      <details><summary>What this includes</summary><ul>{data.interpretation.map(t => <li key={t}>{t}</li>)}</ul></details>
+      <div className="lead-badges">{data.company.classifications.slice(0, 3).map(c => <span key={c}>{title(c)}</span>)}</div>
+      <div className="need-detail-tabs" role="group" aria-label="Lead inspection sections">
+        <button type="button" aria-pressed={tab === 'summary'} onClick={() => setTab('summary')}>Why &amp; products</button>
+        <button type="button" aria-pressed={tab === 'projects'} onClick={() => setTab('projects')}>Projects &amp; news ({data.requirements.length + data.signals.length})</button>
+        <button type="button" aria-pressed={tab === 'sources'} onClick={() => setTab('sources')}>Sources ({data.evidence_ids.length})</button>
+      </div>
+      {tab === 'summary' && <>
+        <h3>Why this company is listed</h3><ul>{data.supporting_reasons.map((r, i) => <li key={i}>{r.text}</li>)}</ul>
+        <h3>Products in this selection</h3>{data.company.relevant_products.length ? data.company.relevant_products.slice(0, 5).map(p => <article className="lead-product" key={p.id}><strong>{p.name}</strong><small>{p.category} · {p.event_count} site visits · {p.completed_order_count} orders</small></article>) : <p>No product interactions yet.</p>}
+        <h3>Completed purchases from you</h3><p>{exactMoney(data.company.purchase_totals)}</p>
+      </>}
+      {tab === 'projects' && <>
+        <h3>Likely requirements</h3>{data.requirements.length ? data.requirements.filter((r, i, arr) => arr.findIndex(x => x.category === r.category && x.reason === r.reason) === i).slice(0, 6).map(r => <article className="lead-product" key={`${r.id}:${r.product_id}`}><strong>{r.category}</strong><p>{r.reason}</p><small>Fit: {Math.round(r.relevance * 100)}%</small></article>) : <p>No active requirement matches.</p>}
+        <h3>Public business signals</h3>{data.signals.length ? data.signals.map(s => <article className="lead-product" key={s.id}><strong>{s.title}</strong><small>{timestamp(s.published_at)} · {Math.round(s.confidence * 100)}% confidence</small></article>) : <p>No public signals.</p>}
+      </>}
+      {tab === 'sources' && <>
+        <h3>Source evidence</h3><div className="lead-evidence-list">{(allEv ? data.evidence_ids : data.evidence_ids.slice(0, 8)).map(e => <button className="lead-evidence" key={e} onClick={() => setEvidence(e)}>Source #{e}</button>)}</div>
+        {data.evidence_ids.length > 8 && !allEv && <button type="button" style={{ marginTop: 10 }} onClick={() => setAllEv(true)}>Show all {data.evidence_ids.length} sources</button>}
+        {!data.evidence_ids.length && <p>No sources to show.</p>}
+      </>}
+      <nav className="lead-navigation" aria-label="Selected lead workspaces">{Object.entries(data.company.navigation).map(([key, href]) => <Link key={key} to={href}>{({ account: 'Account explorer', graph: 'Knowledge Graph', trajectory: 'Account history', territory: 'Territory map' })[key]} <ArrowUpRight size={13}/></Link>)}<Link to={nextNeedHref(id, data.as_of, { supplier_id: data.supplier_id || undefined, product_ids: data.effective_product_ids })}>Next needs <ArrowUpRight size={13}/></Link></nav>
       {evidence && <EvidenceInspector key={`${id}:${data.as_of}:${evidence}`} companyId={id} asOf={data.as_of} evidenceId={evidence} onClose={() => setEvidence(undefined)}/>}
     </>}
   </aside>
@@ -143,15 +154,17 @@ export default function LeadDiscoveryPage() {
         )}
       </section>
       {!metadata.suppliers.length ? <p>No catalogue suppliers are available.</p> : result.error ? <><ErrorState message={result.error.message} onRetry={result.retry}/><button onClick={clear}>Reset filters</button></> : result.loading ? <LoadingState message="Finding companies…"/> : data && <>
-        <div className="lead-metrics">{[
-          ['With a reason', data.overview.metrics.relevant_companies, 'linked to these products'],
-          ['Website interest', data.overview.metrics.engaged_companies, 'looked at products'],
-          ['Current projects', data.overview.metrics.applicable_requirement_companies, 'likely fit'],
-          ['Your customers', data.overview.metrics.completed_customers, 'completed orders'],
-        ].map(([name, value, note]) => <article key={name}><span>{name}</span><strong>{Number(value).toLocaleString()}</strong><small>{note}</small></article>)}</div>
-        <div className={`lead-results-layout ${selected ? 'has-selection' : ''}`}><section className="lead-results-panel" aria-label="Lead results"><div className="lead-results-heading"><div><span className="eyebrow">Results</span><h2>{data.results.total} {filters.population === 'all' ? 'companies' : 'companies with a reason'}</h2></div><button onClick={result.retry}>Refresh results</button></div>
-          <p className="lead-caution">Showing {data.results.total} of {data.overview.metrics.companies_considered} accounts. Click any company name to inspect its evidence.</p>
-          {!data.results.items.length ? <div className="lead-empty"><h3>No companies match this selection</h3><p>Try another product or clear the filters. No record does not mean no business.</p><button onClick={clear}>Clear filters</button></div> : data.results.items.map(row => <article className={`lead-result ${selected === row.company_id ? 'selected' : ''}`} key={row.company_id}><div className="lead-row-title"><div><button className="lead-company-name" aria-pressed={selected === row.company_id} onClick={() => select('lead', row.company_id)}>{row.legal_name}</button><p>{row.industry || 'Industry unavailable'} · {row.locations.map(p => p.city || 'Unmapped').join(', ')}</p></div><span className={`lead-support ${row.relevance}`}>{title(row.relevance)}</span></div><div className="lead-badges">{row.classifications.map(c => <span key={c}>{title(c)}</span>)}</div><p>{row.reasons[0]}</p><div className="lead-row-footer"><span>{row.event_count} interactions · {row.requirement_match_count} requirement matches · {row.matching_completed_orders} matching completed orders</span><button onClick={() => select('lead', row.company_id)}>See why →</button></div></article>)}
+        <div className="ws-kpi-bar">
+          <div className="ws-kpi-items">
+            <span><small>With a reason</small> <b>{Number(data.overview.metrics.relevant_companies).toLocaleString()}</b></span>
+            <span><small>Website interest</small> <b>{Number(data.overview.metrics.engaged_companies).toLocaleString()}</b></span>
+            <span><small>Active projects</small> <b>{Number(data.overview.metrics.applicable_requirement_companies).toLocaleString()}</b></span>
+            <span><small>Your customers</small> <b>{Number(data.overview.metrics.completed_customers).toLocaleString()}</b></span>
+          </div>
+          <span style={{ fontSize: 12, color: 'var(--nx-text-muted)' }}>Click any company to see why</span>
+        </div>
+        <div className={`lead-results-layout ${selected ? 'has-selection' : ''}`}><section className="lead-results-panel" aria-label="Lead results"><div className="lead-results-heading"><div><span className="eyebrow">Results</span><h2>{data.results.total} {filters.population === 'all' ? 'companies' : 'companies with a reason'}</h2></div><button onClick={result.retry}>Refresh</button></div>
+          {!data.results.items.length ? <div className="lead-empty"><h3>No companies match this selection</h3><p>Try another product or clear the filters.</p><button onClick={clear}>Clear filters</button></div> : data.results.items.map(row => <article className={`lead-result ${selected === row.company_id ? 'selected' : ''}`} key={row.company_id}><div className="lead-row-title"><div><button className="lead-company-name" aria-pressed={selected === row.company_id} onClick={() => select('lead', row.company_id)}>{row.legal_name}</button><p>{row.industry || 'Industry unavailable'} · {row.locations.map(p => p.city || 'Unmapped').join(', ')}</p></div><span className={`lead-support ${row.relevance}`}>{title(row.relevance)}</span></div><div className="lead-badges">{row.classifications.slice(0, 2).map(c => <span key={c}>{title(c)}</span>)}{row.classifications.length > 2 && <span>+{row.classifications.length - 2} more</span>}</div><p>{row.reasons[0]}</p><div className="lead-row-footer"><span>{row.event_count} site visits · {row.requirement_match_count} project fits · {row.matching_completed_orders} orders</span><button onClick={() => select('lead', row.company_id)}>See why →</button></div></article>)}
           <div className="lead-pagination"><span>Page {data.results.page} of {data.results.total_pages || 1}</span><div><button disabled={data.results.page <= 1} onClick={() => change({ page: String(data.results.page - 1) })}>Previous</button><button disabled={data.results.page >= data.results.total_pages} onClick={() => change({ page: String(data.results.page + 1) })}>Next</button></div></div>
         </section>{selected && <LeadInspection key={`${selected}:${filterKey}:${refreshVersion}`} id={selected} filters={filters} close={() => change({})}/>}</div>
         <details className="lead-notes"><summary>How this list is ordered</summary><ul>{data.overview.interpretation.map(t => <li key={t}>{t}</li>)}</ul></details>
