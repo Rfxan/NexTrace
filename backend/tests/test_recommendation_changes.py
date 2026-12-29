@@ -64,7 +64,7 @@ def chosen(app):
         page = get(app, f"/customers/{row['id']}")
         seen = {b['product'] for b in page['browsing']} | {p['product'] for p in page['pitches']}
         spare = next((p for p in products if p['name'] not in seen), None)
-        if len(page['pitches']) == 3 and spare and any(r['email'] or r['phone'] for r in page['records']):
+        if len(page['pitches']) >= 3 and spare and any(r['email'] or r['phone'] for r in page['records']):
             return page, spare
     raise AssertionError('The sample has no such customer')
 

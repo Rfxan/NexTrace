@@ -1,4 +1,4 @@
-export type Tone = 'c1' | 'c2' | 'c3' | 'c4' | 'c5' | 'rest' | 'good' | 'warn' | 'bad' | 'accent'
+export type Tone = 'c1' | 'c2' | 'c3' | 'c4' | 'c5' | 'rest' | 'good' | 'warn' | 'bad' | 'accent' | 'tier1' | 'tier2' | 'tier3' | 'tier4'
 export interface Part { name: string; value: number; tone: Tone; text?: string; to?: string }
 const tones: Tone[] = ['c1', 'c2', 'c3', 'c4', 'c5']
 

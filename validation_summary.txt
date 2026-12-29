@@ -1,0 +1,90 @@
+NexTrace verification results
+
+All input records are synthetic. Demo reference date is 26 November 2026.
+
+Counts
+  sources: 6
+  entities: 750
+  companies: 28
+  company_records: 56
+  record_links: 52
+  identity_matches: 1044
+  company_identifiers: 72
+  contacts: 24
+  locations: 52
+  products: 9
+  orders: 72
+  order_items: 144
+  sessions: 104
+  activity_events: 296
+  business_signals: 29
+  evidence: 3408
+  graph_edges: 3335
+  opportunities: 101
+  opportunity_evidence: 736
+  sales_actions: 101
+  ingestion_runs: 1
+  change_log: 0
+  privacy_requests: 0
+  project_requirements: 34
+  requirement_product_matches: 34
+  identity_match_evidence: 2088
+  opportunity_revisions: 361
+  company_roles: 9
+  company_capabilities: 6
+  company_offerings: 9
+  product_categories: 9
+  prospect_requests: 1
+  prospect_request_products: 0
+  prospect_request_companies: 0
+  prospect_evaluations: 3
+  prospect_recommendations: 30
+  prospect_recommendation_evidence: 1322
+
+Identity benchmark
+  Match rate: 100% on 24 labelled positive pairs
+  False-merge rate: 0% on 6 labelled negative pairs
+  Unresolved records: 4
+  Pair decisions: {'accepted': 24, 'rejected': 1011, 'needs_review': 9}
+
+Graph
+  Nodes: 750, edges: 1292
+
+Workflow examples
+  Account: RoboTech Industries Pvt Ltd, identity confidence 0.95, 3 historical orders
+  Territory: 5 accounts in Bengaluru
+  Leads: 5 never-ordered accounts with similar high-value customers and synthetic external evidence
+  Next need: Industrial inductive proximity sensor, score 55.45, Inferred opportunity rank, not a purchase probability
+
+Integrity checks
+  sqlite_integrity: True
+  foreign_keys: True
+  order_totals: True
+  location_ownership: True
+  event_windows: True
+  companies_have_locations: True
+  links_explained: True
+  identity_benchmark: True
+  ambiguous_records_unresolved: True
+  graph_built: True
+  temporal_order: True
+  four_workflows: True
+  opportunities_have_evidence: True
+
+Regression checks
+  order_replay_no_double_count: True
+  partial_update_preserves_phone: True
+  change_log_recorded: True
+  failed_batch_rolled_back: True
+  failed_run_retained: True
+  new_order_atomic_and_replay_safe: True
+  new_order_graph_updated: True
+  signal_replay_idempotent: True
+  contact_deleted: True
+  linked_browsing_deleted: True
+  deletion_foreign_keys: True
+  scoring_after_deletion: True
+  unreachable_sources_reduce_scores: True
+
+The benchmark is a small synthetic demonstration. Full outputs and per-pair results appear in report.json.
+Application dashboard/API integration, live sources, authentication and production retention processing remain integration work.

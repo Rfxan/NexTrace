@@ -13,23 +13,24 @@
 .la-overview p, .la-company p { color: var(--nx-text-muted); font-size: 13.5px; margin: 3px 0 9px; }
 .la .la-reach {
   display: flex; align-items: center; justify-content: center; gap: 20px;
-  background: radial-gradient(ellipse at right bottom,#12635f,transparent 80%),linear-gradient(130deg,#111e39,#18334f);
-  color: white; border: none;
+  background: color-mix(in srgb, var(--ws-accent) 4%, var(--nx-surface));
+  color: var(--nx-text);
+  border: 1px solid color-mix(in srgb, var(--ws-accent) 32%, var(--ws-line));
 }
-.la .la-reach h2 { --nx-text: white; color: white !important; font-size: 20px; }
-.la .la-overview .la-reach p { color: #d8e7f3; max-width: 23ch; margin-bottom: 15px; }
+.la .la-reach h2 { color: var(--nx-text); font-size: 20px; }
+.la .la-overview .la-reach p { color: var(--nx-text-muted); max-width: 23ch; margin-bottom: 15px; }
 .la-donut, .la-donut > div { display: grid; place-items: center; border-radius: 50%; }
 .la-donut { flex: none; width: clamp(100px,9vw,134px); aspect-ratio: 1; }
-.la-donut > div { width: 84%; height: 84%; background: #152a43; align-content: center; }
-.la-donut b { font-size: 29px; line-height: 1.1; letter-spacing: -.03em; }
-.la-donut span { color: #d6e4ef; font-size: 13px; }
-.la.lead-workspace .la-overview .la-reach button { display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px; font-size: 13px; border: none !important; background: #86efd8 !important; color: #10303b !important; border-radius: 9px !important; }
-.la .la-reach button:hover { filter: brightness(1.12); }
-.la [data-tone=blue] { --tone: #3679dd; }
-.la [data-tone=violet] { --tone: #8961de; }
-.la [data-tone=green] { --tone: #14997f; }
-.la [data-tone=orange] { --tone: #e07627; }
-.la [data-tone=grey] { --tone: #79879a; }
+.la-donut > div { width: 84%; height: 84%; background: var(--nx-surface); border: 1px solid var(--ws-line); align-content: center; }
+.la-donut b { font-size: 29px; line-height: 1.1; letter-spacing: -.03em; color: var(--nx-text); }
+.la-donut span { color: var(--nx-text-muted); font-size: 13px; }
+.la.lead-workspace .la-overview .la-reach button { display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px; font-size: 13px; border: 1px solid var(--ws-accent) !important; background: var(--ws-accent) !important; color: var(--nx-surface) !important; border-radius: 9px !important; }
+.la .la-reach button:hover { filter: brightness(.92); }
+.la [data-tone=blue] { --tone: var(--ws-accent); }
+.la [data-tone=violet] { --tone: color-mix(in srgb, var(--ws-accent) 62%, var(--nx-text-muted)); }
+.la [data-tone=green] { --tone: var(--nx-text-body); }
+.la [data-tone=orange] { --tone: var(--ws-accent); }
+.la [data-tone=grey] { --tone: var(--nx-text-muted); }
 .la.lead-workspace .la-overview .la-signals button, .la.lead-workspace .la-grid .la-company button.la-product {
   display: grid; grid-template-columns: auto minmax(146px, .95fr) 1fr 38px auto;
   width: 100%; align-items: center; gap: 9px; padding: 8px; font-size: 13.5px;
@@ -118,21 +119,21 @@
 .la .cat-actions button { padding: 8px; }
 .cat-strip { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 50px) / 6); gap: 10px; overflow-x: auto; padding: 3px 2px 8px; scrollbar-width: thin; scrollbar-color: var(--nx-border-input) transparent; scroll-snap-type: x proximity; }
 .la.lead-workspace .catalogue .cat-strip button.cat-choice {
-  --product-color: #3176da; display: flex; flex-direction: column; align-items: stretch; gap: 4px; text-align: left;
+  --product-color: var(--ws-accent); display: flex; flex-direction: column; align-items: stretch; gap: 4px; text-align: left;
   padding: 12px; font-size: 13.5px; line-height: 1.35; white-space: normal; overflow-wrap: anywhere;
   background: var(--nx-surface) !important; border: 1px solid var(--ws-line) !important;
   border-radius: 14px !important; scroll-snap-align: start;
 }
-.la.lead-workspace .catalogue .cat-strip button.cat-choice:nth-child(3n) { --product-color: #159d89; }
-.la.lead-workspace .catalogue .cat-strip button.cat-choice:nth-child(3n+1) { --product-color: #8a66e2; }
+.la.lead-workspace .catalogue .cat-strip button.cat-choice:nth-child(3n) { --product-color: var(--nx-text-body); }
+.la.lead-workspace .catalogue .cat-strip button.cat-choice:nth-child(3n+1) { --product-color: var(--nx-text-muted); }
 .cat-choice span { display: flex; align-items: center; justify-content: space-between; margin-bottom: 3px; }
 .cat-choice svg:first-child { color: var(--product-color); background: color-mix(in srgb,var(--product-color) 12%,transparent); padding: 6px; border-radius: 10px; width: 34px; height: 34px; }
 .cat-choice small { font-size: 12px; font-weight: 500; margin-top: auto; color: var(--nx-text-muted); }
 .la.lead-workspace .catalogue .cat-strip button.cat-choice:is(:hover,[aria-pressed=true]) { border-color: var(--product-color) !important; background: color-mix(in srgb,var(--product-color) 7%,var(--nx-surface)) !important; }
 .la.lead-workspace .catalogue .cat-strip button.cat-choice[aria-pressed=true] { box-shadow: inset 0 0 0 1px var(--product-color); }
-.la.lead-workspace .catalogue .cat-strip button.cat-all[aria-pressed=true] { background: linear-gradient(130deg,#162540,#146267) !important; color: white !important; border-color: transparent !important; box-shadow: none; }
-.cat-all[aria-pressed=true] small { color: #d2e6e9; }
-.cat-all[aria-pressed=true] svg:first-child { background: #ffffff1c; color: #81eed9; }
+.la.lead-workspace .catalogue .cat-strip button.cat-all[aria-pressed=true] { background: var(--ws-accent) !important; color: var(--nx-surface) !important; border-color: var(--ws-accent) !important; box-shadow: none; }
+.cat-all[aria-pressed=true] small { color: var(--nx-surface); opacity: .88; }
+.cat-all[aria-pressed=true] svg:first-child { background: color-mix(in srgb, var(--nx-surface) 20%, transparent); color: var(--nx-surface); }
 .cat-picked { flex-wrap: wrap; margin: 5px 0; }
 .la .cat-picked button { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; font-size: 12px; }
 @media(max-width: 1350px) { .cat-strip { grid-auto-columns: calc((100% - 40px) / 5); } }

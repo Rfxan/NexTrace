@@ -137,7 +137,7 @@ class Workspace:
         since = self.now - lead_priority.SHORT
         return {i: [e for e in items if datetime.fromisoformat(e['event_time']) >= since] for i, items in events.items()}
 
-    def today(self):
+    def today(self, saved=None, customer_calls=None):
         companies, orders, events, signals = self.companies(), self.orders(), self.intent(), self.signals()
         intent = self.lately(events)
         statuses = Counter()
@@ -148,6 +148,28 @@ class Workspace:
                     statuses[self.status(row)] += 1
         actions = self.reasons_now(companies, orders, intent, signals)
         seen, chosen, per_kind = set(), [], Counter()
+        # Keep scheduled calls ahead of suggestions, including ones outside the ranked shortlist.
+        today = india_day(self.as_of).isoformat()
+        for cid, entry in sorted((saved or {}).items(), key=lambda pair: (pair[1]['follow_up'] or '', pair[0])):
+            due = entry['follow_up']
+            if not due or due > today or cid not in companies or entry['stage'] in ('won', 'lost'):
+                continue
+            seen.add(cid)
+            company = companies[cid]
+            chosen.append({'company_id': cid, 'company': company['name'], 'city': company['city'],
+                           'is_customer': bool(orders.get(cid)), 'kind': 'Due today' if due == today else 'Overdue',
+                           'reason': 'Follow-up scheduled for ' + due + (f" · {entry['owner']}" if entry['owner'] else ''),
+                           'next_step': entry['note'] or 'Call to agree on the next step.'})
+        for cid, due in (customer_calls or {}).items():
+            if due > today or cid not in companies or not orders.get(cid) or cid in seen:
+                continue
+            seen.add(cid)
+            company = companies[cid]
+            chosen.append({'company_id': cid, 'company': company['name'], 'city': company['city'],
+                           'is_customer': True, 'kind': 'Due today' if due == today else 'Overdue',
+                           'reason': 'Customer follow-up scheduled for ' + due,
+                           'next_step': 'Check what they need next and agree on a delivery date.'})
+        chosen.sort(key=lambda item: item['kind'] != 'Overdue')
         for action in actions:  # one action per company, and a mix of reasons
             kind = action['kind'] if not action['kind'].startswith('New') else 'New'
             if action['company_id'] not in seen and per_kind[kind] < 3:
@@ -158,7 +180,9 @@ class Workspace:
         prospects = self.prospects(companies, orders, events, signals)
         fits = Counter(p['fit'] for p in prospects)
         priorities = Counter(p['priority'] for p in prospects)
-        return {**self.info(), 'actions': chosen, 'months': self.months([o for rows in orders.values() for o in rows]),
+        completed = [o for rows in orders.values() for o in rows]
+        return {**self.info(), 'actions': chosen, 'months': self.months(completed),
+                'sales_periods': self.sales_periods(completed),
                 'statuses': {name: statuses[name] for name in ('Active', 'Reorder due', 'Gone quiet')},
                 'lead_priority': {name: priorities[name] for name in lead_priority.BANDS},
                 'lead_fit': {name: fits[name] for name in ('Strong', 'Good', 'Early')}, 'metrics': {
@@ -239,6 +263,29 @@ class Workspace:
                 f"Ask what {(found['category'] or 'equipment').lower()} they need.", int(row['value_paise'])))
         return actions
 
+    def sales_periods(self, orders):
+        """Calendar periods in India. The final period only includes sales through the workspace date."""
+        today = india_day(self.as_of)
+        monday = today - timedelta(days=today.weekday())
+        starts = {
+            'Daily': [today - timedelta(days=i) for i in reversed(range(7))],
+            'Weekly': [monday - timedelta(weeks=i) for i in reversed(range(12))],
+            'Yearly': [today.replace(year=today.year - i, month=1, day=1) for i in reversed(range(5))],
+        }
+        totals = {name: {start: [0, 0] for start in dates} for name, dates in starts.items()}
+        for order in orders:
+            day = india_day(order['order_date'])
+            if day > today:
+                continue
+            for name, start in (('Daily', day), ('Weekly', day - timedelta(days=day.weekday())),
+                                ('Yearly', day.replace(month=1, day=1))):
+                bucket = totals[name].get(start)
+                if bucket is not None:
+                    bucket[0] += order['total_paise']
+                    bucket[1] += 1
+        return {name: [{'start': start.isoformat(), 'value_paise': str(value), 'orders': count}
+                       for start, (value, count) in series.items()] for name, series in totals.items()}
+
     def months(self, orders):
         """Sales in each of the last twelve calendar months, empty months included."""
         year, month = india_day(self.as_of).year, india_day(self.as_of).month
@@ -312,6 +359,15 @@ class Workspace:
                 row = self.customer(companies[company_id], history)
                 row['status'] = self.status(row)
                 rows.append(row)
+        bought = defaultdict(list)
+        for item in self.rows(f'''SELECT DISTINCT l.company_id,p.name FROM orders o
+                JOIN record_links l ON l.record_id=o.record_id AND l.confidence_status IN {TRUSTED}
+                JOIN order_items i ON i.order_id=o.id JOIN products p ON p.id=i.product_id
+                WHERE o.status IN {COMPLETED} AND o.order_date<=:now AND (:seller IS NULL OR o.seller_company_id=:seller)
+                ORDER BY p.name''', now=self.as_of, seller=self.seller_id):
+            bought[item['company_id']].append(item['name'])
+        for row in rows:
+            row['purchased'] = bought[row['id']]
         counts = Counter(r['status'] for r in rows)
         rows = [r for r in rows if not status or r['status'] == status]
         rows.sort(key=lambda r: (-int(r['value_paise']), r['id']))
@@ -561,7 +617,7 @@ class Workspace:
             row['lead_score'], row['action'] = scores.get(row['id']), actions.get(row['id'])
         return result
 
-    def brief(self, company_id):
+    def brief(self, company_id, sell_sort='score'):
         company = self.companies().get(company_id)
         if company is None:
             return None
@@ -576,7 +632,7 @@ class Workspace:
             AND julianday(o.observed_at)<=julianday(:now) AND (:seller IS NULL OR o.seller_company_id=:seller) GROUP BY p.id ORDER BY SUM(i.subtotal_paise) DESC,orders DESC,p.id''', **scope)
         all_products = str(products[0]['all_paise']) if products else '0'
         products = [{**{k: v for k, v in p.items() if k != 'all_paise'}, 'value_paise': str(p['value_paise'])} for p in products]
-        pitches, ranking = Ranked(self, company_id).answer()
+        browsing, signals = self.intent(company_id).get(company_id, []), self.signals(company_id).get(company_id, [])
         records = self.records(company_id)
         unsure = self.rows('''SELECT DISTINCT r.id,r.raw_name name,s.name source,x.score confidence FROM identity_matches x
             JOIN record_links l ON l.record_id IN (x.record_a,x.record_b)
@@ -585,13 +641,14 @@ class Workspace:
             AND NOT EXISTS (SELECT 1 FROM record_links k WHERE k.record_id=r.id) ORDER BY x.score DESC''', id=company_id)
         possible = list({r['id']: r for r in reversed(unsure)}.values())[::-1][:5]
         contacts = self.rows('SELECT full_name name,designation role,work_email email,phone FROM contacts WHERE company_id=:id ORDER BY id LIMIT 3', id=company_id)
-        browsing, signals = self.intent(company_id).get(company_id, []), self.signals(company_id).get(company_id, [])
         facts = company_facts(self.s, company_id, self.as_of)
         warnings = self.warnings(company_id, records, facts, possible)
+        waiting = self.unanswered({company_id: browsing}, company_id)[company_id]
+        pitches, ranking = Ranked(self, company_id).answer(sell_sort, row, waiting, browsing, signals)
         return {**self.info(), 'company': row, 'contacts': contacts, 'products': products[:4], 'products_total_paise': all_products, 'pitches': pitches, 'ranking': ranking,
                 'months': self.months(history),
                 'signals': signals[:4], 'facts': facts, 'warnings': warnings,
-                'pitch': self.pitch(row, products, pitches, signals, [e for e in self.unanswered({company_id: browsing}, company_id)[company_id] if self.days_since(e['event_time']) <= 30], facts, warnings),
+                'pitch': self.pitch(row, products, sorted(pitches, key=lambda p: p['rank']), signals, [e for e in waiting if self.days_since(e['event_time']) <= 30], facts, warnings),
                 'stage': self.stage(browsing, signals),
                 'browsing': [{k: e[k] for k in ('event_type', 'event_time', 'product', 'sure', 'how', 'source')} for e in browsing if e['product']][:4],
                 'browsing_total': len(browsing), 'records': records, 'possible_records': possible}

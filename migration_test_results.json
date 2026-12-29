@@ -1,0 +1,7 @@
+{
+  "version_advanced_to_current": true,
+  "every_original_value_preserved": true,
+  "foreign_keys_valid": true,
+  "repeat_migration_safe": true,
+  "fresh_initialization_supported": true
+}

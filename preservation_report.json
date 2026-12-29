@@ -1,0 +1,146 @@
+{
+  "all_original_primary_keys_preserved": true,
+  "all_original_source_rows_unchanged": true,
+  "original_synthetic_input_unchanged": true,
+  "all_legacy_opportunities_versioned": true,
+  "tables": {
+    "sources": {
+      "original_rows": 4,
+      "missing_original_primary_keys": 0,
+      "unchanged_original_rows": 4,
+      "changed_derived_rows": 0
+    },
+    "entities": {
+      "original_rows": 654,
+      "missing_original_primary_keys": 0,
+      "unchanged_original_rows": 654,
+      "changed_derived_rows": 0
+    },
+    "privacy_requests": {
+      "original_rows": 0,
+      "missing_original_primary_keys": 0,
+      "unchanged_original_rows": 0,
+      "changed_derived_rows": 0
+    },
+    "companies": {
+      "original_rows": 24,
+      "missing_original_primary_keys": 0,
+      "unchanged_original_rows": 24,
+      "changed_derived_rows": 0
+    },
+    "company_records": {
+      "original_rows": 52,
+      "missing_original_primary_keys": 0,
+      "unchanged_original_rows": 52,
+      "changed_derived_rows": 0
+    },
+    "products": {
+      "original_rows": 9,
+      "missing_original_primary_keys": 0,
+      "unchanged_original_rows": 9,
+      "changed_derived_rows": 0
+    },
+    "evidence": {
+      "original_rows": 703,
+      "missing_original_primary_keys": 0,
+      "unchanged_original_rows": 703,
+      "changed_derived_rows": 0
+    },
+    "ingestion_runs": {
+      "original_rows": 1,
+      "missing_original_primary_keys": 0,
+      "unchanged_original_rows": 1,
+      "changed_derived_rows": 0
+    },
+    "change_log": {
+      "original_rows": 0,
+      "missing_original_primary_keys": 0,
+      "unchanged_original_rows": 0,
+      "changed_derived_rows": 0
+    },
+    "record_links": {
+      "original_rows": 48,
+      "missing_original_primary_keys": 0,
+      "unchanged_original_rows": 48,
+      "changed_derived_rows": 0
+    },
+    "identity_matches": {
+      "original_rows": 1044,
+      "missing_original_primary_keys": 0,
+      "unchanged_original_rows": 1044,
+      "changed_derived_rows": 0
+    },
+    "company_identifiers": {
+      "original_rows": 72,
+      "missing_original_primary_keys": 0,
+      "unchanged_original_rows": 72,
+      "changed_derived_rows": 0
+    },
+    "contacts": {
+      "original_rows": 24,
+      "missing_original_primary_keys": 0,
+      "unchanged_original_rows": 24,
+      "changed_derived_rows": 0
+    },
+    "locations": {
+      "original_rows": 48,
+      "missing_original_primary_keys": 0,
+      "unchanged_original_rows": 48,
+      "changed_derived_rows": 0
+    },
+    "business_signals": {
+      "original_rows": 25,
+      "missing_original_primary_keys": 0,
+      "unchanged_original_rows": 25,
+      "changed_derived_rows": 0
+    },
+    "graph_edges": {
+      "original_rows": 1041,
+      "missing_original_primary_keys": 0,
+      "unchanged_original_rows": 1041,
+      "changed_derived_rows": 0
+    },
+    "opportunities": {
+      "original_rows": 80,
+      "missing_original_primary_keys": 0,
+      "unchanged_original_rows": 0,
+      "changed_derived_rows": 80
+    },
+    "orders": {
+      "original_rows": 72,
+      "missing_original_primary_keys": 0,
+      "unchanged_original_rows": 72,
+      "changed_derived_rows": 0
+    },
+    "sessions": {
+      "original_rows": 104,
+      "missing_original_primary_keys": 0,
+      "unchanged_original_rows": 104,
+      "changed_derived_rows": 0
+    },
+    "opportunity_evidence": {
+      "original_rows": 647,
+      "missing_original_primary_keys": 0,
+      "unchanged_original_rows": 25,
+      "changed_derived_rows": 622
+    },
+    "sales_actions": {
+      "original_rows": 80,
+      "missing_original_primary_keys": 0,
+      "unchanged_original_rows": 0,
+      "changed_derived_rows": 80
+    },
+    "order_items": {
+      "original_rows": 144,
+      "missing_original_primary_keys": 0,
+      "unchanged_original_rows": 144,
+      "changed_derived_rows": 0
+    },
+    "activity_events": {
+      "original_rows": 296,
+      "missing_original_primary_keys": 0,
+      "unchanged_original_rows": 296,
+      "changed_derived_rows": 0
+    }
+  }
+}

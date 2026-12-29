@@ -1,4 +1,5 @@
 import './territory.css'
+import TerritoryHeat from './TerritoryHeat'
 import './advanced.css'
 import '../components/geography/geography.css'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
@@ -26,7 +27,7 @@ const layers=[{id:'accounts',label:'Companies',icon:Building2},{id:'coverage',la
 const n=(value:number|undefined)=>value??0
 const metric=(m:TerritoryMetrics,layer:Layer)=>n(layer==='coverage'?m.completed_customers:layer==='engagement'?m.event_count:layer==='signals'?m.eligible_signal_count:m.company_count)
 const metricLabels={accounts:'companies',coverage:'customers',engagement:'website visits',signals:'public signals'}
-const views=[['','Map'],['states','States and cities'],['companies','Companies'],['products','Products']] as const
+const views=[['heat','Heat map'],['','Map'],['states','States and cities'],['companies','Companies'],['products','Products']] as const
 
 function ReferenceEditor({asOf,apply}:{asOf:string;apply:(value:string)=>void}) {
   const [value,setValue]=useState(()=>utcInput(asOf)),[error,setError]=useState('')
@@ -40,7 +41,7 @@ export default function TerritoryPage() {
   const {refreshVersion}=useWorkspace()
   const loadMetadata=useCallback((signal:AbortSignal)=>getTerritoryMetadata({as_of:asOf},signal),[asOf])
   const meta=useAccountIntelligence(`territory-options:${asOf}:${refreshVersion}`,true,loadMetadata)
-  useEffect(()=>{if(!asOf&&meta.data)setParams(previous=>{const next=new URLSearchParams(previous);next.set('as_of',meta.data!.as_of);next.set('reference_mode',meta.data!.reference_mode);return next},{replace:true})},[asOf,meta.data,setParams])
+  useEffect(()=>{if(!asOf&&meta.data)setParams(previous=>{const next=new URLSearchParams(previous);if(!previous.size)next.set('view','heat');next.set('as_of',meta.data!.as_of);next.set('reference_mode',meta.data!.reference_mode);return next},{replace:true})},[asOf,meta.data,setParams])
   const filters=useMemo(()=>{
     const p=new URLSearchParams(raw);const f:TerritoryFilters={as_of:p.get('as_of')||undefined,page:Number(p.get('page')||1),page_size:10,group_by:'city'}
     for(const key of ['supplier_id','state_id','city_id','pin_code','country_id','industry','role','product_id','category','q'] as const){const v=p.get(key);if(v)f[key]=v}
@@ -49,9 +50,9 @@ export default function TerritoryPage() {
   },[raw])
   const change=(values:Record<string,string|undefined>)=>setParams(()=>{const next=new URLSearchParams(window.location.search);if(!('page' in values))next.delete('page');for(const[k,v]of Object.entries(values)){next.delete(k);if(v)next.set(k,v)}return next})
   const layer=(layers.some(x=>x.id===params.get('layer'))?params.get('layer'):'accounts') as Layer
-  const view=params.get('view')||''
+  const view=params.get('view')??(raw?'':'heat')
   const load=useCallback((signal:AbortSignal)=>getTerritoryWorkspace(filters,signal),[filters])
-  const result=useAccountIntelligence(`territory:${JSON.stringify(filters)}:${refreshVersion}`,!!asOf,load)
+  const result=useAccountIntelligence(`territory:${JSON.stringify(filters)}:${refreshVersion}`,!!asOf&&view!=='heat',load)
   const data=result.data,metadata=meta.data
   const selected=data?.regions.items.find(r=>r.region.id===filters.city_id)
   const stateRegions:MapRegion[]=INDIA_STATES.map(state=>{
@@ -89,7 +90,7 @@ export default function TerritoryPage() {
         </div>
         <ReferenceEditor key={asOf||metadata.as_of} asOf={asOf||metadata.as_of} apply={value=>change({as_of:value,reference_mode:'explicit'})}/>
       </FilterBox>
-      {result.error?<><ErrorState message={result.error.message} onRetry={result.retry}/><button className="button secondary" onClick={clear}>Reset territory filters</button></>:result.loading?<LoadingState message="Reading regional accounts and stored commercial observations…"/>:data&&<>
+      {view==='heat' ? <TerritoryHeat filters={filters} metadata={metadata} change={change} refresh={refreshVersion}/> : result.error?<><ErrorState message={result.error.message} onRetry={result.retry}/><button className="button secondary" onClick={clear}>Reset territory filters</button></>:result.loading?<LoadingState message="Reading regional accounts and stored commercial observations…"/>:data&&<>
         {view===''&&<section className="territory-atlas-panel">
           <div className="territory-layers" role="group" aria-label="Map intelligence layer">{layers.map(({id,label:heading,icon:Icon})=><button key={id} aria-pressed={layer===id} onClick={()=>change({layer:id,...(id==='coverage'&&!filters.supplier_id?{supplier_id:metadata.suppliers[0]?.id}:{})})}><Icon size={14}/>{heading}</button>)}</div>
           <div className="territory-atlas-grid"><div>

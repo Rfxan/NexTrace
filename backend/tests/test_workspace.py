@@ -1482,3 +1482,159 @@ def test_industry_records_exclude_untrusted_links_and_disputed_facts(app, path):
         db.execute("UPDATE companies SET industry=NULL WHERE id=?", (three['customer_id'],))
     buyers = {c['customer_id'] for rank in get(app, '/leads')['benchmarks'] for c in rank['customer_summaries']}
     assert all(c['customer_id'] not in buyers for c in [one, two, three])
+
+
+def test_sales_periods_use_indian_calendar_and_monday_boundaries():
+    from app.services.workspace_service import Workspace
+    from types import SimpleNamespace
+    # A Tuesday, with Monday and New Year's Day falling in the same calendar week.
+    data = SimpleNamespace(as_of='2024-01-02T12:00:00+00:00')
+    sales = Workspace.sales_periods(data, [
+        {'order_date': '2023-12-31T18:29:59+00:00', 'total_paise': 175},
+        {'order_date': '2023-12-31T18:30:00+00:00', 'total_paise': 250},
+        {'order_date': '2024-01-01T22:00:00+00:00', 'total_paise': 100},
+    ])
+    assert sales['Daily'][-3:] == [
+        {'start': '2023-12-31', 'value_paise': '175', 'orders': 1},
+        {'start': '2024-01-01', 'value_paise': '250', 'orders': 1},
+        {'start': '2024-01-02', 'value_paise': '100', 'orders': 1},
+    ]
+    assert sales['Weekly'][-1] == {'start': '2024-01-01', 'value_paise': '350', 'orders': 2}
+    assert sales['Weekly'][-2]['orders'] == 1
+    assert sales['Weekly'][-3]['orders'] == 0
+    assert [r['value_paise'] for r in sales['Yearly']] == ['0', '0', '0', '175', '350']
+
+
+def test_file_receipt_reconciles_invoice_benchmark_replay_and_undo(app, path):
+    raw = (PROJECT_ROOT / 'docs/demo-import-orders.csv').read_text(encoding='utf-8')
+    header, row = raw.splitlines()
+    raw = header + ',Score,Rank,Benchmark\n' + row + ',99999,1,88888\n'
+    source = post(app, '/orders/check', {'text': raw})['input']
+    assert source['read'] == source['accepted'] == 1
+    assert source['columns'][0]['fields'] == ['order_number']
+    assert all(not c['fields'] for c in source['columns'][-3:])
+    assert all(v not in str(source) for v in ('Torquevale', '@', '99999', '88888', row.split(',')[3]))
+    first = post(app, '/orders/import', {'text': raw})['receipt']
+    assert first['input'] == source
+    assert first['matches'] == {'matched': 1, 'new': 0, 'unresolved': 0}
+    assert first['invoices'] == 1 and first['affected_ids'] and first['at']
+    completed = first['sales']['completed']
+    assert completed['delta'] == {'orders': 1, 'buyers': 0, 'sales_paise': '1800000'}
+    industry, = first['sales']['industries']
+    assert industry['industry'] == 'Automotive' and industry['delta'] == completed['delta']
+    assert industry['after']['rank'] == industry['before']['rank'] and industry['rank_change'] == 0
+    replay = post(app, '/orders/import', {'text': raw})['receipt']
+    assert replay['input']['duplicates'] == 1 and replay['invoices'] == 0
+    assert replay['sales']['completed']['delta']['sales_paise'] == '0'
+    assert replay['sales']['industries'] == []
+    post(app, '/last-import/undo')
+    assert count(path, "SELECT COUNT(*) FROM orders WHERE order_number='NX-DEMO-RECEIPT-01'") == 0
+    changed = post(app, '/orders/import', {'text': raw.replace(',10,99999', ',3,99999')})['receipt']
+    assert changed['sales']['completed']['before'] == completed['before']
+    assert changed['sales']['completed']['delta']['sales_paise'] == '540000'
+
+
+def test_receipt_counts_lines_once_and_keeps_unresolved_sales_out(app):
+    text = """Order no,Date,Customer,Item,Qty
+R1,01-12-2026,Unknown Example,Inductive proximity sensor S100,1
+R1,01-12-2026,Unknown Example,Inductive proximity sensor S100,2
+R2,01-12-2026,Other,Inductive proximity sensor S100,1
+R2,garbage,Other,Missing product,0"""
+    receipt = post(app, '/orders/import', {'text': text})['receipt']
+    assert receipt['input']['read'] == 4
+    assert receipt['input']['accepted'] == receipt['input']['rejected'] == 2
+    assert receipt['invoices'] == receipt['unresolved_orders'] == 1
+    assert receipt['sales']['completed']['delta'] == dict(orders=0, buyers=0, sales_paise='0')
+    assert receipt['sales']['industries'] == []
+    assert {p['line'] for p in receipt['problems']} == {5}
+
+
+@pytest.mark.parametrize('kind', ['visits', 'records', 'products'])
+def test_file_receipts_are_scoped_to_the_file(app, kind):
+    route = f'/files/{kind}'
+    raw = app.get(W + route + '/sample').text
+    checked = post(app, route + '/check', {'text': raw})
+    result = post(app, route + '/import', {'text': raw})
+    receipt = result['receipt']
+    assert receipt['input'] == checked['input'] and receipt['input']['read'] > 0
+    assert 'sales' not in receipt and 'invoices' not in receipt
+    assert receipt['affected_ids'] == result['company_ids']
+    assert receipt['input']['accepted'] == (sum(i['actions'] for i in result['items']) if kind == 'visits' else checked['rows'])
+    again = post(app, route + '/check', {'text': raw})['input']
+    assert again['accepted'] == 0 and again['duplicates'] >= receipt['input']['accepted']
+
+
+def test_receipt_never_guesses_a_rank_outside_the_benchmark():
+    from app.services.import_receipt import sales_change
+    totals = dict(sales_paise='100', orders=1, buyers=1)
+    before = dict(completed=totals, industries={'A': dict(**totals, rank=5)}, issues={})
+    after = dict(completed=totals, industries={'A': dict(**totals, rank=None), 'B': dict(**totals, rank=None)}, issues={})
+    left, new = sales_change(before, after, 1, [])['industries']
+    assert left['before']['rank'] == 5 and left['after']['rank'] is None
+    assert new['before']['rank'] is new['after']['rank'] is None
+    assert left['rank_change'] is new['rank_change'] is None
+
+
+def test_receipt_does_not_bypass_read_only_access(reader):
+    raw = (PROJECT_ROOT / 'docs/demo-import-orders.csv').read_text(encoding='utf-8')
+    assert reader.post(W + '/orders/import', json={'text': raw}, headers=APP).status_code == 403
+
+
+# Customers -> What to sell explainable ranking ---------------------------------------------------
+def test_brief_pitches_expose_breakdown_identity_and_comparison(reader):
+    found = next(page for page in (get(reader, f"/customers/{r['id']}") for r in get(reader, '/customers')['items']) if len(page['pitches']) >= 2)
+    ranking, (a, b) = found['ranking'], found['pitches'][:2]
+    assert ranking['eligible_products'] == len(found['pitches']) and ranking['active_sort'] == 'score' and ranking['policy_kind'] == 'fixed_weights'
+    assert sum(ranking['weights'].values()) == pytest.approx(1)
+    gap = ranking['comparison']
+    assert (gap['first'], gap['second']) == (a['product'], b['product']) and gap['difference'] == round(a['score'] - b['score'], 2)
+    assert sum(f['difference'] for f in gap['factors']) == pytest.approx(gap['difference'], abs=.011)
+    for idx, item in enumerate(found['pitches'], 1):
+        assert item['rank'] == idx and 0 <= item['score'] <= 100
+        assert item['purchase_type'] in ('repeat', 'new') and (item['purchase_type'] == 'repeat') == bool(item['purchases']['orders'])
+        assert item['urgency']['label'] and item['urgency']['detail'] and item['next_action'] and item['because']
+        assert len(item['factors']) == 5 and sum(f['max_points'] for f in item['factors']) == pytest.approx(100)
+        assert sum(f['earned_points'] for f in item['factors']) * item['identity_confidence'] == pytest.approx(item['score'], abs=.011)
+
+
+def test_brief_sell_sort_ranks_all_candidates_and_preserves_original_rank(reader):
+    # Pick a customer with >= 2 pitches and compare score / intent / spend server-side sorting.
+    target = None
+    for row in get(reader, '/customers')['items']:
+        page = get(reader, f"/customers/{row['id']}")
+        if len(page['pitches']) >= 2:
+            target = row['id']
+            break
+    assert target is not None
+    by_score = get(reader, f'/customers/{target}', sell_sort='score')
+    by_intent = get(reader, f'/customers/{target}', sell_sort='intent')
+    by_spend = get(reader, f'/customers/{target}', sell_sort='spend')
+    assert by_score['ranking']['active_sort'] == 'score'
+    assert by_intent['ranking']['active_sort'] == 'intent'
+    assert by_spend['ranking']['active_sort'] == 'spend'
+    # Same candidate set across all sorts (no pre-slicing to top 3!)
+    ids_score = {p['product_id'] for p in by_score['pitches']}
+    assert ids_score == {p['product_id'] for p in by_intent['pitches']} == {p['product_id'] for p in by_spend['pitches']}
+    # Original recommendation rank stays tied to opportunity score order
+    orig_by_id = {p['product_id']: p['rank'] for p in by_score['pitches']}
+    assert all(p['rank'] == orig_by_id[p['product_id']] for p in by_intent['pitches'])
+    assert all(p['rank'] == orig_by_id[p['product_id']] for p in by_spend['pitches'])
+    # Verify actual descending sort invariants
+    assert [p['score'] for p in by_score['pitches']] == sorted((p['score'] for p in by_score['pitches']), reverse=True)
+    interest = [next(f['earned_points'] for f in p['factors'] if f['key'] == 'browsing') for p in by_intent['pitches']]
+    assert interest == sorted(interest, reverse=True)
+    assert [int(p['past_spend_paise']) for p in by_spend['pitches']] == sorted((int(p['past_spend_paise']) for p in by_spend['pitches']), reverse=True)
+    # Invalid sell_sort is rejected by API validation
+    assert reader.get(W + f'/customers/{target}', params={'sell_sort': 'bogus'}).status_code == 422
+    # Before-you-call offer remains anchored to original #1 rank regardless of sell_sort
+    assert by_score['pitch']['offer'] == by_intent['pitch']['offer'] == by_spend['pitch']['offer']
+
+
+def test_brief_pitches_never_depend_on_stored_suggestions(app, path):
+    # Empty lists and exact ties are covered in test_product_ranking.py, from source records.
+    cid = next(r['id'] for r in get(app, '/customers')['items'] if len(get(app, f"/customers/{r['id']}")['pitches']) >= 2)
+    shown = lambda: [(p['product_id'], p['rank']) for p in get(app, f'/customers/{cid}')['pitches']]
+    before = shown()
+    with closing(sqlite3.connect(path)) as db, db:
+        db.execute('UPDATE opportunities SET score=99 WHERE company_id=?', (cid,))
+    assert shown() == before

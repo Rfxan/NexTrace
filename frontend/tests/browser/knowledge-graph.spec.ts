@@ -15,6 +15,7 @@ async function open(
     `/accounts/${company}?tab=graph&as_of=${encodeURIComponent(asOf)}&reference_mode=current${query}`,
   )
   await expect(page.getByTestId('constellation-canvas')).toBeVisible()
+  await page.getByRole('button',{name:'Explore',exact:true}).click()
   await expect(page.locator('.react-flow__node').first()).toBeVisible()
   const params = new URLSearchParams({ as_of: asOf })
   const url = new URL(page.url())
@@ -417,6 +418,7 @@ test('confidence, undefined eligibility, freshness and root-only filters follow 
   await expect(page.locator('.star-caution')).toContainText('⚠')
   await page.getByRole('button', { name: 'Reset all filters' }).click()
   await page.goto(`${page.url()}&g_node=company_capabilities`)
+  await page.getByRole('button',{name:'Explore',exact:true}).click()
   await expect(page.locator('.react-flow__node')).toHaveCount(1)
   await expect(page.locator('.graph-notice')).toContainText(
     'Filters remove connecting paths',
@@ -672,6 +674,7 @@ test('base 503, network, validation and detail failures recover with truthful re
   await page.route('**/api/companies/1/graph?**', (route) =>
     route.abort('internetdisconnected'),
   )
+  await page.getByRole('button',{name:'Explore',exact:true}).click()
   await page.getByRole('button', { name: 'Reset loaded graph' }).click()
   await expect(page.getByRole('alert')).toContainText(
     'Unable to reach NexTrace',
@@ -743,6 +746,7 @@ test('Torquevale account and changed reference discard stale selection, evidence
     .locator('.account-tabs')
     .getByRole('button', { name: 'Knowledge Graph', exact: true })
     .click()
+  await page.getByRole('button', { name: 'Explore', exact: true }).click()
   await expect(page.locator('.focal-star')).toContainText(
     'Torquevale Components Pvt Ltd',
   )
@@ -751,6 +755,7 @@ test('Torquevale account and changed reference discard stale selection, evidence
   )
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await page.goto(`/accounts/13?tab=graph&as_of=2000-01-01T00%3A00%3A00Z`)
+  await page.getByRole('button',{name:'Explore',exact:true}).click()
   await expect(page.getByTestId('constellation-canvas')).toBeVisible()
   await expect(
     page.locator('.constellation-star[data-entity-kind="orders"]'),
@@ -850,6 +855,7 @@ test('rapid company switching ignores a delayed graph and cancels an inactive ex
     .getByRole('button', { name: 'Knowledge Graph', exact: true })
     .click()
   release()
+  await page.getByRole('button', { name: 'Explore', exact: true }).click()
   await expect(page.locator('.focal-star')).toContainText(
     'Torquevale Components Pvt Ltd',
   )

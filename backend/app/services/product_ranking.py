@@ -1,11 +1,11 @@
 """Explain the shared next-need calculation for one customer and one supplier. No scoring happens here."""
 from datetime import datetime, timezone
 
-from nextrace.analytics import MINIMUM_SCORE, POLICY_VERSION, WEIGHTS, rank_products
+from nextrace.analytics import MINIMUM_SCORE, MOST_SUGGESTIONS, POLICY_VERSION, WEIGHTS, rank_products
 
 from ..schemas import product_ranking as p
 
-SHOWN, REFS = 3, 5
+SHOWN, REFS = 3, 5  # SHOWN: the shortlist whose changes are reported
 ORDER = ('project', 'browsing', 'history', 'external', 'peers')
 LABELS = {'history': 'Their past orders', 'browsing': 'Their browsing', 'peers': 'Similar customers',
           'external': 'Public signals', 'project': 'Project match'}
@@ -14,6 +14,10 @@ ACTIONS = {'view': 'Viewed it', 'search': 'Searched for it', 'download': 'Downlo
 STOCK = {'in_stock': (True, 'Listed as in stock'), 'backorder': (False, 'On backorder'), 'discontinued': (False, 'Discontinued')}
 SORT = 'score, highest first, rounded to two decimals'
 TIE_BREAK = 'lower product ID first'
+SORTS = [p.SortOption(id='score', label='Best fit', tie_break=TIE_BREAK),
+         p.SortOption(id='intent', label='Buying interest', tie_break='then the latest visit or enquiry, then best fit'),
+         p.SortOption(id='spend', label='Past spending with you', tie_break='then best fit')]
+ASKED = {'quote_request': 'asked for a quote', 'enquiry': 'sent an enquiry', 'add_to_cart': 'added it to the cart'}
 # Worked out earlier, when records were imported or reviewed, and read as they are.
 STORED_INPUTS = ['which records belong to the customer, and its identity confidence', 'which website visits belong to the customer',
                  'which products match a project or tender', 'source reliability, and the confidence and relevance of public signals']
@@ -29,12 +33,16 @@ class Ranked:
         self.w, self.company_id = workspace, company_id
         self.result = rank_products(workspace.s, company_id, workspace.as_of, workspace.seller_id)
         self.own_scope = 'this_supplier' if workspace.seller_id else 'every_supplier'
-        self.top = self.result['chosen'][:SHOWN]
+        self.top = self.result['chosen'][:MOST_SUGGESTIONS]
         ids = [item['product'].id for item in self.top]
         self.elsewhere = self.per_product('''SELECT i.product_id, COUNT(DISTINCT CASE WHEN o.seller_company_id IS NOT NULL THEN o.id END) other,
             COUNT(DISTINCT CASE WHEN o.seller_company_id IS NULL THEN o.id END) unknown FROM order_items i JOIN orders o ON o.id=i.order_id
             JOIN record_links l ON l.record_id=o.record_id AND l.confidence_status IN ('verified','probable')
             WHERE l.company_id=:id AND :seller IS NOT NULL AND (o.seller_company_id IS NULL OR o.seller_company_id!=:seller) AND o.status IN ('paid','fulfilled')
+            AND julianday(o.order_date)<=julianday(:now) AND julianday(o.observed_at)<=julianday(:now) GROUP BY i.product_id''', ids)
+        self.spent = self.per_product('''SELECT i.product_id,SUM(i.subtotal_paise) paise FROM order_items i JOIN orders o ON o.id=i.order_id
+            JOIN record_links l ON l.record_id=o.record_id AND l.confidence_status IN ('verified','probable')
+            WHERE l.company_id=:id AND (:seller IS NULL OR o.seller_company_id=:seller) AND o.status IN ('paid','fulfilled')
             AND julianday(o.order_date)<=julianday(:now) AND julianday(o.observed_at)<=julianday(:now) GROUP BY i.product_id''', ids)
         self.saved = self.per_product('''SELECT product_id,score,status,as_of,generated_at FROM opportunities
             WHERE company_id=:id AND julianday(as_of)<=julianday(:now)''', ids)
@@ -84,7 +92,32 @@ class Ranked:
                 'external': 'No current public signal for this product type.', 'project': 'No current project or tender matches this product.',
                 'peers': 'No similar customer has bought it.' if item['peers_considered'] else 'There are no similar customers to compare with.'}[key]
 
-    def product(self, rank, item):
+    def advice(self, item, customer, waiting, browsing, signals):
+        """When to call and what to do next. Worked out apart from the score, which never uses it."""
+        w, own, product_id = self.w, item['own'], item['product'].id
+        recent = [e for e in waiting if e['product_id'] == product_id and w.days_since(e['event_time']) <= 30]
+        asked = next((e for kind in ASKED for e in recent if e['event_type'] == kind), None)
+        seen = next((e for e in browsing if e['product_id'] == product_id), None)
+        if asked:
+            urgency = ('Immediate', f"{ASKED[asked['event_type']].capitalize()} {w.ago(asked['event_time'])}")
+        elif own and customer['status'] == 'Reorder due':
+            urgency = ('Due now', f"Past their usual {customer['usual_gap_days']}-day gap between orders")
+        elif seen and w.days_since(seen['event_time']) <= 30:
+            urgency = ('Recent activity', f"Last website action {w.ago(seen['event_time'])}")
+        elif any(s['current'] and w.days_since(s['last_seen']) <= 30 for s in signals):
+            urgency = ('Recent signal', 'Current public update seen in the last 30 days')
+        else:
+            urgency = ('Low urgency', 'No recent reason to call about it')
+        if asked:
+            action = 'Reply with a price and delivery time.'
+        elif own and customer['status'] == 'Reorder due':
+            action = 'Check stock and offer a repeat order at their usual quantity.'
+        else:
+            action = 'Ask about the next order at your next check-in.' if own else 'Confirm it suits them before quoting. They have not bought it from you yet.' if w.seller_id else 'Confirm it suits them before quoting.'
+        return dict(purchase_type='repeat' if own else 'new', past_spend_paise=str(self.spent.get(product_id, {}).get('paise') or 0),
+                    intent_date=(asked or seen or {}).get('event_time'), urgency=p.Urgency(label=urgency[0], detail=urgency[1]), next_action=action)
+
+    def product(self, rank, item, *context):
         product, parts, confidence = item['product'], item['components'], self.result['company'].identity_confidence
         factors, names = [], set()
         for key in ORDER:
@@ -101,7 +134,7 @@ class Ranked:
         saved, elsewhere = self.saved.get(product.id), self.elsewhere.get(product.id, {'other': 0, 'unknown': 0})
         return p.RankedProduct(product=product.name, category=product.category, price_paise=str(product.unit_price_paise), because=because,
             parts={k: round(parts[k], 3) for k in LABELS}, sources=sorted(names), strength='Strong' if len(because) >= 3 else 'Fair' if len(because) == 2 else 'Weak',
-            product_id=product.id, rank=rank, score=item['score'], points_before_confidence=100 * sum(WEIGHTS[k] * v for k, v in parts.items()),
+            **self.advice(item, *context), product_id=product.id, rank=rank, score=item['score'], points_before_confidence=100 * sum(WEIGHTS[k] * v for k, v in parts.items()),
             identity_confidence=confidence, factors=factors, missing=[p.MissingEvidence(factor=k, reason=self.missing(k, item)) for k in ORDER if not parts[k]],
             availability=availability(product.stock_status),
             purchases=p.SupplierPurchases(orders=len({x['order_id'] for x in item['own']}), last_order=last, days_since=self.w.days_since(last) if last else None),
@@ -118,9 +151,27 @@ class Ranked:
             return f"The evidence is only about {outside} product{'' if outside == 1 else 's'} outside your catalogue."
         return 'No orders, website visits, projects or public signals point to one of your products yet.'
 
-    def answer(self):
+    @staticmethod
+    def comparison(products):
+        """What puts number 1 ahead of number 2, in final points."""
+        if len(products) < 2:
+            return None
+        a, b = products[:2]
+        return p.Comparison(first=a.product, second=b.product, difference=round(a.score - b.score, 2), tied=a.score == b.score,
+            factors=[p.FactorDifference(key=x.key, label=x.label, difference=a.identity_confidence * (x.earned_points - y.earned_points)) for x, y in zip(a.factors, b.factors)])
+
+    def answer(self, sort, *context):
         w = self.w
-        return [self.product(n, item).model_dump() for n, item in enumerate(self.top, 1)], p.Ranking(
+        products = [self.product(n, item, *context) for n, item in enumerate(self.top, 1)]
+        comparison = self.comparison(products)
+        interest = lambda x: next(f.earned_points for f in x.factors if f.key == 'browsing')
+        # Another order of the same list. Each product keeps its rank and score.
+        if sort == 'intent':
+            products.sort(key=lambda x: (-interest(x), -datetime.fromisoformat(x.intent_date).timestamp() if x.intent_date else 0, x.rank))
+        elif sort == 'spend':
+            products.sort(key=lambda x: (-int(x.past_spend_paise), x.rank))
+        return [x.model_dump() for x in products], p.Ranking(active_sort=sort, sorts=SORTS, comparison=comparison,
+           
             calculated_at=datetime.now(timezone.utc).isoformat(timespec='seconds'), input_cutoff=w.as_of, policy_version=POLICY_VERSION,
             weights={k: WEIGHTS[k] for k in ORDER}, minimum_score=MINIMUM_SCORE, supplier_id=w.seller_id, supplier=w.seller['name'] if w.seller else None,
             sales_scope=self.own_scope, sort=SORT, tie_break=TIE_BREAK, eligible_products=len(self.result['chosen']),

@@ -1,6 +1,7 @@
+import { AnalysisReceipt, FilePreview } from './AnalysisReceipt'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { checkFile, importFile, sampleFileUrl, type FileCheck, type FileKind, type FileResult } from '../api/workspace'
+import { checkFile, importFile, sampleFileUrl, type FileCheck, type FileKind } from '../api/workspace'
 import { useWorkspace } from '../hooks/useWorkspace'
 import { FileLines } from './FileLines'
 import { FILE_TYPES, readChosen, type Chosen } from './files'
@@ -18,7 +19,7 @@ export function FilePanel({ kind }: { kind: FileKind }) {
   const w = words[kind], count = (n: number) => `${n.toLocaleString('en-IN')} ${n === 1 ? w.one : w.many}`
   const [file, setFile] = useState<Chosen | null>(null)
   const [checked, setChecked] = useState<FileCheck | null>(null)
-  const [result, setResult] = useState<FileResult | null>(null)
+  const [result, setResult] = useState<Awaited<ReturnType<typeof importFile>> | null>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   async function run<T>(job: () => Promise<T>, then: (value: T) => void) {
@@ -51,10 +52,13 @@ export function FilePanel({ kind }: { kind: FileKind }) {
     {error && <Notice tone="bad">{error}</Notice>}
     {checked && !result && <section className="ws-panel"><h2>{file?.name}: {count(checked.rows)} ready</h2>
       {file?.note && <Notice tone="warn">{file.note}</Notice>}
-      <p>{checked.already_imported > 0 && `${checked.already_imported} already imported and skipped. `}{checked.problem_count > 0 ? `${checked.problem_count.toLocaleString('en-IN')} ${checked.problem_count === 1 ? 'line' : 'lines'} cannot be used:` : 'No problems found.'}</p>
+      <p>{checked.already_imported > 0 && `${checked.already_imported} already imported and skipped. `}{checked.problem_count > 0 ? `${checked.problem_count.toLocaleString('en-IN')} ${checked.problem_count === 1 ? 'validation issue' : 'validation issues'} to review.` : 'No problems found.'}</p>
       <FileLines checked={checked} />
+      <FilePreview input={checked.input} kind={kind} />
       {checked.rows > 0 && <button className="ws-button" disabled={busy} onClick={() => file && void run(() => importFile(kind, file.text), (value) => { setResult(value); refresh() })}>Import {count(checked.rows)}</button>}</section>}
     {result && <section>
+      <AnalysisReceipt receipt={result.receipt} name={file?.name ?? ""} />
+
       {kind === 'products' ? <Notice tone="good">{count(result.products ?? 0)} added and {result.updated ?? 0} updated. Orders can use them now.</Notice> : <Notice tone="good">{count(result.visits ?? result.records ?? 0)} added. {result.company_ids.length} {result.company_ids.length === 1 ? 'company was' : 'companies were'} updated.
         {result.changes.map((c) => <div key={c.company_id}><Link to={`/customers/${c.company_id}`}>{c.company}</Link>: {c.before === null ? `new company, buying stage “${c.after}”` : `buying stage was “${c.before}”, now “${c.after}”`}</div>)}</Notice>}
       {result.customers && <Outcome result={{ orders: 0, company_ids: result.company_ids, customers: result.customers }} />}

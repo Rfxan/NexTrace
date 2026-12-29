@@ -1,4 +1,7 @@
+import { recordTitle } from './recordTitle'
+import { Compass, Network, ScanSearch, ChevronDown } from 'lucide-react'
 import './constellation.css'
+import { ConnectionOverview } from './ConnectionOverview'
 import '../geography/geography.css'
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
@@ -65,6 +68,7 @@ export default function GraphWorkspace({
     registerCancellation?.(cancelPending)
     return () => registerCancellation?.(null)
   }, [registerCancellation, cancelPending])
+  const [detailed,setDetailed]=useState(false)
   const [legendOpen, setLegendOpen] = useState(() =>
     typeof window === 'undefined' ? true : window.innerWidth >= 1024,
   )
@@ -77,6 +81,10 @@ export default function GraphWorkspace({
     ? { kind: 'node', id: nodeHint }
     : edgeHint && /^(edge|opportunity|activity_product):[1-9]\d{0,18}$/.test(edgeHint)
       ? { kind: 'edge', id: edgeHint } : null
+  const overview=!detailed&&!linkedSelection&&!geographic
+  const [overviewFilters,setOverviewFilters]=useState(false)
+  const showFilters=overview?overviewFilters:legendOpen
+  const toggleFilters=overview?setOverviewFilters:setLegendOpen
   const selectionKey = `${graph.key}:${nodeHint ?? ''}:${edgeHint ?? ''}`
   const selected = selection.key === selectionKey ? selection.value : linkedSelection
   const select = useCallback(
@@ -165,10 +173,11 @@ export default function GraphWorkspace({
     metadataRequested ? metadataResult.retry() : setMetadataRequested(true)
   const locate = useCallback(
     (id: string) => {
+      if(overview){setOverviewFilters(false);setSearch('');return}
       const point = flow?.getNode(id)?.position ?? graph.positions[id]
       if (point) void flow?.setCenter(point.x, point.y, { zoom: 1, duration: 0 })
     },
-    [flow, graph.positions],
+    [flow, graph.positions,overview],
   )
   const orderedNodes = useMemo(() => {
     const nodes = graph.view?.nodes ?? []
@@ -207,7 +216,7 @@ export default function GraphWorkspace({
   const hits =
     graph.view?.nodes
       .filter((node) =>
-        `${node.label} ${node.id}`
+        `${node.label} ${recordTitle(node)} ${node.id}`
           .toLowerCase()
           .includes(search.trim().toLowerCase()),
       )
@@ -265,7 +274,7 @@ export default function GraphWorkspace({
             {graph.view?.nodes.find(
               (node) => node.id === graph.view?.root_node_id,
             )?.label ?? `Account ${companyId}`}{' '}
-            · each dot is something linked to this customer, and each line says why.
+            · {overview?'Choose a branch to see what connects to this company.':'Select a record or connection to see the evidence.'}
           </p>
         </div>
         <div className="graph-heading-right">
@@ -291,10 +300,14 @@ export default function GraphWorkspace({
       {(nodeHint || edgeHint) && !linkedSelection && <p role="alert" className="graph-notice">Invalid constellation reference. Use a scoped entity or relationship reference.</p>}
       {active && selected && graph.view && !selectionLoaded && <p role="status" className="graph-notice">The requested record is outside the loaded neighbourhood or current display filters. Its scoped inspector uses the same account and reference. Filters are unchanged; no connecting records have been fabricated.</p>}
       <div className="graph-toolbar">
+        {!geographic&&<div className="co-switch" role="group" aria-label="Connection detail">
+          <button aria-pressed={overview} onClick={()=>{setPlaying(false);setDetailed(false);select(null);if(nodeHint||edgeHint)setParams(previous=>{const next=new URLSearchParams(previous);next.delete('g_inspect_node');next.delete('g_inspect_edge');return next},{state:location.state})}}>Overview</button>
+          <button aria-pressed={!overview} onClick={()=>setDetailed(true)}>Explore</button>
+        </div>}
         <button
           className="graph-tool"
-          onClick={() => setLegendOpen((value) => !value)}
-          aria-expanded={legendOpen}
+          onClick={() => toggleFilters((value) => !value)}
+          aria-expanded={showFilters}
           aria-label="Toggle legend and filters"
         >
           <SlidersHorizontal size={14} />
@@ -314,7 +327,7 @@ export default function GraphWorkspace({
           <Search size={14} />
           <input
             aria-label="Search loaded graph"
-            placeholder="Search loaded graph…"
+            placeholder="Find a record…"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
@@ -328,11 +341,11 @@ export default function GraphWorkspace({
             </button>
           )}
         </form>
-        <div className="graph-scoped-pills">
+        {!overview&&<div className="graph-scoped-pills">
           <span><strong>{graph.view?.nodes.length ?? '…'}</strong> stars</span>
           <span><strong>{graph.view?.edges.length ?? '…'}</strong> edges</span>
           {metadata && <span>{metadata.scope_node_count} scope nodes</span>}
-        </div>
+        </div>}
         <div className="graph-tools">
           <button
             className="graph-tool"
@@ -356,8 +369,8 @@ export default function GraphWorkspace({
                   locate(node.id)
                 }}
               >
-                {node.label}
-                <small>{node.id}</small>
+                {recordTitle(node)}
+                <small>{node.entity_kind==='orders'?node.label:node.id}</small>
               </button>
             ))
           ) : (
@@ -368,8 +381,8 @@ export default function GraphWorkspace({
       {geographicVisited&&<div hidden={!geographic}><Suspense fallback={<LoadingState message="Opening graph geographic view…"/>}><AccountGeographicView companyId={companyId} asOf={asOf} active={active&&geographic} scope="graph" graph={graph.view||undefined} selectGraph={select} navigate={navigate} registerCancellation={registerGeoCancellation}/></Suspense></div>}
       {geographic&&active&&selected&&graph.view&&metadata&&<div className="geographic-graph-inspector"><GraphInspector key={`${graph.key}:${selected.kind}:${selected.id}`} companyId={companyId} asOf={asOf} selection={selected} view={graph.view} metadata={metadata} onClose={()=>select(null)} expand={expandNode} locate={id=>{setGeographic(false);locate(id)}} navigate={navigate} canLocate={selectionLoaded} canExpand={false}/></div>}
       <div className="graph-content-grid">
-        <div className="graph-stage" hidden={geographic}>
-          <div className="graph-view-settings">
+        <div className={overview?'graph-stage co-stage':'graph-stage'} hidden={geographic}>
+          {!overview&&<div className="graph-view-settings">
             <label>
               Depth
               <select
@@ -429,16 +442,16 @@ export default function GraphWorkspace({
                 Clear selection
               </button>
             )}
-          </div>
+          </div>}
           <div className="graph-canvas-shell">
             <div className="graph-stage-canvas">
-                  {legendOpen && shownMetadata && (
+                  {showFilters && shownMetadata && (
                     <GraphLegend
                       metadata={shownMetadata}
                       query={query}
                       change={change}
                       reset={resetFilters}
-                      close={() => setLegendOpen(false)}
+                      close={() => toggleFilters(false)}
                       refresh={refreshMetadata}
                       refreshing={metadataRequested && metadataResult.loading}
                       metadataError={metadataResult.error?.message}
@@ -457,7 +470,8 @@ export default function GraphWorkspace({
                 </div>
               ) : graph.view && metadata && (
                 <>
-                  {active && (
+                  {active && overview && <ConnectionOverview key={graph.key} view={graph.view} metadata={metadata} select={select} selection={selected} explore={()=>setDetailed(true)} limited={!!last&&(last.truncation.nodes_omitted>0||last.truncation.edges_omitted>0||last.truncation.depth_limited)}/>}
+                  {active && !overview && (
                     <ConstellationCanvas
                       key={graph.key}
                       view={graph.view}
@@ -480,7 +494,7 @@ export default function GraphWorkspace({
                       }
                     />
                   )}
-                  <div className="graph-zoom-dock" aria-label="Graph canvas controls">
+                  {!overview&&<div className="graph-zoom-dock" aria-label="Graph canvas controls">
                     <button
                       className="graph-icon-button"
                       aria-label="Zoom in graph"
@@ -529,7 +543,7 @@ export default function GraphWorkspace({
                     >
                       <RefreshCw size={14} />
                     </button>
-                  </div>
+                  </div>}
                   {active && !geographic && selected && graph.view && metadata && (
                     <GraphInspector
                       key={`${graph.key}:${selected.kind}:${selected.id}`}
@@ -542,7 +556,8 @@ export default function GraphWorkspace({
                       expand={expandNode}
                       locate={locate}
                       navigate={navigate}
-                      canLocate={selectionLoaded}
+                      simple={overview}
+                      canLocate={!overview&&selectionLoaded}
                       canExpand={
                         !!selectedNode?.can_expand &&
                         !graph.completed.includes(selectedNode.id) &&
@@ -569,7 +584,7 @@ export default function GraphWorkspace({
                     )}
                   </div>
                 )}
-                <div className="graph-playback-bar" aria-label="Node inspection stepper">
+                {!overview&&<><div className="graph-playback-bar" aria-label="Node inspection stepper">
                   <button
                     type="button"
                     className={`graph-play-btn ${playing ? 'playing' : ''}`}
@@ -653,7 +668,7 @@ export default function GraphWorkspace({
                       stored relationship types excluded.
                     </span>
                   )}
-                </div>
+                </div></>}
                 {graph.expanding && (
                   <p role="status" className="graph-notice">
                     Expanding {graph.expanding} within this account…
@@ -676,9 +691,9 @@ export default function GraphWorkspace({
                     </button>
                   </div>
                 )}
-                {selectedNode && (
+                {!overview && selectedNode && (
                   <div className="graph-selected-actions">
-                    <span>{selectedNode.label}</span>
+                    <span>{recordTitle(selectedNode)}</span>
                     <button
                       className="button secondary"
                       disabled={
@@ -709,14 +724,17 @@ export default function GraphWorkspace({
           search={search}
         />
       )}
-      <details className="graph-scope-note">
-        <summary>What this shows</summary>
-        <p>
-          {metadata?.scope_note} {metadata?.temporal_note}{' '}
-          {metadata?.confidence_note} Counts are account-scoped, not global.
-          Available radius/path counts are never summed across expansions.
-          Expansion availability is response-relative.
-        </p>
+      <details className="graph-scope-note co-key">
+        <summary><Compass size={19}/> What this shows <ChevronDown size={16}/></summary>
+        <div className="co-key-grid">
+          <section><Network size={18}/><strong>{geographic?'Places linked to this account':'Start with the company'}</strong>
+            <p>{geographic?'Each dot marks a city linked to a record. Lines connect related records and do not represent travel routes.':overview?'The orange diamond is the company. Choose a branch to see its orders, products or locations.':'Select a diamond to see its record. Select a line to see how two records are connected.'}</p></section>
+          <section><ScanSearch size={18}/><strong>Read the links</strong>
+            <p>{overview?'Each branch groups similar records. In Explore, select a line to check the evidence for a link.':'Solid lines show recorded links. Dashed lines show inferred links. Dotted lines show how records are organised.'}</p></section>
+          <section><Compass size={18}/><strong>Check the numbers</strong>
+            <p>{geographic?'One record can appear in several cities. Only records with a known map location appear here.':'Counts include records loaded for this company and date. Filters can hide records. In Explore, increase depth to see more connections.'}</p></section>
+        </div>
+        <details><summary>Data sources and limits</summary><p>{metadata?.scope_note} {metadata?.temporal_note} {metadata?.confidence_note}</p></details>
       </details>
     </div>
   )

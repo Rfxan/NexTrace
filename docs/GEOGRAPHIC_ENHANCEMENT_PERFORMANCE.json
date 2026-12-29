@@ -1,0 +1,49 @@
+{
+  "api": {
+    "original": [
+      {
+        "ms": 176,
+        "status": 200,
+        "companies": 28,
+        "states": 6
+      },
+      {
+        "ms": 143,
+        "status": 200,
+        "companies": 28,
+        "states": 6
+      },
+      {
+        "ms": 142,
+        "status": 200,
+        "companies": 28,
+        "states": 6
+      }
+    ],
+    "enhanced": [
+      {
+        "ms": 1184,
+        "status": 200,
+        "companies": 110,
+        "states": 11
+      },
+      {
+        "ms": 740,
+        "status": 200,
+        "companies": 110,
+        "states": 11
+      },
+      {
+        "ms": 715,
+        "status": 200,
+        "companies": 110,
+        "states": 11
+      }
+    ]
+  },
+  "browser": {
+    "stateFilterMs": 131,
+    "zoomAndTwoFramesMs": 82
+  },
+  "boundaryAsset": "not loaded: unapproved ADM1 withheld"
+}

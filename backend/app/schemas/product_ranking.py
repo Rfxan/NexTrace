@@ -67,6 +67,12 @@ class StoredSnapshot(BaseModel):
     policy_version: None = None  # never recorded with stored rows
 
 
+class Urgency(BaseModel):
+    """When to call about it. Never part of the score."""
+    label: Literal['Immediate', 'Due now', 'Recent activity', 'Recent signal', 'Low urgency']
+    detail: str
+
+
 class RankedProduct(BaseModel):
     # Fields older clients read
     product: str
@@ -88,6 +94,31 @@ class RankedProduct(BaseModel):
     purchases: SupplierPurchases
     account_context: AccountContext
     stored: StoredSnapshot | None
+    purchase_type: Literal['new', 'repeat']
+    past_spend_paise: str
+    intent_date: str | None
+    urgency: Urgency
+    next_action: str
+
+
+class SortOption(BaseModel):
+    id: Literal['score', 'intent', 'spend']
+    label: str
+    tie_break: str
+
+
+class FactorDifference(BaseModel):
+    key: Factor
+    label: str
+    difference: float
+
+
+class Comparison(BaseModel):
+    first: str
+    second: str
+    difference: float
+    tied: bool
+    factors: list[FactorDifference]
 
 
 class Excluded(BaseModel):
@@ -112,6 +143,9 @@ class Ranking(BaseModel):
     excluded: Excluded
     empty_reason: str | None
     uses_stored: list[str]
+    active_sort: Literal['score', 'intent', 'spend']
+    sorts: list[SortOption]
+    comparison: Comparison | None
 
 
 class Pitch(BaseModel):

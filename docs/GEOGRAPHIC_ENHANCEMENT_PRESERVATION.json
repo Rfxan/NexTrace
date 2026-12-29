@@ -1,0 +1,39 @@
+{
+  "verification_date": "2026-12-03",
+  "timezone": "Asia/Kolkata",
+  "databases": [
+    {
+      "path": "data/nextrace.sqlite",
+      "before": {
+        "sha256": "2488bc58ac93d70becd260e31f5b24c9b6a6ce0109cfb46e94f1e65e0af48172",
+        "bytes": 5693440
+      },
+      "after": {
+        "sha256": "2488bc58ac93d70becd260e31f5b24c9b6a6ce0109cfb46e94f1e65e0af48172",
+        "bytes": 5693440
+      },
+      "byte_identical": true
+    },
+    {
+      "path": "data/nextrace_demo.sqlite",
+      "before": {
+        "sha256": "a3e4eecbefa4a9977578e3a2c89157f125b76cfcb065c7741f78c6bbcbf0355a",
+        "bytes": 55148544
+      },
+      "after": {
+        "sha256": "a3e4eecbefa4a9977578e3a2c89157f125b76cfcb065c7741f78c6bbcbf0355a",
+        "bytes": 55148544
+      },
+      "byte_identical": true
+    }
+  ],
+  "all_byte_identical": true,
+  "authoritative_records_modified": false,
+  "coordinates_modified": false,
+  "intelligence_engines_modified": false,
+  "active_original_database_switched": false,
+  "environment_files_modified": false,
+  "git_staged": false,
+  "git_committed": false,
+  "git_pushed": false
+}

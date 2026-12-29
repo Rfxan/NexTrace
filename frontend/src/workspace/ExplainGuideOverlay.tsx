@@ -28,7 +28,7 @@ const ROUTE_EXPLANATIONS: { prefix: string; title: string; body: string; how?: s
     prefix: '/today',
     title: 'Today — Your morning call list',
     body: 'Think of this as your to-do list for the day. It puts the most urgent customers right at the top so you know who to call first.',
-    how: 'People who asked for a price come first. Then regular buyers who are running late on their usual order.',
+    how: 'Scheduled follow-ups come first, then suggested calls based on enquiries, order history and projects. Tick each task after you finish.',
   },
   {
     prefix: '/customers/',
@@ -39,8 +39,8 @@ const ROUTE_EXPLANATIONS: { prefix: string; title: string; body: string; how?: s
   {
     prefix: '/customers',
     title: 'Customers — People who already buy from you',
-    body: 'A list of every company that has bought from you before, with your biggest spenders at the top.',
-    how: 'Green ("Active") = buying on schedule. Yellow ("Reorder due") = running late. Red ("Gone quiet") = hasn’t bought in a long time.',
+    body: 'Choose a customer group and open a company to see its buying pattern, call a contact or schedule a follow-up.',
+    how: 'Reorder due means the wait is over 25% longer than usual. Gone quiet means more than 180 days and more than three usual cycles have passed.',
   },
   {
     prefix: '/prospects',
@@ -144,7 +144,7 @@ const NAV_EXPLANATIONS: Record<string, Explanation> = {
     kind: 'Menu',
     title: 'Today',
     body: 'Your morning call list! Shows who to call first so you don’t miss hot buyers or late repeat orders.',
-    how: 'Quote requests go first, then regular customers who are overdue for an order.',
+    how: 'Review scheduled follow-ups and suggested calls. Check off tasks as you go.',
   },
   '/customers': {
     kind: 'Menu',

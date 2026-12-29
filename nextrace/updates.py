@@ -234,7 +234,7 @@ def decode(raw):
         return raw.decode('cp1252', 'replace')
 
 
-def read_table(text, columns, required):
+def read_table(text, columns, required, trace=None):
     """Rows of a CSV as (line number, {field: text}), whatever the column names and order.
 
     Another system may send numbered rows instead of text; they are read by the same names.
@@ -274,6 +274,8 @@ def read_table(text, columns, required):
                 raise UpdateError('This is a purchase register: what you bought. Choose the sales register, which lists what customers bought from you')
             raise UpdateError(f'This register lists invoices without their items. {SHOW_ITEMS}')
         raise UpdateError('Missing column: ' + ', '.join(best) + '. One row near the top must hold the column names')
+    if trace:
+        trace.mapping(top, cells, position)
     # A web store writes '560058 so that Excel keeps it as text.
     cell = lambda cells, places: next((x for i in places if i < len(cells) and (x := re.sub(r"^'(?=[\d+])", '', cells[i].strip()))), '')
 
@@ -282,6 +284,8 @@ def read_table(text, columns, required):
             if number > MAX_LINES + top:
                 raise UpdateError(f'Import up to {MAX_LINES:,} lines at a time')
             if any(c.strip() for c in cells):
+                if trace:
+                    trace.row(number, cells)
                 yield number, {field: cell(cells, places) for field, places in position.items()}
     yield from register(lines()) if nested else lines()
 
@@ -336,7 +340,7 @@ def has_invoices(text):
     return any(not (is_booking(k) or RETURN_VOUCHER.search(k) or OTHER_VOUCHER.search(k)) for k in kinds)
 
 
-def check_orders(s, text, today, channel=ORDER_FILES):
+def check_orders(s, text, today, channel=ORDER_FILES, trace=None):
     """Read orders and report every problem by line. Nothing is stored."""
     find = product_finder(s)
     stored, elsewhere = {}, set()
@@ -352,7 +356,7 @@ def check_orders(s, text, today, channel=ORDER_FILES):
     american = isinstance(text, str) and month_first(text)
     if american:
         warnings.append({'line': 1, 'message': 'Dates in this file have the month first, so 12/1/2026 was read as 1 December', 'important': True})
-    for number, row in read_table(text, COLUMNS, REQUIRED):
+    for number, row in read_table(text, COLUMNS, REQUIRED, trace):
         errors = []
         if isinstance(text, str) and not row['order_number'] and not row['order_date']:
             if not row['product']:
@@ -379,6 +383,8 @@ def check_orders(s, text, today, channel=ORDER_FILES):
         if re.match(r'-\s*\d', quantity) or RETURN_VOUCHER.search(voucher):  # a credit note, or an item sent back
             returned.append((number, day, row))
             continue
+        if trace:
+            trace.members[order_number] += 1
         if not order_number:
             errors.append('Order number is missing')
         if not row['customer_name']:
@@ -450,8 +456,11 @@ def check_orders(s, text, today, channel=ORDER_FILES):
             if before.total_paise == total and before.order_date == at_midnight(order['order_date']):
                 repeated.add(order_number)
             else:
+                bad.add(order_number)
                 problems.append({'line': order['line'], 'message': f'Order {order_number} was imported before with a different date or amount'})
             del orders[order_number]
+    if trace:
+        trace.groups(bad, repeated, sum(len(o['items']) for o in orders.values()))
     return {'orders': list(orders.values()), 'problems': sorted(problems, key=lambda p: p['line']), 'warnings': warnings,
             'already_imported': len(repeated)}
 
@@ -665,11 +674,11 @@ def set_source_status(s, source_id, status):
     return source
 
 
-def check_products(text, stored=()):
+def check_products(text, stored=(), trace=None):
     """Read a product list. Known products are matched by SKU, or by name when the file has no SKU."""
     by_sku, by_name = ({heading(getattr(p, key)): p for p in stored} for key in ('sku', 'name'))
     items, problems, warnings, seen, names, same, title = [], [], [], {}, {}, 0, ''
-    for line, row in read_table(text, PRODUCT_COLUMNS, PRODUCT_NEEDS):
+    for line, row in read_table(text, PRODUCT_COLUMNS, PRODUCT_NEEDS, trace):
         if 'option' in row:
             if not row['price'] and not row.get('sku'):
                 continue  # only another picture of the product above
@@ -685,6 +694,11 @@ def check_products(text, stored=()):
             (not name, 'Product name is missing'), (price is None, f"Price '{row['price']}' is not readable"),
             (name and heading(sku) in seen, f'{sku} is already on line {seen.get(heading(sku))}, so this line was skipped')) if wrong]
         if errors:
+            if trace:
+                if name and heading(sku) in seen and len(errors) == 1:
+                    trace.duplicates += 1
+                else:
+                    trace.rejected += 1
             problems += [{'line': line, 'message': e} for e in errors]
             continue
         seen[heading(sku)] = line
@@ -699,6 +713,9 @@ def check_products(text, stored=()):
             same += 1
             continue
         items.append({'line': line, 'product_id': known.id if known else None, 'name': known.name if known else name, 'sku': sku, 'category': row.get('category') or 'Other', 'price_paise': price, 'hsn_code': hsn})
+    if trace:
+        trace.accepted = len(items)
+        trace.duplicates += same
     return {'items': items, 'problems': problems, 'warnings': warnings, 'already_imported': same}
 
 

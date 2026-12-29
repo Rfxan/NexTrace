@@ -152,7 +152,11 @@ html.dark { --ws-accent: #ff7a50; --ws-line: rgba(255,255,255,.13); --ws-page: #
 .ws-test { margin-bottom: 40px; }
 .ws-test > p { margin-top: 12px; }
 
-.ws-split .fill-accent { background: #f97316; }
+.ws-split .fill-accent { background: var(--ws-accent); }
+.fill-tier1 { background: var(--ws-accent); }
+.fill-tier2 { background: color-mix(in srgb, var(--ws-accent) 55%, var(--nx-text-muted)); }
+.fill-tier3 { background: var(--nx-text-muted); }
+.fill-tier4 { background: var(--nx-surface-muted); border: 1px dashed var(--nx-text-soft); }
 .ws-rank { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-bottom: 18px; } .ws-rank p { margin: 0; flex: 1 1 320px; } .ws-rank a, .ws-compare p a { color: var(--ws-accent); font-weight: 600; text-decoration: underline; }
 .ws-pickone { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; font-weight: 600; } .ws-main .ws-pickone input { width: 20px; height: 20px; min-height: 0; accent-color: var(--ws-accent); }
 .ws-tray { position: sticky; bottom: 16px; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 16px; padding: 12px 18px; border: 1px solid var(--nx-text-soft); border-radius: 12px; background: var(--nx-surface); font-weight: 600; } .ws-tray div { display: flex; align-items: center; gap: 16px; }

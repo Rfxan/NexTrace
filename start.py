@@ -131,6 +131,10 @@ def sample_sign_in(store, phone):
 
 
 def serve(args):
+    if args.local_map:
+        if args.phone:
+            sys.exit('--local-map is for local noncommercial display only.')
+        os.environ['NEXTRACE_LOCAL_MAP'] = '1'
     if not args.practice:
         return run(args, database(args))
     if args.data or args.reset:
@@ -352,6 +356,7 @@ def main():
     shared.add_argument('--data', help='workspace database (default: the sample workspace)')
     shared.add_argument('--reset', action='store_true', help='rebuild the sample workspace')
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter, parents=[shared])
+    parser.add_argument('--local-map', action='store_true', help='enable the local noncommercial India outline on this computer')
     parser.add_argument('--phone', action='store_true', help='allow sign-in from phones on this network')
     parser.add_argument('--practice', action='store_true', help='use a throwaway copy of the sample workspace')
     parser.add_argument('--port', type=int, default=8080)

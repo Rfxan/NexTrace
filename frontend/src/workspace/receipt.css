@@ -1,0 +1,52 @@
+.ir-hint {display:none}
+.ir-delta {white-space:nowrap}
+.ir-page {min-width:0;overflow-wrap:anywhere}
+.ir-page .ws-notice:is(.good,.warn,.bad),.ir-page .ws-tag:is(.good,.warn),html .ir-page .ws-button.danger {
+  color:var(--nx-text);background:color-mix(in srgb,var(--ws-accent) 9%,var(--nx-surface));border-inline-start:3px solid var(--ws-accent)
+}
+.ir-page .ws-notice.bad,.ir-page .ws-tag.warn {border-inline-start-style:dashed}
+.ir {color:var(--nx-text-body);font-size:14px;line-height:1.55;font-variant-numeric:tabular-nums}
+.ir :is(b,strong,th,dd) {color:var(--nx-text);font-weight:650}
+.ir :is(svg,td strong) {color:var(--nx-accent-text);flex:none}
+.ir small,.ir dt {color:var(--nx-text-muted);font-size:13px}
+.ir-title,.ir b,.ir-intro,.ir-industry div,.ir-industry span,.ir-tabs {display:flex;align-items:center;gap:8px}
+.ir .ir-title h2 {margin:0;scroll-margin-top:64px}
+.ir-intro,.ir-industry div {justify-content:space-between;flex-wrap:wrap;margin:18px 0 8px}
+.ir-intro b {font-size:16px}
+.ir-counts,.ir-notes {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:16px 0}
+.ir-counts div,.ir-notes div,.ir-industry {background:var(--nx-surface-muted);padding:12px;border-radius:10px}
+.ir-counts dd {font-size:21px;margin:0}
+.ir-notes {grid-template-columns:1fr 1fr}
+.ir-notes b {margin-bottom:5px}
+.ir-scroll {max-height:440px;overflow:auto;border:1px solid var(--ws-line);border-radius:10px;margin-bottom:12px}
+.ir table {width:100%;border-collapse:separate;border-spacing:0;text-align:left}
+.ir th,.ir td {padding:8px 12px;min-width:8ch;overflow-wrap:normal}
+.ir td {white-space:nowrap}
+.ir thead th {position:sticky;top:0;background:var(--nx-surface-muted)}
+.ir tbody :is(th,td) {border-top:1px solid var(--nx-border)}
+.ir-industry {margin-bottom:10px}
+.ir .ir-industry :is(p,div) {margin:0}
+.ir-industry span {flex-wrap:wrap}
+.ir-tabs {margin-top:16px;border-bottom:1px solid var(--ws-line)}
+.ir-tabs button {padding:8px 6px;color:var(--nx-text-body);border-bottom:3px solid transparent;cursor:pointer;font-weight:600}
+.ir-tabs button[aria-pressed=true] {border-color:var(--ws-accent);color:var(--nx-accent-text)}
+.ir-tabs button:hover {background:var(--nx-surface-muted)}
+.ir-page :focus-visible {outline:2px solid var(--ws-accent);outline-offset:2px}
+@media(max-width:850px){
+  .ir-counts {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ir-notes {grid-template-columns:1fr}
+}
+@media(max-width:540px){
+  .ir-hint {display:block;margin-bottom:6px}
+  .ir-page .ws-panel {padding:14px}
+  .ir-counts {grid-template-columns:1fr 1fr}
+  .ir-counts div {padding:7px 10px}
+  .ir td,.ir th {padding:7px;font-size:13px;white-space:normal;min-width:9ch}
+  .ir td {overflow-wrap:anywhere}
+  .ir .ir-sales thead {position:absolute;clip-path:inset(100%)}
+  .ir .ir-sales :is(tbody,tr,th,td) {display:block}
+  .ir .ir-sales th {background:var(--nx-surface-muted)}
+  .ir .ir-sales td {display:flex;justify-content:space-between;border:0;padding:3px 9px;gap:8px}
+  .ir-sales td::before {content:attr(data-label);color:var(--nx-text-muted)}
+  .ir-scroll:has(.ir-sales) {max-height:none}
+}

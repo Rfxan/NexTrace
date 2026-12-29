@@ -7,6 +7,7 @@ import type { ConnectionState } from './useConnection'
 export const CHECK_SECONDS = 15
 
 export interface WorkspaceContext {
+  person: string | null
   business: ApiState<Info & { supplier_id: string | null; practice: boolean }>
   connection: ConnectionState
   refreshVersion: number

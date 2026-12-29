@@ -1,10 +1,10 @@
+import { recordTitle } from './recordTitle'
 import { memo } from 'react'
 import { Handle, Position } from '@xyflow/react'
 import type { NodeProps } from '@xyflow/react'
 import { entityVisual } from '../../lib/graphMapping'
 import type { StarFlowNode } from './flowTypes'
 
-const DIAMOND_KINDS = new Set(['companies', 'business_signals', 'locations'])
 
 export const StarNode = memo(function StarNode({
   id,
@@ -13,8 +13,6 @@ export const StarNode = memo(function StarNode({
 }: NodeProps<StarFlowNode>) {
   const visual = entityVisual(data.record.entity_kind)
   const Icon = visual.icon
-  const isDiamond =
-    data.record.is_root || DIAMOND_KINDS.has(data.record.entity_kind)
   return (
     <div
       data-entity-kind={data.record.entity_kind}
@@ -26,7 +24,7 @@ export const StarNode = memo(function StarNode({
       <span className="star-halo" />
       <span className="star-selection-ring" />
       <span
-        className={`node-gem ${isDiamond ? 'node-diamond' : 'node-orb'}`}
+        className="node-gem node-diamond"
         aria-hidden="true"
       >
         <span className="node-gem-specular" />
@@ -43,7 +41,7 @@ export const StarNode = memo(function StarNode({
           </span>
         )}
       <span className="star-label">
-        <span>{data.record.label}</span>
+        <span>{recordTitle(data.record)}</span>
         <small>
           <Icon size={10} />
           {data.record.is_root ? 'FOCAL COMPANY' : data.typeLabel}

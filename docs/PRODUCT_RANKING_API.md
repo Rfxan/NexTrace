@@ -23,7 +23,11 @@
 
 Conflicting public sources halve `project` and `external`. A score under 5 is not suggested. The weights are chosen by people. The score is not a trained model's output or a chance of buying. Lead Discovery's 40/25/20/15 score is separate and unchanged.
 
-## `pitches[]`: at most three, best first
+## `pitches[]`: at most 30, best first
+
+`?sell_sort=intent` or `?sell_sort=spend` returns the same products in another order. `rank` and `score` stay the same, and "Before you call" always uses `rank`. The page shows three and opens the rest on request.
+
+Each product also has `purchase_type`, `past_spend_paise`, `intent_date`, `urgency` and `next_action`. These say when to call and what to do, and never change the score. `ranking.comparison` gives the point differences between numbers 1 and 2.
 
 - Older fields: `product`, `category`, `price_paise`, `because`, `parts`, `sources`, `strength`.
 - `product_id` (use this as the key), `rank`, `score`, `points_before_confidence`, `identity_confidence`.

@@ -47,7 +47,7 @@ function Shell({ session, onSignedOut }: { session?: SessionState; onSignedOut: 
   const refresh = useSavedChanges(reload)
   const { data: info, error, loading } = useApi(`info:${refreshVersion}`, loadInfo)
   const workspace = useMemo(() => ({
-    connection, refreshVersion, refresh, business: { data: info, error, loading },
+    connection, refreshVersion, refresh, person: session?.person?.name ?? null, business: { data: info, error, loading },
     canChange: session?.can_change ?? false, canManage: session?.can_manage ?? false,
   }) satisfies WorkspaceContext, [connection, refreshVersion, refresh, session, info, error, loading])
   const { pathname } = useLocation()

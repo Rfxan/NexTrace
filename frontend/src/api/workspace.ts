@@ -16,6 +16,7 @@ export interface Action {
 }
 export interface Month { month: string; value_paise: string; orders: number }
 export interface Today extends Info {
+  sales_periods: Record<'Daily' | 'Weekly' | 'Yearly', { start: string; value_paise: string; orders: number }[]>
   months: Month[]; statuses: Record<Status, number>; lead_priority: Record<Priority, number>
   actions: Action[]
   metrics: {
@@ -95,12 +96,17 @@ export interface RankedProduct {
   purchases: { orders: number; last_order: string | null; days_since: number | null }
   account_context: { other_supplier_orders: number; unknown_supplier_orders: number }
   stored: { origin: 'cached'; scope: 'every_supplier'; score: number; status: string; as_of: string; generated_at: string; policy_version: null } | null
+  purchase_type: 'new' | 'repeat'; past_spend_paise: string; intent_date: string | null
+  urgency: { label: string; detail: string }; next_action: string
 }
+export type SellSort = 'score' | 'intent' | 'spend'
 export interface Ranking {
   origin: 'fresh'; calculated_at: string; input_cutoff: string; policy_version: string; policy_kind: 'fixed_weights'
   weights: Record<FactorKey, number>; minimum_score: number; supplier_id: number | null; supplier: string | null
   sales_scope: 'this_supplier' | 'every_supplier'; sort: string; tie_break: string; eligible_products: number
   excluded: { not_in_catalogue: number; too_little_evidence: number }; empty_reason: string | null; uses_stored: string[]
+  active_sort: SellSort; sorts: { id: SellSort; label: string; tie_break: string }[]
+  comparison: { first: string; second: string; difference: number; tied: boolean; factors: { key: FactorKey; label: string; difference: number }[] } | null
 }
 export interface Brief extends Info {
   company: Customer
@@ -155,6 +161,32 @@ export interface RecommendationChange {
   trigger: { kind: string; label: string; record_id: number | null; record_date: string | null; more: number }; products: ProductChange[]; changed: boolean
 }
 export interface SavedEffect { items: RecommendationChange[]; compared: number; not_compared: number }
+export interface FileInputTrace {
+  header: number
+  columns: { source: string; fields: string[] }[]
+  preview: { line: number; values: string[] }[]
+  read: number; accepted: number; rejected: number; duplicates: number; skipped: number
+}
+export interface SalesSnapshot { sales_paise: string; orders: number; buyers: number }
+export interface ImportChange<T extends SalesSnapshot = SalesSnapshot> {
+  before: T; after: T; delta: SalesSnapshot
+}
+export interface ImportSales {
+  supplier_id: number
+  completed: ImportChange
+  top: number; min_customers: number
+  industries: (ImportChange<SalesSnapshot & { rank: number | null }> & { industry: string; rank_change: number | null })[]
+  exclusions: { company_id: number; reason: string }[]
+}
+export interface FileReceipt extends Pick<Lines, 'problems' | 'warnings' | 'problem_count'> {
+  kind: FileKind | 'orders'; at: string; cutoff: string; input: FileInputTrace
+  already_imported: number; affected_ids: number[]
+  matches?: { matched: number; new: number; unresolved: number }
+  invoices?: number; unresolved_orders?: number; invoice_paise?: string; sales?: ImportSales | null
+  visits?: { count: number; actions: number; unknown: number }
+  catalogue?: { added: number; updated: number }
+}
+
 export interface ImportResult {
   orders: number; company_ids: number[]; warnings?: string[]; recommendations?: SavedEffect | null
   customers: {
@@ -168,11 +200,13 @@ export interface Lines {
   problems: { line: number; message: string }[]; warnings: { line: number; message: string; important?: boolean }[]
 }
 export interface OrderCheck extends Lines {
+  input: FileInputTrace
   orders: number; customers: number; value_paise: string; already_imported: number
   preview: { order_number: string; order_date: string; customer: string; value_paise: string }[]
 }
 export type FileKind = 'visits' | 'records' | 'products'
 export interface FileCheck extends Lines {
+  input: FileInputTrace
   rows: number; already_imported: number; preview: { title: string; note: string }[]
 }
 export interface FileResult {
@@ -209,8 +243,61 @@ export const loadLeads = get<Discovery>('leads?include_purchases=false')
 export const loadIndustryOrders = (params: string, signal: AbortSignal) =>
   apiRequest<IndustryOrderPage>('/workspace/industry-orders?' + params, signal)
 export const loadData = get<DataSummary>('data')
-export const loadBrief = (id: string) => get<Brief>(`customers/${encodeURIComponent(id)}`)
-export const loadCustomers = (params: string) => get<Info & { items: Customer[]; counts: Partial<Record<Status, number>> }>(`customers?${params}`)
+export interface EvalMetric {
+  value: number | null; numerator: number; denominator: number; definition: string
+}
+export interface EvalScopeMetrics {
+  k: number; eligible_customers: number; customers_with_outcomes: number; customers_without_outcomes: number
+  customers_with_predictions: number; customers_with_empty_predictions: number
+  hit_customers: number; miss_customers: number; total_hits: number
+  total_prediction_slots_all: number; total_prediction_slots_with_outcomes: number; total_outcome_products: number
+  hit_rate_at_k: EvalMetric; precision_at_k: EvalMetric; recall_at_k: EvalMetric; coverage: EvalMetric
+}
+export interface EvalStrategy {
+  id: string; label: string; description: string
+  overall: EvalScopeMetrics; repeat: EvalScopeMetrics; first_time: EvalScopeMetrics
+}
+export interface EvalWorkedExample {
+  company_id: number; company: string
+  predicted: { id: number; name: string; score: number }[]
+  purchased: { id: number; name: string; type: 'repeat' | 'first_time' }[]
+  hits: string[]; misses: string[]
+}
+export interface WhatToSellEvaluation {
+  status: 'ok' | 'insufficient_data'
+  reason?: string
+  policy_version: string
+  run_timestamp: string | null
+  source_db?: string
+  source_sha256?: string
+  dataset_type: string
+  is_synthetic: boolean
+  supplier?: { id: number; name: string }
+  top_k?: number
+  cutoff?: string
+  window_end?: string
+  window_days?: number
+  counts?: {
+    eligible_customers: number; eligible_products: number; pre_cutoff_orders: number
+    outcome_orders: number; customers_with_outcomes: number
+    customers_with_repeat_outcomes: number; customers_with_first_time_outcomes: number
+  }
+  exclusions?: {
+    post_cutoff_record_links: number; untrusted_record_links: number
+    late_observed_pre_cutoff_orders: number; stored_opportunities_table_read: boolean
+  }
+  strategies: EvalStrategy[]
+  worked_examples: { hits: EvalWorkedExample[]; misses: EvalWorkedExample[] }
+  reconstruction_gaps: string[]
+  caveats: string[]
+}
+export const loadWhatToSellEvaluation = get<WhatToSellEvaluation>('evaluation/what-to-sell')
+export const loadBrief = (id: string, sellSort: SellSort = 'score') =>
+  get<Brief>(`customers/${encodeURIComponent(id)}${sellSort !== 'score' ? `?sell_sort=${sellSort}` : ''}`)
+export type CustomerRow = Customer & { purchased: string[]; follow_up: string | null }
+export const scheduleCustomer = (id: number, follow_up: string | null) =>
+  send<{ follow_up: string | null }>('PUT', '/workspace/customers/' + id + '/follow-up', { follow_up })
+export const loadCustomers = (params: string) => get<Info & { items: CustomerRow[]; counts: Partial<Record<Status, number>> }>(`customers?${params}`)
 export const loadVisits = (params: string) => get<Visits>(`visits?${params}`)
 export const searchWorkspace = (q: string) => apiRequest<SearchResult>(`/workspace/search?q=${encodeURIComponent(q)}`)
 
@@ -250,10 +337,10 @@ export async function readExcel(file: File): Promise<{ text: string; sheet: stri
   return answer
 }
 export const checkOrders = (text: string) => send<OrderCheck>('POST', '/workspace/orders/check', { text }, 15)
-export const importOrders = (text: string) => send<ImportResult>('POST', '/workspace/orders/import', { text }, 120)
+export const importOrders = (text: string) => send<ImportResult & {receipt: FileReceipt}>('POST', '/workspace/orders/import', { text }, 120)
 export const recordAnswer = (id: number, attribute: string, value: string) => send<{ value: string }>('POST', `/workspace/customers/${id}/answers`, { attribute, value })
 export const checkFile = (kind: FileKind, text: string) => send<FileCheck>('POST', `/workspace/files/${kind}/check`, { text }, 15)
-export const importFile = (kind: FileKind, text: string) => send<FileResult>('POST', `/workspace/files/${kind}/import`, { text }, 120)
+export const importFile = (kind: FileKind, text: string) => send<FileResult & {receipt: FileReceipt}>('POST', `/workspace/files/${kind}/import`, { text }, 120)
 export const sampleFileUrl = (kind: FileKind) => `${API_BASE_URL}/workspace/files/${kind}/sample`
 export const restartPractice = () => send<{ restarted: boolean }>('POST', '/workspace/practice/restart')
 export const addEnquiry = (value: Record<string, string | number | null>) => send<ImportResult>('POST', '/workspace/enquiries', value)

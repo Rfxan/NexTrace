@@ -480,13 +480,13 @@ test('what to sell ranks products from the answer and explains what comes first'
   for (const { id } of items) {
     if (seen.override && seen.empty && seen.stock) break
     const brief = await (await request.get(`/api/workspace/customers/${id}`)).json(), { pitch, pitches, ranking } = brief
-    const kinds = { override: pitch.offer_basis !== 'ranking' && pitches.length > 0 && !!pitch.offer_note, empty: !pitches.length, stock: pitches.some((p: { availability: { available: boolean } }) => p.availability.available === false) }
+    const kinds = { override: pitch.offer_basis !== 'ranking' && pitches.length > 0 && !!pitch.offer_note, empty: !pitches.length, stock: pitches.slice(0, 3).some((p: { availability: { available: boolean } }) => p.availability.available === false) }
     if (!Object.entries(kinds).some(([kind, on]) => on && !seen[kind])) continue
     await page.goto(`/customers/${id}?show=sell`)
     await expect(page.getByRole('heading', { name: 'What they may need next' })).toBeVisible()
-    expect(await page.locator('.ws-pitch li strong').allInnerTexts()).toEqual(pitches.map((p: { rank: number; product: string }) => `${p.rank}. ${p.product}`))
+    expect(await page.locator('[data-product]').allInnerTexts()).toEqual(pitches.slice(0, 3).map((p: { product: string }) => p.product))
     if (kinds.override) await expect(page.locator('.ws-override')).toContainText(pitch.offer_note)
-    if (kinds.empty) await expect(page.locator('.ws-pitch')).toContainText(ranking.empty_reason)
+    if (kinds.empty) await expect(page.locator('.nx-sell-empty')).toContainText(ranking.empty_reason)
     if (kinds.stock) await expect(page.locator('.ws-stock').first()).toContainText('Check before you offer it')
     await page.getByRole('button', { name: 'Before you call' }).click()
     await expect(page.locator('.ws-now')).toContainText(pitch.offer ?? ranking.empty_reason)
@@ -503,7 +503,7 @@ test('a saved quote moves the list, and another open tab notices', async ({ page
   for (const { id } of (await (await request.get('/api/workspace/customers')).json()).items as Row[]) {
     const brief = await (await request.get(`/api/workspace/customers/${id}`)).json()
     const product = products.find((p) => !brief.pitches.some((x: Pitch) => x.product_id === p.id) && !brief.browsing.some((b: { product: string }) => b.product === p.name))
-    if (brief.pitches.length === 3 && product && brief.records.some((r: { email: string; phone: string }) => r.email && r.phone)) { found = { id, name: brief.company.name, product }; break }
+    if (brief.pitches.length >= 3 && product && brief.records.some((r: { email: string; phone: string }) => r.email && r.phone)) { found = { id, name: brief.company.name, product }; break }
   }
   const { id, name, product } = found!
   const other = await context.newPage(), asked: string[] = []
@@ -544,5 +544,12 @@ test('a saved quote moves the list, and another open tab notices', async ({ page
   await row.getByRole('link').click()
   await expect(other.getByRole('heading', { name: 'What changed last' })).toBeVisible()
   const after = await (await request.get(`/api/workspace/customers/${id}`)).json()
-  expect(await other.locator('.ws-pitch li strong').allInnerTexts()).toEqual(after.pitches.map((p: Pitch) => `${p.rank}. ${p.product}`))
+  expect(await other.locator('[data-product]').allInnerTexts()).toEqual(after.pitches.slice(0, 3).map((p: Pitch) => p.product))
+  if (after.pitches.length > 3) {
+    await other.getByRole('button', { name: /^Show \d+ more$/ }).click()
+    await expect(other.locator('[data-product]')).toHaveCount(after.pitches.length)
+  }
+  const bySpend = await (await request.get(`/api/workspace/customers/${id}?sell_sort=spend`)).json()
+  await other.getByLabel('Sort by').selectOption('spend')
+  await expect(other.locator('[data-product]').first()).toHaveText(bySpend.pitches[0].product)
 })

@@ -10,7 +10,6 @@ WEIGHTS={'history':.15,'browsing':.25,'external':.15,'peers':.15,'project':.30}
 POLICY_VERSION='next_need_v1'  # change it with the weights or any rule below; rows stored earlier carry no version
 MINIMUM_SCORE=5
 HISTORY_HALF_LIFE,INTENT_HALF_LIFE=180,60
-INTENT_STRENGTH={'view':.3,'search':.35,'download':.4,'add_to_cart':.7,'enquiry':.8,'quote_request':1}
 from .freshness import signal_state
 from .projects import sync_project_requirements, project_matches
 from .provenance import Kept, snapshot_opportunity
@@ -121,6 +120,15 @@ def brief(s, company_id, as_of, policy=None, requesting_business_id=None):
 UNGROUPED='Other'
 MOST_SUGGESTIONS=30  # for one customer; nobody reads further, and a large catalogue would store thousands
 MOST_PEER_ORDERS=25  # listed as proof for one suggestion, newest first; its score still counts every one
+INTENT_WEIGHTS={'view':.3,'search':.35,'download':.4,'add_to_cart':.7,'enquiry':.8,'quote_request':1}
+
+def score_opportunity(components, identity_confidence, has_own_purchase):
+    """Shared production opportunity score calculation (0-100) and eligibility check."""
+    score=round(100*identity_confidence*sum(WEIGHTS[k]*components[k] for k in WEIGHTS),2)
+    positive_demand=bool(components['browsing'] or components['external'] or components['project'] or components['peers'])
+    eligible=not (score<MINIMUM_SCORE or (not has_own_purchase and not positive_demand))
+    category='high' if score>=60 else 'medium' if score>=30 else 'low'
+    return score, eligible, category
 
 def decay(as_of, observed, half_life=60):
     days=max(0,(datetime.fromisoformat(as_of)-datetime.fromisoformat(observed)).total_seconds()/86400)
@@ -216,7 +224,7 @@ def score_products(data,company):
         history=max((decay(as_of,x['order_date'],HISTORY_HALF_LIFE) for x in own),default=0)
         if not own:
             history=.3*related_history
-        interest=max((INTENT_STRENGTH[x['event_type']]*decay(as_of,x['event_time'],INTENT_HALF_LIFE)*source_weight(sources[x['source_id']])
+        interest=max((INTENT_WEIGHTS[x['event_type']]*decay(as_of,x['event_time'],INTENT_HALF_LIFE)*source_weight(sources[x['source_id']])
                       for x in browsing),default=0)
         groups={}
         for signal in relevant:
@@ -232,12 +240,11 @@ def score_products(data,company):
             project_weight*=.5
         peer_fraction=len({x['company_id'] for x in peer_orders})/max(1,len(peer_ids))
         components=dict(history=history,browsing=interest,external=external,peers=peer_fraction,project=project_weight)
-        score=round(100*company.identity_confidence*sum(WEIGHTS[k]*v for k,v in components.items()),2)
         # An absent purchase never contributes a positive scoring component.
-        positive_demand=bool(interest or external or project_weight or peer_fraction)
+        score,eligible,_=score_opportunity(components,company.identity_confidence,bool(own))
         item=dict(product=product,score=score,components=components,own=own,related=related,browsing=browsing,signals=relevant,
                   conflicts=conflicts,peer_orders=peer_orders,projects=project_support,peers_considered=len(peer_ids),trade=trade)
-        (weak if score<MINIMUM_SCORE or (not own and not positive_demand) else chosen).append(item)
+        (chosen if eligible else weak).append(item)
     return dict(chosen=chosen,weak=weak,outside=outside)
 
 def rank_products(s,company_id,as_of,seller_id=None,policy=None):

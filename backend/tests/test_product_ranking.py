@@ -420,7 +420,7 @@ def test_every_sample_customer_matches_a_separate_calculation(sample, tmp_path):
             for buyer in buyers:
                 page = client.get(f"/api/workspace/customers/{buyer['id']}").json()
                 expected = manual(db, buyer['id'], page['ranking']['supplier_id'])
-                assert [(p['product_id'], p['score']) for p in page['pitches']] == [(i, pytest.approx(v, abs=.011)) for i, v in expected[:3]], buyer['name']
+                assert [(p['product_id'], p['score']) for p in page['pitches']] == [(i, pytest.approx(v, abs=.011)) for i, v in expected[:30]], buyer['name']
                 assert page['ranking']['eligible_products'] == len(expected) and all(p['stored'] is None for p in page['pitches'])
                 checked += len(page['pitches'])
     assert len(buyers) > 100 and checked > 250

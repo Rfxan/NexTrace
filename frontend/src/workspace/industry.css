@@ -22,8 +22,8 @@
 .ld .ir-ranking tbody tr { cursor: pointer; }
 .ir-ranking tbody tr:hover, .ir-stack > tbody > tr:hover:not(.ir-detail) { background: var(--nx-row-hover); }
 .ld .ir-selected, .ld .ir-selected:hover {
-  background: color-mix(in srgb,#628dc8 13%,transparent);
-  box-shadow: inset 3px 0 #638bc2;
+  background: color-mix(in srgb, var(--ws-accent) 8%, transparent);
+  box-shadow: inset 3px 0 var(--ws-accent);
 }
 .ld .ir-ranking .ir-industry { font-weight: 600; text-align: left; min-height: 26px; }
 .ir-rank { color: var(--nx-text-muted); font-weight: 650; }
@@ -31,7 +31,7 @@
 .ir-sales button { min-width: 75px; }
 .ir-meter { width: 78px; background: var(--ws-line); }
 .ir-meter, .ir-meter i { display: block; height: 6px; border-radius: 5px; }
-.ir-meter i { background: #7393bd; }
+.ir-meter i { background: var(--ws-accent); }
 .ir-good, .ir-warn { display: flex; gap: 6px; align-items: center; color: var(--ws-good); font-weight: 550; }
 .ir-warn { color: var(--ws-warn); }
 .ir-good svg, .ir-warn svg { flex-shrink: 0; }
@@ -165,9 +165,10 @@
 .ld .ir-chip {
   display: inline-flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 600;
   margin: 5px 16px 0; padding: 6px 10px; border-radius: 16px;
-  background: color-mix(in srgb,#628dc8 14%,transparent);
+  background: color-mix(in srgb, var(--ws-accent) 10%, transparent);
+  color: var(--nx-accent-text);
 }
-.ld .ir-chip:hover { box-shadow: inset 0 0 0 1px #638bc2; }
+.ld .ir-chip:hover { box-shadow: inset 0 0 0 1px var(--ws-accent); }
 .ir-report .ir-history thead th { color: var(--nx-text-muted); font-size: 13px; }
 .ir-report .ir-history td[data-label="Status"]::first-letter { text-transform: uppercase; }
 .ir-report .ir-impact, .ir-report .ir-history { text-align: left; }

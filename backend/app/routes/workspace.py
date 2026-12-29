@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from nextrace import models as m
 from nextrace.excel import ExcelError, read_workbook
+from nextrace.freshness import india_day
 from .. import PROJECT_ROOT
 from ..database import get_session
 from ..schemas.product_ranking import CustomerBrief
@@ -89,8 +90,9 @@ def restart_practice(change: Change, request: Request):
 
 
 @router.get('/today')
-def today(data: Data):
-    return data.today()
+def today(data: Data, request: Request):
+    path = store_path(request)
+    return data.today(pipeline_store.read_all(path), pipeline_store.customer_calls(path))
 
 
 @router.get('/search')
@@ -99,13 +101,53 @@ def search(data: Data, q: Annotated[str, Query(min_length=1, max_length=200)]):
 
 
 @router.get('/customers')
-def customers(data: Data, q: Text = '', status: Text = ''):
-    return data.customers(q.strip(), status)
+def customers(data: Data, request: Request, q: Text = '', status: Text = ''):
+    result = data.customers(q.strip(), status)
+    calls = pipeline_store.customer_calls(store_path(request))
+    for row in result['items']:
+        row['follow_up'] = calls.get(row['id'])
+    return result
+
+
+class CustomerCall(BaseModel):
+    follow_up: date | None
+
+
+@router.put('/customers/{company_id}/follow-up', dependencies=[Depends(editor)])
+def schedule_call(company_id: CompanyID, body: CustomerCall, request: Request, data: Data):
+    if company_id not in data.companies() or not data.orders(company_id).get(company_id):
+        raise HTTPException(404, 'Customer not found in this workspace.')
+    if body.follow_up and body.follow_up < india_day(data.as_of):
+        raise HTTPException(422, 'Choose today or a later date.')
+    pipeline_store.set_customer_call(store_path(request), company_id, body.follow_up)
+    return body
+
+
+@router.get('/evaluation/what-to-sell')
+def what_to_sell_evaluation():
+    report_path = PROJECT_ROOT / 'data' / 'evaluation' / 'what_to_sell_eval.json'
+    if report_path.is_file():
+        try:
+            return json.loads(report_path.read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            pass
+    return {
+        'status': 'insufficient_data',
+        'reason': 'No generated evaluation report found yet. Run backend/scripts/evaluate_what_to_sell.py to create one read-only.',
+        'policy_version': 'what_to_sell_eval_v1',
+        'run_timestamp': None,
+        'dataset_type': 'unknown',
+        'is_synthetic': False,
+        'strategies': [],
+        'worked_examples': {'hits': [], 'misses': []},
+        'reconstruction_gaps': [],
+        'caveats': ['Evaluation results are only shown once generated from a real chronological cutoff.'],
+    }
 
 
 @router.get('/customers/{company_id}', response_model=CustomerBrief)
-def brief(data: Data, company_id: CompanyID):
-    result = data.brief(company_id)
+def brief(data: Data, company_id: CompanyID, sell_sort: Literal['score', 'intent', 'spend'] = 'score'):
+    result = data.brief(company_id, sell_sort=sell_sort)
     if result is None:
         raise HTTPException(404, 'Company not found')
     return result
