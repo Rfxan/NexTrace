@@ -728,7 +728,7 @@ export default function GraphWorkspace({
         <summary><Compass size={19}/> What this shows <ChevronDown size={16}/></summary>
         <div className="co-key-grid">
           <section><Network size={18}/><strong>{geographic?'Places linked to this account':'Start with the company'}</strong>
-            <p>{geographic?'Each dot marks a city linked to a record. Lines connect related records and do not represent travel routes.':overview?'The orange diamond is the company. Choose a branch to see its orders, products or locations.':'Select a diamond to see its record. Select a line to see how two records are connected.'}</p></section>
+            <p>{geographic?'Each dot marks a city linked to a record. Lines connect related records and do not represent travel routes.':overview?'Open a group to inspect records, or switch to the connection map to explore branches.':'Select a diamond to see its record. Select a line to see how two records are connected.'}</p></section>
           <section><ScanSearch size={18}/><strong>Read the links</strong>
             <p>{overview?'Each branch groups similar records. In Explore, select a line to check the evidence for a link.':'Solid lines show recorded links. Dashed lines show inferred links. Dotted lines show how records are organised.'}</p></section>
           <section><Compass size={18}/><strong>Check the numbers</strong>

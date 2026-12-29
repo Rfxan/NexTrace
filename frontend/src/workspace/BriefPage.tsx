@@ -41,11 +41,12 @@ export default function BriefPage() {
   </>
 }
 
-const tabs = [['', 'Before you call'], ['sell', 'What to sell'], ['orders', 'Orders'], ['facts', 'What we know'], ['records', 'Joined records']] as const
+const tabs = [['', 'Before you call'], ['sell', 'What to sell'], ['orders', 'Orders'], ['records', 'Joined records']] as const
 function BriefBody({ data, sellSort, done }: { data: Brief; sellSort: SellSort; done: Done }) {
   const c = data.company, p = data.pitch
   const [params, setParams] = useSearchParams()
-  const tab = params.get('show') ?? ''
+  const facts = params.get('show') === 'facts'
+  const tab = facts ? '' : params.get('show') ?? ''
   const contact = data.contacts.find((x) => x.phone || x.email)
   const phone = contact?.phone ?? data.records.find((r) => r.phone)?.phone, email = contact?.email ?? data.records.find((r) => r.email)?.email
   const setSellSort = (nextSort: SellSort) => {
@@ -61,7 +62,7 @@ function BriefBody({ data, sellSort, done }: { data: Brief; sellSort: SellSort; 
     </Heading>
     <div className="ws-tabs" role="group" aria-label="More about this company">{tabs.map(([id, name]) => <button key={id} aria-pressed={tab === id}
       onClick={() => setParams(id ? { show: id, ...(id === 'sell' && sellSort !== 'score' ? { sell_sort: sellSort } : {}) } : {}, { replace: true, preventScrollReset: true })}>{name}{id === 'records' && ` (${data.records.length})`}</button>)}</div>
-    {tab === 'facts' ? <Facts data={data} done={done} /> : tab === 'records' ? <Records key={data.records.map(r=>r.id).join(',')} data={data} done={done} /> : tab === 'orders' ? <Orders data={data} /> : tab === 'sell' ? <Selling data={data} sellSort={sellSort} onSort={setSellSort} /> : <>
+    {tab === 'records' ? <Records key={data.records.map(r=>r.id).join(',')} data={data} done={done} /> : tab === 'orders' ? <Orders data={data} /> : tab === 'sell' ? <Selling data={data} sellSort={sellSort} onSort={setSellSort} /> : <>
     <div className="ws-calm"><dl className="ws-now">
       <div><dt>Why now</dt><dd>{p.why}</dd></div>
       <div><dt>Stage</dt><dd className="ws-stage-row"><StageTrack step={data.stage.step} name={data.stage.name} />{data.stage.confidence !== null && <small>{data.stage.step === 1 ? `From ${data.stage.source}` : `${percent(data.stage.confidence)} sure it was them`}</small>}</dd></div>
@@ -72,6 +73,7 @@ function BriefBody({ data, sellSort, done }: { data: Brief; sellSort: SellSort; 
     {(phone || email) && <p className="ws-contact">{phone && <a href={`tel:${phone.replace(/[^+\d]/g, '')}`}><Phone size={16} aria-hidden />{phone}</a>}
       {email && <a href={`mailto:${email}`}><Mail size={16} aria-hidden />{email}</a>}</p>}
     {c.usual_gap_days !== null && c.days_since_order !== null && <Card title={c.days_since_order > c.usual_gap_days ? `${c.days_since_order - c.usual_gap_days} days past the usual order date` : 'The next order is not due yet'} className="wide"><ReorderLine since={c.days_since_order} gap={c.usual_gap_days} /></Card>}</div>
+    <details className="nx-fold" open={facts}><summary>Customer details</summary><Facts data={data} done={done} /></details>
     </>}
   </>
 }
@@ -142,7 +144,6 @@ function Selling({ data, sellSort, onSort }: { data: Brief; sellSort: SellSort; 
   const { business } = useWorkspace()
   const [params] = useSearchParams(), focus = Number(params.get('product'))
   const [all, setAll] = useState(() => data.pitches.findIndex((p) => p.product_id === focus) >= FEW)
-  const live = data.signals.filter((s) => s.current), old = data.signals.filter((s) => !s.current)
   const { ranking, pitches } = data, [best, ...rest] = pitches, more = pitches.length - FEW
   const { offer_basis: basis, offer_note: note } = data.pitch, override = basis === 'request' || basis === 'reorder'
   const score = best ? Math.round(best.score) : 0
@@ -176,12 +177,6 @@ function Selling({ data, sellSort, onSort }: { data: Brief; sellSort: SellSort; 
         {data.browsing.length ? <ul>{data.browsing.map((b, i) => <li key={i}><strong>{verbs[b.event_type] ?? b.event_type} {b.product}</strong>
           <span>{day(b.event_time)}, {b.source}. {b.how}, so {percent(b.sure)} sure it was them</span></li>)}</ul> : <p className="ws-muted">No website visits in the last 90 days.</p>}
         <p className="ws-inferred"><b>Buying stage: {data.stage.name ?? 'Unknown'}.</b> {data.stage.why}{data.stage.seen && ` on ${day(data.stage.seen)}`}{data.stage.source && `, from ${data.stage.source}`}.</p>
-      </details>
-      <details><summary>News about them ({live.length})</summary>
-        {live.length ? <ul>{live.map((s, i) => <li key={i}><strong>{s.title}</strong>
-          <span>{s.source}, last seen {day(s.last_seen)}</span></li>)}</ul> : <p className="ws-muted">Nothing current from public sources.</p>}
-        {old.length > 0 && <><p className="ws-muted">{old.length} older or disputed</p><ul>{old.map((s, i) => <li key={i}>
-          <strong>{s.title}</strong><span>{s.status === 'conflicting' ? 'Sources disagree' : `No longer current (${s.status})`} · {s.source}, {day(s.last_seen)}</span></li>)}</ul></>}
       </details>
     </div>
   </div>

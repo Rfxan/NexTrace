@@ -84,7 +84,7 @@ export function SignalsSection({ companyId, asOf, active }: SectionProps) {
                   {url &&
                     (synthetic ? (
                       <p className="caution-note">
-                        Synthetic source URL (not independently verified):{' '}
+                        Unverified source URL:{' '}
                         <span className="break-anywhere">{url}</span>
                       </p>
                     ) : (

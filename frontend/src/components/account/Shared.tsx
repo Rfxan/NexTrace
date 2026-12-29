@@ -43,6 +43,7 @@ export function EvidenceButtons({
   )
 }
 export function StatusBadge({ value }: { value: string | null }) {
+  if (value?.toLowerCase() === 'synthetic') return null
   const text = value || 'unknown'
   const tone =
     /conflict|expired|stale|withdrawn|reject|unresolved|historical|future|inactive|cancel|unknown|synthetic|redacted|ineligible|not_current/.test(
@@ -59,13 +60,9 @@ export function Source({
 }: {
   source: Omit<SourceInfo, 'id'> & { id: string | number }
 }) {
-  const synthetic = /synthetic|fiction|demo/i.test(
-    `${source.kind} ${source.purpose} ${source.name}`,
-  )
   return (
     <div className="source-info">
       <strong>{source.name}</strong> <StatusBadge value={source.kind} />
-      {synthetic && <Badge tone="amber">Fictional / synthetic source</Badge>}
       <small>
         Source #{source.id} · {label(source.status)} · Reliability weight{' '}
         {weight(source.reliability)} · {source.purpose}
@@ -97,7 +94,7 @@ export function Panel({
 export function Facts({ entries }: { entries: Array<[string, ReactNode]> }) {
   return (
     <dl className="account-facts">
-      {entries.map(([name, value]) => (
+      {entries.filter(([name, value]) => name !== 'Verification' || value !== 'synthetic').map(([name, value]) => (
         <div key={name}>
           <dt>{name}</dt>
           <dd>{value ?? 'Not provided'}</dd>

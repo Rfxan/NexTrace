@@ -1,0 +1,88 @@
+/* Tables collapse inside narrow drawers as well as on phones. */
+:where(.nx-fold,.nx-directory,.nx-period,.nx-activity,.nx-ledger,.nx-phases) :focus-visible {
+  outline: 2px solid var(--ws-accent);
+  outline-offset: 2px;
+}
+.nx-lookup.ws-panel { display:grid; gap:10px; }
+.nx-lookup.ws-panel :is(h2,p) { margin:0 }
+.nx-lookup input.ws-field { min-width:0; flex:1 1 12rem }
+.nx-fold { margin-block:16px; border-top:1px solid var(--ws-line) }
+.nx-fold>summary { padding:14px 0; cursor:pointer; font-weight:650; color:var(--nx-accent-text) }
+table.nx-ledger {
+  width:100%; min-width:0; margin-block:14px; border-collapse:separate; border-spacing:0;
+  background:var(--nx-surface); border:1px solid var(--nx-border); border-radius:14px;
+  color:var(--nx-text-body); text-align:left; font-size:.92rem; font-variant-numeric:tabular-nums;
+}
+table.nx-ledger :is(td,th) { padding:14px; text-align:left; vertical-align:middle; overflow-wrap:anywhere; border:0; white-space:normal }
+table.nx-ledger thead th { color:var(--nx-text-muted); font-size:.83rem; font-weight:600; background:var(--nx-surface-muted) }
+table.nx-ledger tbody th { font-weight:650; color:var(--nx-text) }
+table.nx-ledger tbody tr>* { border-top:1px solid var(--nx-border) }
+.nx-ledger small { display:block; font-weight:400; color:var(--nx-text-muted) }
+.nx-period,.nx-period>div,.nx-phases button>span,.nx-directory summary { display:flex; align-items:center; gap:8px; flex-wrap:wrap }
+.nx-period { justify-content:space-between; margin-block:12px; font-size:.9rem; color:var(--nx-text-body) }
+.nx-period>div { padding:4px; background:var(--nx-surface-muted); border-radius:12px; gap:2px }
+.nx-period button,.co .nx-period button { min-height:36px; padding:5px 10px; border:1px solid transparent; border-radius:9px; color:var(--nx-text-muted); font-weight:600; background:transparent; cursor:pointer }
+.nx-period button:is([aria-pressed=true],:hover),.co .nx-period button:is([aria-pressed=true],:hover) { color:var(--nx-accent-text); border-color:var(--nx-border); background:var(--nx-surface) }
+.nx-activity summary,.nx-directory summary { border-top:1px solid var(--nx-border); cursor:pointer; color:var(--nx-text); font-weight:600; padding:14px 4px }
+.nx-activity summary { display:grid; align-items:center; grid-template-columns:1rem 8rem 1fr 3rem 10rem; gap:12px }
+.nx-activity summary:before,.nx-directory summary:before { content:'+'; color:var(--nx-accent-text);font-size:1.1rem }
+:is(.nx-directory,.nx-activity) details[open]>summary:before { content:'−' }
+.nx-activity summary small,.nx-activity summary strong { text-align:right; font-variant-numeric:tabular-nums }
+.nx-activity summary small { color:var(--nx-text-muted); font-weight:400 }
+.nx-track,.nx-track i { display:block; height:9px; background:var(--nx-surface-muted); border-radius:10px }
+.nx-track i { background:var(--ws-accent) }
+.nx-signal,.nx-phases { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr)); margin-top:16px }
+.nx-signal>div,.nx-phases button { padding:14px; border-radius:12px; background:var(--nx-surface-muted); font-size:.89rem; color:var(--nx-text-muted) }
+.nx-signal dd,.nx-phases strong { color:var(--nx-text); font-size:1rem; font-weight:650; margin:4px 0 0 }
+.nx-phases { grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); margin-block:18px }
+.nx-phases button { display:grid; text-align:left; background:var(--nx-surface); border:1px solid var(--nx-border); gap:8px; cursor:pointer }
+.nx-phases button>span,.nx-directory summary svg,.nx-directory button:hover,.nx-phases button:hover strong { color:var(--nx-accent-text) }
+.nx-phases button svg:last-child,.nx-directory summary b { margin-left:auto }
+.nx-phases strong { font-size:1.16rem }
+.account-workspace .trajectory-event .trajectory-event-marker { color:var(--nx-accent-text); border-color:var(--nx-border) }
+.account-workspace .trajectory-event .trajectory-event-kind { text-transform:none; letter-spacing:normal }
+.account-workspace .trajectory-event-body { padding-block:12px }
+.co>.nx-period { margin:12px 16px }
+.nx-directory { padding:0 18px 28px; max-height:62vh; overflow:auto; overflow-wrap:anywhere }
+.co .nx-directory button { display:grid; grid-template-columns:1fr 1fr auto; width:100%; gap:12px; align-items:center; padding:12px; text-align:left; border-radius:9px; color:var(--nx-text); white-space:normal }
+.co .nx-directory button:is(:hover,[aria-pressed=true]) { background:var(--nx-surface-muted); color:var(--nx-accent-text) }
+.co .nx-directory button.nx-root { display:block; padding:0; font-size:1.15rem; font-weight:650 }
+.nx-directory p,.nx-directory small { color:var(--nx-text-muted); margin:6px 0 14px; font-size:.87rem }
+.nx-directory button small { margin:0 }
+.nx-relation em { display:block; color:var(--nx-accent-text); font-style:normal; margin-block:4px }
+.co-stage .graph-inspector .account-facts { display:block }
+.co-stage .graph-inspector .account-facts>div { display:grid; grid-template-columns:2fr 3fr; gap:12px; border-top:1px solid var(--nx-border); padding:10px 0; align-items:baseline }
+.co-stage .graph-inspector .account-facts dd { margin:0; overflow-wrap:anywhere }
+@container (min-width:801px) {
+  .graph-stage-canvas:has(.graph-inspector:not(dialog)) .co:has(.nx-directory) { margin-right:clamp(265px,28%,345px) }
+}
+@media(max-width:760px) {
+  table.nx-ledger,table.nx-ledger :is(tbody,tr,th,td) { display:block; width:100% }
+  table.nx-ledger thead { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden }
+  table.nx-ledger tbody td[data-label] { border:0; padding:6px 12px; display:grid; grid-template-columns: minmax(86px,32%) 1fr; gap:8px }
+  .nx-ledger td:before { content:attr(data-label); color:var(--nx-text-muted); font-size:.83rem; grid-row:1 }
+  table.nx-ledger tbody th { background:var(--nx-surface-muted); padding:10px 12px }
+  .nx-ledger tr { padding-bottom:8px }
+  .nx-activity summary { grid-template-columns:1rem 1fr auto; gap:6px }
+  .nx-activity .nx-track,.nx-activity summary small { grid-column:2/-1; text-align:left }
+  .nx-activity .nx-track { grid-row:3 }
+  .nx-activity summary strong { grid-area:1/3 }
+  .co .nx-directory button { grid-template-columns:1fr auto; gap:4px }
+  .co .nx-directory small { grid-area:2/1 }
+}
+
+.nx-events { max-height: min(45vh, 360px); overflow:auto; padding-inline:2px }
+.nx-events thead th { position:sticky; top:0 }
+.account-workspace .trajectory-event.inferred .trajectory-event-marker { color:var(--nx-accent-text) }
+.account-workspace .trajectory-event .trajectory-event-badges>span { border:0; background:transparent; padding:0 }
+.account-workspace .trajectory-event .account-facts dt { text-transform:none; letter-spacing:normal }
+html .account-workspace .trajectory-event-body .trajectory-caution {
+  color:var(--nx-text-body) !important; background:var(--nx-surface-muted) !important;
+  border-color:var(--ws-accent) !important; padding:8px 12px;
+}
+@media(max-width:760px){
+  .nx-ledger td>* { grid-column:2 }
+  .nx-signal { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .nx-signal>div { padding:10px }
+  .nx-signal dd { font-size:.92rem }
+}

@@ -109,7 +109,7 @@ export function NexTraceAccountsSummary({
             {/* Synthetic Card */}
             <div className="bg-[#fcfdfd] dark:bg-[#1f1f29] border border-slate-100 dark:border-white/10 rounded-2xl p-3 flex flex-col justify-between">
               <div className="flex items-center justify-between text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">
-                <span className="truncate">Synthetic</span>
+                <span className="truncate">Sample accounts</span>
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
               </div>
               <div className="text-sm font-extrabold text-slate-900 dark:text-white mb-0.5">

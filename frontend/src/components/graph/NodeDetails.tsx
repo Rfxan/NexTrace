@@ -20,14 +20,14 @@ export function NodeDetails({
         <>
           <Facts
             entries={[
-              ['Account context', details.context],
+              ['Account context', details.context === 'related_company_public_summary' ? 'Related company' : details.context?.replaceAll('_', ' ')],
               ['Industry', details.industry],
               ['Company size', details.company_size],
               [
                 'Website',
                 safeSourceUrl(details.website) ? (
                   synthetic ? (
-                    <span>{details.website} · synthetic website</span>
+                    <span>{details.website} · unverified</span>
                   ) : (
                     <a
                       className="text-link"
@@ -164,7 +164,7 @@ export function NodeDetails({
           {details.source_url && (
             <p className="graph-small">
               {synthetic
-                ? 'Synthetic source URL (not independently verified): '
+                ? 'Unverified source URL: '
                 : 'Source URL: '}
               {synthetic || !safeSourceUrl(details.source_url) ? (
                 <span>{details.source_url}</span>

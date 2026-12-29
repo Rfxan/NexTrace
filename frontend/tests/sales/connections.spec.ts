@@ -2,6 +2,12 @@ import { test, expect } from '@playwright/test'
 
 test('company diamonds show records, evidence and the detailed graph', async ({page})=>{
   await page.goto('/accounts/1?tab=graph')
+  const directory=page.getByRole('region',{name:'Grouped connections'})
+  await directory.locator('summary').filter({hasText:'Orders'}).click()
+  await directory.locator('details[open] button').first().click()
+  await expect(page.locator('.co-why')).toContainText('Placed order')
+  await page.getByLabel('Close graph inspector').click()
+  await page.getByRole('button',{name:'Connection map',exact:true}).click()
   const web=page.getByRole('region',{name:'Customer connection overview'})
   await expect(web).toBeVisible()
   await page.getByLabel('Dismiss guide').click()
@@ -29,6 +35,7 @@ test('company diamonds show records, evidence and the detailed graph', async ({p
   await page.getByRole('button',{name:'Explore',exact:true}).click()
   await expect(page.locator('.react-flow__node .node-diamond').first()).toBeVisible()
   await page.getByRole('button',{name:'Overview',exact:true}).click()
+  await page.getByRole('button',{name:'Connection map',exact:true}).click()
   await expect(web).toBeVisible()
   await page.getByText('What this shows',{exact:true}).click()
   await expect(page.locator('.co-key-grid section')).toHaveCount(3)
@@ -41,6 +48,7 @@ test('company diamonds show records, evidence and the detailed graph', async ({p
   await page.locator('.ap-tabs button').last().click()
   await expect(page.locator('.ap-tabs button').last()).toHaveAttribute('aria-pressed','true')
   await page.getByRole('button',{name:'Constellation View',exact:true}).click()
+  await page.getByRole('button',{name:'Connection map',exact:true}).click()
   await page.setViewportSize({width:390,height:844})
   await web.getByRole('button',{name:/Orders/}).click()
   await first.click()

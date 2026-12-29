@@ -25,11 +25,11 @@ export default function PeoplePage() {
   const names = (kind: FoundPerson['customer']) => [...new Map((found?.items ?? []).filter((f) => f.customer === kind).map((f) => [f.company_id ?? f.name, f.company ?? f.name])).values()]
   const theirs = names('theirs'), maybe = names('maybe')
   return <>
-    <Heading title="Your data">Find what is held about one person, and delete it if they ask.</Heading>
+    <Heading title="Your data">Review personal records and when they’re due for deletion.</Heading>
     <DataTabs />
-    <section className="ws-panel"><h2>Find a person</h2>
+    <section className="ws-panel nx-lookup"><h2>Find a person</h2><p className="ws-muted">Enter an exact name, email, phone number, device ID or IP address.</p>
       <form className="ws-buttons" onSubmit={(event) => { event.preventDefault(); setSure(false); setWhole(false); const q = query.trim(); void run(() => findPerson(q), ({ items }) => setFound({ query: q, items })) }}>
-        <input className="ws-field grow" aria-label="Full name, email, phone, device ID or IP address" placeholder="Full name, email, phone, device ID or IP address" required minLength={3} maxLength={200} value={query} onChange={(e) => { setQuery(e.target.value); setFound(null) }} />
+        <input className="ws-field grow" aria-label="Full name, email, phone, device ID or IP address" disabled={busy || !canManage} placeholder="Search personal records" required minLength={3} maxLength={200} value={query} onChange={(e) => { setQuery(e.target.value); setError(''); setNote(''); setFound(null) }} />
         <button className="ws-button" disabled={busy || !canManage}>Find</button></form>
       {!canManage && <p className="ws-muted">Only a manager can look up or delete a person.</p>}
       {error && <Notice tone="bad">{error}</Notice>}{note && <Notice tone="good">{note}</Notice>}
@@ -46,9 +46,14 @@ export default function PeoplePage() {
         })}>{busy ? 'Deleting…' : 'Yes, delete for good'}</button><button className="ws-button quiet" onClick={() => setSure(false)}>Cancel</button></div>
           : <button className="ws-button quiet" onClick={() => setSure(true)}>Delete this person's data</button>}
       </> : <p>No person is held under exactly that. A registered company, such as one ending in Pvt Ltd, is not a person.</p>)}</section>
-    <Loaded state={state} retry={refresh}>{({ privacy }) => <section><h2 className="ws-subhead">What is held, and why</h2>
-      <ul className="ws-rows ws-held">{privacy.held.map((h) => <li key={h.what + h.purpose}><div className="ws-row-main"><strong>{h.what}</strong><span>{h.purpose}</span></div>
-        <span>{h.expired > 0 ? <b className="ws-tag warn">{h.expired} past their date</b> : `First deletion due ${day(h.next_expiry)}`}</span><div className="ws-row-value"><strong>{h.total}</strong></div></li>)}</ul>
+    <Loaded state={state} retry={refresh}>{({ privacy }) => <section><h2 className="ws-subhead">Retention schedule</h2>
+      <table className="nx-ledger"><thead><tr><th>Record type</th><th>Purpose</th><th>Records</th><th>Next deletion due</th></tr></thead>
+        <tbody>{privacy.held.map(h => <tr key={h.what + h.purpose}>
+          <th scope="row">{h.what}</th><td data-label="Purpose">{h.purpose}</td>
+          <td data-label="Records"><strong>{h.total.toLocaleString('en-IN')}</strong></td>
+          <td data-label="Deletion due">{h.expired > 0 ? <strong>{h.expired} overdue</strong> : h.next_expiry ? day(h.next_expiry) : 'No date set'}</td>
+        </tr>)}</tbody></table>
+      {!privacy.held.length && <p>No personal records on file.</p>}
       {privacy.held.some((h) => h.expired > 0) && canManage && <button className="ws-button quiet" disabled={busy} onClick={() => void run(clearExpired, (r) => {
         refresh(); setNote(`${count(r.deleted_contacts, 'contact', 'contacts')} and ${count(r.deleted_visits, 'visit', 'visits')} past their date were deleted.`) })}>Delete everything past its date</button>}
       <p className="ws-muted ws-after">{privacy.requests.length ? `Last deletion: ${day(privacy.requests[0].completed_at)}. The log keeps the date and counts, never who it was.` : 'No deletions yet. The log will keep the date and counts, never who it was.'}</p></section>}</Loaded>

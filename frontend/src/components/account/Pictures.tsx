@@ -11,7 +11,7 @@ import type { Tone } from '../../workspace/shares'
 import { label } from '../../lib/format'
 import { pointsFor } from '../../lib/needPoints'
 import { NeedPoints, NeedSum } from './NeedPoints'
-import { Empty, Resource, StatusBadge, type SectionProps } from './Shared'
+import { Empty, Resource, type SectionProps } from './Shared'
 import './pictures.css'
 
 const DAY = 86_400_000
@@ -28,24 +28,31 @@ export function PictureFirst({ picture, records }: { picture: (on: boolean) => R
 }
 
 interface Mark { at: string; text: string }
-interface Lane { name: string; tone: Tone; marks: Mark[] }
-/** One row for each kind of event, on a shared time line. A bigger dot means more in that week. */
+interface Lane { name: string; marks: Mark[] }
+/** Each bar shows the share of loaded events within the selected period. */
 export function Lanes({ lanes, asOf, title }: { lanes: Lane[]; asOf: string; title: string }) {
-  const [on, setOn] = useState('')
-  const end = Date.parse(asOf), all = lanes.flatMap((l) => l.marks.map((m) => Date.parse(m.at))).filter((t) => t <= end)
-  if (!all.length) return <Empty name="dated activity" />
-  const start = Math.max(end - 365 * DAY, Math.min(...all, end - 60 * DAY)), older = all.filter((t) => t < start).length
-  const place = (t: number) => (t - start) / (end - start) * 100
-  const ticks = [0, 1, 2, 3, 4].map((n) => start + (end - start) * n / 4)
-  return <figure className="pic-lanes"><figcaption aria-live="polite">{on || `Last one: ${shortDate(Math.max(...all))}. Point at a dot to see what happened.`}</figcaption>
-    <div role="img" aria-label={`${title}: ${lanes.map((l) => `${l.name} ${l.marks.length}`).join(', ')}`}>
-      {lanes.map((lane) => { const weeks = new Map<number, Mark[]>()
-        for (const m of lane.marks) { const t = Date.parse(m.at); if (t < start || t > end) continue; const week = Math.floor((end - t) / (7 * DAY)); weeks.set(week, [...(weeks.get(week) ?? []), m]) }
-        return <div className="pic-lane" key={lane.name}><span>{lane.name} <b>{lane.marks.length}</b></span><div>{[...weeks].map(([week, marks]) => { const size = Math.min(26, 9 + Math.sqrt(marks.length - 1) * 5)
-          return <i key={week} className={`fill-${lane.tone}`} style={{ left: `${place(Date.parse(marks[0].at))}%`, width: size, height: size }} onPointerLeave={() => setOn('')}
-            onPointerEnter={() => setOn(`${shortDate(marks[0].at)}: ${marks[0].text}${marks.length > 1 ? `, and ${marks.length - 1} more that week` : ''}`)} /> })}</div></div> })}
-      <div className="pic-axis"><span /><div>{ticks.map((t, i) => <time key={i} dateTime={new Date(t).toISOString()}>{i === 4 ? 'Today' : new Date(t).toLocaleDateString('en-IN', { month: 'short', year: '2-digit', timeZone: 'UTC' })}</time>)}</div></div>
-    </div>{older > 0 && <p className="pic-note">{plural(older, 'older record')} not drawn.</p>}</figure>
+  const [period, setPeriod] = useState(0)
+  const cutoff = Date.parse(asOf)
+  const rows = lanes.map(({ name, marks }) => ({
+    name,
+    marks: marks.filter(({ at }) => {
+      const time = Date.parse(at)
+      return time <= cutoff && (!period || time > cutoff - period * DAY)
+    }).sort((a,b) => Date.parse(b.at) - Date.parse(a.at)),
+  }))
+  const total = rows.reduce((n, row) => n + row.marks.length, 0)
+  return <section className="nx-activity" aria-label={title}>
+    <div className="nx-period"><strong aria-live="polite">{plural(total, 'event')} through {shortDate(asOf)}</strong>
+      <div>{[0, 30, 90].map(days => <button key={days} aria-pressed={period === days} onClick={() => setPeriod(days)}>{days ? days + ' days' : 'All loaded'}</button>)}</div>
+    </div>
+    {total ? rows.map(({name, marks}) => marks.length > 0 && <details key={name}>
+      <summary><span>{name}</span><span aria-hidden className="nx-track"><i style={{width: marks.length / total * 100 + '%'}} /></span>
+        <strong>{marks.length}</strong><small>Last {shortDate(marks[0].at)}</small></summary>
+      <div className="nx-events" tabIndex={0} role="region" aria-label={name + ' events'}><table className="nx-ledger"><thead><tr><th>Date (UTC)</th><th>Activity</th></tr></thead><tbody>
+        {marks.map((mark, i) => <tr key={i}><th scope="row">{shortDate(mark.at)}</th><td data-label="Activity">{mark.text}</td></tr>)}
+      </tbody></table></div>
+    </details>) : <p>No events in this period.</p>}
+  </section>
 }
 
 function lastMonths(data: PurchasesResponse) {
@@ -78,26 +85,37 @@ export function ActivityPicture({ companyId, asOf, active }: SectionProps) {
   return <Resource result={useAccountIntelligence('picture:activity', active, load)}>{(data) => {
     if (!data.summary.event_count) return <Empty name="website activity" />
     const counts = data.summary.events_by_type, most = Math.max(...steps.map(([k]) => counts[k] ?? 0), 1), events = data.events.items
-    const lane = (name: string, tone: Tone, kinds: EventType[]) => ({ name, tone, marks: events.filter((e) => kinds.includes(e.event_type)).map((e) => ({ at: e.event_time, text: `${steps.find(([k]) => k === e.event_type)![1]}${e.product ? `, ${e.product.name}` : e.search_query ? `, "${e.search_query}"` : ''}` })) })
+    const lane = (name: string, kinds: EventType[]) => ({ name, marks: events.filter((e) => kinds.includes(e.event_type)).map((e) => ({ at: e.event_time, text: `${steps.find(([k]) => k === e.event_type)![1]}${e.product ? `, ${e.product.name}` : e.search_query ? `, "${e.search_query}"` : ''}` })) })
     return <><div className="pic-grid">
-      <Card className="wide" title="When they were active"><Lanes title="Website activity" asOf={asOf} lanes={[lane('Just looking', 'c1', ['search', 'view', 'download']), lane('In the cart', 'c3', ['add_to_cart']), lane('Asked us', 'accent', ['enquiry', 'quote_request'])]} /></Card>
-      <Card title="How close to buying" note="Steps lower down are stronger signs."><ol className="pic-steps">{steps.map(([kind, name, Icon], i) => <li key={kind}><Icon size={16} aria-hidden /><span>{name}</span><b>{counts[kind] ?? 0}</b><Meter value={(counts[kind] ?? 0) / most} tone={i > 3 ? 'accent' : i === 3 ? 'c3' : 'c1'} /></li>)}</ol></Card>
-      <Card title="Products they looked at most"><Bars rows={[...data.product_interests].sort((a, b) => b.event_count - a.event_count).slice(0, 6).map((p) => ({ name: p.product.name, value: p.event_count, text: String(p.event_count), tone: 'c1' }))} /></Card>
-    </div>{data.events.total > events.length && <p className="pic-note">The time line uses the newest {events.length} of {data.events.total} actions.</p>}</>
+      <Card className="wide" title="When they were active"><Lanes title="Website activity" asOf={asOf} lanes={[lane('Just looking', ['search', 'view', 'download']), lane('In the cart', ['add_to_cart']), lane('Asked us', ['enquiry', 'quote_request'])]} /></Card>
+      <Card title="How close to buying" note="Steps lower down are stronger signs."><ol className="pic-steps">{steps.map(([kind, name, Icon]) => <li key={kind}><Icon size={16} aria-hidden /><span>{name}</span><b>{counts[kind] ?? 0}</b><Meter value={(counts[kind] ?? 0) / most} tone='accent' /></li>)}</ol></Card>
+      <Card title="Products they looked at most"><Bars rows={[...data.product_interests].sort((a, b) => b.event_count - a.event_count).slice(0, 6).map((p) => ({ name: p.product.name, value: p.event_count, text: String(p.event_count), tone: 'accent' }))} /></Card>
+    </div>{data.events.total > events.length && <p className="pic-note">The summary uses the newest {events.length} of {data.events.total} actions.</p>}</>
   }}</Resource>
 }
 
 export function SignalsPicture({ companyId, asOf, active }: SectionProps) {
   const load = useCallback((signal: AbortSignal) => getSignals(companyId, { as_of: asOf, page_size: 100 }, signal), [companyId, asOf])
   return <Resource result={useAccountIntelligence('picture:signals', active, load)}>{(data) => {
-    const items = data.signals.items, now = Date.parse(asOf); if (!items.length) return <Empty name="public news" />
-    const from = Math.min(...items.map((s) => Date.parse(s.published_at ?? s.discovered_at))), to = Math.max(now, ...items.map((s) => Date.parse(s.expires_at ?? asOf))), at = (t: number) => (t - from) / Math.max(DAY, to - from) * 100
-    return <Card title="Public news about this company" note="Each bar runs from the day it was published to the day it was due to end."><ul className="pic-news">{items.map((s) => { const a = Date.parse(s.published_at ?? s.discovered_at), b = Date.parse(s.expires_at ?? asOf), live = s.freshness.eligible
-      return <li key={s.id}><div className="pic-news-head"><strong>{s.title}</strong><StatusBadge value={s.freshness.effective_status} /></div>
-        <div className="pic-span" role="img" aria-label={`Published ${shortDate(a)}, ends ${s.expires_at ? shortDate(b) : 'not stated'}`}><i className={live ? 'fill-good' : 'fill-rest'} style={{ left: `${at(a)}%`, width: `${Math.max(1.5, at(b) - at(a))}%` }} /><b style={{ left: `${at(now)}%` }}><span className={at(now) > 85 ? 'left' : ''}>Today</span></b></div>
-        <div className="pic-span-dates"><span>{shortDate(a)}</span><span>{s.expires_at ? shortDate(b) : 'No end date'}</span></div>
-        <p>{live ? 'Still counts as a reason to call.' : `Marked ${label(s.freshness.effective_status).toLowerCase()}, so it no longer counts as a reason to call.`}</p>
-        <Bars of={1} rows={[{ name: 'How sure we are', value: s.confidence, text: `${Math.round(s.confidence * 100)}%`, tone: 'c1' }, { name: 'How well it fits the catalogue', value: s.relevance, text: `${Math.round(s.relevance * 100)}%`, tone: 'c2' }]} /></li> })}</ul></Card>
+    const items = data.signals.items
+    if (!items.length) return <Empty name="public news" />
+    return <Card title="Public news about this company">
+      <ul className="pic-news">{items.map(s => {
+        const live = s.freshness.eligible
+        const early = s.status === 'expired' && s.expires_at && Date.parse(s.expires_at) > Date.parse(asOf)
+        return <li key={s.id}>
+          <div className="pic-news-head"><strong>{s.title}</strong><b>{live ? 'Eligible' : 'Excluded'}</b></div>
+          <p>{early ? 'The record is marked expired before its scheduled end. It adds no weight to this lead.' :
+            (live ? 'Eligible for lead scoring' : 'Excluded from lead scoring') + ' · ' + label(s.freshness.effective_status)}</p>
+          <dl className="nx-signal">
+            <div><dt>{s.published_at ? 'Published' : 'Discovered'}</dt><dd>{shortDate(s.published_at ?? s.discovered_at)}</dd></div>
+            <div><dt>Scheduled end</dt><dd>{s.expires_at ? shortDate(s.expires_at) : 'No date set'}</dd></div>
+            <div><dt>Confidence</dt><dd>{Math.round(s.confidence * 100)}%</dd></div>
+            <div><dt>Catalogue fit</dt><dd>{Math.round(s.relevance * 100)}%</dd></div>
+          </dl>
+        </li>
+      })}</ul>
+    </Card>
   }}</Resource>
 }
 
@@ -151,15 +169,15 @@ export function EvidencePicture({ companyId, asOf, active }: SectionProps) {
   }}</Resource>
 }
 
-/** Orders, website activity and news on one time line, for Account history. */
+/** Orders, website activity and news by category, for Account history. */
 export function StoryPicture({ companyId, asOf, active }: SectionProps) {
   const load = useCallback(async (signal: AbortSignal) => { const query = { as_of: asOf, page_size: 100 }
     const [orders, activity, news] = await Promise.all([getPurchases(companyId, query, signal), getActivity(companyId, query, signal), getSignals(companyId, query, signal)]); return { orders, activity, news } }, [companyId, asOf])
   return <Resource result={useAccountIntelligence('picture:story', active, load)}>{({ orders, activity, news }) => { const asks = activity.events.items.filter((e) => e.event_type === 'enquiry' || e.event_type === 'quote_request'), looks = activity.events.items.filter((e) => !asks.includes(e))
     return <Card title="The story so far"><Lanes title="Account history" asOf={asOf} lanes={[
-      { name: 'News', tone: 'c4', marks: news.signals.items.map((s) => ({ at: s.published_at ?? s.discovered_at, text: s.title })) },
-      { name: 'Looked online', tone: 'c1', marks: looks.map((e) => ({ at: e.event_time, text: e.product?.name ?? e.search_query ?? label(e.event_type) })) },
-      { name: 'Asked us', tone: 'accent', marks: asks.map((e) => ({ at: e.event_time, text: `${label(e.event_type)}${e.product ? `, ${e.product.name}` : ''}` })) },
-      { name: 'Ordered', tone: 'good', marks: orders.orders.items.filter(completed).map((o) => ({ at: o.order_date, text: o.currency === 'INR' ? `Order worth ${rupees(o.total_paise)}` : `Order ${o.order_number}` })) }]} />
-      {(orders.orders.total > 100 || activity.events.total > 100) && <p className="pic-note">Uses the newest 100 orders and 100 website actions.</p>}</Card> }}</Resource>
+      { name: 'News', marks: news.signals.items.map((s) => ({ at: s.published_at ?? s.discovered_at, text: s.title })) },
+      { name: 'Looked online', marks: looks.map((e) => ({ at: e.event_time, text: e.product?.name ?? e.search_query ?? label(e.event_type) })) },
+      { name: 'Asked us', marks: asks.map((e) => ({ at: e.event_time, text: `${label(e.event_type)}${e.product ? `, ${e.product.name}` : ''}` })) },
+      { name: 'Ordered', marks: orders.orders.items.filter(completed).map((o) => ({ at: o.order_date, text: o.currency === 'INR' ? `Order worth ${rupees(o.total_paise)}` : `Order ${o.order_number}` })) }]} />
+      {(orders.orders.total > 100 || activity.events.total > 100 || news.signals.total > 100) && <p className="pic-note">Includes up to 100 recent records each for news, website activity and orders.</p>}</Card> }}</Resource>
 }

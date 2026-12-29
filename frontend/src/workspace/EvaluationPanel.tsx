@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Check, Minus, X } from 'lucide-react'
-import { Link } from 'react-router-dom'
 import { loadWhatToSellEvaluation, type EvalMetric, type EvalStrategy, type EvalWorkedExample, type WhatToSellEvaluation } from '../api/workspace'
 import { useApi } from '../hooks/useApi'
 import { day } from './format'
@@ -88,12 +87,6 @@ function Report({ data, scope, setScope, size, setSize }: { data: WhatToSellEval
         <b>{r.value === null ? 'None' : `${Math.round(r.value * 100)}%`} <small>{r.numerator} of {r.denominator}</small></b></li> })}</ul>
     <p className="nx-eval-read">{mine && <>Of {mine.denominator} customers who bought{scope === 'first_time' ? ' something new' : scope === 'repeat' ? ' something again' : ''}, {mine.numerator} bought a product we had suggested. </>}
       {beaten.length ? <b>{beaten.map((s) => names[s.id] ?? s.label).join(' and ')} did better here.</b> : mine && mine.value === best && data.strategies.some((s) => s.id !== 'nextrace' && rate(s).value === best) ? <b>A simple rule did just as well here.</b> : null}</p>
-    <details className="nx-eval-gaps"><summary>How we tested this</summary><ol>
-      <li>Go back to {data.cutoff && day(data.cutoff)}.</li><li>Use only your sales and records known by that day.</li><li>Rank products with the same calculation What to sell uses.</li>
-      <li>Compare with completed orders up to {data.window_end && day(data.window_end)}.</li><li>Do the same for two simple rules, to see if NexTrace adds anything.</li></ol>
-      {data.counts && data.exclusions && ours && <p>{data.counts.eligible_customers} customers and {data.counts.eligible_products} products were tested. {data.counts.customers_with_outcomes} customers bought in that time, and only they can be a match.
-        {' '}{ours.overall.customers_with_empty_predictions} had too little history for a suggestion. {data.exclusions.post_cutoff_record_links} record matches and {data.exclusions.late_observed_pre_cutoff_orders} late {data.exclusions.late_observed_pre_cutoff_orders === 1 ? 'order' : 'orders'} were left out, because they were not known yet.</p>}
-      <p>This tests What to sell only. Matching companies has its own test on <Link className="ws-plain" to="/data/accuracy">Accuracy</Link>. The lead score has not been tested, because no lead results have been recorded.</p></details>
     {(data.worked_examples.hits.length > 0 || data.worked_examples.misses.length > 0) && <details className="nx-eval-gaps"><summary>See one right and one wrong</summary><div className="nx-eval-examples-grid">
       {data.worked_examples.hits.slice(0, 1).map((x) => <ExampleCard key={x.company_id} item={x} kind="hit" />)}{data.worked_examples.misses.slice(0, 1).map((x) => <ExampleCard key={x.company_id} item={x} kind="miss" />)}</div></details>}
     <details className="nx-eval-gaps"><summary>All measures and limits</summary>

@@ -631,12 +631,6 @@
   text-underline-offset: 3px;
 }
 
-.nx-sell-extra {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-}
-
 .nx-sell-extra > details {
   border: 1px solid var(--ws-line);
   border-radius: 12px;
@@ -693,9 +687,6 @@
   }
   .nx-score-ring strong {
     font-size: 21px;
-  }
-  .nx-sell-extra {
-    grid-template-columns: 1fr;
   }
 }
 

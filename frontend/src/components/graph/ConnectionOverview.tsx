@@ -8,14 +8,14 @@ import { edgeCaution, NATURE_VISUALS } from '../../lib/graphMapping'
 import './overview.css'
 
 const branches = [
-  ['Contacts', Users, '#2563ce', ['contacts']],
-  ['Orders', ShoppingBag, '#098265', ['orders']],
-  ['Products', Box, '#7752cc', ['products','product_categories']],
-  ['Website', Globe, '#be3575', ['sessions','activity_events']],
-  ['Signals', Radar, '#b86505', ['business_signals','project_requirements']],
-  ['Companies', BriefcaseBusiness, '#447090', ['companies']],
-  ['Locations', MapPin, '#087e9b', ['locations']],
-  ['Profile', Files, '#5360aa', ['company_records','company_capabilities']],
+  ['Contacts', Users, 'var(--ws-accent)', ['contacts']],
+  ['Orders', ShoppingBag, 'var(--ws-accent)', ['orders']],
+  ['Products', Box, 'var(--ws-accent)', ['products','product_categories']],
+  ['Website', Globe, 'var(--ws-accent)', ['sessions','activity_events']],
+  ['Signals', Radar, 'var(--ws-accent)', ['business_signals','project_requirements']],
+  ['Companies', BriefcaseBusiness, 'var(--ws-accent)', ['companies']],
+  ['Locations', MapPin, 'var(--ws-accent)', ['locations']],
+  ['Profile', Files, 'var(--ws-accent)', ['company_records','company_capabilities']],
 ] as const
 
 const home={x:0,y:0,zoom:1}
@@ -33,6 +33,7 @@ export function ConnectionOverview({view,metadata,select,selection,explore,limit
 }){
   const root=view.nodes.find(n=>n.id===view.root_node_id)!
   const [open,setOpen]=useState<string[]>([])
+  const [directory,setDirectory]=useState(true)
   const [panel,setPanel]=useState(true)
   const [hover,setHover]=useState('')
   const [guide,setGuide]=useState(()=>localStorage.getItem(guideKey)!=='done')
@@ -82,6 +83,21 @@ export function ConnectionOverview({view,metadata,select,selection,explore,limit
   }
   const expanded=groups.length>0&&open.length===groups.length
   return <div className="co">
+    <div className="nx-period"><div>
+      <button aria-pressed={directory} onClick={()=>setDirectory(true)}>Grouped records</button>
+      <button aria-pressed={!directory} onClick={()=>setDirectory(false)}>Connection map</button>
+    </div></div>
+    {directory ? <section className="nx-directory" aria-label="Grouped connections">
+      <button className="nx-root" onClick={()=>inspect(root)}>{clean(root.label)}</button>
+      <p>{view.nodes.length-1} linked records loaded{limited?' · Partial view':''}</p>
+      {groups.map(({name,Icon,nodes})=><details key={name}>
+        <summary><Icon size={18} aria-hidden/>{name}<b>{nodes.length}</b></summary>
+        {nodes.map(node=><button key={node.id} aria-pressed={selection?.id===node.id} onClick={()=>inspect(node)}>
+          <span>{recordTitle(node)}</span><small>{describe(node)}</small><ChevronRight size={16}/>
+        </button>)}
+      </details>)}
+      <button className="co-more" onClick={explore}>Explore individual links <ChevronRight size={15}/></button>
+    </section> : <>
     <div className="co-tools">
       <button onClick={()=>{select(null);setPanel(true);setOpen(expanded?[]:groups.map(g=>g.name))}} disabled={!groups.length}>{expanded?'Collapse all':'Expand all'}</button>
       <button aria-expanded={guide} onClick={()=>setGuide(!guide)}><CircleHelp size={15}/> Guide</button>
@@ -116,7 +132,7 @@ export function ConnectionOverview({view,metadata,select,selection,explore,limit
                   const [nx,ny]=ring[(i+1)%ring.length]
                   return 'Q'+(50+((x+nx)/2-50)*.83)+' '+(50+((y+ny)/2-50)*.83)+' '+nx+' '+ny
                 }).join(' ')
-                return <path key={r} d={'M'+ring[0].join(' ')+path+'Z'} fill={r===1?'#7786cd09':'none'} stroke="currentColor" opacity={r===1 ? .32 : .21} strokeDasharray={r>1?'4 5':undefined} vectorEffect="non-scaling-stroke"/>
+                return <path key={r} d={'M'+ring[0].join(' ')+path+'Z'} fill="none" stroke="currentColor" opacity={r===1 ? .32 : .21} strokeDasharray={r>1?'4 5':undefined} vectorEffect="non-scaling-stroke"/>
               })}
               {points.map(p=><g key={p.name}>
                 <line x1="50" y1="50" x2={p.x} y2={p.y} stroke={p.color} opacity=".09" strokeWidth="9" vectorEffect="non-scaling-stroke"/>
@@ -172,5 +188,6 @@ export function ConnectionOverview({view,metadata,select,selection,explore,limit
         <button className="co-more" onClick={explore}>Explore individual links <ChevronRight size={15}/></button>
       </aside>}
     </div>
+    </>}
   </div>
 }

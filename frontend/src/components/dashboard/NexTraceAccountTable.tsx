@@ -97,7 +97,7 @@ export function NexTraceAccountTable({
                   ? 'Filter'
                   : statusFilter === 'verified'
                   ? 'Verified'
-                  : 'Synthetic'}
+                  : 'Sample'}
               </span>
               <Filter size={13} className={statusFilter !== 'all' ? 'text-white' : 'text-slate-500 dark:text-slate-400'} />
             </button>
@@ -117,7 +117,7 @@ export function NexTraceAccountTable({
                         : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5'
                     }`}
                   >
-                    {option === 'all' ? 'All accounts' : option}
+                    {option === 'all' ? 'All accounts' : option === 'synthetic' ? 'Sample' : option}
                   </button>
                 ))}
               </div>
@@ -238,7 +238,7 @@ export function NexTraceAccountTable({
                         {isVerified
                           ? 'Verified'
                           : isSynthetic
-                          ? 'Synthetic'
+                          ? 'Sample'
                           : 'Active'}
                       </span>
                     </td>

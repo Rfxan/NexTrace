@@ -91,6 +91,14 @@ export function GraphInspector({
     ?view.edges.filter(e=>e.source===selection.id||e.target===selection.id)
       .sort((a,b)=>Number(b.source===view.root_node_id||b.target===view.root_node_id)-Number(a.source===view.root_node_id||a.target===view.root_node_id))
     :[]
+  const grouped = new Map<string, { edge: typeof links[number]; count: number }>()
+  for (const edge of links) {
+    const key = JSON.stringify([edge.source, edge.target, edge.relationship_type, edge.relationship_nature, edgeCaution(edge)])
+    const previous = grouped.get(key)
+    if (previous) previous.count++
+    else grouped.set(key, { edge, count: 1 })
+  }
+  const connections = [...grouped.values()]
   const content = (
     <>
       <div className="graph-panel-heading">
@@ -115,7 +123,7 @@ export function GraphInspector({
           <X size={18} />
         </button>
       </div>
-      <p className="graph-small break-anywhere">{selection.id}</p>
+      {!simple && <p className="graph-small break-anywhere">{selection.id}</p>}
       <Resource result={result}>
         {(data) =>
           'node' in data ? (
@@ -125,17 +133,18 @@ export function GraphInspector({
                 {metadata.node_types.find(
                   (type) => type.entity_kind === data.node.entity_kind,
                 )?.label ?? data.node.entity_kind}{' '}
-                · {data.node.entity_kind==='orders'?data.node.label:'entity '+data.node.entity_id}
+                {!simple && ' · Entity '+data.node.entity_id}
               </p>
               {!!links.length&&<section className="co-why"><strong>Why it’s connected</strong>
-                {links.slice(0,3).map(edge=>{
+                {connections.slice(0,3).map(({edge,count})=>{
                   const from=view.nodes.find(n=>n.id===edge.source)
                   const to=view.nodes.find(n=>n.id===edge.target)
                   const relation=metadata.relationship_types.find(t=>t.relationship_type===edge.relationship_type)
-                  return <span key={edge.id}>{from&&recordTitle(from)} → {relation?.label??edge.relationship_type} → {to&&recordTitle(to)}
-                    <br/><b>{NATURE_VISUALS[edge.relationship_nature].label}</b>{edgeCaution(edge)?' · Check evidence':''}</span>
+                  return <span key={edge.id} className="nx-relation">{from&&recordTitle(from)}
+                    <em>{relation?.label??edge.relationship_type.replaceAll('_',' ')}</em>{to&&recordTitle(to)}
+                    <br/><b>{NATURE_VISUALS[edge.relationship_nature].label}</b>{count>1 && ' · '+count+' links'}{edgeCaution(edge)?' · Check evidence':''}</span>
                 })}
-                {links.length>3&&<small>Showing 3 of {links.length} loaded connections</small>}
+                {connections.length>3&&<small>Showing 3 of {connections.length} relationships</small>}
               </section>}
               <div className="inline-badges">
                 <StatusBadge value={data.node.verification_status} />
