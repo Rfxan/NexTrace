@@ -26,6 +26,8 @@ def main() -> int:
     parser.add_argument('--json-out', default=str(ROOT / 'data' / 'evaluation' / 'what_to_sell_eval.json'), help='Output path for JSON report.')
     parser.add_argument('--md-out', default=str(ROOT / 'data' / 'evaluation' / 'what_to_sell_eval.md'), help='Output path for readable Markdown report.')
     args = parser.parse_args()
+    if hasattr(sys.stdout, 'reconfigure'):
+        sys.stdout.reconfigure(encoding='utf-8', errors='replace')  # the Windows console may not know every sign in the report
 
     result = evaluate_what_to_sell(
         db_path=args.db,

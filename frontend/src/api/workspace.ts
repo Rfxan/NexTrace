@@ -97,7 +97,13 @@ export interface RankedProduct {
   account_context: { other_supplier_orders: number; unknown_supplier_orders: number }
   stored: { origin: 'cached'; scope: 'every_supplier'; score: number; status: string; as_of: string; generated_at: string; policy_version: null } | null
   purchase_type: 'new' | 'repeat'; past_spend_paise: string; intent_date: string | null
-  urgency: { label: string; detail: string }; next_action: string
+  urgency: { label: string; detail: string }; next_action: string; ahead_of: Comparison | null
+}
+export interface Comparison { first: string; second: string; difference: number; tied: boolean; factors: { key: FactorKey; label: string; difference: number }[] }
+/** One product's place for one customer now, listed or not. */
+export interface ProductStanding {
+  product_id: number; product: string; category: string; sku: string; price_paise: string; rank: number | null; score: number | null; reason: string | null; ranked_products: number
+  factors: { key: FactorKey; label: string; points: number; most: number }[]; supplier_id: number | null; policy_version: string; input_cutoff: string
 }
 export type SellSort = 'score' | 'intent' | 'spend'
 export interface Ranking {
@@ -106,7 +112,7 @@ export interface Ranking {
   sales_scope: 'this_supplier' | 'every_supplier'; sort: string; tie_break: string; eligible_products: number
   excluded: { not_in_catalogue: number; too_little_evidence: number }; empty_reason: string | null; uses_stored: string[]
   active_sort: SellSort; sorts: { id: SellSort; label: string; tie_break: string }[]
-  comparison: { first: string; second: string; difference: number; tied: boolean; factors: { key: FactorKey; label: string; difference: number }[] } | null
+  comparison: Comparison | null
 }
 export interface Brief extends Info {
   company: Customer
@@ -154,7 +160,7 @@ export interface Picture { status: Status; orders: number; value_paise: string }
 export interface ProductChange {
   product_id: number; product: string; movement: 'new' | 'up' | 'down' | 'same' | 'removed' | 'unavailable'
   rank_before: number | null; rank_after: number | null; score_before: number | null; score_after: number | null
-  unranked_reason: string | null; triggered: boolean; factors: { key: FactorKey; label: string; before: number; after: number }[]
+  score_change: number | null; same_reason: string | null; unranked_reason: string | null; triggered: boolean; factors: { key: FactorKey; label: string; before: number; after: number }[]
 }
 export interface RecommendationChange {
   id: number | null; company_id: number; company: string; supplier_id: number | null; saved_at: string; input_cutoff: string; policy_version: string; same_catalogue: boolean
@@ -237,6 +243,7 @@ export interface SearchResult { kind: 'company' | 'pin' | 'pin_unknown' | 'quest
 const get = <T,>(path: string) => (signal: AbortSignal) => apiRequest<T>(`/workspace/${path}`, signal)
 export const loadChanges = (signal: AbortSignal, companyId?: number) =>
   apiRequest<{ items: RecommendationChange[] }>(`/workspace/changes${companyId ? `?company_id=${companyId}&limit=1` : '?limit=50'}`, signal)
+export const loadStanding = (customer: string, product: string) => get<ProductStanding>(`customers/${customer}/products/${product}`)
 export const loadVersion = get<{ version: string | null }>('version')
 export const loadToday = get<Today>('today')
 export const loadLeads = get<Discovery>('leads?include_purchases=false')

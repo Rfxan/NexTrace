@@ -55,3 +55,5 @@ Order: score rounded to two decimals, highest first, then lower product ID. Show
 ## Still read from earlier work
 
 Which records and visits belong to a customer, identity confidence, project-to-product matches, source reliability, and each signal's confidence and relevance (`ranking.uses_stored`). Stored suggestion scores are not used.
+
+Each product also has `ahead_of`: the comparison with the product one place below, or null for the last one.

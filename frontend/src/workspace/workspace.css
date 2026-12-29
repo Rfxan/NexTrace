@@ -394,3 +394,8 @@ html.nx-theme-animating .ws-review {
 .ws-recent > .ws-practice { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 12px; } .ws-side-cards { display: grid; gap: 20px; align-content: start; min-width: 0; } .ws-pitch .ws-worked + a { margin-top: 12px; }
 .ws-shell .ws-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 560px) { .ws-change li, .ws-shell .ws-recent li a { grid-template-columns: 20px 1fr; } .ws-change li > b, .ws-recent li b { grid-column: 2; } }
+/* Recent changes folds away, and each row says how far it moved. */
+.ws-recent > summary { display: flex; align-items: center; gap: 9px; cursor: pointer; } .ws-recent > summary::before { content: '▾'; color: var(--ws-accent); } .ws-recent:not([open]) > summary::before { content: '▸'; } .ws-recent > summary::-webkit-details-marker { display: none; }
+.ws-recent > summary h2 { margin: 0; } .ws-recent > summary span { padding: 1px 8px; border-radius: 7px; background: var(--nx-surface-muted); font-size: 13px; font-weight: 650; color: var(--nx-text-body); }
+.ws-change li > b small, .ws-recent li b small, .ws-recent li b em { display: block; text-align: right; font-size: 13px; font-style: normal; font-weight: 600; color: var(--nx-accent-text); } .ws-recent > .ws-button { margin-top: 8px; }
+@media (max-width: 560px) { .ws-change li > b small, .ws-recent li b small, .ws-recent li b em { text-align: left; } }

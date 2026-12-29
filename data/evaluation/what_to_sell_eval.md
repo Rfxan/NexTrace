@@ -2,9 +2,9 @@
 
 - **Status**: `ok`
 - **Dataset type**: `synthetic_demonstration` (controlled synthetic demonstration)
-- **Source DB**: `nextrace_showcase.sqlite` (SHA-256: `da77b8ba891de806…`)
-- **Policy version**: `what_to_sell_eval_v1`
-- **Run timestamp (UTC)**: `2026-12-29T00:35:44+00:00`
+- **Source DB**: `nextrace_showcase.sqlite` (SHA-256: `1f6aef229886a86c…`)
+- **Policy version**: `what_to_sell_eval_v2`
+- **Run timestamp (UTC)**: `2026-12-29T01:41:21+00:00`
 - **Supplier**: Arcvale Components (ID `677`)
 - **Cutoff (UTC)**: `2026-09-27T00:00:00+00:00`
 - **Outcome window**: `90` days (`2026-09-27T00:00:00+00:00` → `2026-12-26T00:00:00+00:00`)
@@ -17,7 +17,7 @@
 
 | Strategy | Hit Rate@3 | Precision@3 | Recall@3 | Coverage | Hits / Misses |
 | --- | --- | --- | --- | --- | --- |
-| NexTrace What to sell | 80.5% (33/41) | 40.5% (49/121) | 46.7% (49/105) | 97.8% (89/91) | 33 / 8 |
+| NexTrace What to sell | 80.5% (33/41) | 42.1% (51/121) | 48.6% (51/105) | 97.8% (89/91) | 33 / 8 |
 | Baseline: Supplier bestsellers | 70.7% (29/41) | 32.5% (40/123) | 38.1% (40/105) | 100.0% (91/91) | 29 / 12 |
 | Baseline: Recent purchases | 65.8% (27/41) | 46.2% (43/93) | 40.9% (43/105) | 62.6% (57/91) | 27 / 14 |
 
@@ -25,7 +25,7 @@
 
 | Strategy | Hit Rate@3 | Precision@3 | Recall@3 | Coverage | Hits / Misses |
 | --- | --- | --- | --- | --- | --- |
-| NexTrace What to sell | 90.0% (27/30) | 44.9% (40/89) | 58.0% (40/69) | 97.8% (89/91) | 27 / 3 |
+| NexTrace What to sell | 90.0% (27/30) | 47.2% (42/89) | 60.9% (42/69) | 97.8% (89/91) | 27 / 3 |
 | Baseline: Supplier bestsellers | 63.3% (19/30) | 30.0% (27/90) | 39.1% (27/69) | 100.0% (91/91) | 19 / 11 |
 | Baseline: Recent purchases | 90.0% (27/30) | 51.2% (43/84) | 62.3% (43/69) | 62.6% (57/91) | 27 / 3 |
 
@@ -33,7 +33,7 @@
 
 | Strategy | Hit Rate@3 | Precision@3 | Recall@3 | Coverage | Hits / Misses |
 | --- | --- | --- | --- | --- | --- |
-| NexTrace What to sell | 31.8% (7/22) | 13.9% (9/65) | 25.0% (9/36) | 97.8% (89/91) | 7 / 15 |
+| NexTrace What to sell | 36.4% (8/22) | 13.9% (9/65) | 25.0% (9/36) | 97.8% (89/91) | 8 / 14 |
 | Baseline: Supplier bestsellers | 50.0% (11/22) | 19.7% (13/66) | 36.1% (13/36) | 100.0% (91/91) | 11 / 11 |
 | Baseline: Recent purchases | 0.0% (0/22) | 0.0% (0/38) | 0.0% (0/36) | 62.6% (57/91) | 0 / 22 |
 

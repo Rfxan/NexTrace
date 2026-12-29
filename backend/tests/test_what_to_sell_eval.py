@@ -8,7 +8,10 @@ from pathlib import Path
 
 import pytest
 
-from nextrace.analytics import WEIGHTS, score_opportunity
+from sqlalchemy.orm import Session
+
+from nextrace.analytics import POLICY_VERSION as SCORING_POLICY
+from nextrace.analytics import WEIGHTS, rank_products, score_opportunity
 from nextrace.db import connect
 from nextrace.evaluation import evaluate_what_to_sell
 
@@ -207,3 +210,42 @@ def test_showcase_repeatability_and_source_db_unchanged():
     assert r1['strategies'] == r2['strategies']
     assert r1['worked_examples'] == r2['worked_examples']
     assert r1['exclusions']['stored_opportunities_table_read'] is False
+
+
+def _add_other_supplier(db_path: Path):
+    """A second supplier who sold Prod C in volume to the same customers before the cutoff."""
+    db = sqlite3.connect(db_path)
+    db.execute('PRAGMA foreign_keys = OFF')
+    db.execute("INSERT INTO entities (id, kind, created_at) VALUES (11, 'companies', '2026-01-01T00:00:00+00:00')")
+    db.execute("INSERT INTO companies (id, legal_name, normalized_name, industry, status, identity_confidence, verification_status, updated_at) VALUES (11,'Other Seller','other seller','Robotics','active',1.0,'synthetic','2026-01-01T00:00:00+00:00')")
+    db.execute("INSERT INTO company_offerings (company_id, product_id, evidence_id, last_verified) VALUES (11, 103, 1, '2026-01-01T00:00:00+00:00')")
+    for oid, record in ((951, 200), (952, 300)):
+        db.execute("INSERT INTO entities (id, kind, created_at) VALUES (?, 'orders', '2026-06-01T00:00:00+00:00')", (oid,))
+        db.execute("INSERT INTO orders (id, record_id, seller_company_id, source_id, external_key, order_number, order_date, observed_at, status, total_paise, currency) VALUES (?,?,11,1,?,?,'2026-06-28T00:00:00+00:00','2026-06-28T00:00:00+00:00','fulfilled',900000,'INR')", (oid, record, f'o-{oid}', f'O-{oid}'))
+        db.execute("INSERT INTO order_items (order_id, product_id, line_number, quantity, unit_price_paise, discount_paise, subtotal_paise) VALUES (?,103,1,9,100000,0,900000)", (oid,))
+    db.commit()
+    db.close()
+
+
+def test_another_suppliers_sales_never_enter_the_evaluation(tmp_path):
+    alone, shared = tmp_path / 'alone.sqlite', tmp_path / 'shared.sqlite'
+    _seed_hand_fixture(alone)
+    shutil.copy2(alone, shared)
+    _add_other_supplier(shared)
+    a, b = (evaluate_what_to_sell(p, cutoff='2026-07-01T00:00:00+00:00', window_days=90, supplier_id=10, top_k=3) for p in (alone, shared))
+    assert a['strategies'] == b['strategies'] and a['worked_examples'] == b['worked_examples']
+
+
+def test_the_evaluation_predicts_what_the_live_ranking_shows(tmp_path):
+    db_path = tmp_path / 'fixture.sqlite'
+    _seed_hand_fixture(db_path)
+    _add_other_supplier(db_path)
+    cutoff = '2026-07-01T00:00:00+00:00'
+    result = evaluate_what_to_sell(db_path, cutoff=cutoff, window_days=90, supplier_id=10, top_k=3)
+    engine = connect(db_path)
+    with Session(engine) as session:
+        live = {i: [(x['product'].id, x['score']) for x in rank_products(session, i, cutoff, 10)['chosen'][:3]] for i in (20, 30)}
+    engine.dispose()
+    tested = {e['company_id']: [(p['id'], p['score']) for p in e['predicted']] for group in result['worked_examples'].values() for e in group}
+    assert tested and all(rows == live[customer] for customer, rows in tested.items())
+    assert result['scoring_policy'] == SCORING_POLICY

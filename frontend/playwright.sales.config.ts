@@ -12,5 +12,5 @@ const serve = (port: number, extra = '') => ({ command: `"${python}" tests/works
 export default defineConfig({
   testDir: './tests/sales', workers: 1, timeout: 40_000, expect: { timeout: 10_000 }, reporter: 'list',
   use: { ...devices['Desktop Chrome'], baseURL: 'http://127.0.0.1:8123', screenshot: 'only-on-failure' },
-  webServer: [serve(8123), serve(8124, 'sign-in')],
+  webServer: [serve(8123), serve(8124, 'sign-in'), serve(8125, 'practice')],
 })

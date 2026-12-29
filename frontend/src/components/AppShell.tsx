@@ -71,7 +71,7 @@ function Shell({ session, onSignedOut }: { session?: SessionState; onSignedOut: 
         <div className="ws-bar">
           <Link to="/" className="ws-brand small" aria-label="NexTrace home"><Logo /></Link>
           {info?.supplier && <strong>{info.supplier}</strong>}
-          {info && <span>{info.sample_data && <b title="Fictional companies, orders and signals">Sample data</b>}{info.practice && <b title="A throwaway copy. Your saved workspace is not changed">Practice copy</b>} As of {day(info.as_of)}</span>}
+          {info && <span>{info.sample_data && <b title="Fictional companies, orders and signals">Sample data</b>}{info.practice && <Link to="/live" title="A throwaway copy. Your saved workspace is not changed"><b>Practice copy</b></Link>} As of {day(info.as_of)}</span>}
           {connection.phase === 'disconnected' && <span role="status">Not connected</span>}
           <button
             type="button"
@@ -86,7 +86,7 @@ function Shell({ session, onSignedOut }: { session?: SessionState; onSignedOut: 
             <span>{explainMode ? 'Exit explain' : 'Explain mode'}</span>
           </button>
         </div>
-        <main id="content" className={[...main.map((m) => m.to).filter((to) => to !== '/segments'), '/review', '/ask', '/enquiry'].some((to) => pathname.startsWith(to)) ? 'ws-main' : 'ws-main wide'}>
+        <main id="content" className={[...main.map((m) => m.to).filter((to) => to !== '/segments'), '/review', '/ask', '/enquiry', '/live'].some((to) => pathname.startsWith(to)) ? 'ws-main' : 'ws-main wide'}>
           <Outlet context={workspace} />
         </main>
       </div>

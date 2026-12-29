@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ArrowLeft, ArrowUpRight, ChevronDown, Clock, HelpCircle, Mail, Phone, RotateCcw, Sparkles } from 'lucide-react'
+import { ArrowLeft, Clock, HelpCircle, Mail, Phone, RotateCcw, Sparkles } from 'lucide-react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { decide, loadBrief, recordAnswer, type Brief, type Fact, type LinkedRecord, type RankedProduct, type SellSort } from '../api/workspace'
 import { useApi } from '../hooks/useApi'
@@ -8,6 +8,7 @@ import { ago, day, industryOf, moment, place, rupees, useTitle } from './format'
 import { Card, Donut, MonthBars, ReorderLine, Split, StarGraph, StageTrack } from './charts'
 import { Heading, Loaded, Notice, Tag } from './parts'
 import { EvaluationPanel } from './EvaluationPanel'
+import { Explain } from './Explain'
 import { LastChange } from './ScoreChanges'
 import type { Tone } from './shares'
 import './sell.css'
@@ -91,26 +92,6 @@ function Orders({ data }: { data: Brief }) {
   </>
 }
 
-const recordWords = { order: 'Order', website_action: 'Website', public_signal: 'Public record', project: 'Project' }
-const signed = (value: number) => `${value > 0 ? '+' : ''}${value.toFixed(1)}`
-function WhyProduct({ pitch, company }: { pitch: RankedProduct; company: number }) {
-  const taken = pitch.score - pitch.points_before_confidence
-  return <details className="nx-sell-why">
-    <summary><ChevronDown size={15} aria-hidden /> Why this product?</summary>
-    <div className="nx-sell-why-body">
-      <div className="nx-sell-calc"><strong>How the score adds up</strong>
-        <span>Evidence <b>{pitch.points_before_confidence.toFixed(1)}</b> points, {Math.abs(taken) < .05 ? 'nothing taken off' : <><b>{taken.toFixed(1)}</b></>} because we are {percent(pitch.identity_confidence)} sure whose records these are. Score <b>{pitch.score.toFixed(1)}</b> out of 100.</span></div>
-      <div className="nx-sell-factors">{pitch.factors.map((f) => <div key={f.key} className={`nx-sell-factor${f.value ? '' : ' missing'}`}>
-        <div className="nx-sell-factor-head"><strong>{f.label}</strong><b>{f.earned_points.toFixed(1)} / {Math.round(f.max_points)}</b></div>
-        <span className={`nx-sell-track${f.value ? '' : ' muted'}`} aria-hidden><i style={{ width: `${f.value * 100}%` }} /></span>
-        <span className="nx-sell-factor-meta">{f.basis ?? pitch.missing.find((m) => m.factor === f.key)?.reason}{f.halved_by_conflict && ' Halved, because sources disagree.'}</span>
-        {f.evidence.length > 0 && <div className="nx-sell-rec-links">{f.evidence.map((r) => <Link key={`${r.kind}-${r.record_id}`} to={`/accounts/${company}?tab=evidence`}>
-          <span>{recordWords[r.kind]}: {r.detail}, {r.source}</span><span>{day(r.date)} <ArrowUpRight size={12} aria-hidden style={{ display: 'inline', verticalAlign: '-2px' }} /></span></Link>)}</div>}
-      </div>)}</div>
-    </div>
-  </details>
-}
-
 function PitchBadges({ pitch, position }: { pitch: RankedProduct; position: number }) {
   const isNew = pitch.purchase_type === 'new', urgent = pitch.urgency.label === 'Immediate' || pitch.urgency.label === 'Due now'
   return <div className="nx-sell-badges">
@@ -123,9 +104,9 @@ function PitchBadges({ pitch, position }: { pitch: RankedProduct; position: numb
 
 /** The same facts for the first product and the rest, so the two never disagree. */
 function PitchFacts({ pitch, sort }: { pitch: RankedProduct; sort: SellSort }) {
-  const intent = pitch.factors.find((f) => f.key === 'browsing')!
+  const intent = pitch.factors.find((f) => f.key === 'browsing')!, main = [...pitch.factors].sort((a, b) => b.earned_points - a.earned_points)[0]
   return <>
-    <p className="nx-sell-reason">Based on {pitch.because.join(', ').toLowerCase()}.{pitch.purchases.last_order && ` Last bought from you ${ago(pitch.purchases.days_since!)}.`} {pitch.urgency.detail}.</p>
+    <p className="nx-sell-reason"><strong>{main.label}:</strong> {main.basis?.toLowerCase()}{main.key === 'history' && pitch.purchases.last_order && `, last ${ago(pitch.purchases.days_since!)}`}.{pitch.urgency.label !== 'Low urgency' && ` ${pitch.urgency.detail}.`}</p>
     {sort === 'spend' && <p className="nx-sell-split-meta"><span><strong>Spent on it with you:</strong> {rupees(pitch.past_spend_paise)}</span></p>}
     {sort === 'intent' && <p className="nx-sell-split-meta"><span><strong>{intent.label}:</strong> {intent.earned_points.toFixed(1)} of {Math.round(intent.max_points)} points</span></p>}
     {pitch.availability.available !== true && <p className="ws-stock">{pitch.availability.label}. Check before you offer it.</p>}
@@ -135,16 +116,13 @@ function PitchFacts({ pitch, sort }: { pitch: RankedProduct; sort: SellSort }) {
 
 function HowRanked({ data }: { data: Brief }) {
   const [showEval, setShowEval] = useState(false)
-  const { ranking, pitches } = data, factors = pitches[0].factors, gap = ranking.comparison
+  const { ranking, pitches } = data, factors = pitches[0].factors
   return <><details className="nx-sell-how"><summary><HelpCircle size={15} aria-hidden /> How we rank these products</summary>
     <div className="nx-sell-how-body">
-      <p>Each kind of evidence can earn a fixed number of points, 100 in all. People chose these weights. The score is not a chance of buying.</p>
+      <p>Each kind of evidence can earn a fixed number of points, 100 in all. These limits are a business choice, not learned from data. The score is not a chance of buying.</p>
       <div className="nx-sell-weights" role="img" aria-label={factors.map((f) => `${f.label} ${Math.round(f.max_points)}`).join(', ')}>{factors.map((f, i) =>
         <span key={f.key} data-tier={i + 1} style={{ width: `${f.max_points}%` }} title={`${f.label}: up to ${Math.round(f.max_points)} points`}>{Math.round(f.max_points)}</span>)}</div>
       <ul className="nx-sell-weight-list">{factors.map((f) => <li key={f.key}><strong><span>{f.label}</span><span>up to {Math.round(f.max_points)}</span></strong></li>)}</ul>
-      {gap && <div className="nx-sell-diff-box"><strong>{gap.tied ? `${gap.first} and ${gap.second} have the same score` : `Why ${gap.first} is ahead of ${gap.second}`}</strong>
-        <p>{gap.tied ? 'The lower product ID is listed first.' : `It leads by ${gap.difference.toFixed(1)} points.`}</p>
-        <div className="nx-sell-diff-chips">{gap.factors.map((f) => <span key={f.key} className={f.difference > 0 ? 'up' : f.difference < 0 ? 'down' : ''}>{f.label}: {signed(f.difference)}</span>)}</div></div>}
       <p className="nx-sell-caveat">Worked out {moment(ranking.calculated_at)} from your sales and this customer’s activity up to {day(ranking.input_cutoff)}.</p>
       <div className="nx-eval-trigger-row"><span className="nx-sell-caveat">How did this ranking do on past purchases?</span>
         <button type="button" className="nx-eval-btn" aria-expanded={showEval} onClick={() => setShowEval((v) => !v)}>{showEval ? 'Hide the test' : 'See the test on past orders'}</button></div>
@@ -153,9 +131,12 @@ function HowRanked({ data }: { data: Brief }) {
 }
 
 const FEW = 3
+const show = (element: HTMLElement | null) => element?.scrollIntoView({ block: 'center' })
 function Selling({ data, sellSort, onSort }: { data: Brief; sellSort: SellSort; onSort: (sort: SellSort) => void }) {
   const { canChange } = useWorkspace()
-  const [all, setAll] = useState(false)
+  const { business } = useWorkspace()
+  const [params] = useSearchParams(), focus = Number(params.get('product'))
+  const [all, setAll] = useState(() => data.pitches.findIndex((p) => p.product_id === focus) >= FEW)
   const live = data.signals.filter((s) => s.current), old = data.signals.filter((s) => !s.current)
   const { ranking, pitches } = data, [best, ...rest] = pitches, more = pitches.length - FEW
   const { offer_basis: basis, offer_note: note } = data.pitch, override = basis === 'request' || basis === 'reorder'
@@ -164,7 +145,8 @@ function Selling({ data, sellSort, onSort }: { data: Brief; sellSort: SellSort; 
     <div className="nx-sell-toolbar"><h2 className="nx-sell-title">What they may need next</h2>
       {pitches.length > 1 && <div className="nx-sell-sort"><label htmlFor="nx-sell-sort-select">Sort by</label>
         <select id="nx-sell-sort-select" value={sellSort} onChange={(e) => onSort(e.target.value as SellSort)}>{ranking.sorts.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}</select></div>}
-      {canChange && <Link className="ws-button quiet small" to={`/enquiry?customer=${data.company.id}`}>Add a quote request</Link>}</div>
+      {canChange && <Link className="ws-button quiet small" to={`/enquiry?customer=${data.company.id}`}>Add a quote request</Link>}
+      {business.data?.practice && <Link className="ws-button quiet small" to={`/live?customer=${data.company.id}`}>See a change</Link>}</div>
     {override && note && <div className="ws-calm ws-pitch"><p className="ws-override"><b>Offer first: {data.pitch.offer}</b> {note}</p></div>}
     {!best ? <div className="nx-sell-empty"><strong>No product to suggest yet</strong><p>{ranking.empty_reason}</p></div> : <>
       <article className="nx-score-card" aria-label={`Top recommendation: ${best.product}`}>
@@ -173,13 +155,13 @@ function Selling({ data, sellSort, onSort }: { data: Brief; sellSort: SellSort; 
         <div className="nx-sell-card-body"><PitchBadges pitch={best} position={1} />
           <div className="nx-sell-top-row"><h3 className="nx-sell-title" data-product>{best.product}</h3><span className="nx-sell-price">{rupees(best.price_paise)} each</span></div>
           <PitchFacts pitch={best} sort={sellSort} /></div>
-        <WhyProduct pitch={best} company={data.company.id} />
+        <Explain key={focus} pitch={best} company={data.company.id} start={best.product_id === focus ? 'sum' : ''} />
       </article>
-      {rest.length > 0 && <section aria-label="Next recommended products"><ol className="nx-sell-list">{(all ? rest : rest.slice(0, FEW - 1)).map((item, i) => <li key={item.product_id} className="nx-sell-item">
+      {rest.length > 0 && <section aria-label="Next recommended products"><ol className="nx-sell-list">{(all ? rest : rest.slice(0, FEW - 1)).map((item, i) => <li key={item.product_id} className="nx-sell-item" ref={item.product_id === focus ? show : undefined}>
         <PitchBadges pitch={item} position={i + 2} />
         <div className="nx-sell-top-row"><h3 className="nx-sell-item-title" data-product>{item.product}</h3><span className="nx-sell-price">{rupees(item.price_paise)} each</span></div>
         <div className="nx-sell-meter-row"><span className="nx-sell-track" aria-hidden><i style={{ width: `${item.score}%` }} /></span><span><strong>{Math.round(item.score)}</strong> out of 100</span></div>
-        <PitchFacts pitch={item} sort={sellSort} /><WhyProduct pitch={item} company={data.company.id} /></li>)}</ol>
+        <PitchFacts pitch={item} sort={sellSort} /><Explain key={focus} pitch={item} company={data.company.id} start={item.product_id === focus ? 'sum' : ''} /></li>)}</ol>
         {more > 0 && <button className="ws-button quiet small" onClick={() => setAll(!all)}>{all ? 'Show fewer' : `Show ${more} more`}</button>}</section>}
       <HowRanked data={data} />
     </>}

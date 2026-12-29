@@ -1020,3 +1020,13 @@
   }
 }
 .nx-sell-toolbar .ws-button { margin: 0; }
+/* Four short answers about one suggestion, opened one at a time. */
+.nx-explain { display: grid; gap: 12px; padding-top: 12px; border-top: 1px solid var(--ws-line); } .nx-score-card .nx-explain { grid-column: 1 / -1; }
+.nx-explain-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.nx-explain-tabs button { min-height: 38px; padding: 0 13px; border: 1px solid var(--nx-border); border-radius: 9px; background: var(--nx-surface); color: var(--nx-text-body); font-size: 13.5px; font-weight: 600; }
+.nx-explain-tabs button[aria-expanded='true'] { border-color: var(--ws-accent); box-shadow: inset 0 0 0 1px var(--ws-accent); color: var(--nx-accent-text); }
+.nx-explain-body { display: grid; gap: 11px; padding: 14px 16px; border: 1px solid var(--ws-line); border-radius: 11px; background: var(--nx-surface); font-size: 14px; color: var(--nx-text-body); } .nx-explain-body p { margin: 0; color: var(--nx-text-muted); } .nx-explain-body p strong { color: var(--nx-text); }
+.nx-explain-list, .nx-sum { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; } .nx-explain-list strong, .nx-explain-list span { display: block; } .nx-explain-list strong, .nx-sum strong { color: var(--nx-text); }
+.nx-sum li { display: grid; grid-template-columns: 145px minmax(0, 1fr) 105px; align-items: center; gap: 2px 14px; } .nx-sum b { text-align: right; font-variant-numeric: tabular-nums; } .nx-sum small { font-weight: 500; color: var(--nx-text-muted); } .nx-sum li > small { grid-column: 2 / -1; font-size: 13px; } .nx-sum .none strong, .nx-sum .none b { font-weight: 500; color: var(--nx-text-muted); }
+.nx-sum-total { display: grid; gap: 6px; margin: 0; padding-top: 11px; border-top: 1px solid var(--ws-line); } .nx-sum-total div { display: flex; justify-content: space-between; gap: 16px; } .nx-sum-total dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; } .nx-sum-total .all { padding-top: 7px; border-top: 1px solid var(--ws-line); font-weight: 700; color: var(--nx-text); }
+@media (max-width: 640px) { .nx-sum li { grid-template-columns: 1fr auto; } .nx-sum .nx-sell-track, .nx-sum li > small { grid-column: 1 / -1; } .nx-sum .nx-sell-track { grid-row: 2; } .nx-explain-tabs { display: grid; grid-template-columns: 1fr 1fr; } .nx-explain-tabs button { min-height: 44px; } }

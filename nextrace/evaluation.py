@@ -1,8 +1,8 @@
 """Read-only, leakage-safe historical evaluation for NexTrace What to sell.
 
-Reuses the production scoring helper from ``nextrace.analytics`` and the
-event-time signal policy from ``nextrace.freshness``. Never reads stored
-``opportunities`` or ``opportunity_revisions`` rows and never writes to the
+Runs the calculation behind What to sell itself (``score_products``), for the same
+supplier, on an in-memory copy with everything after the cutoff taken out. Never reads
+stored ``opportunities`` or ``opportunity_revisions`` rows and never writes to the
 source SQLite database.
 """
 from __future__ import annotations
@@ -10,22 +10,21 @@ from __future__ import annotations
 import hashlib
 import sqlite3
 from collections import Counter, defaultdict
+from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from types import SimpleNamespace
 
-from .analytics import (
-    INTENT_WEIGHTS,
-    MOST_SUGGESTIONS,
-    UNGROUPED,
-    WEIGHTS,
-    decay,
-    score_opportunity,
-    source_weight,
-)
-from .freshness import DEFAULT_POLICY, FreshnessPolicy, signal_state, utc
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
+from sqlalchemy.pool import StaticPool
 
-POLICY_VERSION = 'what_to_sell_eval_v1'
+from .analytics import POLICY_VERSION as SCORING_POLICY
+from .analytics import WEIGHTS, ScoringInputs, best_first, score_products
+from .freshness import DEFAULT_POLICY, FreshnessPolicy
+from .models import Company
+
+
+POLICY_VERSION = 'what_to_sell_eval_v2'  # v2: scored by the live calculation, so past sales are this supplier's own
 COMPLETED_STATUSES = ('paid', 'fulfilled')
 TRUSTED_LINK_STATUSES = ('verified', 'probable')
 
@@ -53,6 +52,30 @@ def _open_readonly(db_path: Path) -> sqlite3.Connection:
     conn = sqlite3.connect(f'file:{db_path.resolve().as_posix()}?mode=ro', uri=True)
     conn.row_factory = sqlite3.Row
     return conn
+
+
+@contextmanager
+def _as_it_was(conn: sqlite3.Connection, cutoff_iso: str):
+    """The workspace in memory with everything learned after the cutoff taken out. The source is only read."""
+    past = sqlite3.connect(':memory:', check_same_thread=False)
+    conn.backup(past)
+    past.execute('PRAGMA foreign_keys = OFF')
+    for (name,) in past.execute("SELECT name FROM sqlite_master WHERE type='trigger'").fetchall():
+        past.execute(f'DROP TRIGGER "{name}"')
+    late = 'julianday(order_date)>julianday(:at) OR julianday(observed_at)>julianday(:at)'
+    for statement in (f'DELETE FROM order_items WHERE order_id IN (SELECT id FROM orders WHERE {late})', f'DELETE FROM orders WHERE {late}',
+                      'DELETE FROM record_links WHERE julianday(decided_at)>julianday(:at)',
+                      'DELETE FROM activity_events WHERE julianday(event_time)>julianday(:at)',
+                      'DELETE FROM business_signals WHERE julianday(published_at)>julianday(:at) OR julianday(discovered_at)>julianday(:at)'):
+        past.execute(statement, {'at': cutoff_iso})
+    past.commit()
+    engine = create_engine('sqlite://', creator=lambda: past, poolclass=StaticPool)
+    try:
+        with Session(engine) as session:
+            yield session
+    finally:
+        engine.dispose()
+        past.close()
 
 
 def _ratio(num: int, den: int) -> float | None:
@@ -249,17 +272,6 @@ def evaluate_what_to_sell(
             }
         sid = supplier['id']
 
-        # Sources (current snapshot — disclosed in reconstruction_gaps)
-        sources = {}
-        for srow in conn.execute("SELECT id, name, reliability, status, independence_group FROM sources"):
-            sources[srow['id']] = SimpleNamespace(
-                id=srow['id'],
-                name=srow['name'],
-                reliability=float(srow['reliability']),
-                status=srow['status'],
-                independence_group=srow['independence_group'],
-            )
-
         # Companies (excluding removed and the supplier itself)
         companies = {}
         for crow in conn.execute("SELECT id, legal_name, industry, identity_confidence, status FROM companies WHERE status!='removed'"):
@@ -321,22 +333,10 @@ def evaluate_what_to_sell(
         ):
             pre_purchases.append(dict(orow))
 
-        # Order-level pre-cutoff totals per company for peer selection (distinct orders, no duplicate item inflation)
-        seen_order_ids = set()
-        for x in pre_purchases:
-            oid = x['order_id']
-            if oid not in seen_order_ids:
-                seen_order_ids.add(oid)
-                cid = x['company_id']
-                pre_order_values[cid] += int(x['total_paise'] or 0)
-                pre_order_counts[cid] += 1
+        seen_order_ids = {x['order_id'] for x in pre_purchases}
 
         # Supplier-scoped pre-cutoff orders (for baselines & repeat-vs-new classification)
-        bought = defaultdict(list)
-        related_to = defaultdict(list)
-        buyers = defaultdict(list)
         baskets = defaultdict(set)
-        buyer_ids = defaultdict(set)
         bestseller_orders = defaultdict(set)
         bestseller_qty = Counter()
         recent_by_cust = defaultdict(dict)  # cid -> product_id -> (max_ts, order_count)
@@ -344,10 +344,6 @@ def evaluate_what_to_sell(
         for x in pre_purchases:
             cid, pid = x['company_id'], x['product_id']
             baskets[cid].add(pid)
-            bought[(cid, pid)].append(x)
-            related_to[(cid, x['category'])].append(x)
-            buyers[pid].append(x)
-            buyer_ids[pid].add(cid)
             if x['seller_company_id'] == sid and pid in eligible_product_ids:
                 bestseller_orders[pid].add(x['order_id'])
                 bestseller_qty[pid] += int(x['quantity'] or 0)
@@ -355,55 +351,13 @@ def evaluate_what_to_sell(
                 prev_ts, prev_cnt = recent_by_cust[cid].get(pid, (-1.0, 0))
                 recent_by_cust[cid][pid] = (max(ts, prev_ts), prev_cnt + 1)
 
-        # Pre-cutoff browsing events strictly <= cutoff
-        seen_events = defaultdict(list)
-        browsed = defaultdict(set)
-        for erow in conn.execute(
-            """SELECT w.company_id, e.product_id, e.id, e.event_time, e.event_type, w.source_id
-               FROM activity_events e JOIN sessions w ON w.id=e.session_id
-               WHERE w.company_id IS NOT NULL AND e.product_id IS NOT NULL
-                 AND julianday(e.event_time)<=julianday(?)""",
-            (cutoff_iso,),
-        ):
-            rec = dict(erow)
-            seen_events[(rec['company_id'], rec['product_id'])].append(rec)
-            browsed[rec['company_id']].add(rec['product_id'])
-
-        # Pre-cutoff signals strictly published_at <= cutoff AND discovered_at <= cutoff
-        signals_by_comp_cat = defaultdict(list)
-        signals_by_id = {}
-        for srow in conn.execute(
-            """SELECT id, company_id, source_id, signal_type, title, category,
-                      published_at, discovered_at, last_seen, confidence, relevance,
-                      status, expires_at, project_status
-               FROM business_signals
-               WHERE company_id IS NOT NULL
-                 AND julianday(published_at)<=julianday(?)
-                 AND julianday(discovered_at)<=julianday(?)""",
-            (cutoff_iso, cutoff_iso),
-        ):
-            sig = SimpleNamespace(**dict(srow))
-            signals_by_id[sig.id] = sig
-            signals_by_comp_cat[(sig.company_id, sig.category)].append(sig)
-
-        # Point-in-time project requirements valid at cutoff (valid_from <= cutoff AND (valid_to IS NULL OR valid_to >= cutoff))
-        proj_reqs_by_cat = defaultdict(list)
-        for rrow in conn.execute(
-            """SELECT signal_id, category, relevance, valid_from, valid_to
-               FROM project_requirements
-               WHERE julianday(valid_from)<=julianday(?)
-                 AND (valid_to IS NULL OR julianday(valid_to)>=julianday(?))""",
-            (cutoff_iso, cutoff_iso),
-        ):
-            if rrow['signal_id'] in signals_by_id:
-                proj_reqs_by_cat[rrow['category']].append(dict(rrow))
-
-        in_group = defaultdict(set)
-        for pid, p in products.items():
-            in_group[p['category']].add(pid)
-
-        high_values = sorted(v for c, v in pre_order_values.items() if pre_order_counts[c] > 0)
-        value_cutoff = high_values[len(high_values) // 2] if high_values else 0
+        # Who had shown any interest by the cutoff. Used only to decide which customers are tested.
+        browsed = {r['company_id'] for r in conn.execute(
+            """SELECT DISTINCT w.company_id FROM activity_events e JOIN sessions w ON w.id=e.session_id
+               WHERE w.company_id IS NOT NULL AND e.product_id IS NOT NULL AND julianday(e.event_time)<=julianday(?)""", (cutoff_iso,))}
+        signalled = {r['company_id'] for r in conn.execute(
+            """SELECT DISTINCT company_id FROM business_signals WHERE company_id IS NOT NULL
+               AND julianday(published_at)<=julianday(?) AND julianday(discovered_at)<=julianday(?)""", (cutoff_iso, cutoff_iso))}
 
         # Supplier-wide bestsellers ranking (computed strictly from pre-cutoff eligible orders)
         bestsellers_ranked = sorted(
@@ -438,7 +392,7 @@ def evaluate_what_to_sell(
         # (Identical population across ALL 3 strategies!)
         eligible_customer_ids = sorted(
             cid for cid in companies
-            if cid in baskets or cid in browsed or any(c == cid for c, _ in signals_by_comp_cat)
+            if cid in baskets or cid in browsed or cid in signalled
         )
 
         # Evaluate all 3 strategies using identical eligible customers & candidate products
@@ -448,93 +402,16 @@ def evaluate_what_to_sell(
         worked_hits = []
         worked_misses = []
 
+        predicted = {}
+        with _as_it_was(conn, cutoff_iso) as past:
+            inputs = ScoringInputs(past, cutoff_iso, policy, sid)
+            for cid in eligible_customer_ids:
+                ranked = sorted(score_products(inputs, past.get(Company, cid))['chosen'], key=best_first)
+                predicted[cid] = [(item['score'], item['product'].id) for item in ranked[:top_k]]
+
         for cid in eligible_customer_ids:
-            comp = companies[cid]
-            trade, basket = comp['industry'], baskets.get(cid, set())
-            shared = Counter() if trade else Counter(b for i in basket for b in buyer_ids[i])
-            peers = [
-                oid for oid in pre_order_counts
-                if oid != cid and oid in companies
-                and (companies[oid]['industry'] == trade if trade else shared[oid] >= max(2, len(basket) / 2))
-                and pre_order_values[oid] >= value_cutoff
-                and pre_order_counts[oid] > 0
-            ]
-            peer_ids = set(peers)
-            peer_buys = set().union(*(baskets.get(i, ()) for i in peer_ids)) if peer_ids else set()
-
-            # Project matches strictly at cutoff
-            project_by_pid = defaultdict(list)
-            for cat, reqs in proj_reqs_by_cat.items():
-                for req in reqs:
-                    sig = signals_by_id[req['signal_id']]
-                    if sig.company_id != cid:
-                        continue
-                    state = signal_state(sig, sources[sig.source_id], cutoff_iso, policy)
-                    if not state['eligible']:
-                        continue
-                    eff_w = float(state['effective_weight']) * float(req['relevance'])
-                    for pid in in_group.get(cat, ()):
-                        project_by_pid[pid].append(eff_w)
-
-            signalled_groups = {cat for (c_id, cat) in signals_by_comp_cat if c_id == cid}
-            possible = (
-                basket
-                | peer_buys
-                | set(project_by_pid)
-                | browsed.get(cid, set())
-                | {i for g in signalled_groups for i in in_group.get(g, ())}
-            ) & eligible_product_ids
-
-            chosen = []
-            groups_cache = {}
-            for pid in sorted(possible):
-                prod = products[pid]
-                cat = prod['category']
-                if cat not in groups_cache:
-                    sigs_here = signals_by_comp_cat.get((cid, cat), [])
-                    states = [(sg, signal_state(sg, sources[sg.source_id], cutoff_iso, policy)) for sg in sigs_here]
-                    together = [] if cat == UNGROUPED else related_to.get((cid, cat), [])
-                    rel_hist = max((decay(cutoff_iso, x['order_date'], 180) for x in together), default=0.0)
-                    relevant = [sg for sg, st in states if st['eligible']]
-                    conflicts = [sg for sg, st in states if st['effective_status'] == 'conflicting']
-                    groups_cache[cat] = (rel_hist, relevant, conflicts)
-                rel_hist, relevant, conflicts = groups_cache[cat]
-
-                own = bought.get((cid, pid), [])
-                ev_list = seen_events.get((cid, pid), [])
-                proj_ws = project_by_pid.get(pid, [])
-                if not (own or ev_list or relevant or pid in peer_buys or proj_ws):
-                    continue
-
-                peer_orders = [x for x in buyers.get(pid, []) if x['company_id'] in peer_ids]
-                history = max((decay(cutoff_iso, x['order_date'], 180) for x in own), default=0.0)
-                if not own:
-                    history = 0.3 * rel_hist
-                interest = max(
-                    (INTENT_WEIGHTS[x['event_type']] * decay(cutoff_iso, x['event_time']) * source_weight(sources[x['source_id']])
-                     for x in ev_list),
-                    default=0.0,
-                )
-                groups = {}
-                for sg in relevant:
-                    grp = sources[sg.source_id].independence_group
-                    w = signal_state(sg, sources[sg.source_id], cutoff_iso, policy)['effective_weight']
-                    groups[grp] = max(groups.get(grp, 0.0), w)
-                external = 0.0
-                for w in groups.values():
-                    external = 1.0 - (1.0 - external) * (1.0 - w)
-                project_weight = max(proj_ws, default=0.0)
-                if conflicts:
-                    external *= 0.5
-                    project_weight *= 0.5
-                peer_fraction = len({x['company_id'] for x in peer_orders}) / max(1, len(peer_ids))
-                components = dict(history=history, browsing=interest, external=external, peers=peer_fraction, project=project_weight)
-                sc, eligible, _ = score_opportunity(components, comp['identity_confidence'], bool(own))
-                if eligible:
-                    chosen.append((sc, pid))
-
-            chosen.sort(key=lambda item: (-item[0], item[1]))
-            nx_pred = [pid for _, pid in chosen[:min(top_k, MOST_SUGGESTIONS)]]
+            comp, chosen = companies[cid], predicted[cid]
+            nx_pred = [pid for _, pid in chosen]
             recent_pred = [
                 pid for pid, _ in sorted(
                     recent_by_cust.get(cid, {}).items(),
@@ -576,7 +453,7 @@ def evaluate_what_to_sell(
             {
                 'id': 'nextrace',
                 'label': 'NexTrace What to sell',
-                'description': 'Exact production heuristic weighted formula (Project 30, Browsing 25, Past orders 15, Public signals 15, Peers 15), adjusted by identity confidence.',
+                'description': 'The live What to sell calculation, using only this supplier’s sales and what was known at the cutoff.',
                 'overall': _compute_metrics(strat_rows['nextrace'], top_k),
                 'repeat': _compute_metrics(strat_repeat_rows['nextrace'], top_k),
                 'first_time': _compute_metrics(strat_new_rows['nextrace'], top_k),
@@ -615,6 +492,8 @@ def evaluate_what_to_sell(
         return {
             'status': status,
             'policy_version': POLICY_VERSION,
+            'scoring_policy': SCORING_POLICY,
+            'sales_scope': 'this_supplier',
             'run_timestamp': run_timestamp,
             'source_db': path.name,
             'source_sha256': source_sha,
