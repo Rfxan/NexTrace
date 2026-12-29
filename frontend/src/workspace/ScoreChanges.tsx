@@ -1,0 +1,82 @@
+import { Link } from 'react-router-dom'
+import { ArrowDown, ArrowUp, Equal, Minus, Plus, X } from 'lucide-react'
+import { restartPractice, loadChanges, type ProductChange, type RecommendationChange } from '../api/workspace'
+import { useApi } from '../hooks/useApi'
+import { CHECK_SECONDS, useWorkspace } from '../hooks/useWorkspace'
+import { useMemo, useState } from 'react'
+import { moment } from './format'
+
+const icons = { new: Plus, up: ArrowUp, down: ArrowDown, same: Equal, removed: X, unavailable: Minus }
+const points = (value: number | null) => value === null ? 'none' : value.toFixed(2)
+function place(p: ProductChange) {
+  if (p.movement === 'new') return `New at number ${p.rank_after}`
+  if (p.movement === 'removed') return `Was number ${p.rank_before}, not listed now`
+  if (p.movement === 'unavailable') return 'Not ranked'
+  return p.movement === 'same' ? `Still number ${p.rank_after}` : `Moved from number ${p.rank_before} to ${p.rank_after}`
+}
+const happened = ({ trigger: t }: RecommendationChange) => `${t.label}${t.more ? ` and ${t.more} more` : ''}`
+
+/** Each product before and after one saved change. The numbers come from the server; nothing is worked out here. */
+export function ScoreChanges({ change, title }: { change: RecommendationChange; title?: string }) {
+  const rows = change.products.filter((p) => p.triggered || p.score_before !== p.score_after)
+  const shifted = change.products.filter((p) => !rows.includes(p) && p.rank_before !== p.rank_after).length
+  return <section className="ws-calm ws-change" aria-label={`What changed for ${change.company}`}>
+    <h3>{title ?? change.company}</h3>
+    <p className="ws-muted">{happened(change)}. Saved {moment(change.saved_at)}.</p>
+    {rows.length ? <ul>{rows.map((p) => { const Icon = icons[p.movement]
+      return <li key={p.product_id}><Icon size={18} aria-hidden /><div><strong>{p.product}</strong><span>{place(p)}</span>
+        {p.unranked_reason && <small>{p.unranked_reason}.</small>}
+        {p.factors.filter((f) => f.before !== f.after).map((f) => <small key={f.key}>{f.label}: {points(f.before)} to {points(f.after)} points</small>)}</div>
+        <b><span className="ws-sr">Score </span>{points(p.score_before)} <span aria-hidden>→</span><span className="ws-sr">to</span> {points(p.score_after)}</b></li> })}</ul>
+      : <p>No product score changed.</p>}
+    {shifted > 0 && <p className="ws-muted">{shifted} other {shifted === 1 ? 'product' : 'products'} changed place with the same score.</p>}
+    {change.trigger.kind === 'order' && <p className="ws-muted">A purchase shows what suits them. It is not a reason to call today.</p>}
+  </section>
+}
+
+/** After saving: the customers this change was about, then how many others it reached. */
+export function SavedChanges({ result }: { result?: { items: RecommendationChange[]; compared: number; not_compared: number } | null }) {
+  if (result === undefined) return null
+  if (result === null) return <p className="ws-muted">Saved. The effect on What to sell could not be compared this time.</p>
+  const direct = result.items.filter((c) => c.trigger.kind !== 'similar_customers'), others = result.items.length - direct.length
+  if (!result.items.length) return null
+  return <div className="ws-changes"><h2>What changed in What to sell</h2>
+    {direct.slice(0, 3).map((c) => <div key={c.company_id}><ScoreChanges change={c} /><Link className="ws-plain" to={`/customers/${c.company_id}?show=sell`}>Open What to sell</Link></div>)}
+    {direct.length > 3 && <p className="ws-muted">{direct.length - 3} more customers were compared. The latest are on Today.</p>}
+    {others > 0 && <p className="ws-muted">{others}{result.items.length >= 20 ? ' or more' : ''} similar {others === 1 ? 'customer' : 'customers'} moved too.</p>}
+    {result.not_compared > 0 && <p className="ws-muted">{result.not_compared.toLocaleString('en-IN')} other customers were not compared. Their lists are up to date when you open them.</p>}
+  </div>
+}
+
+/** Today: the last few saved changes that moved a product. */
+export function RecentChanges() {
+  const { refreshVersion, business, canManage, refresh } = useWorkspace()
+  const { data } = useApi(`changes:${refreshVersion}`, loadChanges)
+  const [state, setState] = useState('')
+  async function restart() {
+    setState('Starting again…')
+    try { await restartPractice(); setState('Started again. The practice copy is as it was.'); refresh() } catch (reason) { setState(reason instanceof Error ? reason.message : 'This did not work.') }
+  }
+  const items = data?.items ?? []
+  // A change to one customer can move many others, so each saved change shows its own customer first.
+  const own = items.filter((c) => c.trigger.kind !== 'similar_customers'), rows = (own.length ? own : items).slice(0, 3)
+  return <section className="ws-calm ws-recent"><h2>Recent changes</h2>
+    {!data ? <p className="ws-muted">Loading…</p> : rows.length ? <ul>{rows.map((c) => { const p = c.products[0], Icon = icons[p.movement]
+      return <li key={c.id}><Link to={`/customers/${c.company_id}?show=sell`}><Icon size={18} aria-hidden />
+        <div><strong>{c.company}</strong><span>{happened(c)}, {moment(c.saved_at)}</span><span>{p.product}: {place(p).toLowerCase()}</span></div>
+        <b><span className="ws-sr">Score </span>{points(p.score_before)} <span aria-hidden>→</span><span className="ws-sr">to</span> {points(p.score_after)}</b></Link></li> })}</ul>
+      : <p className="ws-muted">Nothing has moved yet. <Link className="ws-plain" to="/enquiry">Add an enquiry</Link> or <Link className="ws-plain" to="/data/orders">an order file</Link> to see its effect.</p>}
+    <p className="ws-muted">Scores as they were when saved. This page checks for new records every {CHECK_SECONDS} seconds while it is open.</p>
+    {business.data?.practice && <p className="ws-practice"><b>Practice copy.</b> Changes here never reach your saved workspace.
+      {canManage && <button className="ws-button quiet small" onClick={() => void restart()}>Start again</button>}</p>}
+    <p role="status" className="ws-muted">{state}</p>
+  </section>
+}
+
+/** What to sell: the last saved change that moved this customer's products. */
+export function LastChange({ companyId }: { companyId: number }) {
+  const { refreshVersion } = useWorkspace()
+  const load = useMemo(() => (signal: AbortSignal) => loadChanges(signal, companyId), [companyId])
+  const latest = useApi(`changes:${companyId}:${refreshVersion}`, load).data?.items[0]
+  return latest ? <div className="ws-card"><ScoreChanges change={latest} title="What changed last" /></div> : null
+}

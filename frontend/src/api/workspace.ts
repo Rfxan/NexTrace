@@ -75,15 +75,46 @@ export interface Fact {
   attribute: string; label: string; state: FactState; note: string
   values: { value: string; confidence: number; disputed: boolean; last_seen: string; sources: { name: string; status: string; last_seen: string; weight: number }[] }[]
 }
+export type FactorKey = 'project' | 'browsing' | 'history' | 'external' | 'peers'
+export interface EvidenceRef {
+  kind: 'order' | 'website_action' | 'public_signal' | 'project'; record_id: number; evidence_id: number | null
+  detail: string; date: string; source: string; source_status: string
+}
+/** Value (0 to 1) times max_points gives earned_points. Peers carry counts only, never another customer's records. */
+export interface RankingFactor {
+  key: FactorKey; label: string; scope: 'this_supplier' | 'every_supplier' | 'whole_account'
+  weight: number; value: number; max_points: number; earned_points: number; basis: string | null; halved_by_conflict: boolean
+  latest_date: string | null; sources: string[]; evidence: EvidenceRef[]; evidence_total: number
+}
+/** See docs/PRODUCT_RANKING_API.md. `score` is a fixed-weight ranking, not a chance of buying. */
+export interface RankedProduct {
+  product: string; parts: Record<FactorKey, number>; category: string; price_paise: string; because: string[]; sources: string[]; strength: 'Strong' | 'Fair' | 'Weak'
+  product_id: number; rank: number; score: number; points_before_confidence: number; identity_confidence: number
+  factors: RankingFactor[]; missing: { factor: FactorKey; reason: string }[]
+  availability: { status: string; available: boolean | null; label: string }
+  purchases: { orders: number; last_order: string | null; days_since: number | null }
+  account_context: { other_supplier_orders: number; unknown_supplier_orders: number }
+  stored: { origin: 'cached'; scope: 'every_supplier'; score: number; status: string; as_of: string; generated_at: string; policy_version: null } | null
+}
+export interface Ranking {
+  origin: 'fresh'; calculated_at: string; input_cutoff: string; policy_version: string; policy_kind: 'fixed_weights'
+  weights: Record<FactorKey, number>; minimum_score: number; supplier_id: number | null; supplier: string | null
+  sales_scope: 'this_supplier' | 'every_supplier'; sort: string; tie_break: string; eligible_products: number
+  excluded: { not_in_catalogue: number; too_little_evidence: number }; empty_reason: string | null; uses_stored: string[]
+}
 export interface Brief extends Info {
   company: Customer
-  pitch: { why: string; offer: string | null; ask: string; careful: string | null }
+  pitch: {
+    why: string; offer: string | null; ask: string; careful: string | null
+    contact_now: boolean; contact_reason: string | null
+    offer_basis: 'request' | 'reorder' | 'ranking' | null; offer_product_id: number | null; offer_note: string | null
+  }
   facts: Fact[]
   warnings: { kind: string; text: string; record_id: number | null }[]
   contacts: { name: string; role: string | null; email: string | null; phone: string | null }[]
-  products: { name: string; category: string; quantity: number; orders: number; last_order: string; value_paise: string }[]
+  products: { product_id: number; name: string; category: string; quantity: number; orders: number; last_order: string; value_paise: string }[]
   products_total_paise: string; months: Month[]
-  pitches: { product: string; parts: Record<string, number>; category: string; price_paise: string; because: string[]; sources: string[]; strength: string }[]
+  pitches: RankedProduct[]; ranking: Ranking
   signals: Signal[]
   browsing: { event_type: string; event_time: string; product: string; sure: number; how: string; source: string }[]
   stage: BuyingStage
@@ -113,8 +144,19 @@ export interface ReviewItem {
   candidates: { company_id: number; company: string; record: RecordDetails; confidence: number; rule: string; same: string[]; name_match: string; gstin_conflict: boolean }[]
 }
 export interface Picture { status: Status; orders: number; value_paise: string }
+/** One saved change and what it did to What to sell. See docs/RECOMMENDATION_CHANGES_API.md. */
+export interface ProductChange {
+  product_id: number; product: string; movement: 'new' | 'up' | 'down' | 'same' | 'removed' | 'unavailable'
+  rank_before: number | null; rank_after: number | null; score_before: number | null; score_after: number | null
+  unranked_reason: string | null; triggered: boolean; factors: { key: FactorKey; label: string; before: number; after: number }[]
+}
+export interface RecommendationChange {
+  id: number | null; company_id: number; company: string; supplier_id: number | null; saved_at: string; input_cutoff: string; policy_version: string; same_catalogue: boolean
+  trigger: { kind: string; label: string; record_id: number | null; record_date: string | null; more: number }; products: ProductChange[]; changed: boolean
+}
+export interface SavedEffect { items: RecommendationChange[]; compared: number; not_compared: number }
 export interface ImportResult {
-  orders: number; company_ids: number[]; warnings?: string[]
+  orders: number; company_ids: number[]; warnings?: string[]; recommendations?: SavedEffect | null
   customers: {
     written_as: string; outcome: 'joined' | 'opened' | 'review' | 'unknown'; company_id: number | null; company: string | null
     confidence: number | null; reason: string | null; orders: number; value_paise: string; before: Picture | null; after: Picture | null
@@ -136,7 +178,7 @@ export interface FileCheck extends Lines {
 export interface FileResult {
   company_ids: number[]; changes: { company_id: number; company: string; before: string | null; after: string }[]
   products?: number; updated?: number; visits?: number; items?: { visit: string; actions: number; company_id: number | null; company: string | null; confidence: number; reason: string }[]
-  records?: number; customers?: (ImportResult['customers'][number] & { added: string[] })[]
+  records?: number; recommendations?: SavedEffect | null; customers?: (ImportResult['customers'][number] & { added: string[] })[]
 }
 export interface FoundPerson {
   kind: 'contact' | 'record' | 'device' | 'address'; id: number; name: string | null; email: string | null; phone: string | null; role: string | null
@@ -159,6 +201,9 @@ export interface SearchResult { kind: 'company' | 'pin' | 'pin_unknown' | 'quest
 }
 
 const get = <T,>(path: string) => (signal: AbortSignal) => apiRequest<T>(`/workspace/${path}`, signal)
+export const loadChanges = (signal: AbortSignal, companyId?: number) =>
+  apiRequest<{ items: RecommendationChange[] }>(`/workspace/changes${companyId ? `?company_id=${companyId}&limit=1` : '?limit=50'}`, signal)
+export const loadVersion = get<{ version: string | null }>('version')
 export const loadToday = get<Today>('today')
 export const loadLeads = get<Discovery>('leads?include_purchases=false')
 export const loadIndustryOrders = (params: string, signal: AbortSignal) =>
@@ -210,6 +255,7 @@ export const recordAnswer = (id: number, attribute: string, value: string) => se
 export const checkFile = (kind: FileKind, text: string) => send<FileCheck>('POST', `/workspace/files/${kind}/check`, { text }, 15)
 export const importFile = (kind: FileKind, text: string) => send<FileResult>('POST', `/workspace/files/${kind}/import`, { text }, 120)
 export const sampleFileUrl = (kind: FileKind) => `${API_BASE_URL}/workspace/files/${kind}/sample`
+export const restartPractice = () => send<{ restarted: boolean }>('POST', '/workspace/practice/restart')
 export const addEnquiry = (value: Record<string, string | number | null>) => send<ImportResult>('POST', '/workspace/enquiries', value)
 export const setSource = (id: number, status: string) => send<{ source: string; status: string; companies_affected: number; before: { high_priority_leads: number }; after: { high_priority_leads: number } }>('PUT', `/workspace/sources/${id}`, { status })
 export const findPerson = (query: string) => send<{ items: FoundPerson[] }>('POST', '/workspace/people/find', { query })
@@ -230,4 +276,4 @@ export const loadAccuracy = get<Accuracy>('accuracy')
 export const loadProducts = get<{ items: { id: number; name: string; category: string }[] }>('products')
 export const loadAnswer = (q: string) => get<Info & { title: string | null; ignored: string[]; corrected: { typed: string; used: string }[]; missing: string | null; order: string | null; items: Visits['items'] }>(`ask?q=${encodeURIComponent(q)}`)
 export const sampleOrdersUrl = `${API_BASE_URL}/workspace/orders/sample`
-export const loadInfo = get<Info & { supplier_id: string | null }>('info')
+export const loadInfo = get<Info & { supplier_id: string | null; practice: boolean }>('info')

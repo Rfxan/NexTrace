@@ -4,6 +4,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useConnection } from '../hooks/useConnection'
 import type { WorkspaceContext } from '../hooks/useWorkspace'
 import { useApi } from '../hooks/useApi'
+import { useSavedChanges } from '../hooks/useSavedChanges'
 import { loadInfo, loadSession, signOut, type SessionState } from '../api/workspace'
 import { SignIn } from '../workspace/SignIn'
 import { ExplainGuideOverlay } from '../workspace/ExplainGuideOverlay'
@@ -42,7 +43,8 @@ function Shell({ session, onSignedOut }: { session?: SessionState; onSignedOut: 
   const registerThemeToggle = useCallback((fn: () => void) => { themeTriggerRef.current = fn }, [])
   const toggleThemeFromChat = useCallback(() => themeTriggerRef.current?.(), [])
   const { connection, refreshConnection } = useConnection()
-  const refresh = useCallback(() => { refreshConnection(); setRefreshVersion((value) => value + 1) }, [refreshConnection])
+  const reload = useCallback(() => { refreshConnection(); setRefreshVersion((value) => value + 1) }, [refreshConnection])
+  const refresh = useSavedChanges(reload)
   const { data: info, error, loading } = useApi(`info:${refreshVersion}`, loadInfo)
   const workspace = useMemo(() => ({
     connection, refreshVersion, refresh, business: { data: info, error, loading },
@@ -69,7 +71,7 @@ function Shell({ session, onSignedOut }: { session?: SessionState; onSignedOut: 
         <div className="ws-bar">
           <Link to="/" className="ws-brand small" aria-label="NexTrace home"><Logo /></Link>
           {info?.supplier && <strong>{info.supplier}</strong>}
-          {info && <span>{info.sample_data && <b title="Fictional companies, orders and signals">Sample data</b>} As of {day(info.as_of)}</span>}
+          {info && <span>{info.sample_data && <b title="Fictional companies, orders and signals">Sample data</b>}{info.practice && <b title="A throwaway copy. Your saved workspace is not changed">Practice copy</b>} As of {day(info.as_of)}</span>}
           {connection.phase === 'disconnected' && <span role="status">Not connected</span>}
           <button
             type="button"

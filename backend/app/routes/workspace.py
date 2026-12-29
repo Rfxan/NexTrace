@@ -13,7 +13,9 @@ from nextrace import models as m
 from nextrace.excel import ExcelError, read_workbook
 from .. import PROJECT_ROOT
 from ..database import get_session
-from ..services import pipeline_store
+from ..schemas.product_ranking import CustomerBrief
+from ..schemas.recommendation_change import RecentChanges, Version
+from ..services import pipeline_store, recommendation_changes
 from ..services.workspace_service import Workspace
 from ..access import editor, manager, seller
 from ..services.workspace_changes import Busy, Changes, sample_file, sample_orders
@@ -66,8 +68,24 @@ class LeadUpdate(BaseModel):
 
 
 @router.get('/info')
-def info(data: Data):
-    return {**data.info(), 'supplier_id': str(data.seller_id) if data.seller_id is not None else None}
+def info(data: Data, request: Request):
+    return {**data.info(), 'practice': request.app.state.settings.practice_of is not None, 'supplier_id': str(data.seller_id) if data.seller_id is not None else None}
+
+
+@router.get('/version', response_model=Version)
+def version(session: ReadSession):
+    """Asked every few seconds by open pages, so it reads one row and nothing else."""
+    return recommendation_changes.version(session)
+
+
+@router.get('/changes', response_model=RecentChanges)
+def recent_changes(data: Data, company_id: Annotated[int | None, Query(ge=1)] = None, limit: Annotated[int, Query(ge=1, le=50)] = 10):
+    return recommendation_changes.recent(data, company_id, limit)
+
+
+@router.post('/practice/restart', dependencies=[Depends(manager)])
+def restart_practice(change: Change, request: Request):
+    return attempt(change.start_again, request.app.state.settings.practice_of)
 
 
 @router.get('/today')
@@ -85,7 +103,7 @@ def customers(data: Data, q: Text = '', status: Text = ''):
     return data.customers(q.strip(), status)
 
 
-@router.get('/customers/{company_id}')
+@router.get('/customers/{company_id}', response_model=CustomerBrief)
 def brief(data: Data, company_id: CompanyID):
     result = data.brief(company_id)
     if result is None:

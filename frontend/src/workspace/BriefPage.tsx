@@ -4,9 +4,10 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { decide, loadBrief, recordAnswer, type Brief, type Fact, type LinkedRecord } from '../api/workspace'
 import { useApi } from '../hooks/useApi'
 import { useWorkspace } from '../hooks/useWorkspace'
-import { day, industryOf, place, rupees, useTitle } from './format'
+import { ago, day, industryOf, moment, place, rupees, useTitle } from './format'
 import { Card, Donut, MonthBars, ReorderLine, Split, StarGraph, StageTrack, StarPlot, Strength } from './charts'
 import { Heading, Loaded, Notice, Tag } from './parts'
+import { LastChange } from './ScoreChanges'
 import type { Tone } from './shares'
 
 const verbs: Record<string, string> = {
@@ -38,22 +39,22 @@ function BriefBody({ data, done }: { data: Brief; done: (text: string) => void }
   const contact = data.contacts.find((x) => x.phone || x.email)
   const phone = contact?.phone ?? data.records.find((r) => r.phone)?.phone, email = contact?.email ?? data.records.find((r) => r.email)?.email
   return <>
-    <Heading title={c.name} action={<Tag>{c.status}</Tag>}>
+    <Heading title={c.name} action={<span className={tab === '' || tab === 'sell' ? 'ws-calm' : ''}><Tag>{c.status}</Tag></span>}>
       {[industryOf(c), [place(c), c.pin_code].filter(Boolean).join(' ')].filter(Boolean).join(' · ')}
     </Heading>
     <div className="ws-tabs" role="group" aria-label="More about this company">{tabs.map(([id, name]) => <button key={id} aria-pressed={tab === id}
       onClick={() => setParams(id ? { show: id } : {}, { replace: true, preventScrollReset: true })}>{name}{id === 'records' && ` (${data.records.length})`}</button>)}</div>
     {tab === 'facts' ? <Facts data={data} done={done} /> : tab === 'records' ? <Records data={data} done={done} /> : tab === 'orders' ? <Orders data={data} /> : tab === 'sell' ? <Selling data={data} /> : <>
-    <dl className="ws-now">
+    <div className="ws-calm"><dl className="ws-now">
       <div><dt>Why now</dt><dd>{p.why}</dd></div>
       <div><dt>Stage</dt><dd className="ws-stage-row"><StageTrack step={data.stage.step} name={data.stage.name} />{data.stage.confidence !== null && <small>{data.stage.step === 1 ? `From ${data.stage.source}` : `${percent(data.stage.confidence)} sure it was them`}</small>}</dd></div>
-      <div><dt>Offer</dt><dd>{p.offer ?? 'Unknown. There is not enough evidence to suggest a product.'}</dd></div>
+      <div><dt>Offer</dt><dd>{p.offer ?? data.ranking.empty_reason}{p.offer_note && <small className="ws-offer-note">{p.offer_note}</small>}</dd></div>
       <div><dt>Ask</dt><dd>{p.ask}</dd></div>
       {p.careful && <div className="careful"><dt>Check first</dt><dd>{p.careful}</dd></div>}
     </dl>
     {(phone || email) && <p className="ws-contact">{phone && <a href={`tel:${phone.replace(/[^+\d]/g, '')}`}><Phone size={16} aria-hidden />{phone}</a>}
       {email && <a href={`mailto:${email}`}><Mail size={16} aria-hidden />{email}</a>}</p>}
-    {c.usual_gap_days !== null && c.days_since_order !== null && <Card title={c.days_since_order > c.usual_gap_days ? `${c.days_since_order - c.usual_gap_days} days past the usual order date` : 'The next order is not due yet'} className="wide"><ReorderLine since={c.days_since_order} gap={c.usual_gap_days} /></Card>}
+    {c.usual_gap_days !== null && c.days_since_order !== null && <Card title={c.days_since_order > c.usual_gap_days ? `${c.days_since_order - c.usual_gap_days} days past the usual order date` : 'The next order is not due yet'} className="wide"><ReorderLine since={c.days_since_order} gap={c.usual_gap_days} /></Card>}</div>
     </>}
   </>
 }
@@ -79,18 +80,25 @@ function Orders({ data }: { data: Brief }) {
 }
 
 function Selling({ data }: { data: Brief }) {
+  const { canChange } = useWorkspace()
   const live = data.signals.filter((s) => s.current), old = data.signals.filter((s) => !s.current), best = data.pitches[0]
-  return <><div className="ws-brief">
+  const { offer_basis: basis, offer_note: note } = data.pitch, override = basis === 'request' || basis === 'reorder'
+  return <div className="ws-calm"><div className="ws-brief">
     <section className="ws-pitch"><h2>What they may need next</h2>
-      {data.pitches.length ? <ol>{data.pitches.map((p) => <li key={p.product}>
-        <div><strong>{p.product}</strong><span>{rupees(p.price_paise)} each</span></div>
-        <p>Based on {p.because.join(', ').toLowerCase()}.</p>
+      {override && note && <p className="ws-override"><b>Offer first: {data.pitch.offer}</b> {note}</p>}
+      {data.pitches.length ? <ol>{data.pitches.map((p) => <li key={p.product_id}>
+        <div><strong>{p.rank}. {p.product}</strong><span>{rupees(p.price_paise)} each</span></div>
+        <p>Based on {p.because.join(', ').toLowerCase()}.{p.purchases.last_order && ` Last bought from you ${ago(p.purchases.days_since!)}.`}</p>
+        {p.availability.available !== true && <p className="ws-stock">{p.availability.label}. Check before you offer it.</p>}
         <small><Strength level={p.strength === 'Strong' ? 3 : p.strength === 'Fair' ? 2 : 1} />{p.strength} evidence{p.sources.length > 0 && ` from ${p.sources.join(', ')}`}</small>
-      </li>)}</ol> : <p className="ws-muted">Unknown. There is not enough evidence to suggest a product.</p>}
+      </li>)}</ol> : <p className="ws-muted">{data.ranking.empty_reason}</p>}
+      <p className="ws-muted ws-worked">Worked out {moment(data.ranking.calculated_at)} from your sales and this customer’s activity up to {day(data.ranking.input_cutoff)}. It shows what fits, not when to call.</p>
+      {canChange && <Link className="ws-button quiet small" to={`/enquiry?customer=${data.company.id}`}>Add a quote request</Link>}
     </section>
-    {best && <Card title={`Why offer the ${best.product}`}><StarPlot label="Strength of each reason" arms={[
+    <div className="ws-side-cards">{best && <Card title={`Why offer the ${best.product}`}><StarPlot label="Strength of each reason" arms={[
       { name: 'Past orders', value: best.parts.history }, { name: 'Browsing', value: best.parts.browsing }, { name: 'News', value: best.parts.external },
       { name: 'Projects', value: best.parts.project }, { name: 'Similar buyers', value: best.parts.peers }]} /></Card>}
+      <LastChange companyId={data.company.id} /></div>
   </div>
   <div className="ws-brief ws-after">
     <details><summary>What they are looking at ({data.browsing.length})</summary>
@@ -104,7 +112,7 @@ function Selling({ data }: { data: Brief }) {
       {old.length > 0 && <><p className="ws-muted">{old.length} older or disputed</p><ul>{old.map((s, i) => <li key={i}>
         <strong>{s.title}</strong><span>{s.status === 'conflicting' ? 'Sources disagree' : `No longer current (${s.status})`} · {s.source}, {day(s.last_seen)}</span></li>)}</ul></>}
     </details>
-  </div></>
+  </div></div>
 }
 
 const states: Record<Fact['state'], [string, string]> = {

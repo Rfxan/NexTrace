@@ -473,3 +473,76 @@ test('a page that fails says so and keeps the menu', async ({ page }) => {
   await page.getByRole('link', { name: 'Customers', exact: true }).first().click()
   await expect(page.getByRole('heading', { name: 'Customers', level: 1 })).toBeVisible()
 })
+
+test('what to sell ranks products from the answer and explains what comes first', async ({ page, request }) => {
+  const { items } = await (await request.get('/api/workspace/visits')).json()
+  const seen: Record<string, boolean> = {}
+  for (const { id } of items) {
+    if (seen.override && seen.empty && seen.stock) break
+    const brief = await (await request.get(`/api/workspace/customers/${id}`)).json(), { pitch, pitches, ranking } = brief
+    const kinds = { override: pitch.offer_basis !== 'ranking' && pitches.length > 0 && !!pitch.offer_note, empty: !pitches.length, stock: pitches.some((p: { availability: { available: boolean } }) => p.availability.available === false) }
+    if (!Object.entries(kinds).some(([kind, on]) => on && !seen[kind])) continue
+    await page.goto(`/customers/${id}?show=sell`)
+    await expect(page.getByRole('heading', { name: 'What they may need next' })).toBeVisible()
+    expect(await page.locator('.ws-pitch li strong').allInnerTexts()).toEqual(pitches.map((p: { rank: number; product: string }) => `${p.rank}. ${p.product}`))
+    if (kinds.override) await expect(page.locator('.ws-override')).toContainText(pitch.offer_note)
+    if (kinds.empty) await expect(page.locator('.ws-pitch')).toContainText(ranking.empty_reason)
+    if (kinds.stock) await expect(page.locator('.ws-stock').first()).toContainText('Check before you offer it')
+    await page.getByRole('button', { name: 'Before you call' }).click()
+    await expect(page.locator('.ws-now')).toContainText(pitch.offer ?? ranking.empty_reason)
+    if (pitch.offer_note) await expect(page.locator('.ws-offer-note')).toHaveText(pitch.offer_note)
+    for (const [kind, on] of Object.entries(kinds)) seen[kind] ||= on
+  }
+  expect(seen).toEqual({ override: true, empty: true, stock: true })
+})
+
+test('a saved quote moves the list, and another open tab notices', async ({ page, context, request }) => {
+  type Row = { id: number }; type Pitch = { product: string; product_id: number; rank: number; score: number }
+  const products = (await (await request.get('/api/workspace/products')).json()).items as { id: number; name: string }[]
+  let found: { id: number; name: string; product: { id: number; name: string } } | undefined
+  for (const { id } of (await (await request.get('/api/workspace/customers')).json()).items as Row[]) {
+    const brief = await (await request.get(`/api/workspace/customers/${id}`)).json()
+    const product = products.find((p) => !brief.pitches.some((x: Pitch) => x.product_id === p.id) && !brief.browsing.some((b: { product: string }) => b.product === p.name))
+    if (brief.pitches.length === 3 && product && brief.records.some((r: { email: string; phone: string }) => r.email && r.phone)) { found = { id, name: brief.company.name, product }; break }
+  }
+  const { id, name, product } = found!
+  const other = await context.newPage(), asked: string[] = []
+  await other.clock.install()
+  other.on('request', (r) => { if (r.url().endsWith('/api/workspace/version')) asked.push(r.url()) })
+  await other.goto('/today')
+  await expect(other.getByRole('heading', { name: 'Recent changes' })).toBeVisible()
+  await expect(other.locator('.ws-recent li').filter({ hasText: name })).toHaveCount(0)
+  await expect.poll(() => asked.length).toBeGreaterThan(0)
+
+  await page.goto(`/customers/${id}?show=sell`)
+  await page.getByRole('link', { name: 'Add a quote request' }).click()
+  await expect(page.getByLabel('Company name')).not.toHaveValue('')
+  await page.getByLabel('Product they asked about').selectOption(String(product.id))
+  // A save that fails says so and changes nothing.
+  await page.route('**/api/workspace/enquiries', (route) => route.abort(), { times: 1 })
+  await page.getByRole('button', { name: 'Save and check' }).click()
+  await expect(page.locator('.ws-notice.bad')).toBeVisible()
+  await expect(page.getByLabel('Product they asked about')).toHaveValue(String(product.id))
+  await page.getByRole('button', { name: 'Save and check' }).click()
+  const changed = page.getByRole('region', { name: `What changed for ${name}` })
+  await expect(changed).toContainText('Quote request'); await expect(changed).toContainText(product.name); await expect(changed).toContainText('Their browsing: 0.00 to')
+
+  // Hidden pages do not ask. A page that is shown again asks at once, and updates without a reload.
+  const hide = (hidden: boolean) => other.evaluate((value) => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => value }); document.dispatchEvent(new Event('visibilitychange')) }, hidden)
+  await hide(true)
+  const quiet = asked.length
+  await other.clock.runFor(60_000)
+  expect(asked.length).toBe(quiet)
+  await expect(other.locator('.ws-recent li').filter({ hasText: name })).toHaveCount(0)
+  await hide(false)
+  const row = other.locator('.ws-recent li').filter({ hasText: name })
+  await expect(row).toContainText(product.name)
+  const steady = asked.length
+  await other.clock.runFor(31_000)
+  await expect.poll(() => asked.length).toBeGreaterThan(steady)
+  expect(asked.length - steady).toBeLessThanOrEqual(3)
+  await row.getByRole('link').click()
+  await expect(other.getByRole('heading', { name: 'What changed last' })).toBeVisible()
+  const after = await (await request.get(`/api/workspace/customers/${id}`)).json()
+  expect(await other.locator('.ws-pitch li strong').allInnerTexts()).toEqual(after.pitches.map((p: Pitch) => `${p.rank}. ${p.product}`))
+})

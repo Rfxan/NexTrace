@@ -8,6 +8,7 @@ import { Card, Donut, MonthBars, Split } from './charts'
 import { rupees, useTitle } from './format'
 import { Empty, Heading, Loaded, Tag, Views } from './parts'
 import { SearchBox } from './SearchBox'
+import { RecentChanges } from './ScoreChanges'
 
 const icons = { 'Buying now': ShoppingCart, 'Reorder due': CalendarClock }
 export default function TodayPage() {
@@ -53,5 +54,6 @@ export default function TodayPage() {
         </Empty>}
       </div>
     }}</Loaded>
+    {view !== 'sales' && <RecentChanges />}
   </>
 }

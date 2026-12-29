@@ -6,16 +6,17 @@ prospects and pitches are scoped to one supplier: the business using NexTrace.
 import json
 import re
 from collections import Counter, defaultdict
-from datetime import datetime, timedelta
+from datetime import datetime, time, timedelta
 from difflib import SequenceMatcher
 from statistics import median
 
 from sqlalchemy import text
 
 from app.services import questions, lead_priority
+from app.services.product_ranking import Ranked, availability
 from nextrace import models as m
 from nextrace.facts import company_facts
-from nextrace.freshness import india_day, signal_state
+from nextrace.freshness import INDIA, india_day, signal_state
 from nextrace.industries import guess_industry
 from nextrace.matching import GENERIC_DOMAINS, clean_phone, gstin_relation, name_key
 from nextrace.pincodes import check_pin, city_in, place_for, place_of_city
@@ -27,8 +28,6 @@ INTENT = {'quote_request': 'asked for a quote', 'enquiry': 'sent an enquiry', 'a
 STAGES = ('Planning', 'Looking', 'Comparing', 'Ready to buy')
 SIGNAL_WORDS = {'tender': 'Tender', 'project': 'Project', 'hiring': 'Hiring', 'import_export': 'Import/export',
                 'news': 'News', 'website_update': 'Website update'}
-EVIDENCE_WORDS = {'history': 'Their past orders', 'browsing': 'Their browsing', 'peers': 'Similar customers',
-                  'external': 'Public signals', 'project': 'Project match'}
 
 
 class Workspace:
@@ -73,7 +72,7 @@ class Workspace:
         grouped = defaultdict(list)
         for r in self.rows(f'''SELECT l.company_id,o.id,o.order_date,o.total_paise,o.observed_at,o.currency,o.seller_company_id FROM orders o
                 JOIN record_links l ON l.record_id=o.record_id AND l.confidence_status IN {TRUSTED}
-                WHERE o.status IN {COMPLETED} AND o.order_date<=:now AND (:seller IS NULL OR o.seller_company_id=:seller)
+                WHERE o.status IN {COMPLETED} AND o.order_date<=:now AND julianday(o.observed_at)<=julianday(:now) AND (:seller IS NULL OR o.seller_company_id=:seller)
                 AND (:company IS NULL OR l.company_id=:company) ORDER BY o.order_date''',
                 now=self.as_of, seller=self.seller_id, company=company_id):
             grouped[r['company_id']].append(r)
@@ -168,8 +167,30 @@ class Workspace:
             'gone_quiet': statuses['Gone quiet'], 'leads': len(prospects),
             'high_priority_leads': priorities['High Priority'], 'strong_leads': priorities['High Priority']}}
 
+    def unanswered(self, intent, company_id=None):
+        """Leaves out requests for a product the company has since bought from this supplier: that call is done."""
+        bought = {(r['company_id'], r['product_id']): r['last'] for r in self.rows(f'''SELECT l.company_id,i.product_id,MAX(o.order_date) last FROM order_items i
+            JOIN orders o ON o.id=i.order_id JOIN record_links l ON l.record_id=o.record_id AND l.confidence_status IN {TRUSTED}
+            WHERE o.status IN {COMPLETED} AND o.order_date<=:now AND julianday(o.observed_at)<=julianday(:now) AND (:seller IS NULL OR o.seller_company_id=:seller)
+            AND (:company IS NULL OR l.company_id=:company) GROUP BY 1,2''', now=self.as_of, seller=self.seller_id, company=company_id)}
+
+        def answered(owner, event):
+            last = bought.get((owner, event['product_id'])) if event['event_type'] in INTENT else None
+            if last is None:
+                return False
+            order, asked = datetime.fromisoformat(last).astimezone(INDIA), datetime.fromisoformat(event['event_time']).astimezone(INDIA)
+            # An order file gives a day without a time, stored as midnight, so it answers a request made that same day.
+            return order >= asked or order.date() == asked.date() and order.time() == time.min
+        return {owner: [e for e in events if not answered(owner, e)] for owner, events in intent.items()}
+
+    @staticmethod
+    def request(events):
+        """The one direct request to act on: a quote before an enquiry, then the newest."""
+        return next((e for kind in ('quote_request', 'enquiry') for e in events if e['event_type'] == kind), None)
+
     def reasons_now(self, companies, orders, intent, signals):
         """Every reason to contact a company now, most urgent first."""
+        intent = self.unanswered(intent)
         found = [a for i in set(orders) | set(intent) | set(signals) if i in companies
                  for a in self.actions_for(self.customer(companies[i], orders.get(i, [])), intent.get(i, []), signals.get(i, []))]
         return sorted(found, key=lambda a: (-a['urgency'], -a['weight'], a['company_id']))
@@ -205,7 +226,7 @@ class Workspace:
             actions.append(self.action(row, 'Reorder due', 2,
                 f"Usually orders every {'day' if row['usual_gap_days'] == 1 else str(row['usual_gap_days']) + ' days'}. Last order was {row['days_since_order']} days ago.",
                 'Call to check stock and offer a repeat order.', int(row['value_paise'])))
-        best = next((e for kind in ('quote_request', 'enquiry') for e in events if e['event_type'] == kind), None)
+        best = self.request(events)
         if best:
             item = f" for {best['product']}" if best['product'] else ''
             actions.append(self.action(row, 'Buying now', 3 if best['event_type'] == 'quote_request' else 2.5,
@@ -548,25 +569,14 @@ class Workspace:
         row = self.customer(company, history)
         row['status'] = self.status(row)
         scope = dict(id=company_id, now=self.as_of, seller=self.seller_id)
-        products = self.rows(f'''SELECT p.name,p.category,SUM(i.quantity) quantity,COUNT(DISTINCT o.id) orders,MAX(o.order_date) last_order,
+        products = self.rows(f'''SELECT p.id product_id,p.name,p.category,SUM(i.quantity) quantity,COUNT(DISTINCT o.id) orders,MAX(o.order_date) last_order,
             SUM(i.subtotal_paise) value_paise,SUM(SUM(i.subtotal_paise)) OVER () all_paise
             FROM order_items i JOIN orders o ON o.id=i.order_id JOIN record_links l ON l.record_id=o.record_id AND l.confidence_status IN {TRUSTED}
             JOIN products p ON p.id=i.product_id WHERE l.company_id=:id AND o.status IN {COMPLETED} AND o.order_date<=:now
-            AND (:seller IS NULL OR o.seller_company_id=:seller) GROUP BY p.id ORDER BY SUM(i.subtotal_paise) DESC,orders DESC,p.id''', **scope)
+            AND julianday(o.observed_at)<=julianday(:now) AND (:seller IS NULL OR o.seller_company_id=:seller) GROUP BY p.id ORDER BY SUM(i.subtotal_paise) DESC,orders DESC,p.id''', **scope)
         all_products = str(products[0]['all_paise']) if products else '0'
         products = [{**{k: v for k, v in p.items() if k != 'all_paise'}, 'value_paise': str(p['value_paise'])} for p in products]
-        pitches = []
-        for r in self.rows('''SELECT o.id,o.score,o.components,p.name,p.category,p.unit_price_paise FROM opportunities o
-                JOIN products p ON p.id=o.product_id WHERE o.company_id=:id AND o.as_of<=:now AND (:seller IS NULL OR EXISTS
-                (SELECT 1 FROM company_offerings f WHERE f.company_id=:seller AND f.product_id=o.product_id))
-                ORDER BY o.score DESC,o.id LIMIT 3''', **scope):
-            parts = r['components'] if isinstance(r['components'], dict) else json.loads(r['components'] or '{}')
-            because = [EVIDENCE_WORDS[k] for k, v in parts.items() if v and k in EVIDENCE_WORDS]
-            sources = self.rows('''SELECT DISTINCT s.name FROM opportunity_evidence x JOIN evidence e ON e.id=x.evidence_id
-                JOIN sources s ON s.id=e.source_id WHERE x.opportunity_id=:oid AND x.is_current=1 ORDER BY s.name''', oid=r['id'])
-            pitches.append({'product': r['name'], 'category': r['category'], 'price_paise': str(r['unit_price_paise']),
-                            'because': because, 'parts': {k: round(parts.get(k) or 0, 3) for k in EVIDENCE_WORDS}, 'sources': [s['name'] for s in sources],
-                            'strength': 'Strong' if len(because) >= 3 else 'Fair' if len(because) == 2 else 'Weak'})
+        pitches, ranking = Ranked(self, company_id).answer()
         records = self.records(company_id)
         unsure = self.rows('''SELECT DISTINCT r.id,r.raw_name name,s.name source,x.score confidence FROM identity_matches x
             JOIN record_links l ON l.record_id IN (x.record_a,x.record_b)
@@ -578,10 +588,10 @@ class Workspace:
         browsing, signals = self.intent(company_id).get(company_id, []), self.signals(company_id).get(company_id, [])
         facts = company_facts(self.s, company_id, self.as_of)
         warnings = self.warnings(company_id, records, facts, possible)
-        return {**self.info(), 'company': row, 'contacts': contacts, 'products': products[:4], 'products_total_paise': all_products, 'pitches': pitches,
+        return {**self.info(), 'company': row, 'contacts': contacts, 'products': products[:4], 'products_total_paise': all_products, 'pitches': pitches, 'ranking': ranking,
                 'months': self.months(history),
                 'signals': signals[:4], 'facts': facts, 'warnings': warnings,
-                'pitch': self.pitch(row, products, pitches, signals, [e for e in browsing if self.days_since(e['event_time']) <= 30], facts, warnings),
+                'pitch': self.pitch(row, products, pitches, signals, [e for e in self.unanswered({company_id: browsing}, company_id)[company_id] if self.days_since(e['event_time']) <= 30], facts, warnings),
                 'stage': self.stage(browsing, signals),
                 'browsing': [{k: e[k] for k in ('event_type', 'event_time', 'product', 'sure', 'how', 'source')} for e in browsing if e['product']][:4],
                 'browsing_total': len(browsing), 'records': records, 'possible_records': possible}
@@ -634,16 +644,31 @@ class Workspace:
             why = f"Last ordered {self.ago(row['last_order'])}. {'No order for a long time, so find out why.' if self.status(row) == 'Gone quiet' else 'No urgent reason today.'}"
         else:
             why = 'Has never ordered from you.'
-        wanted = next((e for e in events if e['event_type'] in ('quote_request', 'enquiry') and e['product']), None)
-        repeat = max(products, key=lambda p: (p['orders'], p['quantity'])) if products and self.status(row) == 'Reorder due' else None
+        wanted = self.request([e for e in events if e['product']])
+        sold = {r['product_id'] for r in self.rows('SELECT product_id FROM company_offerings WHERE company_id=:seller AND julianday(last_verified)<=julianday(:now)',
+                                                   seller=self.seller_id, now=self.as_of)} if self.seller_id else {p['product_id'] for p in products}
+        usual = [p for p in products if p['product_id'] in sold]
+        repeat = max(usual, key=lambda p: (p['orders'], p['quantity'], -p['product_id'])) if usual and self.status(row) == 'Reorder due' else None
+        top, note, basis, chosen = pitches[0] if pitches else None, None, None, None
         if wanted:
+            basis, chosen = 'request', wanted['product_id']
             offer = f"{wanted['product']}. They asked about it {self.ago(wanted['event_time'])}."
         elif repeat:
+            basis, chosen = 'reorder', repeat['product_id']
             offer = f"{repeat['name']} again. Bought in {repeat['orders']} order{'s' if repeat['orders'] > 1 else ''}."
-        elif pitches:
-            offer = f"{pitches[0]['product']}. Based on {' and '.join(b.lower() for b in pitches[0]['because'][:2])}."
+        elif top:
+            basis, chosen = 'ranking', top['product_id']
+            offer = f"{top['product']}. Based on {' and '.join(b.lower() for b in top['because'][:2])}."
         else:
             offer = None
+        if top and chosen != top['product_id']:
+            note = f"{'They asked for it' if wanted else 'Their usual order is due'}, so it comes before {top['product']}, which ranks first in What to sell."
+        elif basis == 'ranking' and not actions and top['purchases']['orders'] and self.status(row) == 'Active':
+            note = f"Last bought {self.ago(top['purchases']['last_order'])}. It suits them, but that is not a reason to call today."
+        if chosen:
+            stock = availability(self.rows('SELECT stock_status status FROM products WHERE id=:id', id=chosen)[0]['status'])
+            if stock.available is not True:
+                note = f"{stock.label}. Check before you offer it.{f' {note}' if note else ''}"
         disputed = next((f for f in facts if f['state'] == 'disputed'), None)
         missing = next((f for f in facts if f['state'] in ('unknown', 'guess', 'old', 'weak')), None)
         guess = next((f['values'][0]['value'].lower() for f in facts if f['state'] == 'guess'), None)
@@ -651,7 +676,8 @@ class Workspace:
                      'name': 'What is the registered company name?', 'website': 'Which website is current?', 'city': 'Which address should deliveries go to?'}
         live = next((s for s in signals if s['current']), None)
         ask = questions.get((disputed or missing or {}).get('attribute')) or (f"Is the {live['type'].lower()} still going ahead?" if live else 'What are they planning to buy this quarter?')
-        return {'why': why, 'offer': offer, 'ask': ask, 'careful': warnings[0]['text'] if warnings else None}
+        return {'why': why, 'offer': offer, 'ask': ask, 'careful': warnings[0]['text'] if warnings else None, 'contact_now': bool(actions),
+                'contact_reason': actions[0]['kind'] if actions else None, 'offer_basis': basis, 'offer_product_id': chosen, 'offer_note': note}
 
     def review(self, company_id=None):
         """Matches a person should decide, with the money waiting on each, and look-alikes that can never be one business."""

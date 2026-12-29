@@ -5,6 +5,7 @@ import { useWorkspace } from '../hooks/useWorkspace'
 import { FileLines } from './FileLines'
 import { FILE_TYPES, readChosen, type Chosen } from './files'
 import { Outcome } from './Outcome'
+import { SavedChanges } from './ScoreChanges'
 import { Notice } from './parts'
 
 const words = {
@@ -54,9 +55,10 @@ export function FilePanel({ kind }: { kind: FileKind }) {
       <FileLines checked={checked} />
       {checked.rows > 0 && <button className="ws-button" disabled={busy} onClick={() => file && void run(() => importFile(kind, file.text), (value) => { setResult(value); refresh() })}>Import {count(checked.rows)}</button>}</section>}
     {result && <section>
-      {kind === 'products' ? <Notice tone="good">{count(result.products ?? 0)} added and {result.updated ?? 0} updated. Orders can use them now.</Notice> : <Notice tone="good">{count(result.visits ?? result.records ?? 0)} added. {result.company_ids.length} {result.company_ids.length === 1 ? 'company was' : 'companies were'} updated, and no others changed.
+      {kind === 'products' ? <Notice tone="good">{count(result.products ?? 0)} added and {result.updated ?? 0} updated. Orders can use them now.</Notice> : <Notice tone="good">{count(result.visits ?? result.records ?? 0)} added. {result.company_ids.length} {result.company_ids.length === 1 ? 'company was' : 'companies were'} updated.
         {result.changes.map((c) => <div key={c.company_id}><Link to={`/customers/${c.company_id}`}>{c.company}</Link>: {c.before === null ? `new company, buying stage “${c.after}”` : `buying stage was “${c.before}”, now “${c.after}”`}</div>)}</Notice>}
       {result.customers && <Outcome result={{ orders: 0, company_ids: result.company_ids, customers: result.customers }} />}
+      <SavedChanges result={result.recommendations} />
       {result.items && <ul className="ws-rows ws-outcome">{result.items.map((v) => <li key={v.visit}><div className="ws-row-main"><strong>{v.company_id ? <Link to={`/customers/${v.company_id}`}>{v.company}</Link> : 'Unknown visitor'}</strong>
         <span>Visit {v.visit}, {v.actions} {v.actions === 1 ? 'action' : 'actions'}. {v.reason}.</span></div>
         <span className={`ws-tag ${v.company_id ? 'good' : 'warn'}`}>{v.company_id ? `${Math.round(v.confidence * 100)}% sure` : 'Not guessed'}</span></li>)}</ul>}

@@ -7,6 +7,10 @@ from .models import *
 from .identity import normalize_name, normalize_phone
 
 WEIGHTS={'history':.15,'browsing':.25,'external':.15,'peers':.15,'project':.30}
+POLICY_VERSION='next_need_v1'  # change it with the weights or any rule below; rows stored earlier carry no version
+MINIMUM_SCORE=5
+HISTORY_HALF_LIFE,INTENT_HALF_LIFE=180,60
+INTENT_STRENGTH={'view':.3,'search':.35,'download':.4,'add_to_cart':.7,'enquiry':.8,'quote_request':1}
 from .freshness import signal_state
 from .projects import sync_project_requirements, project_matches
 from .provenance import Kept, snapshot_opportunity
@@ -20,7 +24,7 @@ def purchase_summary(s, as_of, requesting_business_id=None):
         MAX(o.order_date) last_purchase, MIN(o.order_date) first_purchase,
         COALESCE(AVG(o.total_paise),0) average_order_paise
         FROM companies c LEFT JOIN record_links l ON l.company_id=c.id AND l.confidence_status IN ('verified','probable')
-        LEFT JOIN orders o ON o.record_id=l.record_id AND o.status IN ('paid','fulfilled') AND o.order_date<=:as_of AND (:seller IS NULL OR o.seller_company_id=:seller)
+        LEFT JOIN orders o ON o.record_id=l.record_id AND o.status IN ('paid','fulfilled') AND o.order_date<=:as_of AND julianday(o.observed_at)<=julianday(:as_of) AND (:seller IS NULL OR o.seller_company_id=:seller)
         GROUP BY c.id ORDER BY value_paise DESC,c.id''',as_of=as_of,seller=requesting_business_id)
 
 def territory(s, as_of, **filters):
@@ -89,7 +93,7 @@ def brief(s, company_id, as_of, policy=None, requesting_business_id=None):
         WHERE l.company_id=:id''',id=company_id)
     opportunities=rows(s,'''SELECT o.*,p.name product,a.action FROM opportunities o JOIN products p ON p.id=o.product_id
         LEFT JOIN sales_actions a ON a.opportunity_id=o.id WHERE o.company_id=:id AND o.as_of=:as_of AND o.status='inferred'
-        ORDER BY score DESC LIMIT 5''',id=company_id,as_of=as_of)
+        ORDER BY score DESC,o.product_id LIMIT 5''',id=company_id,as_of=as_of)
     for opportunity in opportunities:
         opportunity['supporting_evidence']=rows(s,'''SELECT e.*,oe.contribution,oe.explanation,s.name source_name,s.reference source_reference
             FROM opportunity_evidence oe JOIN evidence e ON e.id=oe.evidence_id JOIN sources s ON s.id=e.source_id
@@ -125,45 +129,133 @@ def decay(as_of, observed, half_life=60):
 def source_weight(source):
     return source.reliability * {'available':1,'unreachable':.5,'retired':.2}[source.status]
 
+def best_first(item):
+    """The one order for suggested products: score to two decimals, then the lower product ID."""
+    return -item['score'],item['product'].id
+
+class ScoringInputs:
+    """Source records at one cutoff, grouped once. Reads only.
+
+    With a seller, sales are that supplier's own and products are those in its catalogue. Without one,
+    every supplier's sales count, which is how stored suggestions have always been made.
+    """
+    def __init__(self,s,as_of,policy=None,seller_id=None):
+        self.s,self.as_of,self.policy,self.seller_id=s,as_of,policy,seller_id
+        self.summaries=purchase_summary(s,as_of,seller_id)
+        self.sources={x.id:x for x in s.scalars(select(Source))}
+        products=list(s.scalars(select(Product)))
+        self.purchases=rows(s,'''SELECT l.company_id,i.product_id,o.id order_id,o.order_date,o.source_id,p.category
+            FROM order_items i JOIN orders o ON o.id=i.order_id JOIN record_links l ON l.record_id=o.record_id
+            JOIN products p ON p.id=i.product_id WHERE o.status IN ('paid','fulfilled') AND o.order_date<=:as_of
+            AND julianday(o.observed_at)<=julianday(:as_of) AND (:seller IS NULL OR o.seller_company_id=:seller)
+            AND l.confidence_status IN ('verified','probable')''',as_of=as_of,seller=seller_id)
+        self.events=rows(s,'''SELECT w.company_id,e.product_id,e.id,e.event_time,e.event_type,w.source_id
+            FROM activity_events e JOIN sessions w ON w.id=e.session_id
+            WHERE w.company_id IS NOT NULL AND e.event_time<=:as_of''',as_of=as_of)
+        # Grouped once, so each company and product looks up only its own rows.
+        self.bought,self.related_to,self.buyers,self.seen,self.signalled=(defaultdict(list) for _ in range(5))
+        self.baskets,self.buyer_ids,self.browsed,self.in_group=(defaultdict(set) for _ in range(4))
+        for x in self.purchases:
+            self.baskets[x['company_id']].add(x['product_id'])
+            self.bought[x['company_id'],x['product_id']].append(x)
+            self.related_to[x['company_id'],x['category']].append(x)
+            self.buyers[x['product_id']].append(x)
+        for buyer,bought_ids in self.baskets.items():
+            for i in bought_ids:
+                self.buyer_ids[i].add(buyer)
+        for x in self.events:
+            self.seen[x['company_id'],x['product_id']].append(x)
+            self.browsed[x['company_id']].add(x['product_id'])
+        self.by_id,self.position={p.id:p for p in products},{p.id:n for n,p in enumerate(products)}
+        for p in products:
+            self.in_group[p.category].add(p.id)
+        for x in s.scalars(select(BusinessSignal)):
+            self.signalled[x.company_id,x.category].append(x)
+        high_values=sorted(x['value_paise'] for x in self.summaries if x['order_count'])
+        self.cutoff=high_values[len(high_values)//2] if high_values else 0
+        self.catalogue=None if seller_id is None else {r['product_id'] for r in rows(s,'''SELECT product_id FROM company_offerings
+            WHERE company_id=:seller AND julianday(last_verified)<=julianday(:as_of)''',seller=seller_id,as_of=as_of)}
+
+def score_products(data,company):
+    """Score each product that something speaks for, for one company. The only next-need calculation; stores nothing.
+
+    Returns the products that qualify, those with too little evidence, and how many with evidence are outside the catalogue.
+    """
+    s,as_of,policy,sources=data.s,data.as_of,data.policy,data.sources
+    # Same trade. When no source states the trade, customers who buy at least two, and half, of the same products.
+    trade,basket=company.industry,data.baskets.get(company.id,set())
+    shared=Counter() if trade else Counter(buyer for i in basket for buyer in data.buyer_ids[i])
+    peer_ids={x['company_id'] for x in data.summaries if x['company_id']!=company.id
+           and (x['industry']==trade if trade else shared[x['company_id']]>=max(2,len(basket)/2))
+           and x['value_paise']>=data.cutoff and x['order_count']}
+    projects=project_matches(s,company.id,as_of,policy)
+    peer_buys=set().union(*(data.baskets.get(i,()) for i in peer_ids))
+    project_products={x['product_id'] for x in projects}
+    chosen,weak=[],[]
+    groups_of_products={}  # what is true of a whole product group is worked out once, not again for each product in it
+    # Only products something speaks for are scored; for a large catalogue that is a small part of it.
+    signalled_groups={category for (company_id,category) in data.signalled if company_id==company.id}
+    possible=basket|peer_buys|project_products|data.browsed.get(company.id,set())|{i for g in signalled_groups for i in data.in_group.get(g,())}
+    possible&=data.by_id.keys()
+    outside=set() if data.catalogue is None else possible-data.catalogue
+    for product in sorted((data.by_id[i] for i in possible-outside),key=lambda p:data.position[p.id]):
+        if product.category not in groups_of_products:
+            signals_here=data.signalled.get((company.id,product.category),[])
+            states=[(x,signal_state(x,sources[x.source_id],as_of,policy)) for x in signals_here]
+            # Products nobody put in a group have nothing in common, so buying one says nothing about another.
+            together=[] if product.category==UNGROUPED else data.related_to.get((company.id,product.category),[])
+            groups_of_products[product.category]=(together,max((decay(as_of,x['order_date'],HISTORY_HALF_LIFE) for x in together),default=0),
+                [x for x,state in states if state['eligible']],[x for x,state in states if state['effective_status']=='conflicting'])
+        related,related_history,relevant,conflicts=groups_of_products[product.category]
+        own=data.bought.get((company.id,product.id),[])
+        browsing=data.seen.get((company.id,product.id),[])
+        if not (own or browsing or relevant or product.id in peer_buys or product.id in project_products):
+            continue  # nothing speaks for it, which is the case for most of a large catalogue
+        peer_orders=[x for x in data.buyers.get(product.id,[]) if x['company_id'] in peer_ids]
+        project_support=[x for x in projects if x['product_id']==product.id]
+        history=max((decay(as_of,x['order_date'],HISTORY_HALF_LIFE) for x in own),default=0)
+        if not own:
+            history=.3*related_history
+        interest=max((INTENT_STRENGTH[x['event_type']]*decay(as_of,x['event_time'],INTENT_HALF_LIFE)*source_weight(sources[x['source_id']])
+                      for x in browsing),default=0)
+        groups={}
+        for signal in relevant:
+            group=sources[signal.source_id].independence_group
+            weight=signal_state(signal,sources[signal.source_id],as_of,policy)['effective_weight']
+            groups[group]=max(groups.get(group,0),weight)
+        external=0
+        for weight in groups.values():
+            external=1-(1-external)*(1-weight)
+        project_weight=max((x['effective_weight'] for x in project_support),default=0)
+        if conflicts:
+            external*=.5
+            project_weight*=.5
+        peer_fraction=len({x['company_id'] for x in peer_orders})/max(1,len(peer_ids))
+        components=dict(history=history,browsing=interest,external=external,peers=peer_fraction,project=project_weight)
+        score=round(100*company.identity_confidence*sum(WEIGHTS[k]*v for k,v in components.items()),2)
+        # An absent purchase never contributes a positive scoring component.
+        positive_demand=bool(interest or external or project_weight or peer_fraction)
+        item=dict(product=product,score=score,components=components,own=own,related=related,browsing=browsing,signals=relevant,
+                  conflicts=conflicts,peer_orders=peer_orders,projects=project_support,peers_considered=len(peer_ids),trade=trade)
+        (weak if score<MINIMUM_SCORE or (not own and not positive_demand) else chosen).append(item)
+    return dict(chosen=chosen,weak=weak,outside=outside)
+
+def rank_products(s,company_id,as_of,seller_id=None,policy=None):
+    """Suggested products for one customer from one supplier, best first, worked out now from source records."""
+    company=s.get(Company,company_id)
+    if company is None or company.status=='removed':
+        raise ValueError('Unknown company')
+    data=ScoringInputs(s,as_of,policy,seller_id)
+    result=score_products(data,company)
+    return dict(company=company,sources=data.sources,**{**result,'chosen':sorted(result['chosen'],key=best_first)})
+
 def refresh_opportunities(s,as_of,policy=None,company_ids=None):
     """Refresh current recommendations while retaining every previous version and link."""
     sync_project_requirements(s)
-    summaries=purchase_summary(s,as_of)
-    sources={x.id:x for x in s.scalars(select(Source))}
-    products=list(s.scalars(select(Product)))
-    purchases=rows(s,'''SELECT l.company_id,i.product_id,o.id order_id,o.order_date,p.category
-        FROM order_items i JOIN orders o ON o.id=i.order_id JOIN record_links l ON l.record_id=o.record_id
-        JOIN products p ON p.id=i.product_id WHERE o.status IN ('paid','fulfilled') AND o.order_date<=:as_of
-        AND l.confidence_status IN ('verified','probable')''',as_of=as_of)
-    events=rows(s,'''SELECT w.company_id,e.product_id,e.id,e.event_time,e.event_type,w.source_id
-        FROM activity_events e JOIN sessions w ON w.id=e.session_id
-        WHERE w.company_id IS NOT NULL AND e.event_time<=:as_of''',as_of=as_of)
-    # Grouped once, so each company and product looks up only its own rows.
-    bought,related_to,buyers,seen,signalled=(defaultdict(list) for _ in range(5))
-    baskets=defaultdict(set)
-    for x in purchases:
-        baskets[x['company_id']].add(x['product_id'])
-        bought[x['company_id'],x['product_id']].append(x)
-        related_to[x['company_id'],x['category']].append(x)
-        buyers[x['product_id']].append(x)
-    buyer_ids=defaultdict(set)
-    for buyer,bought_ids in baskets.items():
-        for i in bought_ids:
-            buyer_ids[i].add(buyer)
-    browsed,in_group=defaultdict(set),defaultdict(set)
-    for x in events:
-        seen[x['company_id'],x['product_id']].append(x)
-        browsed[x['company_id']].add(x['product_id'])
-    by_id,position={p.id:p for p in products},{p.id:n for n,p in enumerate(products)}
-    for p in products:
-        in_group[p.category].add(p.id)
-    for x in s.scalars(select(BusinessSignal)):
-        signalled[x.company_id,x.category].append(x)
+    data=ScoringInputs(s,as_of,policy)
     evidence_by_entity=defaultdict(list)
     for evidence in s.scalars(select(Evidence).order_by(Evidence.id)):
         evidence_by_entity[evidence.entity_id].append(evidence)
-    high_values=sorted(x['value_paise'] for x in summaries if x['order_count'])
-    cutoff=high_values[len(high_values)//2] if high_values else 0
     companies=select(Company).where(Company.status!='removed')  # nothing is suggested to someone who asked to be deleted
     if company_ids is not None:
         companies=companies.where(among(Company.id, company_ids))
@@ -171,66 +263,14 @@ def refresh_opportunities(s,as_of,policy=None,company_ids=None):
         refreshed=set()
         kept=Kept(s,Opportunity.company_id==company.id)
         current={x.product_id:x for x in s.scalars(select(Opportunity).where(Opportunity.company_id==company.id))}
-        # Same trade. When no source states the trade, customers who buy at least two, and half, of the same products.
-        trade,basket=company.industry,baskets.get(company.id,set())
-        shared=Counter() if trade else Counter(buyer for i in basket for buyer in buyer_ids[i])
-        peers=[x for x in summaries if x['company_id']!=company.id
-               and (x['industry']==trade if trade else shared[x['company_id']]>=max(2,len(basket)/2))
-               and x['value_paise']>=cutoff and x['order_count']]
-        peer_ids={x['company_id'] for x in peers}
-        projects=project_matches(s,company.id,as_of,policy)
-        peer_buys=set().union(*(baskets.get(i,()) for i in peer_ids))
-        project_products={x['product_id'] for x in projects}
         chosen=[]
-        groups_of_products={}  # what is true of a whole product group is worked out once, not again for each product in it
-        # Only products something speaks for are scored; for a large catalogue that is a small part of it.
-        signalled_groups={category for (company_id,category) in signalled if company_id==company.id}
-        possible=basket|peer_buys|project_products|browsed.get(company.id,set())|{i for g in signalled_groups for i in in_group.get(g,())}
-        for product in sorted((by_id[i] for i in possible&by_id.keys()),key=lambda p:position[p.id]):
-            if product.category not in groups_of_products:
-                signals_here=signalled.get((company.id,product.category),[])
-                states=[(x,signal_state(x,sources[x.source_id],as_of,policy)) for x in signals_here]
-                # Products nobody put in a group have nothing in common, so buying one says nothing about another.
-                together=[] if product.category==UNGROUPED else related_to.get((company.id,product.category),[])
-                groups_of_products[product.category]=(together,max((decay(as_of,x['order_date'],180) for x in together),default=0),
-                    [x for x,state in states if state['eligible']],[x for x,state in states if state['effective_status']=='conflicting'])
-            related,related_history,relevant,conflicts=groups_of_products[product.category]
-            own=bought.get((company.id,product.id),[])
-            browsing=seen.get((company.id,product.id),[])
-            if not (own or browsing or relevant or product.id in peer_buys or product.id in project_products):
-                continue  # nothing speaks for it, which is the case for most of a large catalogue
-            peer_orders=[x for x in buyers.get(product.id,[]) if x['company_id'] in peer_ids]
-            project_support=[x for x in projects if x['product_id']==product.id]
-            history=max((decay(as_of,x['order_date'],180) for x in own),default=0)
-            if not own:
-                history=.3*related_history
-            intent={'view':.3,'search':.35,'download':.4,'add_to_cart':.7,'enquiry':.8,'quote_request':1}
-            interest=max((intent[x['event_type']]*decay(as_of,x['event_time'])*source_weight(sources[x['source_id']])
-                          for x in browsing),default=0)
-            groups={}
-            for signal in relevant:
-                group=sources[signal.source_id].independence_group
-                weight=signal_state(signal,sources[signal.source_id],as_of,policy)['effective_weight']
-                groups[group]=max(groups.get(group,0),weight)
-            external=0
-            for weight in groups.values():
-                external=1-(1-external)*(1-weight)
-            project_weight=max((x['effective_weight'] for x in project_support),default=0)
-            if conflicts:
-                external*=.5
-                project_weight*=.5
-            peer_fraction=len({x['company_id'] for x in peer_orders})/max(1,len(peer_ids))
-            components=dict(history=history,browsing=interest,external=external,peers=peer_fraction,project=project_weight)
-            score=round(100*company.identity_confidence*sum(WEIGHTS[k]*v for k,v in components.items()),2)
-            # An absent purchase never contributes a positive scoring component.
-            positive_demand=bool(interest or external or project_weight or peer_fraction)
-            if score<5 or (not own and not positive_demand):
-                continue
+        for item in score_products(data,company)['chosen']:
+            own,components=item['own'],item['components']
             reasons=[]
             supporting=[]
-            for key,objects,label in [('history',own or related,'Historical purchase context'),
-                ('browsing',browsing,'Product browsing or enquiry'),('external',relevant,'Fresh business signal'),
-                ('peers',peer_orders,'Same-industry high-value customer purchase' if trade else 'Bought by customers with the same purchases')]:
+            for key,objects,label in [('history',own or item['related'],'Historical purchase context'),
+                ('browsing',item['browsing'],'Product browsing or enquiry'),('external',item['signals'],'Fresh business signal'),
+                ('peers',item['peer_orders'],'Same-industry high-value customer purchase' if item['trade'] else 'Bought by customers with the same purchases')]:
                 if not objects or not components[key]:
                     continue
                 reasons.append(label)
@@ -241,14 +281,14 @@ def refresh_opportunities(s,as_of,policy=None,company_ids=None):
                     evidence=evidence_by_entity[entity_id]
                     if evidence:
                         supporting.append((evidence[-1],key))
-            if project_support:
+            if item['projects']:
                 reasons.append('Project requirements match this catalogue product')
-                supporting.extend((s.get(Evidence,x['evidence_id']),'project') for x in project_support)
-            if conflicts:
+                supporting.extend((s.get(Evidence,x['evidence_id']),'project') for x in item['projects'])
+            if item['conflicts']:
                 reasons.append('Conflicting sources halve the project and external contributions')
             if not own:
                 reasons.append('Potential product gap; no completed purchase found. Confirm the requirement with the customer.')
-            chosen.append((score,product,own,components,reasons,supporting))
+            chosen.append((item['score'],item['product'],own,components,reasons,supporting))
         if len(chosen)>MOST_SUGGESTIONS:
             best={x[1].id for x in sorted(chosen,key=lambda x:(-x[0],x[1].id))[:MOST_SUGGESTIONS]}
             chosen=[x for x in chosen if x[1].id in best]
@@ -346,14 +386,14 @@ def customer_timeline(s,company_id,as_of,policy=None):
             signals.append(dict(id=signal.id,title=signal.title,kind=signal.signal_type,occurred_at=signal.published_at,**state))
     revisions=rows(s,'''SELECT r.* FROM opportunity_revisions r JOIN opportunities o ON o.id=r.opportunity_id
         WHERE o.company_id=:id AND r.as_of<=:as_of ORDER BY r.as_of,r.id''',id=company_id,as_of=as_of)
-    changes=rows(s,'''SELECT h.* FROM change_log h WHERE h.entity_id=:id OR h.entity_id IN
-        (SELECT record_id FROM record_links WHERE company_id=:id) ORDER BY h.changed_at,h.id''',id=company_id)
+    changes=rows(s,'''SELECT h.* FROM change_log h WHERE h.field_name NOT IN ('recommendation_change','workspace_version') AND (h.entity_id=:id OR h.entity_id IN
+        (SELECT record_id FROM record_links WHERE company_id=:id)) ORDER BY h.changed_at,h.id''',id=company_id)
     return dict(as_of=as_of,past=sorted(past+activity+signals+relationships,key=lambda x:(x['occurred_at'],x['kind'],x['id'])),
         present=dict(company=rows(s,'SELECT * FROM companies WHERE id=:id',id=company_id)[0],
                      active_signals=[x for x in signals if x['eligible']],
                      project_product_matches=project_matches(s,company_id,as_of,policy)),
         future=rows(s,'''SELECT * FROM opportunities WHERE company_id=:id AND as_of=:as_of
-            AND status='inferred' ORDER BY score DESC''',id=company_id,as_of=as_of),
+            AND status='inferred' ORDER BY score DESC,product_id''',id=company_id,as_of=as_of),
         recommendation_history=revisions,profile_and_relationship_changes=changes,
         interpretation='Future entries are recommendations. Historical source observations and recommendation versions are retained.')
 
@@ -381,7 +421,7 @@ def leads(s, as_of, policy=None, requesting_business_id=None):
             s.get(Source,s.get(BusinessSignal,x['id']).source_id),as_of,policy)['eligible']]
         if not peers or not signals:
             continue
-        best=s.scalar(select(Opportunity).where(Opportunity.company_id==candidate['company_id'],Opportunity.as_of==as_of,Opportunity.status=='inferred').order_by(Opportunity.score.desc()))
+        best=s.scalar(select(Opportunity).where(Opportunity.company_id==candidate['company_id'],Opportunity.as_of==as_of,Opportunity.status=='inferred').order_by(Opportunity.score.desc(),Opportunity.product_id))
         result.append(dict(**candidate,score=best.score if best else 0,
             reasons=['No completed purchases','Same industry as high-value customers','Business activity supported by synthetic external records'],
             similar_customers=peers,signals=signals,evidence=evidence_details(s,[x['id'] for x in signals])))

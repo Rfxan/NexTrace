@@ -10,6 +10,7 @@ import { LastImport } from './LastImport'
 import { FILE_TYPES, readChosen, type Chosen } from './files'
 import { rupees, useTitle } from './format'
 import { Outcome } from './Outcome'
+import { SavedChanges } from './ScoreChanges'
 import { Heading, Notice } from './parts'
 
 const kinds = [['', 'Orders'], ['products', 'Products'], ['visits', 'Website visits'], ['records', 'Public records'], ['connect', 'Connect a system']] as const
@@ -72,7 +73,7 @@ function OrderPanel() {
       {checked.problems.some((p) => p.message.includes('not in your catalogue')) && <p>New products? <Link className="ws-plain" to="/data/orders?kind=products">Add them first</Link>, then choose this file again. Orders already added are skipped.</p>}
       {checked.orders > 0 && <button className="ws-button" disabled={busy} onClick={() => file && void run(() => importOrders(file.text), (value) => { setResult(value); refresh() })}>
         Import {checked.orders.toLocaleString('en-IN')} {checked.orders === 1 ? 'order' : 'orders'}</button>}</section>}
-    {result && <section><Notice tone="good">{result.orders.toLocaleString('en-IN')} {result.orders === 1 ? 'order' : 'orders'} added. {result.company_ids.length.toLocaleString('en-IN')} {result.company_ids.length === 1 ? 'company was' : 'companies were'} updated, and no others changed.</Notice>
-      <Outcome result={result} /></section>}
+    {result && <section><Notice tone="good">{result.orders.toLocaleString('en-IN')} {result.orders === 1 ? 'order' : 'orders'} added. {result.company_ids.length.toLocaleString('en-IN')} {result.company_ids.length === 1 ? 'company was' : 'companies were'} updated.</Notice>
+      <Outcome result={result} /><SavedChanges result={result.recommendations} /></section>}
   </>
 }

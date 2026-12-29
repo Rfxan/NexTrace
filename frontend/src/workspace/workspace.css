@@ -364,3 +364,29 @@ html.nx-theme-animating .ws-review {
 @media (prefers-reduced-motion: reduce) {
   .ws-theme-icon { transition: none !important; }
 }
+
+/* Before you call and What to sell: the accent and neutrals only. Words, symbols and shape tell things apart. */
+.ws-calm { --c1: var(--ws-accent); --c-good: var(--ws-accent); --c-bad: var(--nx-text); --c-rest: var(--nx-text-soft); --ws-warn: var(--nx-accent-text); }
+.ws-calm .ws-tag { color: var(--nx-text-body); background: var(--nx-surface-muted); }
+.ws-calm .ws-reorder.late p .now, .ws-calm .ws-reorder.late p .now b { color: var(--nx-text); }
+.ws-offer-note { display: block; margin-top: 3px; font-size: 14px; color: var(--nx-text-muted); }
+.ws-pitch .ws-override { margin: 4px 0 8px; padding: 10px 12px; border-left: 3px solid var(--ws-accent); border-radius: 0 8px 8px 0; background: var(--nx-surface-muted); }
+.ws-pitch .ws-stock { font-weight: 600; color: var(--nx-accent-text); } .ws-pitch .ws-worked { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--ws-line); font-size: 14px; }
+/* Three labels do not fit in one row when two points are close or the screen is narrow, so one takes the row below. */
+.ws-main .ws-reorder.early p { height: 66px; } .ws-reorder.early p .now { top: 44px; transform: none; }
+@media (max-width: 560px) {
+  .ws-main .ws-reorder:not(.near) p { height: 92px; } .ws-reorder.late:not(.near) p .due { top: 46px; transform: translateX(-30%); }
+  .ws-reorder:not(.late, .near) p .now { top: 46px; transform: none; }
+}
+/* What one saved change did. Symbols and words carry the direction, never colour alone. */
+.ws-changes { margin: 22px 0 30px; display: grid; gap: 14px; } .ws-changes h2 { font-size: 18px; }
+.ws-change h3, .ws-recent h2 { font-size: 17px; font-weight: 700; } .ws-change > p, .ws-recent > p { margin: 3px 0 0; font-size: 14px; }
+.ws-change ul, .ws-recent ul { margin: 8px 0 0; padding: 0; list-style: none; }
+.ws-change li, .ws-shell .ws-recent li a { display: grid; grid-template-columns: 20px 1fr auto; gap: 12px; padding: 11px 0; border-top: 1px solid var(--ws-line); color: var(--nx-text); }
+.ws-change li > svg, .ws-recent li svg { margin-top: 2px; color: var(--ws-accent); } .ws-change li > b, .ws-recent li b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ws-change li strong, .ws-change li span, .ws-change li small, .ws-recent li strong, .ws-recent li div span { display: block; } .ws-change li > b span, .ws-recent li b span { display: inline; }
+.ws-change li small, .ws-recent li div span { font-size: 14px; color: var(--nx-text-muted); }
+.ws-recent { margin-top: 28px; padding: 18px 20px; border: 1px solid var(--ws-line); border-radius: 12px; background: var(--nx-surface); } .ws-shell .ws-recent li a:hover strong { text-decoration: underline; }
+.ws-recent > .ws-practice { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 12px; } .ws-side-cards { display: grid; gap: 20px; align-content: start; min-width: 0; } .ws-pitch .ws-worked + a { margin-top: 12px; }
+.ws-shell .ws-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 560px) { .ws-change li, .ws-shell .ws-recent li a { grid-template-columns: 20px 1fr; } .ws-change li > b, .ws-recent li b { grid-column: 2; } }

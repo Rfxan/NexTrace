@@ -1,4 +1,5 @@
 """The sales workspace, end to end over the API, on the deliberately conflicting sample accounts."""
+import json
 import csv
 import io
 import shutil
@@ -285,12 +286,20 @@ def test_sample_file_shows_every_outcome(app):
     assert again['orders'] == 0 and brief(app, 'Lakshmi Automation')['company']['order_count'] == lakshmi['order_count'] + 1
 
 
-def test_import_leaves_other_accounts_alone(app, path):
+def test_import_reaches_other_accounts_only_through_similar_customers(app, path):
     product = get(app, '/products')['items'][0]['name']
-    kept = "SELECT COUNT(*)||'-'||SUM(score)||'-'||MAX(id) FROM opportunities WHERE company_id<1100"
-    before = count(path, kept)
+    def kept():
+        with closing(sqlite3.connect(path)) as db:
+            rows = db.execute("SELECT company_id,product_id,components FROM opportunities WHERE company_id<1100 AND status='inferred' ORDER BY 1,2").fetchall()
+        return {(c, p): {k: v for k, v in json.loads(parts).items() if k != 'peers'} for c, p, parts in rows}
+    before = kept()
     post(app, '/orders/import', {'text': f'Order no,Date,Customer,Phone,Product,Qty\nN-1,28-12-2026,Unrelated Pumps,55533 11111,{product},1'})
-    assert count(path, kept) == before
+    after = kept()
+    both = before.keys() & after.keys()
+    # A new customer can move the value that makes others count as similar. Everything else about another account only ages:
+    # the sample was scored at the start of the day and this import is at noon.
+    assert len(both) > .9 * len(before)
+    assert all(before[k][part] * .5 ** (.5 / 20) <= after[k][part] <= before[k][part] for k in both for part in before[k])
 
 
 @pytest.mark.parametrize('text,message', [
@@ -747,7 +756,7 @@ def test_deleting_a_contact_also_clears_their_own_device(app, path):
 # Products and files as people really save them --------------------------------------------------------
 def test_products_can_be_added_and_repriced_and_then_ordered(app, path):
     text = 'Name of Item,Item Code,Under,Rate,HSN/SAC\nForce sensor 6 axis,FTS-6,Sensors,"48,500.00/Nos",90318000\nNo price,NP-1,Sensors,ask,\nForce sensor 6 axis,fts-6,Sensors,1,\n'
-    order = lambda n: {'text': f'Order No,Date,Customer,Mobile,Item,Qty\nP-{n},{datetime.now(timezone.utc):%d-%m-%Y},Vayuna Drone Labs Pvt Ltd,5552140933,fts-6,2\n'}
+    order = lambda n: {'text': f'Order No,Date,Customer,Mobile,Item,Qty\nP-{n},{datetime.fromisoformat(NOW):%d-%m-%Y},Vayuna Drone Labs Pvt Ltd,5552140933,fts-6,2\n'}
     assert "not in your catalogue" in post(app, '/orders/check', order(1))['problems'][0]['message']
     checked = post(app, '/files/products/check', {'text': text})
     assert (checked['rows'], [p['line'] for p in checked['problems']], checked['preview'][0]['note']) == (1, [3, 4], 'New product')
@@ -787,7 +796,7 @@ def test_an_order_file_with_titles_totals_blank_numbers_and_excel_damage(app):
 
 
 def test_a_page_takes_the_best_spelling_it_has_seen(app):
-    line = lambda n, name: f'N-{n},{datetime.now(timezone.utc):%d-%m-%Y},{name},5552140933,"Plot 9, Hinjawadi, Pune",411057,{item},1\n'
+    line = lambda n, name: f'N-{n},{datetime.fromisoformat(NOW):%d-%m-%Y},{name},5552140933,"Plot 9, Hinjawadi, Pune",411057,{item},1\n'
     item, head = get(app, '/products')['items'][0]['name'], 'Order No,Date,Customer,Mobile,Address,PIN,Item,Qty\n'
     first = post(app, '/orders/import', {'text': head + line(1, 'M/S VAYUNA DRONE LABS')})['customers'][0]
     assert first['company'] == 'VAYUNA DRONE LABS'
@@ -1016,7 +1025,7 @@ def test_a_key_opens_only_the_door_it_is_for(app, reader):
 
 
 def test_a_quoted_comma_late_in_a_file_does_not_split_the_line(app):
-    item, day = get(app, '/products')['items'][0]['name'], f'{datetime.now(timezone.utc):%d-%m-%Y}'
+    item, day = get(app, '/products')['items'][0]['name'], f'{datetime.fromisoformat(NOW):%d-%m-%Y}'
     lines = ['Order No,Date,Customer,Item,Qty,Address'] + [f'Q-{n},{day},First Customer,"{item}",1,"Plot {n}, Pune"' for n in range(120)]
     lines.append(f'Q-999,{day},Second Customer,"{item}",3,"Shop 12"" lane, Pune"')
     checked = post(app, '/orders/check', {'text': '\n'.join(lines)})
