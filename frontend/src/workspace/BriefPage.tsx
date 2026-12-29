@@ -1,13 +1,14 @@
 import { useMemo, useState } from 'react'
-import { ArrowLeft, Mail, Phone } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, ChevronDown, Clock, HelpCircle, Mail, Phone, RotateCcw, Sparkles } from 'lucide-react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { decide, loadBrief, recordAnswer, type Brief, type Fact, type LinkedRecord } from '../api/workspace'
+import { decide, loadBrief, recordAnswer, type Brief, type Fact, type LinkedRecord, type PitchItem, type PitchMeta } from '../api/workspace'
 import { useApi } from '../hooks/useApi'
 import { useWorkspace } from '../hooks/useWorkspace'
 import { day, industryOf, place, rupees, useTitle } from './format'
-import { Card, Donut, MonthBars, ReorderLine, Split, StarGraph, StageTrack, StarPlot, Strength } from './charts'
+import { Card, Donut, MonthBars, ReorderLine, Split, StarGraph, StageTrack } from './charts'
 import { Heading, Loaded, Notice, Tag } from './parts'
 import type { Tone } from './shares'
+import './sell.css'
 
 const verbs: Record<string, string> = {
   search: 'Searched for', view: 'Viewed', download: 'Downloaded details for', enquiry: 'Enquired about',
@@ -17,33 +18,43 @@ const percent = (value: number) => `${Math.round(value * 100)}%`
 
 export default function BriefPage() {
   const { companyId = '' } = useParams()
+  const [params] = useSearchParams()
+  const rawSort = params.get('sell_sort')
+  const sellSort: 'score' | 'intent' | 'spend' = rawSort === 'intent' || rawSort === 'spend' ? rawSort : 'score'
   const { refreshVersion, refresh } = useWorkspace()
-  const load = useMemo(() => loadBrief(companyId), [companyId])
-  const state = useApi(`brief:${companyId}:${refreshVersion}`, load)
+  const load = useMemo(() => loadBrief(companyId, sellSort), [companyId, sellSort])
+  const state = useApi(`brief:${companyId}:${sellSort}:${refreshVersion}`, load)
   useTitle(state.data?.company.name ?? 'Customer')
   // Kept here because the page below is rebuilt after every change.
   const [note, setNote] = useState({ company: '', text: '' })
   return <>
     <Link className="ws-back" to="/customers"><ArrowLeft size={16} aria-hidden /> Customers</Link>
     {note.text && note.company === companyId && <Notice tone="good">{note.text}</Notice>}
-    <Loaded state={state} retry={refresh}>{(data) => <BriefBody data={data} done={(text) => setNote({ company: companyId, text })} />}</Loaded>
+    <Loaded state={state} retry={refresh}>{(data) => <BriefBody data={data} sellSort={sellSort} done={(text) => setNote({ company: companyId, text })} />}</Loaded>
   </>
 }
 
 const tabs = [['', 'Before you call'], ['sell', 'What to sell'], ['orders', 'Orders'], ['facts', 'What we know'], ['records', 'Joined records']] as const
-function BriefBody({ data, done }: { data: Brief; done: (text: string) => void }) {
+function BriefBody({ data, sellSort, done }: { data: Brief; sellSort: 'score' | 'intent' | 'spend'; done: (text: string) => void }) {
   const c = data.company, p = data.pitch
   const [params, setParams] = useSearchParams()
   const tab = params.get('show') ?? ''
   const contact = data.contacts.find((x) => x.phone || x.email)
   const phone = contact?.phone ?? data.records.find((r) => r.phone)?.phone, email = contact?.email ?? data.records.find((r) => r.email)?.email
+  const setSellSort = (nextSort: 'score' | 'intent' | 'spend') => {
+    const next = new URLSearchParams(params)
+    next.set('show', 'sell')
+    if (nextSort === 'score') next.delete('sell_sort')
+    else next.set('sell_sort', nextSort)
+    setParams(next, { replace: true, preventScrollReset: true })
+  }
   return <>
     <Heading title={c.name} action={<Tag>{c.status}</Tag>}>
       {[industryOf(c), [place(c), c.pin_code].filter(Boolean).join(' ')].filter(Boolean).join(' · ')}
     </Heading>
     <div className="ws-tabs" role="group" aria-label="More about this company">{tabs.map(([id, name]) => <button key={id} aria-pressed={tab === id}
-      onClick={() => setParams(id ? { show: id } : {}, { replace: true, preventScrollReset: true })}>{name}{id === 'records' && ` (${data.records.length})`}</button>)}</div>
-    {tab === 'facts' ? <Facts data={data} done={done} /> : tab === 'records' ? <Records data={data} done={done} /> : tab === 'orders' ? <Orders data={data} /> : tab === 'sell' ? <Selling data={data} /> : <>
+      onClick={() => setParams(id ? { show: id, ...(id === 'sell' && sellSort !== 'score' ? { sell_sort: sellSort } : {}) } : {}, { replace: true, preventScrollReset: true })}>{name}{id === 'records' && ` (${data.records.length})`}</button>)}</div>
+    {tab === 'facts' ? <Facts data={data} done={done} /> : tab === 'records' ? <Records data={data} done={done} /> : tab === 'orders' ? <Orders data={data} /> : tab === 'sell' ? <Selling data={data} sellSort={sellSort} onSort={setSellSort} /> : <>
     <dl className="ws-now">
       <div><dt>Why now</dt><dd>{p.why}</dd></div>
       <div><dt>Stage</dt><dd className="ws-stage-row"><StageTrack step={data.stage.step} name={data.stage.name} />{data.stage.confidence !== null && <small>{data.stage.step === 1 ? `From ${data.stage.source}` : `${percent(data.stage.confidence)} sure it was them`}</small>}</dd></div>
@@ -78,33 +89,290 @@ function Orders({ data }: { data: Brief }) {
   </>
 }
 
-function Selling({ data }: { data: Brief }) {
-  const live = data.signals.filter((s) => s.current), old = data.signals.filter((s) => !s.current), best = data.pitches[0]
-  return <><div className="ws-brief">
-    <section className="ws-pitch"><h2>What they may need next</h2>
-      {data.pitches.length ? <ol>{data.pitches.map((p) => <li key={p.product}>
-        <div><strong>{p.product}</strong><span>{rupees(p.price_paise)} each</span></div>
-        <p>Based on {p.because.join(', ').toLowerCase()}.</p>
-        <small><Strength level={p.strength === 'Strong' ? 3 : p.strength === 'Fair' ? 2 : 1} />{p.strength} evidence{p.sources.length > 0 && ` from ${p.sources.join(', ')}`}</small>
-      </li>)}</ol> : <p className="ws-muted">Unknown. There is not enough evidence to suggest a product.</p>}
-    </section>
-    {best && <Card title={`Why offer the ${best.product}`}><StarPlot label="Strength of each reason" arms={[
-      { name: 'Past orders', value: best.parts.history }, { name: 'Browsing', value: best.parts.browsing }, { name: 'News', value: best.parts.external },
-      { name: 'Projects', value: best.parts.project }, { name: 'Similar buyers', value: best.parts.peers }]} /></Card>}
-  </div>
-  <div className="ws-brief ws-after">
-    <details><summary>What they are looking at ({data.browsing.length})</summary>
-      {data.browsing.length ? <ul>{data.browsing.map((b, i) => <li key={i}><strong>{verbs[b.event_type] ?? b.event_type} {b.product}</strong>
-        <span>{day(b.event_time)}, {b.source}. {b.how}, so {percent(b.sure)} sure it was them</span></li>)}</ul> : <p className="ws-muted">No website visits in the last 90 days.</p>}
-      <p className="ws-inferred"><b>Buying stage: {data.stage.name ?? 'Unknown'}.</b> {data.stage.why}{data.stage.seen && ` on ${day(data.stage.seen)}`}{data.stage.source && `, from ${data.stage.source}`}.</p>
+function WhyProduct({ pitch, meta }: { pitch: PitchItem; meta?: PitchMeta }) {
+  const factors = pitch.factors ?? []
+  const missing = pitch.missing_evidence ?? []
+  const score = pitch.score ?? 0
+  const rawSum = pitch.raw_weighted_score ?? score
+  const idPct = Math.round((pitch.identity_confidence ?? meta?.identity_confidence ?? 1) * 100)
+  const idAdj = pitch.identity_adjustment ?? 0
+  const rounded = pitch.score_rounded ?? Math.round(score)
+  return (
+    <details className="nx-sell-why">
+      <summary><ChevronDown size={15} aria-hidden /> Why this product?</summary>
+      <div className="nx-sell-why-body">
+        <div className="nx-sell-calc">
+          <strong>Score calculation (out of 100)</strong>
+          <span>
+            Weighted evidence sum: <b>{rawSum.toFixed(1)}</b> pts · Identity confidence ({idPct}%):{' '}
+            <b>{idAdj === 0 ? 'no adjustment (0.0)' : `${idAdj > 0 ? '+' : ''}${idAdj.toFixed(1)} pts`}</b> → Final{' '}
+            <b>{score.toFixed(1)}</b> (rounded <b>{rounded}/100</b>).
+          </span>
+          {pitch.as_of && (
+            <small className="ws-muted">
+              Evaluated as of {day(pitch.as_of)}
+              {pitch.generated_at ? ` · Updated ${day(pitch.generated_at)}` : ''} · Heuristic weights, not purchase probability.
+            </small>
+          )}
+        </div>
+        {factors.length > 0 && (
+          <div className="nx-sell-factors">
+            {factors.map((f) => {
+              const barPct = f.max_points > 0 ? Math.max(0, Math.min(100, (f.earned_points / f.max_points) * 100)) : 0
+              return (
+                <div key={f.key} className={`nx-sell-factor${f.missing ? ' missing' : ''}`}>
+                  <div className="nx-sell-factor-head">
+                    <strong>{f.name}</strong>
+                    <b>{f.earned_points.toFixed(1)} / {f.max_points} pts</b>
+                  </div>
+                  <span className={`nx-sell-track${f.missing ? ' muted' : ''}`} aria-hidden>
+                    <i style={{ width: `${barPct}%` }} />
+                  </span>
+                  <span className="nx-sell-factor-meta">
+                    {f.missing
+                      ? '0 pts — no supporting evidence recorded.'
+                      : `${f.earned_before_identity.toFixed(1)} pts before identity adjustment${f.latest_date ? ` · latest ${day(f.latest_date)}` : ''}.`}
+                  </span>
+                  {f.records.length > 0 && (
+                    <div className="nx-sell-rec-links">
+                      {f.records.map((rec) => (
+                        <Link key={`${f.key}-${rec.evidence_id}`} to={rec.href}>
+                          <span>{rec.source}: {rec.text}</span>
+                          <span>{day(rec.date)} <ArrowUpRight size={12} aria-hidden style={{ display: 'inline', verticalAlign: '-2px' }} /></span>
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+        )}
+        {missing.length > 0 && (
+          <div>
+            <strong style={{ fontSize: 13 }}>Missing evidence</strong>
+            <ul className="nx-sell-missing">
+              {missing.map((m) => <li key={m}>{m}</li>)}
+            </ul>
+          </div>
+        )}
+      </div>
     </details>
-    <details><summary>News about them ({live.length})</summary>
-      {live.length ? <ul>{live.map((s, i) => <li key={i}><strong>{s.title}</strong>
-        <span>{s.source}, last seen {day(s.last_seen)}</span></li>)}</ul> : <p className="ws-muted">Nothing current from public sources.</p>}
-      {old.length > 0 && <><p className="ws-muted">{old.length} older or disputed</p><ul>{old.map((s, i) => <li key={i}>
-        <strong>{s.title}</strong><span>{s.status === 'conflicting' ? 'Sources disagree' : `No longer current (${s.status})`} · {s.source}, {day(s.last_seen)}</span></li>)}</ul></>}
-    </details>
-  </div></>
+  )
+}
+
+function PitchBadges({ pitch, displayPos, sortedBy }: { pitch: PitchItem; displayPos: number; sortedBy: 'score' | 'intent' | 'spend' }) {
+  const origRank = pitch.rank ?? displayPos
+  const isNew = pitch.purchase_type === 'new' || pitch.is_product_gap === true
+  const isUrgent = pitch.urgency_label === 'Immediate' || pitch.urgency_label === 'Due now'
+  return (
+    <div className="nx-sell-badges">
+      <span className={`nx-rank-pill${displayPos === 1 ? ' first' : ''}`}>#{displayPos}</span>
+      {sortedBy !== 'score' && origRank !== displayPos && (
+        <span className="nx-rank-pill orig">Original #{origRank}</span>
+      )}
+      {pitch.purchase_type && (
+        <span className={`nx-type-pill ${isNew ? 'new' : 'repeat'}`}>
+          {isNew ? <Sparkles size={12} aria-hidden /> : <RotateCcw size={12} aria-hidden />}
+          {isNew ? 'New product idea' : 'Repeat purchase'}
+        </span>
+      )}
+      {pitch.urgency_label && (
+        <span className={`nx-urgency-pill${isUrgent ? ' active' : ''}`}>
+          <Clock size={12} aria-hidden />
+          {pitch.urgency_label}
+        </span>
+      )}
+    </div>
+  )
+}
+
+function Selling({ data, sellSort, onSort }: { data: Brief; sellSort: 'score' | 'intent' | 'spend'; onSort: (sort: 'score' | 'intent' | 'spend') => void }) {
+  const live = data.signals.filter((s) => s.current), old = data.signals.filter((s) => !s.current)
+  const meta = data.pitch_meta
+  const items = data.pitches
+  const activeSort = meta?.active_sort ?? sellSort
+  const sortOptions = meta?.sorts ?? [
+    { id: 'score', label: 'Opportunity score', tie_break: 'then original recommendation ID' },
+    { id: 'intent', label: 'Buying intent', tie_break: 'then latest intent date, score, and original rank' },
+    { id: 'spend', label: 'Past spending', tie_break: 'then opportunity score and original rank' },
+  ]
+  const activeOpt = sortOptions.find((o) => o.id === activeSort) ?? sortOptions[0]
+  const best = items[0]
+  const rest = items.slice(1)
+  return (
+    <div className="nx-sell">
+      {items.length > 0 && (
+        <div className="nx-sell-toolbar">
+          <div className="nx-sell-sort">
+            <label htmlFor="nx-sell-sort-select">Sort by</label>
+            <select
+              id="nx-sell-sort-select"
+              value={activeSort}
+              onChange={(e) => onSort(e.target.value as 'score' | 'intent' | 'spend')}
+            >
+              {sortOptions.map((opt) => (
+                <option key={opt.id} value={opt.id}>{opt.label}</option>
+              ))}
+            </select>
+            <span className="nx-sell-tiebreak">
+              Sorted by <strong>{activeOpt.label}</strong> ({activeOpt.tie_break})
+            </span>
+          </div>
+          <div className="nx-sell-meta-right">
+            <span>{items.length} eligible {items.length === 1 ? 'product' : 'products'}</span>
+          </div>
+        </div>
+      )}
+
+      {meta && items.length > 0 && (
+        <details className="nx-sell-how">
+          <summary><HelpCircle size={15} aria-hidden /> How we rank these products</summary>
+          <div className="nx-sell-how-body">
+            <p>
+              <strong>{meta.formula_label}.</strong> {meta.disclaimer}
+            </p>
+            <div className="nx-sell-weights" role="img" aria-label="Heuristic maximum points per factor totalling 100">
+              {meta.weights.map((w, i) => (
+                <span key={w.key} data-tier={i + 1} style={{ width: `${w.max_points}%` }} title={`${w.name}: ${w.max_points} max pts`}>
+                  {w.max_points}
+                </span>
+              ))}
+            </div>
+            <ul className="nx-sell-weight-list">
+              {meta.weights.map((w) => (
+                <li key={w.key}>
+                  <strong><span>{w.name}</span><span>{w.max_points} pts max</span></strong>
+                  <small>{w.rule}</small>
+                </li>
+              ))}
+            </ul>
+            <p className="nx-sell-caveat">
+              Current identity confidence for {data.company.name}: <strong>{percent(meta.identity_confidence)}</strong>.
+              Low identity confidence scales all factor points down proportionally until records are verified.
+              Heuristic weights are set by design — they are not statistically fitted purchase probabilities.
+            </p>
+            {meta.top_comparison && (
+              <div className="nx-sell-diff-box">
+                <strong>
+                  {meta.top_comparison.tied
+                    ? `Why #1 and #2 tie: ${meta.top_comparison.first_product} vs ${meta.top_comparison.second_product}`
+                    : `What puts #1 ahead of #2: ${meta.top_comparison.first_product} vs ${meta.top_comparison.second_product}`}
+                </strong>
+                <p>{meta.top_comparison.summary}</p>
+                <div className="nx-sell-diff-chips">
+                  {meta.top_comparison.factor_diffs.map((d) => (
+                    <span key={d.key} className={d.diff > 0 ? 'up' : d.diff < 0 ? 'down' : ''}>
+                      {d.name}: {d.diff > 0 ? `+${d.diff.toFixed(1)}` : d.diff.toFixed(1)}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </details>
+      )}
+
+      {!best ? (
+        <div className="nx-sell-empty">
+          <strong>No product recommendations yet</strong>
+          <p>There isn’t enough completed order history, browsing, peer buying, or public signals to rank a product for {data.company.name}.</p>
+          <div className="nx-sell-empty-links">
+            <Link to={`/customers/${data.company.id}?show=orders`}>Check orders</Link>
+            <Link to={`/customers/${data.company.id}?show=facts`}>Check what we know</Link>
+          </div>
+        </div>
+      ) : (
+        <>
+          <article className="nx-score-card" aria-label={`Top recommendation: ${best.product}`}>
+            <div
+              className="nx-score-ring"
+              style={{ backgroundImage: `conic-gradient(var(--ws-accent) ${Math.max(0, Math.min(100, best.score ?? 0))}%, var(--ws-line) 0)` }}
+              role="img"
+              aria-label={`Opportunity score ${(best.score_rounded ?? Math.round(best.score ?? 0))} out of 100`}
+            >
+              <div>
+                <strong>{best.score_rounded ?? Math.round(best.score ?? 0)}</strong>
+                <span>out of 100</span>
+              </div>
+            </div>
+            <div className="nx-sell-card-body">
+              <PitchBadges pitch={best} displayPos={1} sortedBy={activeSort} />
+              <div className="nx-sell-top-row">
+                <h2 className="nx-sell-title">{best.product}</h2>
+                <span className="nx-sell-price">{rupees(best.price_paise)} each</span>
+              </div>
+              <div className="nx-sell-split-meta">
+                <span><strong>Relevance:</strong> {(best.score ?? 0).toFixed(1)}/100 ({best.evidence_summary?.label ?? `${best.because.length} reasons`})</span>
+                <span><strong>Urgency:</strong> {best.urgency_label ?? 'Not assessed'}{best.urgency_detail ? ` — ${best.urgency_detail}` : ''}</span>
+                {activeSort === 'spend' && <span><strong>Past spend:</strong> {rupees(best.past_spend_paise ?? '0')}</span>}
+                {activeSort === 'intent' && <span><strong>Intent points:</strong> {(best.intent_points ?? 0).toFixed(1)}/25</span>}
+              </div>
+              <p className="nx-sell-reason">{best.reason_line ?? `Based on ${best.because.join(', ').toLowerCase()}.`}</p>
+              {best.next_action && <p className="nx-sell-action"><strong>Next action:</strong> {best.next_action}</p>}
+              <div className="nx-sell-meter-row">
+                <span className="nx-sell-track" aria-hidden>
+                  <i style={{ width: `${Math.max(0, Math.min(100, best.score ?? 0))}%` }} />
+                </span>
+                <span>{(best.score ?? 0).toFixed(1)} / 100 · not probability</span>
+              </div>
+            </div>
+            <WhyProduct pitch={best} meta={meta} />
+          </article>
+
+          {rest.length > 0 && (
+            <section aria-label="Next recommended products">
+              <h2 className="ws-subhead" style={{ marginTop: 6 }}>Other ranked options ({rest.length})</h2>
+              <ol className="nx-sell-list">
+                {rest.map((item, idx) => {
+                  const displayPos = idx + 2
+                  const sc = item.score ?? 0
+                  return (
+                    <li key={item.product_id ?? item.product} className="nx-sell-item">
+                      <PitchBadges pitch={item} displayPos={displayPos} sortedBy={activeSort} />
+                      <div className="nx-sell-top-row">
+                        <h3 className="nx-sell-item-title">{item.product}</h3>
+                        <span className="nx-sell-price">{rupees(item.price_paise)} each</span>
+                      </div>
+                      <div className="nx-sell-meter-row">
+                        <span className="nx-sell-track" aria-hidden>
+                          <i style={{ width: `${Math.max(0, Math.min(100, sc))}%` }} />
+                        </span>
+                        <span><strong>{item.score_rounded ?? Math.round(sc)}/100</strong> ({sc.toFixed(1)})</span>
+                      </div>
+                      <div className="nx-sell-split-meta">
+                        <span><strong>Evidence:</strong> {item.evidence_summary?.label ?? `${item.because.length} reasons`}</span>
+                        <span><strong>Urgency:</strong> {item.urgency_label ?? 'Not assessed'}{item.urgency_detail ? ` — ${item.urgency_detail}` : ''}</span>
+                        {activeSort === 'spend' && <span><strong>Past spend:</strong> {rupees(item.past_spend_paise ?? '0')}</span>}
+                        {activeSort === 'intent' && <span><strong>Intent points:</strong> {(item.intent_points ?? 0).toFixed(1)}/25</span>}
+                      </div>
+                      <p className="nx-sell-reason">{item.reason_line ?? `Based on ${item.because.join(', ').toLowerCase()}.`}</p>
+                      {item.next_action && <p className="nx-sell-action"><strong>Next action:</strong> {item.next_action}</p>}
+                      <WhyProduct pitch={item} meta={meta} />
+                    </li>
+                  )
+                })}
+              </ol>
+            </section>
+          )}
+        </>
+      )}
+
+      <div className="nx-sell-extra">
+        <details><summary>What they are looking at ({data.browsing.length})</summary>
+          {data.browsing.length ? <ul>{data.browsing.map((b, i) => <li key={i}><strong>{verbs[b.event_type] ?? b.event_type} {b.product}</strong>
+            <span>{day(b.event_time)}, {b.source}. {b.how}, so {percent(b.sure)} sure it was them</span></li>)}</ul> : <p className="ws-muted">No website visits in the last 90 days.</p>}
+          <p className="ws-inferred"><b>Buying stage: {data.stage.name ?? 'Unknown'}.</b> {data.stage.why}{data.stage.seen && ` on ${day(data.stage.seen)}`}{data.stage.source && `, from ${data.stage.source}`}.</p>
+        </details>
+        <details><summary>News about them ({live.length})</summary>
+          {live.length ? <ul>{live.map((s, i) => <li key={i}><strong>{s.title}</strong>
+            <span>{s.source}, last seen {day(s.last_seen)}</span></li>)}</ul> : <p className="ws-muted">Nothing current from public sources.</p>}
+          {old.length > 0 && <><p className="ws-muted">{old.length} older or disputed</p><ul>{old.map((s, i) => <li key={i}>
+            <strong>{s.title}</strong><span>{s.status === 'conflicting' ? 'Sources disagree' : `No longer current (${s.status})`} · {s.source}, {day(s.last_seen)}</span></li>)}</ul></>}
+        </details>
+      </div>
+    </div>
+  )
 }
 
 const states: Record<Fact['state'], [string, string]> = {

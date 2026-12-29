@@ -111,7 +111,7 @@ function Board({ data }: { data: Discovery }) {
       <button className="ld-btn" onClick={() => setIntro(true)}><Info size={16} /> How it works</button>
     </header>
     {top && <section className="ld-spotlight" aria-label="Top lead">
-      <div className="ld-ring" style={{ backgroundImage: 'conic-gradient(#66e4cc ' + top.score + '%, #ffffff26 0)' }}>
+      <div className="ld-ring" style={{ backgroundImage: 'conic-gradient(var(--ws-accent) ' + Math.max(0, Math.min(100, top.score)) + '%, var(--ws-line) 0)' }}>
         <div><strong>{top.score}</strong><span>out of 100</span></div>
       </div>
       <div className="ld-pick">

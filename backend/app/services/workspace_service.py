@@ -13,6 +13,7 @@ from statistics import median
 from sqlalchemy import text
 
 from app.services import questions, lead_priority
+from nextrace.analytics import WEIGHTS as OPP_WEIGHTS
 from nextrace import models as m
 from nextrace.facts import company_facts
 from nextrace.freshness import india_day, signal_state
@@ -29,6 +30,25 @@ SIGNAL_WORDS = {'tender': 'Tender', 'project': 'Project', 'hiring': 'Hiring', 'i
                 'news': 'News', 'website_update': 'Website update'}
 EVIDENCE_WORDS = {'history': 'Their past orders', 'browsing': 'Their browsing', 'peers': 'Similar customers',
                   'external': 'Public signals', 'project': 'Project match'}
+FACTOR_META = {
+    'history': ('Past orders', 'Heuristic weight: rewards recent completed orders for this product or category (decays over 180 days).'),
+    'browsing': ('Browsing & enquiries', 'Heuristic weight: rewards recent views, downloads, cart additions, enquiries and quote requests.'),
+    'external': ('Public signals', 'Heuristic weight: rewards current, non-disputed public news, tenders or updates in this category.'),
+    'peers': ('Similar customers', 'Heuristic weight: share of high-value peer accounts in the same trade that buy this product.'),
+    'project': ('Project match', 'Heuristic weight: rewards active project requirements mapped to this catalogue product.'),
+}
+FACTOR_MISSING = {
+    'history': 'No completed order history for this product or category yet.',
+    'browsing': 'No recent website browsing or enquiry for this product.',
+    'external': 'No current public news or tender matched this category.',
+    'peers': 'No high-value peer purchases recorded for this product.',
+    'project': 'No active project requirement matched this product.',
+}
+SELL_SORTS = [
+    {'id': 'score', 'label': 'Opportunity score', 'tie_break': 'then original recommendation ID (lowest first)'},
+    {'id': 'intent', 'label': 'Buying intent', 'tie_break': 'then latest intent date, opportunity score, and original rank'},
+    {'id': 'spend', 'label': 'Past spending', 'tie_break': 'then opportunity score and original rank'},
+]
 
 
 class Workspace:
@@ -596,7 +616,214 @@ class Workspace:
             row['lead_score'], row['action'] = scores.get(row['id']), actions.get(row['id'])
         return result
 
-    def brief(self, company_id):
+    def _build_pitches(self, company_id, company, row, browsing, signals, sell_sort='score'):
+        """Build all eligible product recommendations using the shared opportunity weights."""
+        scope = dict(id=company_id, now=self.as_of, seller=self.seller_id)
+        opp_rows = self.rows('''SELECT o.id,o.product_id,o.score,o.confidence,o.components,o.reasons,o.is_product_gap,
+                o.as_of,o.generated_at,p.name,p.category,p.unit_price_paise FROM opportunities o
+                JOIN products p ON p.id=o.product_id WHERE o.company_id=:id AND o.as_of<=:now AND (:seller IS NULL OR EXISTS
+                (SELECT 1 FROM company_offerings f WHERE f.company_id=:seller AND f.product_id=o.product_id))
+                ORDER BY o.score DESC,o.id''', **scope)
+        spend_map = {}
+        for srow in self.rows(f'''SELECT i.product_id,SUM(i.subtotal_paise) spend_paise,COUNT(DISTINCT o.id) orders,MAX(o.order_date) last_order
+                FROM order_items i JOIN orders o ON o.id=i.order_id JOIN record_links l ON l.record_id=o.record_id AND l.confidence_status IN {TRUSTED}
+                WHERE l.company_id=:id AND o.status IN {COMPLETED} AND o.order_date<=:now
+                AND (:seller IS NULL OR o.seller_company_id=:seller) GROUP BY i.product_id''', **scope):
+            spend_map[srow['product_id']] = srow
+        event_by_product = defaultdict(list)
+        for ev in browsing:
+            if ev.get('product_id') is not None:
+                event_by_product[ev['product_id']].append(ev)
+        id_conf = float(company['confidence'] if company['confidence'] is not None else 1.0)
+        order_keys = list(EVIDENCE_WORDS.keys())
+        pitches = []
+        for idx, r in enumerate(opp_rows, 1):
+            parts = r['components'] if isinstance(r['components'], dict) else json.loads(r['components'] or '{}')
+            reasons_raw = r['reasons'] if isinstance(r['reasons'], list) else json.loads(r['reasons'] or '[]')
+            ev_rows = self.rows('''SELECT e.id evidence_id,e.supporting_text text,e.observed_at date,e.last_seen,
+                    s.name source,x.component,x.contribution FROM opportunity_evidence x
+                    JOIN evidence e ON e.id=x.evidence_id JOIN sources s ON s.id=e.source_id
+                    WHERE x.opportunity_id=:oid AND x.is_current=1 ORDER BY x.contribution DESC,e.last_seen DESC,e.id''', oid=r['id'])
+            sources = sorted({e['source'] for e in ev_rows})
+            supporting_records = [{
+                'evidence_id': e['evidence_id'],
+                'component': e['component'],
+                'source': e['source'],
+                'date': e['last_seen'] or e['date'],
+                'text': e['text'],
+                'contribution': round(float(e['contribution'] or 0), 2),
+                'href': f"/accounts/{company_id}?tab=evidence",
+            } for e in ev_rows]
+            factors = []
+            missing_evidence = []
+            raw_weighted = 0.0
+            for k in order_keys:
+                w = float(OPP_WEIGHTS[k])
+                max_pts = round(w * 100)
+                raw_v = max(0.0, min(1.0, float(parts.get(k) or 0.0)))
+                before_id = round(100.0 * w * raw_v, 2)
+                earned = round(100.0 * id_conf * w * raw_v, 2)
+                raw_weighted += 100.0 * w * raw_v
+                linked = [rec for rec in supporting_records if k in (rec['component'] or '').split(',')]
+                latest = max((rec['date'] for rec in linked if rec['date']), default=None)
+                if raw_v <= 0:
+                    missing_evidence.append(FACTOR_MISSING[k])
+                fname, frule = FACTOR_META[k]
+                factors.append({
+                    'key': k,
+                    'name': fname,
+                    'max_points': max_pts,
+                    'raw_value': round(raw_v, 3),
+                    'earned_before_identity': before_id,
+                    'earned_points': earned,
+                    'missing': raw_v <= 0,
+                    'rule': frule,
+                    'latest_date': latest,
+                    'records': linked[:6],
+                })
+            stored_score = round(float(r['score']), 2)
+            raw_weighted = round(raw_weighted, 2)
+            id_adj = round(stored_score - raw_weighted, 2)
+            id_pct = round(id_conf * 100)
+            id_note = (f"Identity confidence is {id_pct}%, so the weighted evidence total ({raw_weighted:.1f}) is scaled by {id_conf:.2f} ({id_adj:+.1f} pts)."
+                       if id_adj != 0 else f"Identity confidence is {id_pct}%, so no identity reduction was applied.")
+            because = [EVIDENCE_WORDS[k] for k in order_keys if (parts.get(k) or 0) > 0]
+            spend = spend_map.get(r['product_id'])
+            past_spend = str(int(spend['spend_paise'])) if spend and spend['spend_paise'] is not None else '0'
+            past_orders = int(spend['orders']) if spend else 0
+            last_bought = spend['last_order'] if spend else None
+            is_gap = bool(r['is_product_gap']) if r['is_product_gap'] is not None else (past_orders == 0)
+            prod_events = event_by_product.get(r['product_id'], [])
+            strong_ev = next((e for kind in ('quote_request', 'enquiry', 'add_to_cart') for e in prod_events if e['event_type'] == kind and self.days_since(e['event_time']) <= 30), None)
+            recent_ev = prod_events[0] if prod_events else None
+            intent_date = strong_ev['event_time'] if strong_ev else (recent_ev['event_time'] if recent_ev else None)
+            intent_type = strong_ev['event_type'] if strong_ev else (recent_ev['event_type'] if recent_ev else None)
+            browsing_factor = next(f for f in factors if f['key'] == 'browsing')
+            latest_ev_date = max((rec['date'] for rec in supporting_records if rec['date']), default=None)
+            # Urgency is strictly separated from opportunity relevance.
+            if strong_ev:
+                urgency_label = 'Immediate'
+                urgency_detail = f"{INTENT[strong_ev['event_type']].capitalize()} {self.ago(strong_ev['event_time'])}"
+            elif not is_gap and row['status'] == 'Reorder due':
+                urgency_label = 'Due now'
+                urgency_detail = f"Customer is past usual {row['usual_gap_days']}-day order gap"
+            elif recent_ev and self.days_since(recent_ev['event_time']) <= 30:
+                urgency_label = 'Recent activity'
+                urgency_detail = f"Last web action {self.ago(recent_ev['event_time'])}"
+            elif any(s['current'] and self.days_since(s['last_seen']) <= 30 for s in signals):
+                urgency_label = 'Recent signal'
+                urgency_detail = 'Current public update seen within 30 days'
+            else:
+                urgency_label = 'Low urgency'
+                urgency_detail = 'No recent timing trigger recorded'
+            if strong_ev:
+                next_action = f"Follow up on their {INTENT[strong_ev['event_type']].replace('asked for ', '')} with pricing and delivery lead time."
+            elif not is_gap and row['status'] == 'Reorder due':
+                next_action = 'Check current stock and offer a repeat order at their usual quantity.'
+            elif not is_gap:
+                next_action = 'Confirm upcoming reorder timing on your next check-in.'
+            else:
+                next_action = 'Confirm technical fit before quoting — no completed order for this product yet.'
+            top_driver = max(factors, key=lambda f: f['earned_points'])
+            if not is_gap and last_bought:
+                reason_line = f"Repeat purchase — last ordered {self.ago(last_bought)} ({past_orders} {'order' if past_orders == 1 else 'orders'}). Biggest score factor: {top_driver['name'].lower()}."
+            elif strong_ev:
+                reason_line = f"New product idea — {INTENT[strong_ev['event_type']]} {self.ago(strong_ev['event_time'])}; no completed order yet."
+            elif because:
+                reason_line = f"{'New product idea' if is_gap else 'Repeat purchase'} — supported by {' and '.join(b.lower() for b in because[:2])}."
+            else:
+                reason_line = 'Limited evidence recorded for this product.'
+            pitches.append({
+                'id': r['id'],
+                'product_id': r['product_id'],
+                'rank': idx,
+                'score': stored_score,
+                'score_rounded': int(round(stored_score)),
+                'is_product_gap': is_gap,
+                'purchase_type': 'new' if is_gap else 'repeat',
+                'as_of': r['as_of'],
+                'generated_at': r['generated_at'],
+                'confidence': round(float(r['confidence'] or 0), 4),
+                'identity_confidence': round(id_conf, 4),
+                'raw_weighted_score': raw_weighted,
+                'identity_adjustment': id_adj,
+                'identity_note': id_note,
+                'product': r['name'],
+                'category': r['category'],
+                'price_paise': str(r['unit_price_paise']),
+                'because': because,
+                'reasons': reasons_raw,
+                'parts': {k: round(float(parts.get(k) or 0.0), 3) for k in order_keys},
+                'factors': factors,
+                'missing_evidence': missing_evidence,
+                'supporting_records': supporting_records,
+                'sources': sources,
+                'past_spend_paise': past_spend,
+                'past_order_count': past_orders,
+                'last_purchased': last_bought,
+                'intent_points': browsing_factor['earned_points'],
+                'intent_date': intent_date,
+                'intent_type': intent_type,
+                'urgency_label': urgency_label,
+                'urgency_detail': urgency_detail,
+                'next_action': next_action,
+                'reason_line': reason_line,
+                'evidence_summary': {
+                    'supported_factors': sum(1 for f in factors if not f['missing']),
+                    'total_factors': len(factors),
+                    'record_count': len(supporting_records),
+                    'latest_evidence_date': latest_ev_date,
+                    'label': f"{sum(1 for f in factors if not f['missing'])} of {len(factors)} factors · {len(supporting_records)} {'record' if len(supporting_records) == 1 else 'records'}",
+                },
+                'strength': 'Strong' if len(because) >= 3 else 'Fair' if len(because) == 2 else 'Weak',
+            })
+        top_comparison = None
+        if len(pitches) >= 2:
+            a, b = pitches[0], pitches[1]
+            diffs = []
+            for fa, fb in zip(a['factors'], b['factors']):
+                diffs.append({'key': fa['key'], 'name': fa['name'], 'diff': round(fa['earned_points'] - fb['earned_points'], 2)})
+            score_diff = round(a['score'] - b['score'], 2)
+            gains = [d for d in sorted(diffs, key=lambda x: -x['diff']) if d['diff'] > 0]
+            losses = [d for d in sorted(diffs, key=lambda x: x['diff']) if d['diff'] < 0]
+            if score_diff == 0:
+                summary = f"{a['product']} and {b['product']} tie at {a['score']:.1f}/100. Original record ID orders them."
+            else:
+                lead = f"{a['product']} ({a['score']:.1f}) leads {b['product']} ({b['score']:.1f}) by {score_diff:.1f} pts"
+                parts_txt = []
+                if gains:
+                    parts_txt.append('higher ' + ', '.join(f"{g['name'].lower()} (+{g['diff']:.1f})" for g in gains[:2]))
+                if losses:
+                    parts_txt.append('offset by lower ' + ', '.join(f"{l['name'].lower()} ({l['diff']:.1f})" for l in losses[:2]))
+                summary = lead + (', driven by ' + '; '.join(parts_txt) + '.' if parts_txt else '.')
+            top_comparison = {
+                'first_product': a['product'],
+                'second_product': b['product'],
+                'score_diff': score_diff,
+                'tied': score_diff == 0,
+                'factor_diffs': diffs,
+                'summary': summary,
+            }
+        # Server-side sort across ALL eligible candidates while keeping original rank intact.
+        if sell_sort == 'intent':
+            pitches.sort(key=lambda p: (-p['intent_points'], -(datetime.fromisoformat(p['intent_date']).timestamp() if p['intent_date'] else 0), -p['score'], p['rank']))
+        elif sell_sort == 'spend':
+            pitches.sort(key=lambda p: (-int(p['past_spend_paise']), -p['score'], p['rank']))
+        pitch_meta = {
+            'formula_label': 'Heuristic weighted score (0–100), adjusted by identity confidence',
+            'disclaimer': 'Heuristic weights reflect supporting evidence strength — not purchase probability.',
+            'method': 'opportunity_weighted_v1',
+            'active_sort': sell_sort if sell_sort in ('score', 'intent', 'spend') else 'score',
+            'tie_break': next((s['tie_break'] for s in SELL_SORTS if s['id'] == sell_sort), SELL_SORTS[0]['tie_break']),
+            'sorts': SELL_SORTS,
+            'identity_confidence': round(id_conf, 4),
+            'total_candidates': len(pitches),
+            'weights': [{'key': k, 'name': FACTOR_META[k][0], 'max_points': round(float(OPP_WEIGHTS[k]) * 100), 'rule': FACTOR_META[k][1]} for k in order_keys],
+            'top_comparison': top_comparison,
+        }
+        return pitches, pitch_meta
+
+    def brief(self, company_id, sell_sort='score'):
         company = self.companies().get(company_id)
         if company is None:
             return None
@@ -611,18 +838,8 @@ class Workspace:
             AND (:seller IS NULL OR o.seller_company_id=:seller) GROUP BY p.id ORDER BY SUM(i.subtotal_paise) DESC,orders DESC,p.id''', **scope)
         all_products = str(products[0]['all_paise']) if products else '0'
         products = [{**{k: v for k, v in p.items() if k != 'all_paise'}, 'value_paise': str(p['value_paise'])} for p in products]
-        pitches = []
-        for r in self.rows('''SELECT o.id,o.score,o.components,p.name,p.category,p.unit_price_paise FROM opportunities o
-                JOIN products p ON p.id=o.product_id WHERE o.company_id=:id AND o.as_of<=:now AND (:seller IS NULL OR EXISTS
-                (SELECT 1 FROM company_offerings f WHERE f.company_id=:seller AND f.product_id=o.product_id))
-                ORDER BY o.score DESC,o.id LIMIT 3''', **scope):
-            parts = r['components'] if isinstance(r['components'], dict) else json.loads(r['components'] or '{}')
-            because = [EVIDENCE_WORDS[k] for k, v in parts.items() if v and k in EVIDENCE_WORDS]
-            sources = self.rows('''SELECT DISTINCT s.name FROM opportunity_evidence x JOIN evidence e ON e.id=x.evidence_id
-                JOIN sources s ON s.id=e.source_id WHERE x.opportunity_id=:oid AND x.is_current=1 ORDER BY s.name''', oid=r['id'])
-            pitches.append({'product': r['name'], 'category': r['category'], 'price_paise': str(r['unit_price_paise']),
-                            'because': because, 'parts': {k: round(parts.get(k) or 0, 3) for k in EVIDENCE_WORDS}, 'sources': [s['name'] for s in sources],
-                            'strength': 'Strong' if len(because) >= 3 else 'Fair' if len(because) == 2 else 'Weak'})
+        browsing, signals = self.intent(company_id).get(company_id, []), self.signals(company_id).get(company_id, [])
+        pitches, pitch_meta = self._build_pitches(company_id, company, row, browsing, signals, sell_sort=sell_sort)
         records = self.records(company_id)
         unsure = self.rows('''SELECT DISTINCT r.id,r.raw_name name,s.name source,x.score confidence FROM identity_matches x
             JOIN record_links l ON l.record_id IN (x.record_a,x.record_b)
@@ -631,13 +848,13 @@ class Workspace:
             AND NOT EXISTS (SELECT 1 FROM record_links k WHERE k.record_id=r.id) ORDER BY x.score DESC''', id=company_id)
         possible = list({r['id']: r for r in reversed(unsure)}.values())[::-1][:5]
         contacts = self.rows('SELECT full_name name,designation role,work_email email,phone FROM contacts WHERE company_id=:id ORDER BY id LIMIT 3', id=company_id)
-        browsing, signals = self.intent(company_id).get(company_id, []), self.signals(company_id).get(company_id, [])
         facts = company_facts(self.s, company_id, self.as_of)
         warnings = self.warnings(company_id, records, facts, possible)
-        return {**self.info(), 'company': row, 'contacts': contacts, 'products': products[:4], 'products_total_paise': all_products, 'pitches': pitches,
+        return {**self.info(), 'company': row, 'contacts': contacts, 'products': products[:4], 'products_total_paise': all_products,
+                'pitches': pitches, 'pitch_meta': pitch_meta,
                 'months': self.months(history),
                 'signals': signals[:4], 'facts': facts, 'warnings': warnings,
-                'pitch': self.pitch(row, products, pitches, signals, [e for e in browsing if self.days_since(e['event_time']) <= 30], facts, warnings),
+                'pitch': self.pitch(row, products, sorted(pitches, key=lambda p: p['rank']), signals, [e for e in browsing if self.days_since(e['event_time']) <= 30], facts, warnings),
                 'stage': self.stage(browsing, signals),
                 'browsing': [{k: e[k] for k in ('event_type', 'event_time', 'product', 'sure', 'how', 'source')} for e in browsing if e['product']][:4],
                 'browsing_total': len(browsing), 'records': records, 'possible_records': possible}

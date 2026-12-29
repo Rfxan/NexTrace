@@ -1569,3 +1569,97 @@ def test_receipt_never_guesses_a_rank_outside_the_benchmark():
 def test_receipt_does_not_bypass_read_only_access(reader):
     raw = (PROJECT_ROOT / 'docs/demo-import-orders.csv').read_text(encoding='utf-8')
     assert reader.post(W + '/orders/import', json={'text': raw}, headers=APP).status_code == 403
+
+
+# Customers -> What to sell explainable ranking ---------------------------------------------------
+def test_brief_pitches_expose_breakdown_identity_and_comparison(reader):
+    # Find a customer with at least 2 pitches so ranking, breakdown and #1 vs #2 comparison are exercised.
+    found = None
+    for row in get(reader, '/customers')['items']:
+        page = get(reader, f"/customers/{row['id']}")
+        if len(page['pitches']) >= 2:
+            found = page
+            break
+    assert found is not None, 'Sample dataset should include a customer with >= 2 product recommendations'
+    meta = found['pitch_meta']
+    assert meta['total_candidates'] == len(found['pitches'])
+    assert sum(w['max_points'] for w in meta['weights']) == 100
+    assert 'heuristic' in meta['formula_label'].lower()
+    assert 'not purchase probability' in meta['disclaimer'].lower()
+    assert meta['active_sort'] == 'score'
+    assert meta['top_comparison'] is not None
+    cmp_box = meta['top_comparison']
+    assert cmp_box['first_product'] == found['pitches'][0]['product']
+    assert cmp_box['second_product'] == found['pitches'][1]['product']
+    assert round(cmp_box['score_diff'], 2) == round(found['pitches'][0]['score'] - found['pitches'][1]['score'], 2)
+    for idx, item in enumerate(found['pitches'], 1):
+        assert item['rank'] == idx
+        assert 0 <= item['score'] <= 100
+        assert item['purchase_type'] in ('repeat', 'new')
+        assert item['urgency_label'] and item['next_action'] and item['reason_line']
+        assert len(item['factors']) == 5
+        assert sum(f['max_points'] for f in item['factors']) == 100
+        assert round(item['raw_weighted_score'] + item['identity_adjustment'], 2) == round(item['score'], 2)
+        assert item['evidence_summary']['total_factors'] == 5
+        assert item['evidence_summary']['label'] not in ('Strong', 'Fair', 'Weak')
+        for rec in item['supporting_records']:
+            assert rec['href'].startswith(f"/accounts/{found['company']['id']}?tab=evidence")
+
+
+def test_brief_sell_sort_ranks_all_candidates_and_preserves_original_rank(reader):
+    # Pick a customer with >= 2 pitches and compare score / intent / spend server-side sorting.
+    target = None
+    for row in get(reader, '/customers')['items']:
+        page = get(reader, f"/customers/{row['id']}")
+        if len(page['pitches']) >= 2:
+            target = row['id']
+            break
+    assert target is not None
+    by_score = get(reader, f'/customers/{target}', sell_sort='score')
+    by_intent = get(reader, f'/customers/{target}', sell_sort='intent')
+    by_spend = get(reader, f'/customers/{target}', sell_sort='spend')
+    assert by_score['pitch_meta']['active_sort'] == 'score'
+    assert by_intent['pitch_meta']['active_sort'] == 'intent'
+    assert by_spend['pitch_meta']['active_sort'] == 'spend'
+    # Same candidate set across all sorts (no pre-slicing to top 3!)
+    ids_score = {p['id'] for p in by_score['pitches']}
+    assert ids_score == {p['id'] for p in by_intent['pitches']} == {p['id'] for p in by_spend['pitches']}
+    # Original recommendation rank stays tied to opportunity score order
+    orig_by_id = {p['id']: p['rank'] for p in by_score['pitches']}
+    assert all(p['rank'] == orig_by_id[p['id']] for p in by_intent['pitches'])
+    assert all(p['rank'] == orig_by_id[p['id']] for p in by_spend['pitches'])
+    # Verify actual descending sort invariants
+    assert [p['score'] for p in by_score['pitches']] == sorted((p['score'] for p in by_score['pitches']), reverse=True)
+    assert [p['intent_points'] for p in by_intent['pitches']] == sorted((p['intent_points'] for p in by_intent['pitches']), reverse=True)
+    assert [int(p['past_spend_paise']) for p in by_spend['pitches']] == sorted((int(p['past_spend_paise']) for p in by_spend['pitches']), reverse=True)
+    # Invalid sell_sort is rejected by API validation
+    assert reader.get(W + f'/customers/{target}', params={'sell_sort': 'bogus'}).status_code == 422
+    # Before-you-call offer remains anchored to original #1 rank regardless of sell_sort
+    assert by_score['pitch']['offer'] == by_intent['pitch']['offer'] == by_spend['pitch']['offer']
+
+
+def test_brief_pitches_handles_zero_and_tied_candidates(app, path):
+    # Remove all opportunities for one customer to verify clean zero-product handling
+    rows = get(app, '/customers')['items']
+    cid = rows[0]['id']
+    with closing(sqlite3.connect(path)) as db, db:
+        db.execute('DELETE FROM opportunities WHERE company_id=?', (cid,))
+    empty = get(app, f'/customers/{cid}')
+    assert empty['pitches'] == []
+    assert empty['pitch_meta']['total_candidates'] == 0
+    assert empty['pitch_meta']['top_comparison'] is None
+    # Create an exact score tie for another customer with >= 2 opportunities
+    tied_cid = None
+    for row in rows[1:]:
+        p = get(app, f"/customers/{row['id']}")
+        if len(p['pitches']) >= 2:
+            tied_cid = row['id']
+            break
+    if tied_cid is not None:
+        with closing(sqlite3.connect(path)) as db, db:
+            top_score = db.execute('SELECT score FROM opportunities WHERE company_id=? ORDER BY score DESC, id LIMIT 1', (tied_cid,)).fetchone()[0]
+            db.execute('UPDATE opportunities SET score=? WHERE company_id=?', (top_score, tied_cid))
+        tied = get(app, f'/customers/{tied_cid}')
+        assert tied['pitch_meta']['top_comparison']['tied'] is True
+        assert tied['pitch_meta']['top_comparison']['score_diff'] == 0
+        assert 'tie' in tied['pitch_meta']['top_comparison']['summary'].lower()

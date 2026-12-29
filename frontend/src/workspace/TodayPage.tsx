@@ -125,8 +125,8 @@ function Dashboard({ data, storageKey, date }: { data: Today; storageKey: string
         </section>
         <section className="td-panel"><h2><Target size={17}/> Leads by priority</h2>
           <Split label="Leads by priority" parts={[
-            { name: 'High', value: fit['High Priority'], tone: 'good' }, { name: 'Medium', value: fit['Medium Priority'], tone: 'warn' },
-            { name: 'Low', value: fit['Low Priority'], tone: 'accent' }, { name: 'Limited evidence', value: fit['Limited Evidence'], tone: 'bad' }]}/>
+            { name: 'High', value: fit['High Priority'], tone: 'tier1' }, { name: 'Medium', value: fit['Medium Priority'], tone: 'tier2' },
+            { name: 'Low', value: fit['Low Priority'], tone: 'tier3' }, { name: 'Limited evidence', value: fit['Limited Evidence'], tone: 'tier4' }]}/>
         </section>
       </div>
       <Link className="td-help" to="/how">See how NexTrace works in one picture <ArrowUpRight size={15}/></Link>

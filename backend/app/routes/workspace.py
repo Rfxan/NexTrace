@@ -106,8 +106,8 @@ def schedule_call(company_id: CompanyID, body: CustomerCall, request: Request, d
 
 
 @router.get('/customers/{company_id}')
-def brief(data: Data, company_id: CompanyID):
-    result = data.brief(company_id)
+def brief(data: Data, company_id: CompanyID, sell_sort: Literal['score', 'intent', 'spend'] = 'score'):
+    result = data.brief(company_id, sell_sort=sell_sort)
     if result is None:
         raise HTTPException(404, 'Company not found')
     return result

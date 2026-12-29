@@ -76,6 +76,41 @@ export interface Fact {
   attribute: string; label: string; state: FactState; note: string
   values: { value: string; confidence: number; disputed: boolean; last_seen: string; sources: { name: string; status: string; last_seen: string; weight: number }[] }[]
 }
+export interface PitchRecord {
+  evidence_id: number; component: string; source: string; date: string; text: string; contribution: number; href: string
+}
+export interface PitchFactor {
+  key: string; name: string; max_points: number; raw_value: number
+  earned_before_identity: number; earned_points: number; missing: boolean
+  rule: string; latest_date: string | null; records: PitchRecord[]
+}
+export interface PitchEvidenceSummary {
+  supported_factors: number; total_factors: number; record_count: number
+  latest_evidence_date: string | null; label: string
+}
+export interface PitchItem {
+  id?: number; product_id?: number; rank?: number; score?: number; score_rounded?: number
+  is_product_gap?: boolean; purchase_type?: 'new' | 'repeat'; as_of?: string; generated_at?: string
+  confidence?: number; identity_confidence?: number; raw_weighted_score?: number
+  identity_adjustment?: number; identity_note?: string
+  product: string; parts: Record<string, number>; category: string; price_paise: string
+  because: string[]; reasons?: string[]; factors?: PitchFactor[]; missing_evidence?: string[]
+  supporting_records?: PitchRecord[]; sources: string[]; strength: string
+  past_spend_paise?: string; past_order_count?: number; last_purchased?: string | null
+  intent_points?: number; intent_date?: string | null; intent_type?: string | null
+  urgency_label?: string; urgency_detail?: string; next_action?: string; reason_line?: string
+  evidence_summary?: PitchEvidenceSummary
+}
+export interface PitchSortOption { id: 'score' | 'intent' | 'spend'; label: string; tie_break: string }
+export interface PitchMeta {
+  formula_label: string; disclaimer: string; method: string; active_sort: 'score' | 'intent' | 'spend'
+  tie_break: string; sorts: PitchSortOption[]; identity_confidence: number; total_candidates: number
+  weights: { key: string; name: string; max_points: number; rule: string }[]
+  top_comparison: {
+    first_product: string; second_product: string; score_diff: number; tied: boolean
+    factor_diffs: { key: string; name: string; diff: number }[]; summary: string
+  } | null
+}
 export interface Brief extends Info {
   company: Customer
   pitch: { why: string; offer: string | null; ask: string; careful: string | null }
@@ -84,7 +119,8 @@ export interface Brief extends Info {
   contacts: { name: string; role: string | null; email: string | null; phone: string | null }[]
   products: { name: string; category: string; quantity: number; orders: number; last_order: string; value_paise: string }[]
   products_total_paise: string; months: Month[]
-  pitches: { product: string; parts: Record<string, number>; category: string; price_paise: string; because: string[]; sources: string[]; strength: string }[]
+  pitches: PitchItem[]
+  pitch_meta?: PitchMeta
   signals: Signal[]
   browsing: { event_type: string; event_time: string; product: string; sure: number; how: string; source: string }[]
   stage: BuyingStage
@@ -193,7 +229,8 @@ export const loadLeads = get<Discovery>('leads?include_purchases=false')
 export const loadIndustryOrders = (params: string, signal: AbortSignal) =>
   apiRequest<IndustryOrderPage>('/workspace/industry-orders?' + params, signal)
 export const loadData = get<DataSummary>('data')
-export const loadBrief = (id: string) => get<Brief>(`customers/${encodeURIComponent(id)}`)
+export const loadBrief = (id: string, sellSort: 'score' | 'intent' | 'spend' = 'score') =>
+  get<Brief>(`customers/${encodeURIComponent(id)}${sellSort !== 'score' ? `?sell_sort=${sellSort}` : ''}`)
 export type CustomerRow = Customer & { purchased: string[]; follow_up: string | null }
 export const scheduleCustomer = (id: number, follow_up: string | null) =>
   send<{ follow_up: string | null }>('PUT', '/workspace/customers/' + id + '/follow-up', { follow_up })
