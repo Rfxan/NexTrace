@@ -229,6 +229,55 @@ export const loadLeads = get<Discovery>('leads?include_purchases=false')
 export const loadIndustryOrders = (params: string, signal: AbortSignal) =>
   apiRequest<IndustryOrderPage>('/workspace/industry-orders?' + params, signal)
 export const loadData = get<DataSummary>('data')
+export interface EvalMetric {
+  value: number | null; numerator: number; denominator: number; definition: string
+}
+export interface EvalScopeMetrics {
+  k: number; eligible_customers: number; customers_with_outcomes: number; customers_without_outcomes: number
+  customers_with_predictions: number; customers_with_empty_predictions: number
+  hit_customers: number; miss_customers: number; total_hits: number
+  total_prediction_slots_all: number; total_prediction_slots_with_outcomes: number; total_outcome_products: number
+  hit_rate_at_k: EvalMetric; precision_at_k: EvalMetric; recall_at_k: EvalMetric; coverage: EvalMetric
+}
+export interface EvalStrategy {
+  id: string; label: string; description: string
+  overall: EvalScopeMetrics; repeat: EvalScopeMetrics; first_time: EvalScopeMetrics
+}
+export interface EvalWorkedExample {
+  company_id: number; company: string
+  predicted: { id: number; name: string; score: number }[]
+  purchased: { id: number; name: string; type: 'repeat' | 'first_time' }[]
+  hits: string[]; misses: string[]
+}
+export interface WhatToSellEvaluation {
+  status: 'ok' | 'insufficient_data'
+  reason?: string
+  policy_version: string
+  run_timestamp: string | null
+  source_db?: string
+  source_sha256?: string
+  dataset_type: string
+  is_synthetic: boolean
+  supplier?: { id: number; name: string }
+  top_k?: number
+  cutoff?: string
+  window_end?: string
+  window_days?: number
+  counts?: {
+    eligible_customers: number; eligible_products: number; pre_cutoff_orders: number
+    outcome_orders: number; customers_with_outcomes: number
+    customers_with_repeat_outcomes: number; customers_with_first_time_outcomes: number
+  }
+  exclusions?: {
+    post_cutoff_record_links: number; untrusted_record_links: number
+    late_observed_pre_cutoff_orders: number; stored_opportunities_table_read: boolean
+  }
+  strategies: EvalStrategy[]
+  worked_examples: { hits: EvalWorkedExample[]; misses: EvalWorkedExample[] }
+  reconstruction_gaps: string[]
+  caveats: string[]
+}
+export const loadWhatToSellEvaluation = get<WhatToSellEvaluation>('evaluation/what-to-sell')
 export const loadBrief = (id: string, sellSort: 'score' | 'intent' | 'spend' = 'score') =>
   get<Brief>(`customers/${encodeURIComponent(id)}${sellSort !== 'score' ? `?sell_sort=${sellSort}` : ''}`)
 export type CustomerRow = Customer & { purchased: string[]; follow_up: string | null }

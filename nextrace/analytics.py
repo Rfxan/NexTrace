@@ -117,6 +117,15 @@ def brief(s, company_id, as_of, policy=None, requesting_business_id=None):
 UNGROUPED='Other'
 MOST_SUGGESTIONS=30  # for one customer; nobody reads further, and a large catalogue would store thousands
 MOST_PEER_ORDERS=25  # listed as proof for one suggestion, newest first; its score still counts every one
+INTENT_WEIGHTS={'view':.3,'search':.35,'download':.4,'add_to_cart':.7,'enquiry':.8,'quote_request':1}
+
+def score_opportunity(components, identity_confidence, has_own_purchase):
+    """Shared production opportunity score calculation (0-100) and eligibility check."""
+    score=round(100*identity_confidence*sum(WEIGHTS[k]*components[k] for k in WEIGHTS),2)
+    positive_demand=bool(components['browsing'] or components['external'] or components['project'] or components['peers'])
+    eligible=not (score<5 or (not has_own_purchase and not positive_demand))
+    category='high' if score>=60 else 'medium' if score>=30 else 'low'
+    return score, eligible, category
 
 def decay(as_of, observed, half_life=60):
     days=max(0,(datetime.fromisoformat(as_of)-datetime.fromisoformat(observed)).total_seconds()/86400)
@@ -204,8 +213,7 @@ def refresh_opportunities(s,as_of,policy=None,company_ids=None):
             history=max((decay(as_of,x['order_date'],180) for x in own),default=0)
             if not own:
                 history=.3*related_history
-            intent={'view':.3,'search':.35,'download':.4,'add_to_cart':.7,'enquiry':.8,'quote_request':1}
-            interest=max((intent[x['event_type']]*decay(as_of,x['event_time'])*source_weight(sources[x['source_id']])
+            interest=max((INTENT_WEIGHTS[x['event_type']]*decay(as_of,x['event_time'])*source_weight(sources[x['source_id']])
                           for x in browsing),default=0)
             groups={}
             for signal in relevant:
@@ -221,10 +229,9 @@ def refresh_opportunities(s,as_of,policy=None,company_ids=None):
                 project_weight*=.5
             peer_fraction=len({x['company_id'] for x in peer_orders})/max(1,len(peer_ids))
             components=dict(history=history,browsing=interest,external=external,peers=peer_fraction,project=project_weight)
-            score=round(100*company.identity_confidence*sum(WEIGHTS[k]*v for k,v in components.items()),2)
+            score, eligible, _ = score_opportunity(components, company.identity_confidence, bool(own))
             # An absent purchase never contributes a positive scoring component.
-            positive_demand=bool(interest or external or project_weight or peer_fraction)
-            if score<5 or (not own and not positive_demand):
+            if not eligible:
                 continue
             reasons=[]
             supporting=[]

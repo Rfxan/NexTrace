@@ -105,6 +105,28 @@ def schedule_call(company_id: CompanyID, body: CustomerCall, request: Request, d
     return body
 
 
+@router.get('/evaluation/what-to-sell')
+def what_to_sell_evaluation():
+    report_path = PROJECT_ROOT / 'data' / 'evaluation' / 'what_to_sell_eval.json'
+    if report_path.is_file():
+        try:
+            return json.loads(report_path.read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            pass
+    return {
+        'status': 'insufficient_data',
+        'reason': 'No generated evaluation report found yet. Run backend/scripts/evaluate_what_to_sell.py to create one read-only.',
+        'policy_version': 'what_to_sell_eval_v1',
+        'run_timestamp': None,
+        'dataset_type': 'unknown',
+        'is_synthetic': False,
+        'strategies': [],
+        'worked_examples': {'hits': [], 'misses': []},
+        'reconstruction_gaps': [],
+        'caveats': ['Evaluation results are only shown once generated from a real chronological cutoff.'],
+    }
+
+
 @router.get('/customers/{company_id}')
 def brief(data: Data, company_id: CompanyID, sell_sort: Literal['score', 'intent', 'spend'] = 'score'):
     result = data.brief(company_id, sell_sort=sell_sort)

@@ -7,6 +7,7 @@ import { useWorkspace } from '../hooks/useWorkspace'
 import { day, industryOf, place, rupees, useTitle } from './format'
 import { Card, Donut, MonthBars, ReorderLine, Split, StarGraph, StageTrack } from './charts'
 import { Heading, Loaded, Notice, Tag } from './parts'
+import { EvaluationPanel } from './EvaluationPanel'
 import type { Tone } from './shares'
 import './sell.css'
 
@@ -188,6 +189,7 @@ function PitchBadges({ pitch, displayPos, sortedBy }: { pitch: PitchItem; displa
 }
 
 function Selling({ data, sellSort, onSort }: { data: Brief; sellSort: 'score' | 'intent' | 'spend'; onSort: (sort: 'score' | 'intent' | 'spend') => void }) {
+  const [showEval, setShowEval] = useState(false)
   const live = data.signals.filter((s) => s.current), old = data.signals.filter((s) => !s.current)
   const meta = data.pitch_meta
   const items = data.pitches
@@ -269,9 +271,17 @@ function Selling({ data, sellSort, onSort }: { data: Brief; sellSort: 'score' | 
                 </div>
               </div>
             )}
+            <div className="nx-eval-trigger-row">
+              <span className="nx-sell-caveat">Want to see how these weights performed historically against simple baselines?</span>
+              <button type="button" className="nx-eval-btn" aria-expanded={showEval} onClick={() => setShowEval((v) => !v)}>
+                {showEval ? 'Hide historical evaluation' : 'View historical evaluation →'}
+              </button>
+            </div>
           </div>
         </details>
       )}
+
+      {showEval && <EvaluationPanel close={() => setShowEval(false)} />}
 
       {!best ? (
         <div className="nx-sell-empty">
