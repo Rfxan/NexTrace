@@ -64,11 +64,13 @@ def report(items, problems, warnings, repeated):
     return {'items': items, 'problems': sorted(problems, key=lambda p: p['line']), 'warnings': warnings, 'already_imported': repeated}
 
 
-def check_visits(s, text, now):
+def check_visits(s, text, now, trace=None):
     """Read a visits file. Each line is one action; lines with the same visit ID belong together."""
     find, visits, problems, warnings, bad = product_finder(s), {}, [], [], set()
     known = set(s.scalars(select(WebSession.external_key).join(Source, Source.id == WebSession.source_id).where(Source.reference == 'nextrace:visit-import')))
-    for line, row in read_table(text, VISIT_COLUMNS, VISIT_NEEDS):
+    for line, row in read_table(text, VISIT_COLUMNS, VISIT_NEEDS, trace):
+        if trace:
+            trace.members[row['visit_id']] += 1
         at, action = read_time(row['time']), ACTIONS.get(heading(row['action']))
         errors = [message for wrong, message in (
             (not row['visit_id'], 'Visit ID is missing'), (at is None, f"Time '{row['time']}' is not readable. Use 28-12-2026 14:30"),
@@ -87,6 +89,8 @@ def check_visits(s, text, now):
             visit[key] = visit[key] or value or None
         visit['events'].append({'type': action, 'at': at.isoformat(), 'product_id': product.id if product else None, 'words': row.get('search_words') or None})
     fresh = [v for key, v in visits.items() if key not in bad and key not in known]
+    if trace:
+        trace.groups(bad, known.intersection(trace.members), sum(len(v['events']) for v in fresh))
     return report(fresh, problems, warnings, sum(key in known for key in visits))
 
 
@@ -117,12 +121,12 @@ def signal_key(row):
     return hashlib.sha256('|'.join(heading(row[k]) for k in ('customer_name', 'type', 'title', 'source')).encode()).hexdigest()[:16]
 
 
-def check_records(s, text, today):
+def check_records(s, text, today, trace=None):
     """Read a file of public records: tenders, imports, hiring, projects and news about companies."""
     items, problems, warnings, seen, repeated = [], [], [], set(), 0
     categories = {heading(c): c for c in s.scalars(select(Product.category).distinct())}
     stored = {key.rsplit('-', 1)[-1]: last for key, last in s.execute(select(BusinessSignal.external_key, BusinessSignal.last_seen).where(BusinessSignal.external_key.like('record-%')))}
-    for line, row in read_table(text, RECORD_COLUMNS, RECORD_NEEDS):
+    for line, row in read_table(text, RECORD_COLUMNS, RECORD_NEEDS, trace):
         kind, day = KINDS.get(heading(row['type'])), read_date(row['date'])
         last = read_date(row['last_seen']) if row.get('last_seen') else today
         errors = [message for wrong, message in (
@@ -146,6 +150,10 @@ def check_records(s, text, today):
         items.append({**contact, 'key': key, 'kind': kind, 'type_word': row['type'].strip().capitalize(), 'title': row['title'][:300], 'date': day.isoformat(), 'last_seen': max(last, day).isoformat(),
                       'source': re.sub(r'\s+', ' ', row['source']).strip()[:80], 'category': category or row.get('category') or 'Not stated', 'link': link if re.match(r'https?://', link) else '',
                       'industry': row.get('industry') or None, 'company_size': row.get('company_size') or None})
+    if trace:
+        trace.accepted = len(items)
+        trace.duplicates = repeated
+        trace.rejected = len({p['line'] for p in problems})
     return report(items, problems, warnings, repeated)
 
 

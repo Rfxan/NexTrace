@@ -11,11 +11,12 @@ from sqlalchemy.orm import Session
 from nextrace import arrivals, accounts, privacy, updates
 from nextrace import models as m
 from nextrace.analytics import refresh_opportunities
+from nextrace.file_trace import FileTrace
 from nextrace.db import connect_for_changes
 from nextrace.freshness import INDIA
 from nextrace.matching import GENERIC_DOMAINS
 
-from . import pipeline_store, undo
+from . import pipeline_store, undo, import_receipt
 from .workspace_service import Workspace
 
 _writing = threading.Lock()
@@ -72,8 +73,9 @@ class Changes:
         return self.now.astimezone(INDIA).date()
 
     def check_orders(self, session, text):
-        checked = updates.check_orders(session, text, self.today())
-        return {'orders': len(checked['orders']), 'customers': len({updates.record_key(o) for o in checked['orders']}),
+        trace = FileTrace()
+        checked = updates.check_orders(session, text, self.today(), trace=trace)
+        return {'input': trace.summary(), 'orders': len(checked['orders']), 'customers': len({updates.record_key(o) for o in checked['orders']}),
                 'value_paise': str(sum(i['subtotal_paise'] for o in checked['orders'] for i in o['items'])),
                 'already_imported': checked['already_imported'], 'problems': checked['problems'][:50], 'problem_count': len(checked['problems']), 'problem_kinds': updates.grouped(checked['problems']),
                 'warnings': checked['warnings'][:50],
@@ -84,10 +86,17 @@ class Changes:
         with self.writing(keep_undo=True) as engine:
             before = self.picture(engine)
             with Session(engine) as s:
-                orders = updates.check_orders(s, text, self.today())['orders']
+                trace = FileTrace()
+                checked = updates.check_orders(s, text, self.today(), trace=trace)
+                orders = checked['orders']
+            seller = self.supplier(engine)
+            baseline = import_receipt.snapshot(engine, self.now, seller)
             with undo.point(self.path) if orders else nullcontext({}) as added:
-                result = updates.import_orders(engine, self.supplier(engine), orders, self.as_of)
+                result = updates.import_orders(engine, seller, orders, self.as_of)
                 added.update(kind='orders', count=len(orders), companies=sum(c['outcome'] == 'opened' for c in result['customers']))
+            result["receipt"] = import_receipt.receipt("orders", trace, checked, result, self.as_of)
+            final = import_receipt.snapshot(engine, self.now, seller) if orders else baseline
+            result["receipt"]["sales"] = import_receipt.sales_change(baseline, final, seller, result["company_ids"])
             return self.with_changes(engine, result, before)
 
     def receive(self, name, kind, sent):
@@ -117,25 +126,29 @@ class Changes:
 
     def check_file(self, session, kind, text):
         """Read a file of website visits or public records and list what would happen. Nothing is stored."""
-        checked = self.read_file(session, kind, text)
+        trace = FileTrace()
+        checked = self.read_file(session, kind, text, trace)
         label = (lambda i: {'title': i['name'], 'note': 'New price' if i['product_id'] else 'New product'}) if kind == 'products' else (lambda i: {'title': i['visit_id'], 'note': f"{len(i['events'])} actions"}) if kind == 'visits' else (lambda i: {'title': i['customer_name'], 'note': f"{i['type_word']}: {i['title']}"})
-        return {'rows': len(checked['items']), 'already_imported': checked['already_imported'], 'problems': checked['problems'][:50], 'problem_count': len(checked['problems']), 'problem_kinds': updates.grouped(checked['problems']),
+        return {'input': trace.summary(), 'rows': len(checked['items']), 'already_imported': checked['already_imported'], 'problems': checked['problems'][:50], 'problem_count': len(checked['problems']), 'problem_kinds': updates.grouped(checked['problems']),
                 'warnings': checked['warnings'][:50], 'preview': [label(i) for i in checked['items'][:8]]}
 
-    def read_file(self, session, kind, text):
+    def read_file(self, session, kind, text, trace=None):
         if kind == 'products':
-            return updates.check_products(text, session.query(m.Product).order_by(m.Product.id).all())
-        return arrivals.check_visits(session, text, self.now) if kind == 'visits' else arrivals.check_records(session, text, self.today())
+            return updates.check_products(text, session.query(m.Product).order_by(m.Product.id).all(), trace=trace)
+        return arrivals.check_visits(session, text, self.now, trace) if kind == 'visits' else arrivals.check_records(session, text, self.today(), trace)
 
     def import_file(self, kind, text):
         with self.writing(keep_undo=True) as engine:
             with Session(engine) as s:
-                items = self.read_file(s, kind, text)['items']
+                trace = FileTrace()
+                checked = self.read_file(s, kind, text, trace)
+                items = checked['items']
             before = {} if kind == 'products' else self.stages(engine)
             with undo.point(self.path) if items else nullcontext({}) as added:
                 result = (updates.import_products(engine, self.supplier(engine), items, self.as_of) if kind == 'products'
                           else (arrivals.import_visits if kind == 'visits' else arrivals.import_records)(engine, items, self.as_of))
                 added.update(kind=kind, count=len(items), companies=sum(c['outcome'] == 'opened' for c in result.get('customers', [])))
+            result['receipt'] = import_receipt.receipt(kind, trace, checked, result, self.as_of)
             if kind == 'products':
                 return {**result, 'changes': []}
             after = self.stages(engine)

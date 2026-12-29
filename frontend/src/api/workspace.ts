@@ -114,6 +114,32 @@ export interface ReviewItem {
   candidates: { company_id: number; company: string; record: RecordDetails; confidence: number; rule: string; same: string[]; name_match: string; gstin_conflict: boolean }[]
 }
 export interface Picture { status: Status; orders: number; value_paise: string }
+export interface FileInputTrace {
+  header: number
+  columns: { source: string; fields: string[] }[]
+  preview: { line: number; values: string[] }[]
+  read: number; accepted: number; rejected: number; duplicates: number; skipped: number
+}
+export interface SalesSnapshot { sales_paise: string; orders: number; buyers: number }
+export interface ImportChange<T extends SalesSnapshot = SalesSnapshot> {
+  before: T; after: T; delta: SalesSnapshot
+}
+export interface ImportSales {
+  supplier_id: number
+  completed: ImportChange
+  top: number; min_customers: number
+  industries: (ImportChange<SalesSnapshot & { rank: number | null }> & { industry: string; rank_change: number | null })[]
+  exclusions: { company_id: number; reason: string }[]
+}
+export interface FileReceipt extends Pick<Lines, 'problems' | 'warnings' | 'problem_count'> {
+  kind: FileKind | 'orders'; at: string; cutoff: string; input: FileInputTrace
+  already_imported: number; affected_ids: number[]
+  matches?: { matched: number; new: number; unresolved: number }
+  invoices?: number; unresolved_orders?: number; invoice_paise?: string; sales?: ImportSales | null
+  visits?: { count: number; actions: number; unknown: number }
+  catalogue?: { added: number; updated: number }
+}
+
 export interface ImportResult {
   orders: number; company_ids: number[]; warnings?: string[]
   customers: {
@@ -127,11 +153,13 @@ export interface Lines {
   problems: { line: number; message: string }[]; warnings: { line: number; message: string; important?: boolean }[]
 }
 export interface OrderCheck extends Lines {
+  input: FileInputTrace
   orders: number; customers: number; value_paise: string; already_imported: number
   preview: { order_number: string; order_date: string; customer: string; value_paise: string }[]
 }
 export type FileKind = 'visits' | 'records' | 'products'
 export interface FileCheck extends Lines {
+  input: FileInputTrace
   rows: number; already_imported: number; preview: { title: string; note: string }[]
 }
 export interface FileResult {
@@ -209,10 +237,10 @@ export async function readExcel(file: File): Promise<{ text: string; sheet: stri
   return answer
 }
 export const checkOrders = (text: string) => send<OrderCheck>('POST', '/workspace/orders/check', { text }, 15)
-export const importOrders = (text: string) => send<ImportResult>('POST', '/workspace/orders/import', { text }, 120)
+export const importOrders = (text: string) => send<ImportResult & {receipt: FileReceipt}>('POST', '/workspace/orders/import', { text }, 120)
 export const recordAnswer = (id: number, attribute: string, value: string) => send<{ value: string }>('POST', `/workspace/customers/${id}/answers`, { attribute, value })
 export const checkFile = (kind: FileKind, text: string) => send<FileCheck>('POST', `/workspace/files/${kind}/check`, { text }, 15)
-export const importFile = (kind: FileKind, text: string) => send<FileResult>('POST', `/workspace/files/${kind}/import`, { text }, 120)
+export const importFile = (kind: FileKind, text: string) => send<FileResult & {receipt: FileReceipt}>('POST', `/workspace/files/${kind}/import`, { text }, 120)
 export const sampleFileUrl = (kind: FileKind) => `${API_BASE_URL}/workspace/files/${kind}/sample`
 export const addEnquiry = (value: Record<string, string | number | null>) => send<ImportResult>('POST', '/workspace/enquiries', value)
 export const setSource = (id: number, status: string) => send<{ source: string; status: string; companies_affected: number; before: { high_priority_leads: number }; after: { high_priority_leads: number } }>('PUT', `/workspace/sources/${id}`, { status })

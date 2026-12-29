@@ -747,7 +747,7 @@ def test_deleting_a_contact_also_clears_their_own_device(app, path):
 # Products and files as people really save them --------------------------------------------------------
 def test_products_can_be_added_and_repriced_and_then_ordered(app, path):
     text = 'Name of Item,Item Code,Under,Rate,HSN/SAC\nForce sensor 6 axis,FTS-6,Sensors,"48,500.00/Nos",90318000\nNo price,NP-1,Sensors,ask,\nForce sensor 6 axis,fts-6,Sensors,1,\n'
-    order = lambda n: {'text': f'Order No,Date,Customer,Mobile,Item,Qty\nP-{n},{datetime.now(timezone.utc):%d-%m-%Y},Vayuna Drone Labs Pvt Ltd,5552140933,fts-6,2\n'}
+    order = lambda n: {'text': f'Order No,Date,Customer,Mobile,Item,Qty\nP-{n},{datetime.fromisoformat(NOW):%d-%m-%Y},Vayuna Drone Labs Pvt Ltd,5552140933,fts-6,2\n'}
     assert "not in your catalogue" in post(app, '/orders/check', order(1))['problems'][0]['message']
     checked = post(app, '/files/products/check', {'text': text})
     assert (checked['rows'], [p['line'] for p in checked['problems']], checked['preview'][0]['note']) == (1, [3, 4], 'New product')
@@ -787,7 +787,7 @@ def test_an_order_file_with_titles_totals_blank_numbers_and_excel_damage(app):
 
 
 def test_a_page_takes_the_best_spelling_it_has_seen(app):
-    line = lambda n, name: f'N-{n},{datetime.now(timezone.utc):%d-%m-%Y},{name},5552140933,"Plot 9, Hinjawadi, Pune",411057,{item},1\n'
+    line = lambda n, name: f'N-{n},{datetime.fromisoformat(NOW):%d-%m-%Y},{name},5552140933,"Plot 9, Hinjawadi, Pune",411057,{item},1\n'
     item, head = get(app, '/products')['items'][0]['name'], 'Order No,Date,Customer,Mobile,Address,PIN,Item,Qty\n'
     first = post(app, '/orders/import', {'text': head + line(1, 'M/S VAYUNA DRONE LABS')})['customers'][0]
     assert first['company'] == 'VAYUNA DRONE LABS'
@@ -1016,7 +1016,7 @@ def test_a_key_opens_only_the_door_it_is_for(app, reader):
 
 
 def test_a_quoted_comma_late_in_a_file_does_not_split_the_line(app):
-    item, day = get(app, '/products')['items'][0]['name'], f'{datetime.now(timezone.utc):%d-%m-%Y}'
+    item, day = get(app, '/products')['items'][0]['name'], f'{datetime.fromisoformat(NOW):%d-%m-%Y}'
     lines = ['Order No,Date,Customer,Item,Qty,Address'] + [f'Q-{n},{day},First Customer,"{item}",1,"Plot {n}, Pune"' for n in range(120)]
     lines.append(f'Q-999,{day},Second Customer,"{item}",3,"Shop 12"" lane, Pune"')
     checked = post(app, '/orders/check', {'text': '\n'.join(lines)})
@@ -1494,3 +1494,78 @@ def test_sales_periods_use_indian_calendar_and_monday_boundaries():
     assert sales['Weekly'][-2]['orders'] == 1
     assert sales['Weekly'][-3]['orders'] == 0
     assert [r['value_paise'] for r in sales['Yearly']] == ['0', '0', '0', '175', '350']
+
+
+def test_file_receipt_reconciles_invoice_benchmark_replay_and_undo(app, path):
+    raw = (PROJECT_ROOT / 'docs/demo-import-orders.csv').read_text(encoding='utf-8')
+    header, row = raw.splitlines()
+    raw = header + ',Score,Rank,Benchmark\n' + row + ',99999,1,88888\n'
+    source = post(app, '/orders/check', {'text': raw})['input']
+    assert source['read'] == source['accepted'] == 1
+    assert source['columns'][0]['fields'] == ['order_number']
+    assert all(not c['fields'] for c in source['columns'][-3:])
+    assert all(v not in str(source) for v in ('Torquevale', '@', '99999', '88888', row.split(',')[3]))
+    first = post(app, '/orders/import', {'text': raw})['receipt']
+    assert first['input'] == source
+    assert first['matches'] == {'matched': 1, 'new': 0, 'unresolved': 0}
+    assert first['invoices'] == 1 and first['affected_ids'] and first['at']
+    completed = first['sales']['completed']
+    assert completed['delta'] == {'orders': 1, 'buyers': 0, 'sales_paise': '1800000'}
+    industry, = first['sales']['industries']
+    assert industry['industry'] == 'Automotive' and industry['delta'] == completed['delta']
+    assert industry['after']['rank'] == industry['before']['rank'] and industry['rank_change'] == 0
+    replay = post(app, '/orders/import', {'text': raw})['receipt']
+    assert replay['input']['duplicates'] == 1 and replay['invoices'] == 0
+    assert replay['sales']['completed']['delta']['sales_paise'] == '0'
+    assert replay['sales']['industries'] == []
+    post(app, '/last-import/undo')
+    assert count(path, "SELECT COUNT(*) FROM orders WHERE order_number='NX-DEMO-RECEIPT-01'") == 0
+    changed = post(app, '/orders/import', {'text': raw.replace(',10,99999', ',3,99999')})['receipt']
+    assert changed['sales']['completed']['before'] == completed['before']
+    assert changed['sales']['completed']['delta']['sales_paise'] == '540000'
+
+
+def test_receipt_counts_lines_once_and_keeps_unresolved_sales_out(app):
+    text = """Order no,Date,Customer,Item,Qty
+R1,01-12-2026,Unknown Example,Inductive proximity sensor S100,1
+R1,01-12-2026,Unknown Example,Inductive proximity sensor S100,2
+R2,01-12-2026,Other,Inductive proximity sensor S100,1
+R2,garbage,Other,Missing product,0"""
+    receipt = post(app, '/orders/import', {'text': text})['receipt']
+    assert receipt['input']['read'] == 4
+    assert receipt['input']['accepted'] == receipt['input']['rejected'] == 2
+    assert receipt['invoices'] == receipt['unresolved_orders'] == 1
+    assert receipt['sales']['completed']['delta'] == dict(orders=0, buyers=0, sales_paise='0')
+    assert receipt['sales']['industries'] == []
+    assert {p['line'] for p in receipt['problems']} == {5}
+
+
+@pytest.mark.parametrize('kind', ['visits', 'records', 'products'])
+def test_file_receipts_are_scoped_to_the_file(app, kind):
+    route = f'/files/{kind}'
+    raw = app.get(W + route + '/sample').text
+    checked = post(app, route + '/check', {'text': raw})
+    result = post(app, route + '/import', {'text': raw})
+    receipt = result['receipt']
+    assert receipt['input'] == checked['input'] and receipt['input']['read'] > 0
+    assert 'sales' not in receipt and 'invoices' not in receipt
+    assert receipt['affected_ids'] == result['company_ids']
+    assert receipt['input']['accepted'] == (sum(i['actions'] for i in result['items']) if kind == 'visits' else checked['rows'])
+    again = post(app, route + '/check', {'text': raw})['input']
+    assert again['accepted'] == 0 and again['duplicates'] >= receipt['input']['accepted']
+
+
+def test_receipt_never_guesses_a_rank_outside_the_benchmark():
+    from app.services.import_receipt import sales_change
+    totals = dict(sales_paise='100', orders=1, buyers=1)
+    before = dict(completed=totals, industries={'A': dict(**totals, rank=5)}, issues={})
+    after = dict(completed=totals, industries={'A': dict(**totals, rank=None), 'B': dict(**totals, rank=None)}, issues={})
+    left, new = sales_change(before, after, 1, [])['industries']
+    assert left['before']['rank'] == 5 and left['after']['rank'] is None
+    assert new['before']['rank'] is new['after']['rank'] is None
+    assert left['rank_change'] is new['rank_change'] is None
+
+
+def test_receipt_does_not_bypass_read_only_access(reader):
+    raw = (PROJECT_ROOT / 'docs/demo-import-orders.csv').read_text(encoding='utf-8')
+    assert reader.post(W + '/orders/import', json={'text': raw}, headers=APP).status_code == 403

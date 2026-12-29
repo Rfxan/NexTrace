@@ -1,6 +1,7 @@
+import { AnalysisReceipt, FilePreview } from './AnalysisReceipt'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { checkOrders, importOrders, sampleOrdersUrl, type ImportResult, type OrderCheck } from '../api/workspace'
+import { checkOrders, importOrders, sampleOrdersUrl, type OrderCheck } from '../api/workspace'
 import { useWorkspace } from '../hooks/useWorkspace'
 import { Connections } from './Connections'
 import { DataTabs } from './DataTabs'
@@ -18,20 +19,20 @@ export default function OrdersPage() {
   const [params, setParams] = useSearchParams()
   const kind = params.get('kind') ?? ''
   const [undone, setUndone] = useState(0)
-  return <>
+  return <div className="ir-page">
     <Heading title="Your data">Bring in new records. Only the companies in the file are updated.</Heading>
     <DataTabs />
     <div className="ws-filters" role="group" aria-label="What to add">{kinds.map(([id, name]) => <button key={id} aria-pressed={kind === id} onClick={() => setParams(id ? { kind: id } : {})}>{name}</button>)}</div>
     {kind !== 'connect' && <LastImport onUndone={() => setUndone((n) => n + 1)} />}
     {kind === 'connect' ? <Connections /> : kind === 'visits' || kind === 'records' || kind === 'products' ? <FilePanel key={`${kind}${undone}`} kind={kind} /> : <OrderPanel key={undone} />}
-  </>
+  </div>
 }
 
 function OrderPanel() {
   const { canManage, refresh } = useWorkspace()
   const [file, setFile] = useState<Chosen | null>(null)
   const [checked, setChecked] = useState<OrderCheck | null>(null)
-  const [result, setResult] = useState<ImportResult | null>(null)
+  const [result, setResult] = useState<Awaited<ReturnType<typeof importOrders>> | null>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   async function run<T>(job: () => Promise<T>, then: (value: T) => void) {
@@ -67,12 +68,15 @@ function OrderPanel() {
       {file?.note && <Notice tone="warn">{file.note}</Notice>}
       <p>{checked.orders > 0 && `${rupees(checked.value_paise)} from ${checked.customers.toLocaleString('en-IN')} ${checked.customers === 1 ? 'customer' : 'customers'}. `}
         {checked.already_imported > 0 && `${checked.already_imported.toLocaleString('en-IN')} already imported and skipped. `}
-        {checked.problem_count > 0 ? `${checked.problem_count.toLocaleString('en-IN')} ${checked.problem_count === 1 ? 'line' : 'lines'} cannot be used:` : 'No problems found.'}</p>
+        {checked.problem_count > 0 ? `${checked.problem_count.toLocaleString('en-IN')} ${checked.problem_count === 1 ? 'validation issue' : 'validation issues'} to review.` : 'No problems found.'}</p>
       <FileLines checked={checked} />
+      <FilePreview input={checked.input} kind="orders" />
       {checked.problems.some((p) => p.message.includes('not in your catalogue')) && <p>New products? <Link className="ws-plain" to="/data/orders?kind=products">Add them first</Link>, then choose this file again. Orders already added are skipped.</p>}
       {checked.orders > 0 && <button className="ws-button" disabled={busy} onClick={() => file && void run(() => importOrders(file.text), (value) => { setResult(value); refresh() })}>
         Import {checked.orders.toLocaleString('en-IN')} {checked.orders === 1 ? 'order' : 'orders'}</button>}</section>}
-    {result && <section><Notice tone="good">{result.orders.toLocaleString('en-IN')} {result.orders === 1 ? 'order' : 'orders'} added. {result.company_ids.length.toLocaleString('en-IN')} {result.company_ids.length === 1 ? 'company was' : 'companies were'} updated, and no others changed.</Notice>
+    {result && <section>
+      <AnalysisReceipt receipt={result.receipt} name={file?.name ?? ""} />
+      <Notice tone="good">{result.orders.toLocaleString('en-IN')} {result.orders === 1 ? 'order' : 'orders'} added. {result.company_ids.length.toLocaleString('en-IN')} {result.company_ids.length === 1 ? 'company was' : 'companies were'} updated, and no others changed.</Notice>
       <Outcome result={result} /></section>}
   </>
 }
