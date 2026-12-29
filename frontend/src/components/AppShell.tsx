@@ -10,7 +10,6 @@ import { SignIn } from '../workspace/SignIn'
 import { ExplainGuideOverlay } from '../workspace/ExplainGuideOverlay'
 import { NexTraceChatbot } from '../workspace/NexTraceChatbot'
 import { UndoWarning } from '../workspace/UndoWarning'
-import { day } from '../workspace/format'
 import { tools } from '../workspace/tools'
 import { Logo } from './Logo'
 import '../workspace/workspace.css'
@@ -66,8 +65,8 @@ function Shell({ session, onSignedOut }: { session?: SessionState; onSignedOut: 
       <div className="ws-body">
         <div className="ws-bar">
           <Link to="/" className="ws-brand small" aria-label="NexTrace home"><Logo /></Link>
-          {info?.supplier && <strong>{info.supplier}</strong>}
-          {info && <span>{info.sample_data && <b title="Fictional companies, orders and signals">Sample data</b>}{info.practice && <Link to="/live" title="A throwaway copy. Your saved workspace is not changed"><b>Practice copy</b></Link>} As of {day(info.as_of)}</span>}
+          <strong>NexTrace</strong>
+          {info?.practice && <span><Link to="/live" title="A throwaway copy. Your saved workspace is not changed"><b>Practice copy</b></Link></span>}
           {connection.phase === 'disconnected' && <span role="status">Not connected</span>}
           <button
             type="button"

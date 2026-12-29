@@ -13,7 +13,8 @@ html.dark { --ws-accent: #ff7a50; --ws-line: rgba(255,255,255,.13); --ws-page: #
 .ws-theme { margin-top: auto; display: flex; gap: 9px; align-items: center; padding: 8px 10px; color: var(--nx-text-muted); font-size: 14px; }
 .ws-body { flex: 1; min-width: 0; }
 .ws-bar { display: flex; align-items: center; gap: 14px; padding: 13px 36px; border-bottom: 1px solid var(--ws-line); font-size: 14px; background: var(--nx-surface); }
-.ws-bar > span { margin-left: auto; color: var(--nx-text-muted); } .ws-bar > span + span { margin-left: 0; }
+.ws-bar > .ws-explain-toggle { margin-left: auto; }
+.ws-bar > span { margin-left: auto; color: var(--nx-text-muted); } .ws-bar > span + span { margin-left: 0; } .ws-bar > span + .ws-explain-toggle { margin-left: 0; }
 .ws-bar b { margin-right: 8px; padding: 3px 8px; border-radius: 5px; background: var(--nx-surface-muted); color: var(--nx-text); font-weight: 600; }
 .ws-brand.small { display: none; padding: 0; }
 .ws-main { max-width: 1060px; margin: 0 auto; padding: 36px 36px 80px; } .ws-main.wide { max-width: 1320px; }
