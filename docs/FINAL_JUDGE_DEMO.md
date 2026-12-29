@@ -8,7 +8,7 @@ Every number here was seen on screen on 29 December 2026, in a practice copy of 
 ## Start
 
 ```powershell
-cd C:\Users\RYAN\nextrace
+cd NexTrace
 .\.venv\Scripts\python.exe start.py --practice
 ```
 
@@ -21,7 +21,7 @@ If the port is busy, add `--port 8300`. To rehearse, use the same command.
 | Time | Do this | They should see | Say this |
 | --- | --- | --- | --- |
 | 0:00 | **Today**, search `laxmi automation` | Lakshmi Automation Pvt Ltd opens, although the name is misspelt | "One customer is often scattered across several systems, under several names." |
-| 0:30 | **Joined records (4)** | Laxmi Automations (Web store A, 87%), LAKSHMI AUTOMATION PRIVATE LIMITED (Web store B, 89%), Lakshmi Automation Pvt Ltd (ERP A, 90%), M/s Lakshmi Automation (Trade records, 93%) | "Four spellings, four sources. Each has a written reason: same GSTIN, same PAN in two states, or same name and a shared contact." |
+| 0:30 | **Joined records (4)** (or open **Review → Joined records** at `/review?tab=2`, where **Lakshmi Automation Pvt Ltd** appears once with `4 records · 4 sources`) | Interactive relationship diagram from Lakshmi Automation Pvt Ltd to Laxmi Automations (Web store A, 87%), LAKSHMI AUTOMATION PRIVATE LIMITED (Web store B, 89%), Lakshmi Automation Pvt Ltd (ERP A, 90%), M/s Lakshmi Automation (Trade records, 93%). Select any two records (`Select as A` / `Select as B`) and click **Compare selected records** to inspect all 6 pair combinations side by side | "Four spellings, four sources, grouped under one customer. Click any two records to compare their exact fields and written match reasons: same GSTIN, same PAN in two states, or same name and a shared contact." |
 | 1:15 | **What to sell** | 6-axis educational robot arm is number 1 with 27.84, because they asked for a quote | "The score adds five kinds of evidence. It is not a chance of buying." |
 | 1:40 | **How it adds up** on the first product | The points for each kind of evidence, then the match confidence | "Every point leads back to a record." |
 | 2:00 | **See a change**, choose Lakshmi Automation Pvt Ltd and Machine vision sensor S100 | Number 3, 15.31 | "Now I add a real record." |
@@ -44,6 +44,10 @@ Joined records, What to sell, the quote request (15.31 to 34.44), the Mirdyne le
 1. **Joined records (4)**: "Four records, one customer, with reasons."
 2. **See a change**, quote request: "15.31 to 34.44, and here is why."
 3. **See the test on past orders**: "80% against 71% for best sellers, on sample data. On first-time products, best sellers did better."
+
+## Reviewing past decisions
+
+Open **Review → Decision history** (`/review?tab=3`) to filter the full decision audit log with **All | Joined | Split | Kept separate | More ▾** (`Matched`, `Moved`, `Reassigned`, `Kept apart`). Open **Filters** to search by company/record/GSTIN, pick manual vs automatic decisions, or filter by date range. Automatic matches remain separate from manual joins, and reviewer names honestly display as not recorded when absent from historical records.
 
 ## The import file version
 

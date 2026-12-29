@@ -1,7 +1,7 @@
 import { Fragment, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeftRight, ChevronDown, Link2, RotateCcw, Unlink2 } from 'lucide-react'
-import { fields, historyPage, lookup, simulate, type Example, type Key, type Row } from '../api/recordReview'
+import { ArrowLeftRight, ChevronDown, Filter, Link2, RotateCcw, Unlink2 } from 'lucide-react'
+import { fields, historyPage, joinedGroups, lookup, simulate, type Example, type JoinedCountFilter, type Key, type Row } from '../api/recordReview'
 import { useApi } from '../hooks/useApi'
 import { useWorkspace } from '../hooks/useWorkspace'
 import { Pair, SideBySide, type Done } from './RecordComparison'
@@ -56,35 +56,153 @@ export function Manual({done,initial}:{done:Done;initial?:[number,number]}){
 }
 
 export function Joined(){
-  return <section className="ws-panel"><h2>Joined records</h2>
-    <p>Open a customer to see its sources, compare records or separate an incorrect link.</p>
-    <Finder title="Find a linked record" joined/></section>
+  const [query,setQuery]=useState('')
+  const [countFilter,setCountFilter]=useState<JoinedCountFilter>('all')
+  const [offset,move]=useState(0)
+  const {refreshVersion,refresh}=useWorkspace()
+  const load=useMemo(()=>()=>joinedGroups(query,countFilter,offset),[query,countFilter,offset])
+  const state=useApi(JSON.stringify(['joined-groups',query,countFilter,offset,refreshVersion]),load)
+  const filters:[JoinedCountFilter,string,keyof NonNullable<typeof state.data>['counts']][]=[
+    ['all','All joined','all'],
+    ['2','2 records','two'],
+    ['3plus','3+ records','three_plus'],
+    ['review','Needs review','review'],
+  ]
+  return <section className="ws-panel jm-joined">
+    <div className="jm-bar">
+      <h2>Joined records</h2>
+      <small>Grouped by customer so each business appears once.</small>
+    </div>
+    <label className="jm-search-label">Find a joined customer or identifier
+      <input className="ws-field" type="search" placeholder="Company name, GSTIN, phone, email, domain or PIN" value={query} maxLength={200}
+        onChange={e=>{setQuery(e.target.value);move(0)}}/>
+    </label>
+    <div className="jm-history-filters" role="group" aria-label="Filter joined customers">
+      {filters.map(([key,label,countKey])=>(
+        <button type="button" key={key} aria-pressed={countFilter===key} onClick={()=>{setCountFilter(key);move(0)}}>
+          {label}{state.data && <span className="jm-count-chip">{state.data.counts[countKey]}</span>}
+        </button>
+      ))}
+    </div>
+    <Loaded state={state} retry={refresh}>{data=><>
+      {!data.items.length ? <p role="status" className="ws-muted">No joined customers match these filters.</p> : (
+        <div className="jm-groups">
+          {data.items.map(g=>(
+            <article key={g.company_id} className="jm-group-card">
+              <div className="jm-group-head">
+                <div>
+                  <h3><Link to={'/customers/'+g.company_id+'?show=records'}>{g.company}</Link></h3>
+                  <small>{[g.city, g.industry].filter(Boolean).join(' · ') || 'Location unavailable'}</small>
+                </div>
+                <div className="jm-group-meta">
+                  <span className={`jm-outcome${g.needs_review?' is-review':''}`}>{g.verification_status}</span>
+                  <span className="jm-count-pill">{g.record_count} records · {g.source_count} {g.source_count===1?'source':'sources'}</span>
+                </div>
+              </div>
+              <div className="jm-group-actions">
+                <Link className="ws-button quiet small" to={'/customers/'+g.company_id+'?show=records'}>
+                  View &amp; compare records
+                </Link>
+                {g.record_count===2 && (
+                  <Link className="ws-plain" to={`/review?tab=1&a=${g.records[0].id}&b=${g.records[1].id}`}>
+                    Compare pair directly
+                  </Link>
+                )}
+              </div>
+              <details className="jm-group-details">
+                <summary>Show {g.record_count} source {g.record_count===1?'record':'records'}</summary>
+                <div className="jm-sources">
+                  {g.records.map(r=>(
+                    <div key={r.id}>
+                      <small>{r.source} · #{r.id}</small>
+                      <strong>{r.name || 'Unnamed record'}</strong>
+                      <small>{[r.gstin, r.phone, r.email, r.pin && 'PIN '+r.pin].filter(Boolean).join(' · ') || 'No identifier listed'}</small>
+                    </div>
+                  ))}
+                </div>
+              </details>
+            </article>
+          ))}
+        </div>
+      )}
+      <Pages offset={offset} move={move} size={20} more={data.more}/>
+    </>}</Loaded>
+  </section>
 }
 
 export function History(){
   const [offset,move]=useState(0)
   const {refreshVersion,refresh}=useWorkspace()
   const [filter,setFilter]=useState('')
-  const load=useMemo(()=>(signal:AbortSignal)=>historyPage(offset,filter,signal),[offset,filter])
-  const state=useApi('history:'+filter+':'+offset+':'+refreshVersion,load)
+  const [moreOpen,setMoreOpen]=useState(false)
+  const [showFilters,setShowFilters]=useState(false)
+  const [q,setQ]=useState('')
+  const [origin,setOrigin]=useState<''|'manual'|'automatic'>('')
+  const [dateFrom,setDateFrom]=useState('')
+  const [dateTo,setDateTo]=useState('')
+  const load=useMemo(()=>(signal:AbortSignal)=>historyPage(offset,filter,signal,{q,origin,date_from:dateFrom,date_to:dateTo}),[offset,filter,q,origin,dateFrom,dateTo])
+  const state=useApi(JSON.stringify(['history',filter,offset,q,origin,dateFrom,dateTo,refreshVersion]),load)
   const actions: Record<string, [string, typeof Link2]> = {
     join: ['Joined', Link2], split: ['Split', Unlink2], accepted: ['Matched', Link2],
     rejected: ['Kept apart', Unlink2], separate: ['Kept separate', Unlink2],
     move: ['Moved', ArrowLeftRight],
     canonical_company: ['Reassigned', ArrowLeftRight],
   }
+  const primaryKeys = ['', 'join', 'split', 'separate']
+  const moreKeys = ['accepted', 'move', 'canonical_company', 'rejected']
+  const activeMore = moreKeys.includes(filter)
+  const extraCount = [q.trim(), origin, dateFrom, dateTo].filter(Boolean).length
+  const counts = state.data?.counts ?? {}
   const day = (at:string) => new Date(at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})
-  return <section className="ws-panel jm-history"><h2>Decision history</h2>
-    <div className="jm-history-filters" role="group" aria-label="Filter by decision">
-      {['', ...Object.keys(actions)].map(key=>
-        <button type="button" key={key} aria-pressed={filter===key}
-          onClick={()=>{setFilter(key); move(0)}}>
-          {key ? actions[key][0] : 'All'}
-        </button>
-      )}
+  function applyFilter(key:string){ setFilter(key); setMoreOpen(false); move(0) }
+  function clearExtra(){ setQ(''); setOrigin(''); setDateFrom(''); setDateTo(''); move(0) }
+  return <section className="ws-panel jm-history">
+    <div className="jm-bar">
+      <h2>Decision history</h2>
+      <button type="button" className="ws-button quiet small" aria-expanded={showFilters} onClick={()=>setShowFilters(v=>!v)}>
+        <Filter size={14} aria-hidden/> Filters{extraCount ? ` (${extraCount})` : ''}
+      </button>
     </div>
+    <div className="jm-history-filters" role="group" aria-label="Filter by decision">
+      {primaryKeys.map(key=>(
+        <button type="button" key={key||'all'} aria-pressed={filter===key} onClick={()=>applyFilter(key)}>
+          {key ? actions[key][0] : 'All'}
+          {state.data && <span className="jm-count-chip">{counts[key||'all'] ?? 0}</span>}
+        </button>
+      ))}
+      <div className="jm-more-wrap">
+        <button type="button" aria-expanded={moreOpen} aria-pressed={activeMore} onClick={()=>setMoreOpen(v=>!v)}>
+          {activeMore ? actions[filter][0] : 'More'} <ChevronDown size={14} aria-hidden/>
+          {activeMore && state.data && <span className="jm-count-chip">{counts[filter] ?? 0}</span>}
+        </button>
+        {moreOpen && (
+          <div className="jm-more-menu" role="menu" aria-label="More decision types">
+            {moreKeys.map(key=>(
+              <button type="button" role="menuitem" key={key} aria-pressed={filter===key} onClick={()=>applyFilter(key)}>
+                <span>{actions[key][0]}</span>
+                <small>{counts[key] ?? 0}</small>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+    {showFilters && (
+      <div className="jm-hist-filters">
+        <label>Company or record<input className="ws-field" type="search" placeholder="Name, source or GSTIN" value={q} onChange={e=>{setQ(e.target.value);move(0)}}/></label>
+        <label>Decision type<select className="ws-field" value={origin} onChange={e=>{setOrigin(e.target.value as ''|'manual'|'automatic');move(0)}}>
+          <option value="">All decisions</option>
+          <option value="manual">Manual only</option>
+          <option value="automatic">Automatic only</option>
+        </select></label>
+        <label>From date<input className="ws-field" type="date" value={dateFrom} onChange={e=>{setDateFrom(e.target.value);move(0)}}/></label>
+        <label>To date<input className="ws-field" type="date" value={dateTo} onChange={e=>{setDateTo(e.target.value);move(0)}}/></label>
+        <button type="button" className="ws-button quiet small" onClick={clearExtra}>Clear filters</button>
+      </div>
+    )}
+    <small className="jm-hist-note">Automatic matches and manual joins are kept distinct. Filters search the full decision history.</small>
     <Loaded state={state} retry={refresh}>{data=><>
-      {!data.items.length&&<p role="status">{filter ? 'No decisions in this category yet.' : 'No decisions recorded.'}</p>}
+      {!data.items.length&&<p role="status" className="ws-muted">{filter||extraCount ? 'No decisions match these filters.' : 'No decisions recorded.'}</p>}
       {data.items.map((item,i)=>{
         const [label, Icon] = actions[item.action] ?? [item.action, ArrowLeftRight]
         const names = [...new Set(item.records.map(r=>r.name?.trim() || 'Record #'+r.id))]
@@ -99,7 +217,7 @@ export function History(){
               <ChevronDown size={17} aria-hidden/>
             </summary>
             <div className="jm-entry">
-              <small>{date.toLocaleTimeString('en-IN')} {item.result ? ' \u00b7 Saved profile #'+item.result : ''}</small>
+              <small>{date.toLocaleTimeString('en-IN')}{item.result ? ' · Resulting profile #'+item.result : ''}{item.reviewer ? ' · Reviewer: '+item.reviewer : ' · Reviewer not recorded'}</small>
               {item.reason&&<p>{item.reason}</p>}
               {item.rule&&item.rule!==item.reason&&<small>{item.rule}</small>}
               <div className="jm-sources">

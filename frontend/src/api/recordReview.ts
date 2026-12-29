@@ -26,17 +26,42 @@ export interface DecisionResult {
   company_id:number|null; company:string|null
   companies:{id:number; name:string; orders:number; value_paise:string}[]
 }
-interface Event {
+export type JoinedCountFilter = 'all'|'2'|'3plus'|'review'
+export interface JoinedGroup {
+  company_id:number; company:string; city:string|null; industry:string|null
+  record_count:number; source_count:number; sources:string[]
+  needs_review:boolean; verification_status:string; records:Row[]
+}
+export interface JoinedGroupsPage {
+  items:JoinedGroup[]; more:boolean; total:number
+  counts:{all:number; two:number; three_plus:number; review:number}
+}
+export interface HistoryEvent {
   at:string; action:string; manual:boolean; records:Row[]; reason:string|null
-  rule:string|null; result:number|null; original:number
+  rule:string|null; result:number|null; reviewer?:string|null; original:number
+}
+export interface HistoryPage {
+  items:HistoryEvent[]; more:boolean; total:number; counts:Record<string,number>
 }
 type Page<T>={items:T[];more:boolean}
 export const compare = (a:number,b:number,signal:AbortSignal) =>
   apiRequest<Comparison>(`/workspace/identity/compare?left=${a}&right=${b}`,signal)
 export const lookup = (q:string,joined:boolean,offset:number) =>
   send<Page<Row>>('POST','/workspace/identity/search',{q,joined,offset})
-export const historyPage = (offset:number,action:string,signal:AbortSignal) =>
-  apiRequest<Page<Event>>('/workspace/identity/history?offset='+offset+(action?'&action='+encodeURIComponent(action):''),signal)
+export const joinedGroups = (q:string,count_filter:JoinedCountFilter,offset:number) =>
+  send<JoinedGroupsPage>('POST','/workspace/identity/joined-groups',{q,count_filter,offset})
+export const historyPage = (
+  offset:number, action:string, signal:AbortSignal,
+  opts?:{q?:string; origin?:'manual'|'automatic'|''; date_from?:string; date_to?:string}
+) => {
+  const p = new URLSearchParams({offset:String(offset)})
+  if (action) p.set('action', action)
+  if (opts?.q?.trim()) p.set('q', opts.q.trim())
+  if (opts?.origin) p.set('origin', opts.origin)
+  if (opts?.date_from) p.set('date_from', opts.date_from)
+  if (opts?.date_to) p.set('date_to', opts.date_to)
+  return apiRequest<HistoryPage>('/workspace/identity/history?' + p.toString(), signal)
+}
 export const simulate = (examples:Example[]) => send<Evidence>('POST','/workspace/identity/try',examples)
 export const saveDecision = (view:Comparison,action:Action,reason:string) =>
   sendCarefully<DecisionResult>('POST','/workspace/review/'+view.records[0].id,{

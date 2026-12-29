@@ -11,7 +11,7 @@ Figures were checked on 29 December 2026.
 
 **Code:** `nextrace/matching.py` (`decide`), `nextrace/matching.py` (`blocks`)
 
-**Show:** Lakshmi Automation, Joined records.
+**Show:** Lakshmi Automation, Joined records (`/review?tab=2` or `/customers/6720?show=records`, where all 4 records are grouped under one profile and any 2 can be compared side by side).
 
 **Limit:** Two records with no shared detail and different names are never compared.
 
@@ -69,7 +69,7 @@ Figures were checked on 29 December 2026.
 
 **Technical:** `split_record` and `move_record` change the link and keep the earlier decision on record.
 
-**Code:** `nextrace/accounts.py` (`split_record`), `nextrace/accounts.py` (`move_record`)
+**Code:** `nextrace/accounts.py` (`split_record`), `nextrace/accounts.py` (`move_record`), `backend/app/services/record_review.py` (`joined_groups`, `compare`, `history`)
 
 **Show:** Joined records, Not theirs?
 

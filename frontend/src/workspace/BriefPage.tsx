@@ -1,18 +1,20 @@
 import { useMemo, useState } from 'react'
-import { ArrowLeft, Clock, HelpCircle, Mail, Phone, RotateCcw, Sparkles } from 'lucide-react'
+import { ArrowLeft, ArrowLeftRight, Clock, HelpCircle, Mail, Phone, RotateCcw, Sparkles } from 'lucide-react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { compare, saveDecision, type Comparison } from '../api/recordReview'
 import { loadBrief, recordAnswer, type Brief, type Fact, type LinkedRecord, type RankedProduct, type SellSort } from '../api/workspace'
 import { useApi } from '../hooks/useApi'
 import { useWorkspace } from '../hooks/useWorkspace'
 import { ago, day, industryOf, moment, place, rupees, useTitle } from './format'
-import { Card, Donut, MonthBars, ReorderLine, Split, StarGraph, StageTrack } from './charts'
+import { Card, Donut, MonthBars, ReorderLine, Split, StageTrack } from './charts'
 import { Heading, Loaded, Notice, Tag } from './parts'
 import { EvaluationPanel } from './EvaluationPanel'
 import { Explain } from './Explain'
+import { Pair } from './RecordComparison'
 import { LastChange } from './ScoreChanges'
 import type { Tone } from './shares'
 import './sell.css'
+import './recordReview.css'
 
 const verbs: Record<string, string> = {
   search: 'Searched for', view: 'Viewed', download: 'Downloaded details for', enquiry: 'Enquired about',
@@ -226,14 +228,108 @@ function Facts({ data, done }: { data: Brief; done: (text: string) => void }) {
 }
 
 function Records({ data, done }: { data: Brief; done: (text: string) => void }) {
-  return <section>
-    <p>{data.records.length === 1 ? 'This page is built from one record.' : `These ${data.records.length} records were joined because they describe the same company.`}
+  const [selected, setSelected] = useState<[number | null, number | null]>([null, null])
+  const [comparing, setComparing] = useState(false)
+  const [expandedId, setExpandedId] = useState<number | null>(null)
+  const sourcesCount = new Set(data.records.map((r) => r.source)).size
+  const selectedCount = (selected[0] ? 1 : 0) + (selected[1] ? 1 : 0)
+
+  function togglePick(id: number) {
+    setComparing(false)
+    if (selected[0] === id) setSelected([selected[1], null])
+    else if (selected[1] === id) setSelected([selected[0], null])
+    else if (!selected[0]) setSelected([id, selected[1]])
+    else if (!selected[1]) setSelected([selected[0], id])
+    else setSelected([selected[0], id])
+  }
+
+  function clearPick() {
+    setSelected([null, null])
+    setComparing(false)
+  }
+
+  function swapPick() {
+    setSelected([selected[1], selected[0]])
+  }
+
+  return <section className="jm">
+    <p>{data.records.length === 1 ? 'This page is built from one record.' : `These ${data.records.length} records from ${sourcesCount} ${sourcesCount === 1 ? 'source' : 'sources'} were joined because they describe the same company.`}
       {data.possible_records.length > 0 && <> {data.possible_records.length} more might belong here. <Link className="ws-plain" to="/review">Decide</Link></>}</p>
-    <Card title="How the records connect" className="wide" note="Thicker lines are surer matches. Dashed lines are waiting for a decision.">
-      <StarGraph centre={String(data.records.length)} under={data.records.length === 1 ? 'record' : 'records'} label={`Records joined into ${data.company.name}`} spokes={[
-        ...data.records.map((r) => ({ id: r.id, name: r.name, note: `${r.source}, ${percent(r.confidence)}`, strength: r.confidence, state: r.status === 'uncertain' ? 'maybe' as const : 'on' as const })),
-        ...data.possible_records.map((r) => ({ id: r.id, name: r.name, note: `${r.source}, maybe`, strength: .2, state: 'maybe' as const }))]} /></Card>
-    <ul className="ws-rows">{data.records.map((r) => <RecordRow key={r.id} record={r} peer={data.records.find(x=>x.id!==r.id)?.id} only={data.records.length === 1} done={done} />)}</ul>
+
+    {data.records.length > 1 && (
+      <div className="jm-diagram" role="region" aria-label="Joined source records relationship diagram">
+        <div className="jm-diagram-root">
+          <small>Consolidated customer profile</small>
+          <strong>{data.company.name}</strong>
+          <span>{data.records.length} records · {sourcesCount} {sourcesCount === 1 ? 'source' : 'sources'}</span>
+        </div>
+        <div className="jm-diagram-stem" aria-hidden />
+        <div className="jm-diagram-branches">
+          {data.records.map((r) => {
+            const slot = selected[0] === r.id ? 'A' : selected[1] === r.id ? 'B' : null
+            const isOpen = expandedId === r.id
+            const idBadge = r.gstin || r.phone || r.email || (r.pin_code ? `PIN ${r.pin_code}` : 'No identifier')
+            return (
+              <article key={r.id} className={`jm-source-card${slot ? ' is-selected' : ''}`}>
+                <div className="jm-source-node" aria-hidden />
+                <div className="jm-source-top">
+                  <small>{r.source}</small>
+                  <span className={`jm-status-pill${r.status === 'uncertain' ? ' is-review' : ''}`}>
+                    {r.status === 'verified' ? 'Verified' : r.status === 'uncertain' ? 'Needs review' : `${percent(r.confidence)} match`}
+                  </span>
+                </div>
+                <button type="button" className="jm-source-name" aria-expanded={isOpen} onClick={() => setExpandedId(isOpen ? null : r.id)}>
+                  <strong>{r.name}</strong>
+                  <small>{idBadge}</small>
+                </button>
+                {isOpen && (
+                  <div className="jm-source-detail">
+                    <small>{r.reason}</small>
+                    <small>{r.orders} {r.orders === 1 ? 'order' : 'orders'} · {rupees(r.value_paise)}</small>
+                    {r.address && <small>{r.address}</small>}
+                  </div>
+                )}
+                <button
+                  type="button"
+                  className={`ws-button small${slot ? '' : ' quiet'}`}
+                  aria-pressed={!!slot}
+                  onClick={() => togglePick(r.id)}
+                >
+                  {slot ? `Selected as ${slot}` : selected[0] ? (selected[1] ? 'Replace B' : 'Select as B') : 'Select as A'}
+                </button>
+              </article>
+            )
+          })}
+        </div>
+
+        <div className="jm-pair-bar" role="status" aria-live="polite">
+          <strong>Selected {selectedCount} of 2</strong>
+          <div className="jm-pair-actions">
+            <button type="button" className="ws-button small" disabled={selectedCount < 2} onClick={() => setComparing(true)}>
+              Compare selected records
+            </button>
+            <button type="button" className="ws-button quiet small" disabled={selectedCount < 2} onClick={swapPick}>
+              <ArrowLeftRight size={14} aria-hidden /> Swap sides
+            </button>
+            <button type="button" className="ws-button quiet small" disabled={selectedCount === 0} onClick={clearPick}>
+              Clear selection
+            </button>
+          </div>
+        </div>
+      </div>
+    )}
+
+    {comparing && selected[0] && selected[1] && (
+      <section className="ws-panel jm-inline-compare" aria-label="Selected record comparison">
+        <div className="jm-bar">
+          <h2>Comparing selected records</h2>
+          <button type="button" className="ws-button quiet small" onClick={() => setComparing(false)}>Close comparison</button>
+        </div>
+        <Pair a={selected[0]} b={selected[1]} done={(text) => { clearPick(); done(text) }} />
+      </section>
+    )}
+
+    <ul className="ws-rows">{data.records.map((r) => <RecordRow key={r.id} record={r} peer={data.records.find(x => x.id !== r.id)?.id} only={data.records.length === 1} done={done} />)}</ul>
   </section>
 }
 

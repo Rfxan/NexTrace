@@ -35,9 +35,84 @@ def search(w, query, joined=False, offset=0):
     return dict(items=rows[:20], more=len(rows)>20)
 
 
-def history(w, offset=0, action=None):
+def joined_groups(w, query='', count_filter='all', offset=0):
+    """Group joined records (>= 2 linked records) by consolidated customer profile."""
+    term = (query or '').strip().lower()
+    phone = matching.clean_phone(term)
+    rows = directory(w, """ AND c.id IS NOT NULL
+        AND EXISTS (SELECT 1 FROM record_links p WHERE p.company_id=c.id AND p.record_id!=r.id)
+        ORDER BY c.legal_name, r.id""")
+    grouped = {}
+    for row in rows:
+        cid = row['company_id']
+        if cid not in grouped:
+            grouped[cid] = {
+                'company_id': cid,
+                'company': row['company'] or row['name'] or f'Customer #{cid}',
+                'city': row['city'],
+                'industry': row['industry'],
+                'records': [],
+                'sources': set(),
+                'needs_review': False,
+                'statuses': set(),
+            }
+        g = grouped[cid]
+        g['records'].append(row)
+        g['sources'].add(row['source'])
+        if row['confidence_status']:
+            g['statuses'].add(row['confidence_status'])
+        if row['confidence_status'] in ('uncertain', 'needs_review'):
+            g['needs_review'] = True
+
+    all_groups = []
+    for g in grouped.values():
+        if term:
+            haystack = ' '.join([
+                g['company'] or '',
+                g['city'] or '',
+                *[
+                    f"{r['name'] or ''} {r['gstin'] or ''} {r['phone'] or ''} {r['email'] or ''} {r['domain'] or ''} {r['pin'] or ''} {r['source'] or ''}"
+                    for r in g['records']
+                ],
+            ]).lower()
+            phone_match = bool(phone) and any(phone in matching.clean_phone(r['phone'] or '') for r in g['records'])
+            if term not in haystack and not phone_match:
+                continue
+        all_groups.append({
+            'company_id': g['company_id'],
+            'company': g['company'],
+            'city': g['city'],
+            'industry': g['industry'],
+            'record_count': len(g['records']),
+            'source_count': len(g['sources']),
+            'sources': sorted(g['sources']),
+            'needs_review': g['needs_review'],
+            'verification_status': 'Needs review' if g['needs_review'] else ('Verified' if 'verified' in g['statuses'] else 'Probable'),
+            'records': g['records'],
+        })
+
+    all_groups.sort(key=lambda x: (-x['record_count'], (x['company'] or '').lower(), x['company_id']))
+    counts = {
+        'all': len(all_groups),
+        'two': sum(1 for g in all_groups if g['record_count'] == 2),
+        'three_plus': sum(1 for g in all_groups if g['record_count'] >= 3),
+        'review': sum(1 for g in all_groups if g['needs_review']),
+    }
+    if count_filter == '2':
+        filtered = [g for g in all_groups if g['record_count'] == 2]
+    elif count_filter == '3plus':
+        filtered = [g for g in all_groups if g['record_count'] >= 3]
+    elif count_filter == 'review':
+        filtered = [g for g in all_groups if g['needs_review']]
+    else:
+        filtered = all_groups
+    page = filtered[offset:offset + 20]
+    return {'items': page, 'more': offset + 20 < len(filtered), 'total': len(filtered), 'counts': counts}
+
+
+def history(w, offset=0, action=None, q='', origin=None, date_from=None, date_to=None):
     # Current pair outcomes plus append-only decisions from this review workflow.
-    rows = w.rows("""SELECT * FROM (
+    base_sql = """SELECT * FROM (
         SELECT i.id,coalesce(i.reviewed_at,i.created_at) at_time,i.record_a a,i.record_b b,
          i.status action,i.reasons details,i.reviewed_at reviewed,'pair' kind
         FROM identity_matches i WHERE i.status IN ('accepted','rejected')
@@ -50,19 +125,69 @@ def history(w, offset=0, action=None):
         AND (field_name!='canonical_company' OR NOT EXISTS (SELECT 1 FROM change_log x
           WHERE x.field_name='record_review' AND x.entity_id=change_log.entity_id
           AND json_extract(x.new_value,'$.link_change')=change_log.id))
-        ) WHERE (:action IS NULL OR action=:action)
-        ORDER BY at_time DESC,kind,id DESC LIMIT 31 OFFSET :start""", start=offset, action=action)
+        )"""
+    all_rows = w.rows(base_sql + " ORDER BY at_time DESC,kind,id DESC")
+    term = (q or '').strip().lower()
+    # Preload directory rows once for fast grouping, counts and full-dataset filtering.
+    record_ids = {int(r['a']) for r in all_rows if r['a'] is not None} | {int(r['b']) for r in all_rows if r['b'] is not None}
+    dir_map = {}
+    if record_ids:
+        for dr in directory(w, ' AND r.id IN (SELECT value FROM json_each(:ids))', ids=json.dumps(sorted(record_ids))):
+            dir_map[dr['id']] = dr
+
+    def matches_filters(r, recs):
+        is_manual = bool(r['reviewed'])
+        if origin == 'manual' and not is_manual:
+            return False
+        if origin == 'automatic' and is_manual:
+            return False
+        day_str = str(r['at_time'] or '')[:10]
+        if date_from and day_str < date_from:
+            return False
+        if date_to and day_str > date_to:
+            return False
+        if term:
+            d = json.loads(r['details']) if isinstance(r['details'], str) else (r['details'] or {})
+            reason_txt = (d.get('reason') or d.get('review_explanation') or d.get('explanation') or '') if isinstance(d, dict) else ''
+            haystack = ' '.join([
+                reason_txt,
+                *[f"{rec['name'] or ''} {rec['company'] or ''} {rec['source'] or ''} {rec['gstin'] or ''}" for rec in recs],
+            ]).lower()
+            if term not in haystack:
+                return False
+        return True
+
+    scoped = []
+    counts = {'all': 0}
+    for r in all_rows:
+        recs = [dir_map[i] for i in (r['a'], r['b']) if i in dir_map]
+        if not recs:
+            continue
+        if not matches_filters(r, recs):
+            continue
+        counts['all'] += 1
+        act = r['action']
+        counts[act] = counts.get(act, 0) + 1
+        if action is None or act == action:
+            scoped.append((r, recs))
+
+    page_rows = scoped[offset:offset + 30]
     items = []
-    for r in rows[:30]:
+    for r, recs in page_rows:
         d = json.loads(r['details']) if isinstance(r['details'], str) else r['details']
         d = d if isinstance(d, dict) else {}
-        records = directory(w, ' AND r.id IN (:a,:b) ORDER BY r.id=:a DESC', a=r['a'], b=r['b'])
-        if not records:
-            continue
-        items.append(dict(at=r['at_time'], action=r['action'], manual=bool(r['reviewed']),
-                          records=records, reason=d.get('reason') or d.get('review_explanation') or d.get('explanation'),
-                          rule=d.get('rule'), result=d.get('company_id'), original=r['a']))
-    return dict(items=items, more=len(rows)>30)
+        items.append(dict(
+            at=r['at_time'],
+            action=r['action'],
+            manual=bool(r['reviewed']),
+            records=recs,
+            reason=d.get('reason') or d.get('review_explanation') or d.get('explanation'),
+            rule=d.get('rule'),
+            result=d.get('company_id'),
+            reviewer=d.get('reviewer'),
+            original=r['a'],
+        ))
+    return dict(items=items, more=offset + 30 < len(scoped), total=len(scoped), counts=counts)
 
 
 def normal(record):

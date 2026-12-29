@@ -32,8 +32,8 @@
 .ir-meter { width: 78px; background: var(--ws-line); }
 .ir-meter, .ir-meter i { display: block; height: 6px; border-radius: 5px; }
 .ir-meter i { background: var(--ws-accent); }
-.ir-good, .ir-warn { display: flex; gap: 6px; align-items: center; color: var(--ws-good); font-weight: 550; }
-.ir-warn { color: var(--ws-warn); }
+.ir-good, .ir-warn { display: flex; gap: 6px; align-items: center; color: var(--nx-accent-text); font-weight: 600; }
+.ir-warn { color: var(--nx-text-muted); }
 .ir-good svg, .ir-warn svg { flex-shrink: 0; }
 .ir-points { display: inline-flex; justify-content: center; min-width: 44px; border-radius: 6px; padding: 2px 8px;
   font-size: 13.5px; font-weight: 700; background: color-mix(in srgb,currentColor 11%,transparent); }
@@ -177,7 +177,7 @@
 /* The industry points in four steps. */
 .ir-worked { counter-reset: step; display: grid; grid-template-columns: .8fr 1.3fr 1fr 1fr; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .ir-worked > li { counter-increment: step; border: 1px solid var(--ws-line); border-radius: 10px; padding: 14px; }
-.ir-worked > li::before { content: counter(step); display: grid; place-items: center; width: 26px; height: 26px; margin-bottom: 8px; border-radius: 50%; font-weight: 700; font-size: 13px; color: white; background: #375f9f; }
+.ir-worked > li::before { content: counter(step); display: grid; place-items: center; width: 26px; height: 26px; margin-bottom: 8px; border-radius: 50%; font-weight: 700; font-size: 13px; color: var(--nx-surface); background: var(--ws-accent); }
 .ir-report .ir-worked h3 { font-size: 15px; margin: 0; }
 .ir-worked p { color: var(--nx-text-muted); font-size: 13.5px; }
 .ir-worked strong { display: block; font-size: 19px; }
@@ -186,12 +186,12 @@
 .ir-race, .ir-steps { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
 .ir-race i, .ir-race em { display: block; height: 7px; border-radius: 4px; }
 .ir-race i { background: var(--ws-line); margin-top: 2px; }
-.ir-race em { background: #9aabc4; }
+.ir-race em { background: var(--nx-text-soft); }
 .ir-race [data-on] { font-weight: 700; }
-.ir-race [data-on] em { background: #375f9f; }
+.ir-race [data-on] em { background: var(--ws-accent); }
 .ir-steps { gap: 5px; }
 .ir-steps li { display: flex; justify-content: space-between; padding: 5px 10px; border-radius: 7px; background: var(--nx-surface-muted); }
-.ir-steps [data-on] { color: white; background: #375f9f; font-weight: 700; }
+.ir-steps [data-on] { color: var(--nx-surface); background: var(--ws-accent); font-weight: 700; }
 .ir-report .ir-content > .ir-final { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-top: 14px; padding: 14px; border: 0; border-radius: 10px; background: var(--nx-surface-muted); font-size: 16px; font-weight: 600; }
 .ir-content > .ir-final .ir-points { font-size: 18px; }
 @media (max-width: 940px) { .ir-worked { grid-template-columns: 1fr 1fr; } }

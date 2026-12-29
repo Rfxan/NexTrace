@@ -238,9 +238,21 @@ class Example(BaseModel):
     pin: str = ''
 
 
+class JoinedLookup(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    q: str = Field(default='', max_length=200)
+    count_filter: Literal['all', '2', '3plus', 'review'] = 'all'
+    offset: int = Field(default=0, ge=0, le=10000000)
+
+
 @router.post('/identity/search', dependencies=[Depends(seller)])
 def lookup_records(data: Data, body: Lookup):
     return record_review.search(data, body.q, body.joined, body.offset)
+
+
+@router.post('/identity/joined-groups', dependencies=[Depends(seller)])
+def lookup_joined_groups(data: Data, body: JoinedLookup):
+    return record_review.joined_groups(data, body.q, body.count_filter, body.offset)
 
 
 @router.post('/identity/try', dependencies=[Depends(seller)])
@@ -257,8 +269,12 @@ def compare_records(data: Data, left: int, right: int):
 def decision_history(
     data: Data, offset: int = Query(default=0, ge=0, le=10000000),
     action: Literal['accepted', 'rejected', 'split', 'join', 'move', 'separate', 'canonical_company'] | None = None,
+    q: str = Query(default='', max_length=200),
+    origin: Literal['manual', 'automatic'] | None = None,
+    date_from: str | None = Query(default=None, pattern=r'^\d{4}-\d{2}-\d{2}$'),
+    date_to: str | None = Query(default=None, pattern=r'^\d{4}-\d{2}-\d{2}$'),
 ):
-    return record_review.history(data, offset, action)
+    return record_review.history(data, offset, action, q=q, origin=origin, date_from=date_from, date_to=date_to)
 
 
 class Decision(BaseModel):
