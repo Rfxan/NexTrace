@@ -290,11 +290,21 @@ class Changes:
             return {**result, 'closed_customers': len(closed)}
 
 
-def sample_orders(session, reference):
+def sample_orders(session, reference, *, simple=False):
     """A small order file that shows each outcome: joined, new, unsure, and refused lines."""
     w = Workspace(session, reference)
     products, companies = w.products(), {c['name']: c for c in w.companies().values()}
     day = reference.astimezone(INDIA).strftime('%d-%m-%Y')
+    if simple:
+        # Use only the synthetic example identity, never export real customer contacts.
+        sensor = 'Inductive proximity sensor S100'
+        product = next((p['name'] for p in products if p['name'] == sensor), products[0]['name'] if products else '')
+        out = io.StringIO()
+        writer = csv.writer(out)
+        writer.writerow(['Invoice No', 'Date', 'Customer', 'GSTIN', 'Product', 'Quantity'])
+        if product:
+            writer.writerow(['NX-1001', day, 'Torquevale Components', '27RNZXA3250Z1ZX', product, 10])
+        return out.getvalue()
     item = lambda n: products[n % len(products)]['name']
     known = next((r for r in w.customers()['items'] if r['name'] not in ('Lakshmi Automation Pvt Ltd', 'Meru Instruments Pvt Ltd')), None)
     lines = [['Voucher No', 'Date', 'Party Name', 'GSTIN', 'Mobile', 'Email', 'Address', 'PIN Code', 'Item', 'Qty'],
@@ -309,7 +319,7 @@ def sample_orders(session, reference):
     return out.getvalue()
 
 
-def sample_file(session, reference, kind):
+def sample_file(session, reference, kind, *, simple=False):
     """Small files that show each outcome for website visits and public records."""
     w = Workspace(session, reference)
     products = w.products()
@@ -341,6 +351,11 @@ def sample_file(session, reference, kind):
                  ['Trinetra Agri Drones', '', '5 Gokul Road, Hubballi', '580030', 'Drones', 'Hiring', 'Hiring two flight-control engineers', category, day(6), day(2), 'Job board', 'https://jobs.example/trinetra'],
                  ['Old Mill Tools', '', '', '641021', '', 'Rumour', 'May expand', '', day(3), '', 'Unknown blog', '']]
     out = io.StringIO()
+    if simple:
+        # The final row in each training file is an intentional validation error.
+        lines = lines[:-1]
+        if kind == 'products':
+            lines[1][3] = '48500.00'
     csv.writer(out).writerows(lines)
     return out.getvalue()
 

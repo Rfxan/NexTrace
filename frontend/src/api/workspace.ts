@@ -341,7 +341,7 @@ export const importOrders = (text: string) => send<ImportResult & {receipt: File
 export const recordAnswer = (id: number, attribute: string, value: string) => send<{ value: string }>('POST', `/workspace/customers/${id}/answers`, { attribute, value })
 export const checkFile = (kind: FileKind, text: string) => send<FileCheck>('POST', `/workspace/files/${kind}/check`, { text }, 15)
 export const importFile = (kind: FileKind, text: string) => send<FileResult & {receipt: FileReceipt}>('POST', `/workspace/files/${kind}/import`, { text }, 120)
-export const sampleFileUrl = (kind: FileKind) => `${API_BASE_URL}/workspace/files/${kind}/sample`
+export const sampleFileUrl = (kind: FileKind) => `${API_BASE_URL}/workspace/files/${kind}/sample?simple=true`
 export const restartPractice = () => send<{ restarted: boolean }>('POST', '/workspace/practice/restart')
 export const addEnquiry = (value: Record<string, string | number | null>) => send<ImportResult>('POST', '/workspace/enquiries', value)
 export const setSource = (id: number, status: string) => send<{ source: string; status: string; companies_affected: number; before: { high_priority_leads: number }; after: { high_priority_leads: number } }>('PUT', `/workspace/sources/${id}`, { status })
@@ -362,5 +362,6 @@ export const loadReview = get<Info & { items: ReviewItem[]; kept_apart: ReviewIt
 export const loadAccuracy = get<Accuracy>('accuracy')
 export const loadProducts = get<{ items: { id: number; name: string; category: string }[] }>('products')
 export const loadAnswer = (q: string) => get<Info & { title: string | null; ignored: string[]; corrected: { typed: string; used: string }[]; missing: string | null; order: string | null; items: Visits['items'] }>(`ask?q=${encodeURIComponent(q)}`)
-export const sampleOrdersUrl = `${API_BASE_URL}/workspace/orders/sample`
+export const validationSampleUrl = `${API_BASE_URL}/workspace/orders/sample`
+export const sampleOrdersUrl = validationSampleUrl + '?simple=true'
 export const loadInfo = get<Info & { supplier_id: string | null; practice: boolean }>('info')

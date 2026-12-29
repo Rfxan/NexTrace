@@ -13,5 +13,6 @@ test('signing in, searching and importing orders work', async ({ page }) => {
   await page.goto('http://phone.test:8128/data/orders')
   await page.getByRole('button', { name: 'Use the sample file' }).tap()
   await page.getByRole('button', { name: /^Import \d+ orders?$/ }).tap()
+  await page.locator('.ir-outcome summary').first().tap()
   await expect(page.locator('.ws-outcome li').first()).toBeVisible()
 })

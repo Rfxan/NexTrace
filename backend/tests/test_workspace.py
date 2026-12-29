@@ -1638,3 +1638,17 @@ def test_brief_pitches_never_depend_on_stored_suggestions(app, path):
     with closing(sqlite3.connect(path)) as db, db:
         db.execute('UPDATE opportunities SET score=99 WHERE company_id=?', (cid,))
     assert shown() == before
+
+
+@pytest.mark.parametrize('kind', ['orders', 'products', 'visits', 'records'])
+def test_simple_sample_is_ready_to_import(app, kind):
+    route = '/orders' if kind == 'orders' else f'/files/{kind}'
+    raw = app.get(W + route + '/sample?simple=true').text
+    checked = post(app, route + '/check', {'text': raw})
+    assert checked['input']['accepted'] == checked['input']['read'] > 0
+    assert checked['problem_count'] == 0
+    if kind == 'orders':
+        assert checked['orders'] == 1
+        receipt = post(app, route + '/import', {'text': raw})['receipt']
+        assert receipt['matches']['matched'] == 1
+        assert receipt['sales']['completed']['delta']['sales_paise'] == '1800000'

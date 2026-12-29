@@ -315,8 +315,8 @@ test('progressive expansion deduplicates and preserves existing positions and pi
   expect(new URL(requests[0]).searchParams.get('as_of')).toBe(asOf)
   await expect.poll(() => page.locator('.react-flow__node').count()).toBeGreaterThan(graph.nodes.length)
   for (const [id, style] of before)
-    expect(
-      await page
+    await expect.poll(() =>
+      page
         .locator(`.react-flow__node[data-id="${id}"]`)
         .evaluate((el) => getComputedStyle(el).transform),
     ).toBe(style)
