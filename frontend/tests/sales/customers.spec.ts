@@ -40,3 +40,16 @@ test('customer reminder appears on Today and can be removed', async ({ page }) =
   await page.keyboard.press('Escape')
   await expect(row).not.toContainText('Follow-up')
 })
+
+test('customer panel opens joined sources and keeps extra details optional', async ({page})=>{
+  await page.goto('/customers')
+  await page.getByLabel('Find customers').fill('Lakshmi Automation')
+  await page.locator('.cu-row').first().click()
+  const drawer=page.getByRole('dialog')
+  await expect(drawer.locator('.ws-months')).toBeHidden()
+  await drawer.getByText('Purchases over 12 months').press('Enter')
+  await expect(drawer.locator('.ws-months')).toBeVisible()
+  await drawer.getByRole('link',{name:/joined records/i}).click()
+  await expect(page).toHaveURL(/show=records/)
+  await expect(page.getByText('Compare source records').first()).toBeVisible()
+})

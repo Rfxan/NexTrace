@@ -362,6 +362,11 @@ test('a joined record can be separated from the brief', async ({ page }) => {
   await page.getByRole('button', { name: 'Not theirs?' }).last().click()
   await page.getByRole('button', { name: 'Separate it' }).click()
   await expect(page.getByText(/was separated and now has its own page/)).toBeVisible()
+  await page.goto('/review?tab=3')
+  await page.getByRole('group',{name:'Filter by decision'}).getByText('Split',{exact:true}).click()
+  await expect(page.locator('.jm-outcome')).toHaveText(['Split'])
+  await page.locator('.jm-history summary').click()
+  await expect(page.getByText('Does not belong to this company')).toBeVisible()
 })
 
 test('leads can be compared, and the page says why one is ahead', async ({ page }) => {

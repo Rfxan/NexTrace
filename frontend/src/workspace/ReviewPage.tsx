@@ -1,14 +1,18 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { decide, keepApart, loadReview, type RecordDetails, type ReviewItem } from '../api/workspace'
+import { Link, useSearchParams } from 'react-router-dom'
+import { keepApart, loadReview, type ReviewItem } from '../api/workspace'
 import { useApi } from '../hooks/useApi'
 import { useWorkspace } from '../hooks/useWorkspace'
 import { DataTabs } from './DataTabs'
-import { rupees, useTitle } from './format'
+import { money } from '../lib/accountFormat'
+import { useTitle } from './format'
 import { Empty, Heading, Loaded, Notice } from './parts'
 
-const details: [keyof RecordDetails, string][] = [['name', 'Name'], ['gstin', 'GSTIN'], ['phone', 'Phone'], ['email', 'Email'], ['address', 'Address'], ['pin_code', 'PIN code'], ['source', 'Came from']]
-const matches: Partial<Record<keyof RecordDetails, string[]>> = { gstin: ['gstin'], phone: ['phone'], email: ['mailbox', 'domain'], address: ['address'], pin_code: ['pin'] }
+import { Columns2, ScanSearch, UserCheck } from 'lucide-react'
+import { Pair, type Done } from './RecordComparison'
+import { History, Joined, Manual, Playground } from './ReviewTools'
+import './recordReview.css'
+
 const inCommon: Record<string, string> = { gstin: 'GSTIN', phone: 'phone', mailbox: 'email', domain: 'website', address: 'address', pin: 'PIN code' }
 const common = (item: ReviewItem) => {
   const c = item.candidates[0], found = c.same.map((k) => inCommon[k]).filter(Boolean)
@@ -29,20 +33,38 @@ export default function ReviewPage() {
   const [find, setFind] = useState('')
   const state = useApi(`review:${refreshVersion}`, loadReview)
   const done = (text: string) => { setNote(text); refresh() }
-  return <>
-    <Heading title="Review matches">NexTrace joins records only when the evidence is clear. You decide the rest.</Heading>
+  const [params,setParams]=useSearchParams()
+  const tabs=['Suggested matches','Compare manually','Joined records','Decision history','Try matching']
+  const active=Number(params.get('tab'))||0
+  const a=Number(params.get('a')),b=Number(params.get('b'))
+  const data=state.data
+  return <div className="jm">
+    <Heading title="Join & Review Records">Find customer records that may belong to the same business.</Heading>
     <DataTabs />
-    {note && <Notice tone="good">{note}</Notice>}
+    <details className="jm-guide"><summary>How it works</summary>
+      <p>Different systems may spell one buyer’s name differently. NexTrace links clear matches automatically and flags ambiguous cases for you.</p>
+      <div><span><Columns2/>Compare records<small>Check the two original sources.</small></span>
+        <span><ScanSearch/>Check evidence<small>Shared details support a match. Conflicting GSTINs block it.</small></span>
+        <span><UserCheck/>Confirm identity<small>Join, correct or keep separate. Leave uncertain cases open.</small></span></div>
+    </details>
+    {active!==3&&data&&<div className="jm-stats">{[
+      ['Awaiting review',data.items.filter(i=>i.kind!=='related').length],
+      ['Possible duplicates',data.items.filter(i=>i.kind==='related').length],
+      ['Accepted pairs',data.confirmed],['GSTIN conflicts',data.kept_apart.length]
+    ].map(([label,n])=><div key={label}><small>{label}</small><strong>{n.toLocaleString('en-IN')}</strong></div>)}</div>}
+    <div className="ws-filters" role="group" aria-label="Review tools">{tabs.map((title,i)=>
+      <button key={title} aria-pressed={active===i} onClick={()=>{setNote('');setParams(i?{tab:String(i)}:{})}}>{title}</button>)}</div>
+    {note && <Notice>{note}</Notice>}
+    {active===1?<Manual initial={a&&b?[a,b]:undefined} done={text=>{setParams({tab:'1'});done(text)}}/>:
+      active===2?<Joined/>:active===3?<History/>:active===4?<Playground/>:
     <Loaded state={state} retry={refresh}>{({ items: every, kept_apart: apart, value_waiting_paise: waiting }) => {
       const wanted = find.trim().toLowerCase()
       const items = every.filter((i) => !wanted || [i.record, ...i.candidates.map((c) => c.record)].some((r) => `${r.name} ${r.phone ?? ''} ${r.gstin ?? ''} ${r.pin_code ?? ''}`.toLowerCase().includes(wanted)))
       const first = items.filter((i) => i.kind !== 'related'), related = items.filter((i) => i.kind === 'related'), long = every.length > 5
-      const urgent = every.filter((i) => i.kind !== 'related').length
       const listed = related.length > 5, cards = [...(view === 'related' ? [] : first), ...(view === 'first' || listed ? [] : related)]
       return <>
         {every.length ? <>
-          <p className="ws-count">{urgent > 0 ? `${urgent} ${urgent === 1 ? 'match needs' : 'matches need'} a decision.` : 'No orders are held back.'}
-            {every.length > urgent && ` ${every.length - urgent} possible ${every.length - urgent === 1 ? 'duplicate' : 'duplicates'} to check when you have time.`}{Number(waiting) > 0 && ` ${rupees(waiting)} of orders is not counted for any customer until then.`}</p>
+          {Number(waiting)>0&&<p className="ws-count">Orders awaiting a customer match · {money(waiting,'INR')}</p>}
           {long && <div className="ws-queue"><div className="ws-filters">{([['all', 'All', items.length], ['first', 'Answer these first', first.length], ['related', 'Possible duplicates', related.length]] as [View, string, number][])
             .map(([key, label, n]) => <button key={key} aria-pressed={view === key} onClick={() => { setView(key); setShown(5) }}>{label}<span>{n}</span></button>)}</div>
             <input className="ws-field" type="search" aria-label="Find in this list" placeholder="Find a name, phone or PIN" value={find} onChange={(e) => setFind(e.target.value)} /></div>}
@@ -53,8 +75,8 @@ export default function ReviewPage() {
         </> : <Empty title="Nothing to decide">Every record is either clearly joined or clearly separate.</Empty>}
         {apart.length > 0 && <KeptApart items={apart} />}
       </>
-    }}</Loaded>
-  </>
+    }}</Loaded>}
+  </div>
 }
 
 /** Pages that already exist and look alike. Nothing is held back, so many can be answered at once. */
@@ -93,44 +115,21 @@ function Duplicates({ items, done }: { items: ReviewItem[]; done: (text: string)
 function KeptApart({ items }: { items: ReviewItem[] }) {
   const [every, setEvery] = useState(false)
   return <section className="ws-apart"><h2>Kept apart on purpose</h2>
-    <p>{items.length === 1 ? 'This pair looks' : `These ${items.length} pairs look`} alike, but their GSTINs belong to different businesses, so NexTrace never joins them. There is nothing to do.</p>
+    <p>{items.length === 1 ? 'This pair looks' : `These ${items.length} pairs look`} alike, but their GSTINs belong to different businesses, so NexTrace never joins them. Compare the evidence without changing either account.</p>
     <table className="ws-table"><thead><tr><th scope="col">Company</th><th scope="col">Looks like</th><th scope="col">In common</th></tr></thead>
       <tbody>{(every ? items : items.slice(0, 5)).map((i) => <tr key={pairKey(i)}><td><Link to={`/customers/${i.current?.company_id}`}>{i.record.name}</Link><small>{i.record.gstin}</small></td>
-        <td><Link to={`/customers/${i.candidates[0].company_id}`}>{i.candidates[0].record.name}</Link><small>{i.candidates[0].record.gstin}</small></td><td>{common(i)}</td></tr>)}</tbody></table>
+        <td><Link to={`/customers/${i.candidates[0].company_id}`}>{i.candidates[0].record.name}</Link><small>{i.candidates[0].record.gstin}</small><Link to={'/review?tab=1&a='+i.record.id+'&b='+i.candidates[0].record.id}>Compare</Link></td><td>{common(i)}</td></tr>)}</tbody></table>
     {items.length > 5 && !every && <button className="ws-button quiet" onClick={() => setEvery(true)}>Show all {items.length}</button>}</section>
 }
 
-function Card({ item, done }: { item: ReviewItem; done: (text: string) => void }) {
-  const { canChange } = useWorkspace()
-  const [pick, setPick] = useState(0)
-  const [reason, setReason] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  const other = item.candidates[pick], a = item.record, b = other.record
-  async function act(action: 'join' | 'separate' | 'move', text: string) {
-    setBusy(true); setError('')
-    try {
-      const result = await decide(a.id, action, other.company_id, reason.trim().length >= 3 ? reason.trim() : text)
-      done(action === 'separate' ? `${a.name} stays separate${item.kind === 'unplaced' && result.company ? ' and now has its own page' : ''}. NexTrace will not ask again.`
-        : action === 'move' ? `Moved from ${item.current?.company ?? 'the old account'} to ${other.company}${b.gstin ? `, GSTIN ${b.gstin}` : ''}. Its orders moved too.`
-          : `${a.name} now belongs to ${other.company}. Its orders were moved too.`)
-    } catch (problem) { setError(problem instanceof Error ? problem.message : 'This was not saved.'); setBusy(false) }
-  }
-  const same = (key: keyof RecordDetails) => key === 'name' ? ['same', 'close'].includes(other.name_match) : (matches[key] ?? []).some((m) => other.same.includes(m))
-  return <article className="ws-review">
-    <header><div><h2>{item.kind === 'wrong_join' ? `Is ${a.name} in the wrong account?` : item.question}</h2>
-      <p>{item.kind === 'wrong_join' ? `It is in the account of ${item.current?.company ?? 'another company'} now. A newer record with a different GSTIN fits it better.` : `${other.rule}.`}
-        {Number(a.value_paise) > 0 && item.kind !== 'related' && ` ${rupees(a.value_paise)} of orders depends on this.`}</p></div></header>
-    {item.candidates.length > 1 && <label className="ws-pick">Compare with <select value={pick} onChange={(e) => setPick(Number(e.target.value))}>{item.candidates.map((c, i) => <option key={c.company_id} value={i}>{c.company}</option>)}</select></label>}
-    <table><thead><tr><th scope="col"><span className="ws-hidden">Detail</span></th><th scope="col">{item.kind === 'related' ? <Link to={`/customers/${item.current?.company_id}`}>First company</Link> : 'This record'}</th>
-      <th scope="col"><Link to={`/customers/${other.company_id}`}>{item.kind === 'related' ? 'Second company' : 'Possible match'}</Link></th></tr></thead>
-      <tbody>{details.filter(([key]) => a[key] || b[key]).map(([key, label]) => <tr key={key} className={key !== 'source' && same(key) ? 'same' : undefined}><th scope="row">{label}</th>
-        <td>{a[key] || <i>Not given</i>}</td><td>{b[key] || <i>Not given</i>}{key !== 'source' && same(key) && <b>Matches</b>}</td></tr>)}</tbody></table>
-    {error && <p className="ws-error" role="alert">{error}</p>}
-    {canChange && <div className="ws-buttons">
-      {item.kind === 'wrong_join' ? <button className="ws-button" disabled={busy} onClick={() => void act('move', 'Fits the other company better')}>Move it to the other account</button>
-        : !other.gstin_conflict && <button className="ws-button" disabled={busy} onClick={() => void act('join', 'Confirmed as the same company')}>Same company, join them</button>}
-      <button className="ws-button quiet" disabled={busy} onClick={() => void act('separate', 'Confirmed as different companies')}>{item.kind === 'wrong_join' ? 'No, leave it where it is' : 'Different, keep separate'}</button>
-      <input className="ws-field" aria-label="Reason (optional)" placeholder="Reason (optional)" maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} /></div>}
+function Card({item,done}:{item:ReviewItem;done:Done}) {
+  const [pick,setPick]=useState(0)
+  const other=item.candidates[pick]
+  return <article className="ws-panel">
+    <h2>{item.kind==='wrong_join'?'Is '+item.record.name+' in the wrong account?':item.question}</h2>
+    {item.kind==='wrong_join'&&<p>Currently in {item.current?.company}. A different record here has a conflicting GSTIN. Check the individual record before moving it.</p>}
+    {item.candidates.length>1&&<label>Compare with <select className="ws-field" value={pick} onChange={e=>setPick(Number(e.target.value))}>
+      {item.candidates.map((c,i)=><option key={c.company_id} value={i}>{c.company}</option>)}</select></label>}
+    <Pair a={item.record.id} b={other.record.id} done={done}/>
   </article>
 }

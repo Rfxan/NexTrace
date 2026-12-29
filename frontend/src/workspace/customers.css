@@ -29,7 +29,8 @@
 .cu-fields label,.cu-schedule label { display: grid; font-size: 13px; font-weight: 600; gap: 6px; min-width: 0; }
 .cu-fields :is(input,select) { font-weight: 450; width: 100%; }
 .cu-caption { margin: 12px 0; justify-content: space-between; font-size: 13px; }
-.cu-caption button,.cu-schedule div button,.cu-drawer a:not(.ws-button) { color: var(--ws-accent); font-weight: 650; }
+.cu-caption button {color:var(--ws-accent);font-weight:650}
+.cu-schedule div button,.cu-drawer a:not(.ws-button) { color: var(--nx-accent-text); font-weight: 650; }
 .cu-summary { grid-template-columns: repeat(auto-fit,minmax(min(260px,100%),1fr)); margin-bottom: 17px; }
 .cu-summary section { padding: 15px 17px; container-type: inline-size; }
 .cu-summary h2 { font-size: 16px; margin: 0 0 9px; }
@@ -68,16 +69,47 @@
 .cu-drawer .ld-inside > header { border-bottom: 1px solid var(--ws-line); margin-bottom: 12px; }
 .cu-drawer .ld-icon { display: grid; place-items: center; }
 .cu-facts,.cu-actions,.cu-product { justify-content: space-between; flex-wrap: wrap; margin: 10px 0; }
-.cu-actions { justify-content: flex-start; gap: 18px; }
-.cu-drawer .cu-schedule { display: flex; align-items: end; flex-wrap: wrap; gap: 9px; background: var(--nx-surface-muted); border-radius: 12px; padding: 13px; margin-top: 14px; }
-.cu-schedule input { background: var(--nx-surface); color: inherit; border: 1px solid var(--ws-line); border-radius: 8px; padding: 8px; min-height: 44px; min-width: 0; }
-.cu-schedule > div { width: 100%; font-size: 13px; }
-.cu-schedule div button { margin-left: 10px; }
-.cu-schedule [role=status] { color: var(--ws-good); font-weight: 650; }
-.cu-schedule [role=alert] { color: var(--ws-bad); }
-.cu-advice { padding: 13px 16px; border-radius: 10px; margin: 16px 0; background: color-mix(in srgb,var(--ws-good) 7%,transparent); }
-.cu-advice h3 { margin-top: 0; color: var(--ws-good); }
-.cu-advice p:last-child { margin: 0; }
+.cu-actions {gap:12px; margin:14px 0}
+.cu-drawer .cu-facts,.cu-dates {display:grid;grid-template-columns:1fr .8fr 1.1fr;gap:8px}
+.cu-drawer .cu-facts {padding:14px;border-radius:12px;background:var(--nx-surface-muted)}
+.cu-facts b,.cu-dates b {display:block;color:var(--nx-text);font-size:15px;margin-top:3px}
+.cu-facts>div+div {border-left:1px solid var(--ws-line);padding-left:12px}
+.cu-facts>div:last-child b,.cu-dates span:last-child b {color:var(--nx-accent-text)}
+.cu-contact {display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px 10px;border-top:1px solid var(--ws-line);padding:16px 0}
+.cu-drawer .cu-contact h3,.cu-drawer .cu-timing h3 {margin:0}
+.cu-address {grid-column:1/-1;display:grid;gap:5px;color:var(--nx-text-body)}
+.cu-drawer .cu-address a {font-weight:500}
+.cu-drawer a {display:inline-flex;align-items:center;gap:6px;max-width:100%}
+.cu-drawer svg {flex-shrink:0}
+.cu-drawer .cu-schedule {display:flex;align-items:end;flex-wrap:wrap;gap:10px;padding-bottom:16px}
+.cu-schedule label {flex:1 1 148px}
+.cu-schedule input {background:var(--nx-surface);color:inherit;border:1px solid var(--nx-border);border-radius:8px;padding:8px;min-height:44px;min-width:0;width:100%}
+.cu-schedule > div {width:100%;font-size:13px}
+.cu-schedule div button {margin-left:10px}
+.cu-schedule [role=status],.cu-schedule [role=alert] {color:var(--nx-accent-text);font-weight:650}
+.cu-drawer :is(a,button,summary,input):focus-visible {outline:2px solid var(--ws-accent);outline-offset:2px}
+.cu-timing,.cu-more {border-top:1px solid var(--ws-line)}
+.cu-timing {padding:16px 0}
+.cu-track {background:var(--nx-surface-muted);border-radius:8px;margin:14px 0;height:6px}
+.cu-track i {display:block;background:var(--ws-accent);border-radius:inherit;height:100%;position:relative}
+.cu-track i:after {content:'';position:absolute;right:-4px;top:-2px;border-radius:50%;width:10px;height:10px;background:var(--ws-accent)}
+.cu-dates,.cu-timing details {font-size:13px;color:var(--nx-text-muted)}
+.cu-dates span:last-child {text-align:right}
+.cu-drawer .cu-timing details {margin-top:12px;padding:0;border:none}
+.cu-drawer .cu-timing summary {color:var(--nx-text-muted);font-weight:500}
+.cu-drawer details.cu-more {margin:0;padding:0}
+.cu-drawer summary {cursor:pointer}
+.cu-drawer details summary:hover,.cu-drawer summary::marker {color:var(--nx-accent-text)}
+.cu-drawer .cu-more summary {font-weight:650;padding:14px 0;color:var(--nx-text)}
+.cu-drawer .ws-months .fill-c1 {fill:var(--nx-text-muted)}
+.cu-drawer .ws-months .fill-accent {fill:var(--ws-accent)}
+.cu-drawer .ld-inside>a {margin-top:14px}
+@media(max-width:500px) {
+  .cu-drawer .cu-facts {padding:10px}
+  .cu-facts>div+div {padding-left:7px}
+  .cu-dates b,.cu-facts b {font-size:14px}
+  .cu-drawer .cu-actions {font-size:13px}
+}
 .cu-product { border-bottom: 1px solid var(--ws-line); padding-bottom: 10px; }
 @media(max-width: 1130px) {
   .cu-fields { grid-template-columns: repeat(2,minmax(0,1fr)); }
@@ -119,7 +151,6 @@
 .cu-row[data-status="Gone quiet"] .cu-cycle i i { background: var(--ws-bad); }
 @media(max-width: 500px) {
   .cu-schedule .ws-button,.cu-schedule label { width: 100%; }
-  .cu-drawer .ws-reorder p span { font-size: 11px; }
   .cu-toolbar select { padding-inline: 6px; }
   .cu .cu-toolbar > button { padding-inline: 8px; }
 }

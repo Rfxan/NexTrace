@@ -302,7 +302,7 @@ export const loadVisits = (params: string) => get<Visits>(`visits?${params}`)
 export const searchWorkspace = (q: string) => apiRequest<SearchResult>(`/workspace/search?q=${encodeURIComponent(q)}`)
 
 /** Send a change. Problems come back as a sentence the person can act on. */
-async function send<T>(method: 'POST' | 'PUT' | 'DELETE', path: string, body?: unknown, minutes = 2): Promise<T> {
+export async function send<T>(method: 'POST' | 'PUT' | 'DELETE', path: string, body?: unknown, minutes = 2): Promise<T> {
   let response: Response
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
@@ -358,7 +358,7 @@ export const removeConnection = (name: string) => send<{ removed: string }>('POS
 export const signIn = (name: string, password: string) => send<SessionState>('POST', '/session', { name, password })
 export const signOut = () => send<SessionState>('DELETE', '/session')
 export const loadSession = (signal: AbortSignal) => apiRequest<SessionState>('/session', signal)
-export const loadReview = get<Info & { items: ReviewItem[]; kept_apart: ReviewItem[]; value_waiting_paise: string }>('review')
+export const loadReview = get<Info & { confirmed:number; items: ReviewItem[]; kept_apart: ReviewItem[]; value_waiting_paise: string }>('review')
 export const loadAccuracy = get<Accuracy>('accuracy')
 export const loadProducts = get<{ items: { id: number; name: string; category: string }[] }>('products')
 export const loadAnswer = (q: string) => get<Info & { title: string | null; ignored: string[]; corrected: { typed: string; used: string }[]; missing: string | null; order: string | null; items: Visits['items'] }>(`ask?q=${encodeURIComponent(q)}`)

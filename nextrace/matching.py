@@ -254,7 +254,7 @@ def details(record):
             'address': getattr(record, 'raw_address', None), 'pin': getattr(record, 'pin_code', None)}
 
 
-def decide(a, b):
+def decide(a, b, *, trace=None):
     """Compare two records. Returns (confidence, status, reasons)."""
     a, b = details(a), details(b)
     level, similarity, common = compare_names(a['name'], b['name'])
@@ -308,10 +308,13 @@ def decide(a, b):
         doubt *= 1 - value
     score = min(.99, 1 - doubt)
     # Details that disagree pull confidence down, so it always agrees with the decision.
-    if status == 'accepted':
-        score = max(JOIN_AT, score * (1 if named else .95))
-    else:
-        score = min(JOIN_AT - .05, score * (.9 if named else .75))
+    accepted = status == 'accepted'
+    factor = (1 if named else .95) if accepted else (.9 if named else .75)
+    limit = JOIN_AT if accepted else JOIN_AT - .05
+    if trace is not None:
+        trace.update(base=score, multiplier=factor, limit=limit, floor=accepted,
+                     conflict_cap=.45 if gstin == 'conflict' else None)
+    score = (max if accepted else min)(limit, score * factor)
     if gstin == 'conflict':
         score = min(score, .45)
     return round(score, 4), status, {

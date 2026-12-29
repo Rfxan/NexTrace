@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { ArrowLeft, ArrowUpRight, ChevronDown, Clock, HelpCircle, Mail, Phone, RotateCcw, Sparkles } from 'lucide-react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { decide, loadBrief, recordAnswer, type Brief, type Fact, type LinkedRecord, type RankedProduct, type SellSort } from '../api/workspace'
+import { compare, saveDecision, type Comparison } from '../api/recordReview'
+import { loadBrief, recordAnswer, type Brief, type Fact, type LinkedRecord, type RankedProduct, type SellSort } from '../api/workspace'
 import { useApi } from '../hooks/useApi'
 import { useWorkspace } from '../hooks/useWorkspace'
 import { ago, day, industryOf, moment, place, rupees, useTitle } from './format'
@@ -249,27 +250,41 @@ function Records({ data, done }: { data: Brief; done: (text: string) => void }) 
       <StarGraph centre={String(data.records.length)} under={data.records.length === 1 ? 'record' : 'records'} label={`Records joined into ${data.company.name}`} spokes={[
         ...data.records.map((r) => ({ id: r.id, name: r.name, note: `${r.source}, ${percent(r.confidence)}`, strength: r.confidence, state: r.status === 'uncertain' ? 'maybe' as const : 'on' as const })),
         ...data.possible_records.map((r) => ({ id: r.id, name: r.name, note: `${r.source}, maybe`, strength: .2, state: 'maybe' as const }))]} /></Card>
-    <ul className="ws-rows">{data.records.map((r) => <RecordRow key={r.id} record={r} only={data.records.length === 1} done={done} />)}</ul>
+    <ul className="ws-rows">{data.records.map((r) => <RecordRow key={r.id} record={r} peer={data.records.find(x=>x.id!==r.id)?.id} only={data.records.length === 1} done={done} />)}</ul>
   </section>
 }
 
-function RecordRow({ record: r, only, done }: { record: LinkedRecord; only: boolean; done: (text: string) => void }) {
+function RecordRow({ record: r, peer, only, done }: { record: LinkedRecord; peer?: number; only: boolean; done: (text: string) => void }) {
   const { canChange, refresh } = useWorkspace()
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [asking, setAsking] = useState(false)
+  const [preview,setPreview]=useState<Comparison>()
+  async function checkSplit(){
+    if(!peer)return
+    setBusy(true);setError('');setPreview(undefined)
+    try{
+      const view=await compare(r.id,peer,new AbortController().signal)
+      if(!view.actions.includes('split'))throw new Error('This record changed. Reload the profile.')
+      setPreview(view);setAsking(true)
+    }catch(err){setError(err instanceof Error?err.message:'Preview unavailable')}
+    finally{setBusy(false)}
+  }
   async function split() {
+    if(!preview)return
     setBusy(true); setError('')
     try {
-      await decide(r.id, 'split', null, 'Does not belong to this company')
+      await saveDecision(preview, 'split', 'Does not belong to this company')
       done(`${r.name} from ${r.source} was separated and now has its own page.`); refresh()
     } catch (reason) { setError(reason instanceof Error ? reason.message : 'This was not saved.'); setBusy(false) }
   }
   return <li><div className="ws-row-main"><strong>{r.name}</strong>
     <span>{[r.source, r.gstin, r.phone, r.email, r.pin_code && `PIN ${r.pin_code}`].filter(Boolean).join(' · ')}</span>
+    {peer&&<Link className="ws-plain" to={'/review?tab=1&a='+r.id+'&b='+peer}>Compare source records</Link>}
+    {asking&&preview&&<span>This opens a separate profile for {r.name} with {preview.subject.orders} completed orders worth {rupees(preview.subject.paise)}. Other records stay here.</span>}
     <span>{r.reason}.{r.orders > 0 && ` Brought ${r.orders} ${r.orders === 1 ? 'order' : 'orders'} worth ${rupees(r.value_paise)}.`}</span>
     {error && <span className="ws-error" role="alert">{error}</span>}</div>
     {canChange && !only ? asking ? <span className="ws-buttons"><button className="ws-button small" disabled={busy} onClick={() => void split()}>{busy ? 'Separating…' : 'Separate it'}</button>
-      <button className="ws-button quiet small" onClick={() => setAsking(false)}>Cancel</button></span> : <button className="ws-button quiet small" onClick={() => setAsking(true)}>Not theirs?</button> : <span />}
+      <button className="ws-button quiet small" onClick={() => setAsking(false)}>Cancel</button></span> : <button className="ws-button quiet small" disabled={busy} onClick={() => void checkSplit()}>Not theirs?</button> : <span />}
     <div className="ws-row-value"><strong>{percent(r.confidence)}</strong><span>{r.status === 'verified' ? 'checked by a person' : r.status === 'uncertain' ? 'needs checking' : 'match confidence'}</span></div></li>
 }

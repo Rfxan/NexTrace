@@ -17,7 +17,7 @@ from nextrace.db import connect_for_changes
 from nextrace.freshness import INDIA
 from nextrace.matching import GENERIC_DOMAINS
 
-from . import import_receipt, pipeline_store, recommendation_changes, undo
+from . import import_receipt, pipeline_store, recommendation_changes, record_review, undo
 from .workspace_service import Workspace
 
 _writing = threading.Lock()
@@ -216,25 +216,33 @@ class Changes:
             customer['before'], customer['after'] = before.get(customer['company_id']), after.get(customer['company_id'])
         return result
 
-    def decide(self, record_id, action, company_id, reason):
+    def decide(self, record_id, action, company_id, reason, peer=None, token=None):
         """Join, keep separate, move or split one record, then refresh only the companies involved."""
-        with self.writing() as engine:
+        if (peer is None) != (token is None):
+            raise ValueError('Compare these records again before saving')
+        if len(reason.strip()) < 3:
+            raise ValueError('Give a short reason for the decision')
+        with self.writing(keep_undo=True) as engine:
             with self.comparing(engine, 'identity') as seen, Session(engine) as s, s.begin():
+                pair_id = record_review.prepare(s, self.now, record_id, company_id, action, peer, token) if peer else None
                 link = s.get(m.RecordLink, record_id)
                 old = link.company_id if link else None
                 if action == 'join':
-                    new = accounts.confirm_join(s, record_id, company_id, reason)
+                    new = accounts.confirm_join(s, record_id, company_id, reason, pair_id=pair_id)
                 elif action == 'separate':
                     new = accounts.keep_separate(s, record_id, company_id, reason)
                 elif action == 'move':
-                    old, new = accounts.move_record(s, record_id, company_id, reason)
+                    old, new = accounts.move_record(s, record_id, company_id, reason, pair_id=pair_id)
                 else:
                     old, new = accounts.split_record(s, record_id, reason)
+                record_review.log(s, record_id, peer, action, old, new, reason, pair_id)
                 touched = sorted({i for i in (old, new, company_id) if i and s.get(m.Company, i)})
                 refresh_opportunities(s, self.as_of, company_ids=touched)
                 names = {i: s.get(m.Company, i).legal_name for i in touched}
                 seen.touching({old, new, company_id})
-            return {'company_id': new, 'company': names.get(new), 'companies': [{'id': i, 'name': names[i], **v} for i, v in self.picture(engine, set(touched)).items()]}
+            undo.drop(self.path)
+            return {'record_id': record_id, 'peer': peer, 'action': action, 'affected_ids': touched,
+                    'company_id': new, 'company': names.get(new), 'companies': [{'id': i, 'name': names[i], **v} for i, v in self.picture(engine, set(touched)).items()]}
 
     def keep_apart(self, choices, reason):
         """Answer many 'one business or two?' questions at once with 'two'. Joining is always one at a time."""

@@ -228,6 +228,7 @@ def test_swagger_and_openapi(client):
     assert {path for path, methods in workspace.items() if methods != {'get'}} == {
         '/api/session', '/api/workspace/enquiries', '/api/workspace/leads/{company_id}', '/api/workspace/orders/check', '/api/workspace/orders/import',
         '/api/workspace/files/{kind}/check', '/api/workspace/files/{kind}/import', '/api/workspace/files/excel', '/api/workspace/last-import/undo',
+        '/api/workspace/identity/search', '/api/workspace/identity/try',
         '/api/workspace/people/delete', '/api/workspace/people/expired', '/api/workspace/people/find', '/api/workspace/review/separate', '/api/workspace/review/{record_id}',
         '/api/workspace/sources/{source_id}', '/api/connect/{kind}', '/api/workspace/customers/{company_id}/answers', '/api/workspace/customers/{company_id}/follow-up', '/api/workspace/connections', '/api/workspace/connections/remove', '/api/workspace/practice/restart'}
     assert len(paths) == 49

@@ -16,7 +16,7 @@ from .. import PROJECT_ROOT
 from ..database import get_session
 from ..schemas.product_ranking import CustomerBrief
 from ..schemas.recommendation_change import RecentChanges, Version
-from ..services import pipeline_store, recommendation_changes
+from ..services import pipeline_store, recommendation_changes, record_review
 from ..services.workspace_service import Workspace
 from ..access import editor, manager, seller
 from ..services.workspace_changes import Busy, Changes, sample_file, sample_orders
@@ -210,10 +210,52 @@ def ask(data: Data, q: Annotated[str, Query(min_length=1, max_length=200)]):
 
 @router.get('/review')
 def review(data: Data):
-    return data.review()
+    return {**data.review(), 'confirmed': data.rows("SELECT count(*) n FROM identity_matches WHERE status='accepted'")[0]['n']}
+
+
+class Lookup(BaseModel):
+    q: str = Field(default='', max_length=200)
+    joined: bool = False
+    offset: int = Field(default=0, ge=0, le=10000000)
+
+
+class Example(BaseModel):
+    model_config = ConfigDict(extra='forbid', str_max_length=160)
+    name: str = ''
+    phone: str = ''
+    email: str = ''
+    domain: str = ''
+    gstin: str = ''
+    address: str = ''
+    pin: str = ''
+
+
+@router.post('/identity/search', dependencies=[Depends(seller)])
+def lookup_records(data: Data, body: Lookup):
+    return record_review.search(data, body.q, body.joined, body.offset)
+
+
+@router.post('/identity/try', dependencies=[Depends(seller)])
+def try_matching(body: tuple[Example, Example]):
+    return record_review.demo(body)
+
+
+@router.get('/identity/compare')
+def compare_records(data: Data, left: int, right: int):
+    return attempt(record_review.compare, data, left, right)
+
+
+@router.get('/identity/history')
+def decision_history(
+    data: Data, offset: int = Query(default=0, ge=0, le=10000000),
+    action: Literal['accepted', 'rejected', 'split', 'join', 'move', 'separate', 'canonical_company'] | None = None,
+):
+    return record_review.history(data, offset, action)
 
 
 class Decision(BaseModel):
+    peer: int | None = Field(default=None, ge=1)
+    token: str | None = Field(default=None, max_length=64)
     model_config = ConfigDict(extra='forbid')
     action: Literal['join', 'separate', 'move', 'split']
     company_id: int | None = Field(default=None, ge=1)
@@ -240,7 +282,7 @@ def keep_many_separate(body: ManyApart, change: Change):
 def decide(record_id: RecordID, body: Decision, change: Change):
     if body.action != 'split' and body.company_id is None:
         raise HTTPException(422, 'Choose a company')
-    return attempt(change.decide, record_id, body.action, body.company_id, body.reason)
+    return attempt(change.decide, record_id, body.action, body.company_id, body.reason, body.peer, body.token)
 
 
 class OrderFile(BaseModel):
