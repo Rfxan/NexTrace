@@ -51,8 +51,8 @@ def test_joined_groups_lakshmi_once_and_filters(app, path, reader):
         ids2 = {g['company_id'] for g in p2['items']}
         assert not (ids1 & ids2)
 
-    # Read-only endpoint requires seller auth? Actually seller dependency allows reader too? Check status != 500 and DB untouched.
-    assert reader.post(W + '/identity/joined-groups', headers=APP, json={'q': ''}).status_code in (200, 403)
+    # A local reader can inspect the same groups without write permission.
+    assert reader.post(W + '/identity/joined-groups', headers=APP, json={'q': ''}).status_code == 200
     assert path.read_bytes() == start
 
 

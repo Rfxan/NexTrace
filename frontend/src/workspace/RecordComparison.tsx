@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Check, EqualNot, ShieldAlert, Minus, Waves } from 'lucide-react'
-import { fields, compare, saveDecision, type Action, type Comparison, type Evidence, type Example, type Row } from '../api/recordReview'
+import { fields, compare, saveDecision, type Action, type DecisionResult, type Comparison, type Evidence, type Example, type Row } from '../api/recordReview'
 import { useApi } from '../hooks/useApi'
 import { useWorkspace } from '../hooks/useWorkspace'
 import { money } from '../lib/accountFormat'
+import { SavedChanges } from './ScoreChanges'
 import { Loaded } from './parts'
 
 const labels = {...fields,city:'City',industry:'Industry'}
@@ -79,7 +80,19 @@ export function SideBySide({rows,e}:{rows:(Row|Example)[]; e:Evidence}) {
   </>
 }
 
-export type Done=(message:string)=>void
+export type Done=(message:string,result?:DecisionResult)=>void
+
+export function DecisionReceipt({result}:{result:DecisionResult}){
+  return <section className="ws-panel jm-receipt" aria-label="Saved decision">
+    {result.companies.map(c=><div key={c.id}>
+      <Link className="ws-plain" to={'/customers/'+c.id}>{c.name}</Link>
+      <div>{c.before ? c.before.orders+' orders, '+fmt(c.before.value_paise) : 'New profile'} &rarr; {c.orders} orders, {fmt(c.value_paise)}</div>
+    </div>)}
+    <details><summary>View product and lead changes</summary>
+      <SavedChanges result={result.recommendations} leads={result.leads}/>
+    </details>
+  </section>
+}
 export function Pair({a,b,done}:{a:number;b:number;done:Done}){
   const {refresh,refreshVersion}=useWorkspace()
   const load=useMemo(()=>(signal:AbortSignal)=>compare(a,b,signal),[a,b])
@@ -90,6 +103,7 @@ export function Pair({a,b,done}:{a:number;b:number;done:Done}){
 const actions:Record<Action,string>={join:'Join records',move:'Move it to the other account',separate:'Keep separate',split:'Separate into own profile'}
 function Decision({v,done}:{v:Comparison;done:Done}){
   const {canChange}=useWorkspace()
+  const [pending,confirm]=useState<Action>()
   const [reason,setReason]=useState('')
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState('')
@@ -102,11 +116,19 @@ function Decision({v,done}:{v:Comparison;done:Done}){
       const result=await saveDecision(v,action,reason.trim()||actions[action])
       const message=action==='move'?'Moved from '+a.company+' to '+result.company+(b.gstin?', GSTIN '+b.gstin:''):
         action==='separate'?'Kept separate':action==='split'?'Opened a separate profile for '+result.company:'Joined to '+result.company
-      done(message+'. '+result.companies.map(c=>c.name+' · '+c.orders+' orders · '+fmt(c.value_paise)).join(' / '))
+      done(message+'.',result)
     }catch(err){setError(err instanceof Error?err.message:'Could not save.');setBusy(false)}
   }
   return <>
     <SideBySide rows={v.records} e={v}/>
+    <details><summary>Source orders and saved matching evidence</summary>
+      <small>The score above is a fresh comparison. These are completed INR invoices for this supplier.</small>
+      {v.records.map((r,i)=>{
+        const sales=i?v.peer_sales:v.subject
+        return <p key={r.id}><b>{i?'B':'A'} / {r.source}</b> &middot; {sales.orders} invoices &middot; {fmt(sales.paise)}
+          <small>{r.explanation || 'No saved link explanation.'}</small></p>
+      })}
+    </details>
     {v.paired&&<p>Recorded pair · {v.paired==='accepted'?'Matched':v.paired==='rejected'?'Kept separate':'Awaiting review'}</p>}
     {v.block&&<p className="jm-alert">{v.block}</p>}
     {eligible&&<section className="jm-preview">
@@ -130,14 +152,25 @@ function Decision({v,done}:{v:Comparison;done:Done}){
     {v.moving&&eligible&&<p>Moving A transfers {subject} from {a.company}. Its other records stay there.</p>}
     {v.actions.includes('separate')&&<small>Keep separate leaves B unchanged. {a.company?'A stays in its current profile.':'A can receive its own profile.'}</small>}
     {!canChange?<p>Read-only workspace</p>:v.actions.length>0&&<>
+      {pending?<section className="jm-confirm" aria-label="Confirm decision">
+        <h3>{actions[pending]}?</h3>
+        <p>{a.name || 'Record A'} {pending==='split'?'will have a new profile.':pending==='separate'?'will stay separate from '+b.company+'.':'will be linked to '+b.company+'.'}
+          {pending!=='separate'&&' Record A carries '+subject+'.'}
+          {(pending==='move'||pending==='split')&&' Existing invoices move with the record. No new sale is created.'}</p>
+        <div className="ws-buttons">
+          <button className="ws-button quiet" disabled={busy} onClick={()=>confirm(undefined)}>Cancel</button>
+          <button className="ws-button" disabled={busy} onClick={()=>void act(pending)}>Confirm decision</button>
+        </div>
+      </section>:<>
       <input className="ws-field" aria-label="Decision reason" placeholder="Optional reason for the history" maxLength={300} value={reason} onChange={event=>setReason(event.target.value)}/>
       <div className="ws-buttons">
         {v.same&&<button className="ws-button" onClick={()=>done('Kept together. No records changed.')} disabled={busy}>Keep together</button>}
         {v.actions.map(action=><button key={action} disabled={busy||!!reason.trim()&&reason.trim().length<3}
-          className={'ws-button'+(action==='separate'||action==='split'?' quiet':'')} onClick={()=>void act(action)}>
+          className={'ws-button'+(action==='separate'||action==='split'?' quiet':'')} onClick={()=>confirm(action)}>
           {actions[action]} <ArrowRight size={15}/></button>)}
       </div>
       {reason.trim()&&reason.trim().length<3&&<small>Use at least three characters.</small>}
+      </>}
     </>}
     {error&&<p role="alert">{error}</p>}
   </>

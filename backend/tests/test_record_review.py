@@ -48,6 +48,7 @@ def test_real_decisions(app,path,name,action):
     print(name,action,before,after,v['subject'],result['companies'])
     assert after[1:]==before[1:]
     assert result['action']==action and result['record_id']==ids[0]
+    assert 'recommendations' in result and 'leads' in result
     if action!='separate':
         target=next(r for r in result['companies'] if r['id']==result['company_id'])
         assert target['orders']==v['combined']['orders']
@@ -143,3 +144,52 @@ def test_established_single_record_customers_cannot_be_combined(app,path):
     assert v['actions']==['separate'] and 'established' in v['block']
     save(app,v,'join',422)
     save(app,v,'move',422)
+
+
+def test_group_by_customer_and_select_every_pair(app):
+    from itertools import combinations
+    def groups(size):
+        return post(app, '/identity/joined-groups', dict(count_filter=size, q='Laxmi Automations'))['items']
+    group, = groups('3plus')
+    assert group['record_count'] == 4 and group['source_count'] == 4
+    assert not groups('2')
+    assert len({m['id'] for m in group['records']}) == 4
+    assert bool(groups('review')) == bool(group['needs_review'])
+    records = brief(app, 'Lakshmi Automation')['records']
+    assert len(records) == 4
+    for left, right in combinations(records, 2):
+        ids = [left['id'], right['id']]
+        assert [row['id'] for row in preview(app, *ids)['records']] == ids
+
+
+def test_history_search_and_dates(app):
+    path = '/identity/history'
+    ids = pair(app, 'Rakesh')
+    save(app, preview(app, *ids), 'join')
+    query = dict(q='rakesh', action='join')
+    response = get(app, path, origin='manual', **query)
+    assert response['total'] == 1
+    row, = response['items']
+    assert row['original'] == ids[0]
+    assert not get(app, path, origin='automatic', **query)['items']
+    assert not get(app, path, date_to='2000-01-01', **query)['items']
+    assert not get(app, path, date_from='2099-01-01', **query)['items']
+    assert app.get(W+path, params=dict(date_from='2026-03-01', date_to='2026-02-01')).status_code == 422
+
+
+@pytest.mark.parametrize('action',['split','join'])
+def test_identity_undo_lasts_until_commit(app,action):
+    text = app.get(W + '/orders/sample?simple=true').text
+    post(app,'/orders/import',{'text':text})
+    offered = get(app,'/last-import')['import']
+    assert offered
+    if action=='split':
+        records=brief(app,'Lakshmi Automation')['records']
+        ids = [r['id'] for r in records[:2]]
+    else:
+        ids=pair(app,'Rakesh')
+    view=preview(app,*ids)
+    save(app,dict(view,token='0'*len(view['token'])),action,422)
+    assert get(app,'/last-import')['import']==offered
+    save(app,view,action)
+    assert get(app,'/last-import')['import'] is None

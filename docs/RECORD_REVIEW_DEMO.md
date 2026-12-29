@@ -14,7 +14,7 @@ Open [Review matches](http://127.0.0.1:8171/review). These are independent examp
 
 “Suppose one customer orders through a web store and also appears in our ERP. If we treat each spelling as a new customer, we split the purchase history. Search for Lakshmi Automation. Here are the original records and the evidence linking them. Even two state GST registrations can share the same PAN.”
 
-Open Joined records, search Lakshmi, open the profile and choose Compare source records.
+Open Joined records, search Lakshmi, open the profile, select two source cards and choose Compare selected records.
 
 **20–45 seconds · Try matching**
 
@@ -32,7 +32,7 @@ Search A for Rakesh Kumar and B for purchase@meruinstruments.example. Open Why t
 
 “For this demonstration, assume the buyer has confirmed the order. The preview shows exactly what changes. Meru moves from three invoices to four, and from ₹3,60,000 to ₹4,86,000. The invoice already existed. We assigned it to the customer.”
 
-Enter “Simulated buyer confirmation” and choose Join records. Open Decision history and expand the latest manual entry.
+Enter “Simulated buyer confirmation” and choose Join records, then Confirm decision. Open Decision history and expand the latest manual entry.
 
 **105–120 seconds · Correction**
 
@@ -55,7 +55,7 @@ The full ledger across suppliers, including unassigned orders, remained at 617 c
 
 ## Integration notes
 
-- Work from feat/record-matching-redesign, based on b22af3b. No migrations. Matching confidence still uses nextrace/matching.py. The optional trace reports the multipliers and caps actually used.
+- Work from feat/record-matching-redesign, integrated with ac1bae4. No migrations. Matching confidence still uses nextrace/matching.py. The optional trace reports the multipliers and caps actually used.
 - New read operations live under /api/workspace/identity. Search and synthetic comparison use POST to keep input values out of URLs. Compare and history use GET. Decisions still use the existing editor-protected review endpoint with the selected peer ID and a preview token. A changed preview requires a new comparison.
 - The directory uses workspace-level records. Sales projections use the current supplier and cutoff. City and industry are account context. Check differing source values individually. A projection covers the selected records, not unrelated changes that a later identity resolution pass might make.
 - Existing automatic pair outcomes and recorded corrections are shown where retained. Older data does not guarantee complete original snapshots or operator names. Keep together on an already linked pair leaves it unchanged. No general undo for identity edits. A successful change ends the previous file's undo window.
@@ -64,7 +64,7 @@ The full ledger across suppliers, including unassigned orders, remained at 617 c
 ## Verification commands
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest backend/tests/test_record_review.py backend/tests/test_workspace.py backend/tests/test_api.py -k "record_review or wrong_join or splitting or keeping_a_record or real_decisions or look_alikes or different_gstins or buyer_order_waits or swagger_and_openapi" -q --tb=short
+.\.venv\Scripts\python.exe -m pytest backend/tests/test_record_review.py backend/tests/test_record_review_upgrades.py backend/tests/test_workspace.py backend/tests/test_api.py -k "record_review or wrong_join or splitting or keeping_a_record or real_decisions or look_alikes or different_gstins or buyer_order_waits or swagger_and_openapi" -q --tb=short
 Set-Location frontend
 npm.cmd run build
 npm.cmd run lint

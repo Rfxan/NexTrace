@@ -1,5 +1,5 @@
 import { apiRequest } from './client'
-import { send, sendCarefully } from './workspace'
+import { send, sendCarefully, type SavedEffect, type LeadEffect } from './workspace'
 
 export type Key = 'name'|'gstin'|'phone'|'email'|'domain'|'address'|'pin'
 export type Example = Record<Key,string>
@@ -18,13 +18,14 @@ export interface Evidence {
 type Summary = {orders:number; records:number; paise:string}
 export interface Comparison extends Evidence {
   records:[Row,Row]; actions:Action[]; block:string|null; paired:string|null
-  subject:Summary; target:Summary; combined:Summary; retained:Row[]
+  subject:Summary; peer_sales:Summary; target:Summary; combined:Summary; retained:Row[]
   same:boolean; moving:boolean; token:string; incoming:number[]
 }
 export interface DecisionResult {
+  recommendations: SavedEffect|null; leads: LeadEffect
   record_id:number; peer:number; action:Action; affected_ids:number[]
   company_id:number|null; company:string|null
-  companies:{id:number; name:string; orders:number; value_paise:string}[]
+  companies:{before:{orders:number;value_paise:string}|null; id:number; name:string; orders:number; value_paise:string}[]
 }
 export type JoinedCountFilter = 'all'|'2'|'3plus'|'review'
 export interface JoinedGroup {

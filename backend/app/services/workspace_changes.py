@@ -220,6 +220,8 @@ class Changes:
         if len(reason.strip()) < 3:
             raise ValueError('Give a short reason for the decision')
         with self.writing() as engine:
+            before = self.picture(engine)
+            leads = lead_changes.snapshot(engine, self.now)
             with self.comparing(engine, 'identity') as seen, Session(engine) as s, s.begin():
                 pair_id = record_review.prepare(s, self.now, record_id, company_id, action, peer, token) if peer else None
                 link = s.get(m.RecordLink, record_id)
@@ -237,8 +239,10 @@ class Changes:
                 refresh_opportunities(s, self.as_of, company_ids=touched)
                 names = {i: s.get(m.Company, i).legal_name for i in touched}
                 seen.touching({old, new, company_id})
-            return {'record_id': record_id, 'peer': peer, 'action': action, 'affected_ids': touched,
-                    'company_id': new, 'company': names.get(new), 'companies': [{'id': i, 'name': names[i], **v} for i, v in self.picture(engine, set(touched)).items()]}
+            after = self.picture(engine, set(touched))
+            return {'recommendations': seen.result(), 'leads': self.leads_since(engine, leads, {'company_ids': touched}),
+                    'record_id': record_id, 'peer': peer, 'action': action, 'affected_ids': touched,
+                    'company_id': new, 'company': names.get(new), 'companies': [{'id': i, 'name': names[i], 'before': before.get(i), **v} for i, v in after.items()]}
 
     def keep_apart(self, choices, reason):
         """Answer many 'one business or two?' questions at once with 'two'. Joining is always one at a time."""

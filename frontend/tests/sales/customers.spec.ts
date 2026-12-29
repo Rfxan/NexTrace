@@ -51,5 +51,5 @@ test('customer panel opens joined sources and keeps extra details optional', asy
   await expect(drawer.locator('.ws-months')).toBeVisible()
   await drawer.getByRole('link',{name:/joined records/i}).click()
   await expect(page).toHaveURL(/show=records/)
-  await expect(page.getByText('Compare source records').first()).toBeVisible()
+  await expect(page.getByText('Compare selected records').first()).toBeVisible()
 })

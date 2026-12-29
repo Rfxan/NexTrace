@@ -135,6 +135,7 @@
 
 /* Interactive Joined Records relationship diagram */
 .jm-diagram {
+  container-type:inline-size;
   margin:16px 0 20px;padding:18px;border:1px solid var(--ws-line);border-radius:14px;
   background:var(--nx-surface);display:grid;gap:0
 }
@@ -160,6 +161,14 @@
   position:relative;border:1px solid var(--ws-line);border-radius:12px;
   background:var(--nx-surface-muted);padding:12px;display:grid;gap:8px;align-content:start;min-width:0
 }
+@container (min-width:402px) and (max-width:815px) {
+  .jm-diagram-branches:has(> :nth-child(4)) {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.jm-source-card {grid-template-rows:auto 1fr auto}
+.jm-source-name {align-content:start;min-width:0}
+.jm-source-card .ws-button {align-self:end}
+.jm-source-card .jm-source-node {top:-7px}
+.jm-diagram-branches {row-gap:22px}
 .jm-source-card.is-selected {
   border-color:var(--ws-accent);
   background:color-mix(in srgb,var(--ws-accent) 6%,var(--nx-surface))
@@ -211,7 +220,7 @@
 .jm-hist-filters {
   margin:10px 0 8px;padding:12px;border-radius:10px;border:1px solid var(--ws-line);
   background:var(--nx-surface-muted);display:grid;
-  grid-template-columns:minmax(195px,1.5fr) minmax(190px,1.2fr) minmax(135px,1fr) minmax(135px,1fr) auto;gap:10px;align-items:end
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:10px;align-items:end
 }
 @media(max-width:1040px){
   .jm-hist-filters {grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
@@ -226,5 +235,14 @@
   .jm-source-node {display:none}
   .jm-diagram-stem {height:12px}
   .jm-pair-actions,.jm-pair-actions button {width:100%}
-  .jm-more-menu {left:auto;right:0}
+  .jm-history-filters:has(.jm-more-menu) .jm-more-wrap {flex-basis:100%;flex-wrap:wrap}
+  .jm-more-menu {position:static;flex-basis:100%;margin-top:6px}
 }
+
+.jm .jm-confirm {border:1px solid var(--ws-accent);border-radius:12px;padding:14px;margin-block:12px}
+.jm .jm-confirm p {margin-bottom:12px}
+
+.jm-receipt>div {display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;margin-bottom:10px}
+.jm-receipt summary {cursor:pointer;color:var(--nx-accent-text)}
+.jm .jm-source-card button:disabled {cursor:default;opacity:.65}
+.jm .jm-source-card:focus-within {border-color:var(--ws-accent)}

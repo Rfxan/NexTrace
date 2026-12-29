@@ -9,7 +9,8 @@ import { useTitle } from './format'
 import { Empty, Heading, Loaded, Notice } from './parts'
 
 import { Columns2, ScanSearch, UserCheck } from 'lucide-react'
-import { Pair, type Done } from './RecordComparison'
+import type { DecisionResult } from '../api/recordReview'
+import { Pair, DecisionReceipt, type Done } from './RecordComparison'
 import { History, Joined, Manual, Playground } from './ReviewTools'
 import './recordReview.css'
 
@@ -32,7 +33,8 @@ export default function ReviewPage() {
   const [view, setView] = useState<View>('all')
   const [find, setFind] = useState('')
   const state = useApi(`review:${refreshVersion}`, loadReview)
-  const done = (text: string) => { setNote(text); refresh() }
+  const [receipt,setReceipt]=useState<DecisionResult>()
+  const done:Done = (text,result) => { setReceipt(result);setNote(text); refresh() }
   const [params,setParams]=useSearchParams()
   const tabs=['Suggested matches','Compare manually','Joined records','Decision history','Try matching']
   const active=Number(params.get('tab'))||0
@@ -47,15 +49,16 @@ export default function ReviewPage() {
         <span><ScanSearch/>Check evidence<small>Shared details support a match. Conflicting GSTINs block it.</small></span>
         <span><UserCheck/>Confirm identity<small>Join, correct or keep separate. Leave uncertain cases open.</small></span></div>
     </details>
-    {active!==3&&data&&<div className="jm-stats">{[
+    {active===0&&data&&<div className="jm-stats">{[
       ['Awaiting review',data.items.filter(i=>i.kind!=='related').length],
       ['Possible duplicates',data.items.filter(i=>i.kind==='related').length],
       ['Accepted pairs',data.confirmed],['GSTIN conflicts',data.kept_apart.length]
     ].map(([label,n])=><div key={label}><small>{label}</small><strong>{n.toLocaleString('en-IN')}</strong></div>)}</div>}
     <div className="ws-filters" role="group" aria-label="Review tools">{tabs.map((title,i)=>
-      <button key={title} aria-pressed={active===i} onClick={()=>{setNote('');setParams(i?{tab:String(i)}:{})}}>{title}</button>)}</div>
+      <button key={title} aria-pressed={active===i} onClick={()=>{setReceipt(undefined);setNote('');setParams(i?{tab:String(i)}:{})}}>{title}</button>)}</div>
     {note && <Notice>{note}</Notice>}
-    {active===1?<Manual initial={a&&b?[a,b]:undefined} done={text=>{setParams({tab:'1'});done(text)}}/>:
+    {receipt&&<DecisionReceipt result={receipt}/>}
+    {active===1?<Manual initial={a&&b?[a,b]:undefined} done={(text,result)=>{setParams({tab:'1'});done(text,result)}}/>:
       active===2?<Joined/>:active===3?<History/>:active===4?<Playground/>:
     <Loaded state={state} retry={refresh}>{({ items: every, kept_apart: apart, value_waiting_paise: waiting }) => {
       const wanted = find.trim().toLowerCase()

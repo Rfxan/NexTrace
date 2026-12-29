@@ -1,20 +1,20 @@
 import { useMemo, useState } from 'react'
-import { ArrowLeft, ArrowLeftRight, Clock, HelpCircle, Mail, Phone, RotateCcw, Sparkles } from 'lucide-react'
+import { ArrowLeftRight, ArrowLeft, Clock, HelpCircle, Mail, Phone, RotateCcw, Sparkles } from 'lucide-react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { compare, saveDecision, type Comparison } from '../api/recordReview'
+import { Pair, DecisionReceipt, type Done } from './RecordComparison'
+import { compare, saveDecision, type DecisionResult, type Comparison } from '../api/recordReview'
 import { loadBrief, recordAnswer, type Brief, type Fact, type LinkedRecord, type RankedProduct, type SellSort } from '../api/workspace'
 import { useApi } from '../hooks/useApi'
 import { useWorkspace } from '../hooks/useWorkspace'
 import { ago, day, industryOf, moment, place, rupees, useTitle } from './format'
 import { Card, Donut, MonthBars, ReorderLine, Split, StageTrack } from './charts'
 import { Heading, Loaded, Notice, Tag } from './parts'
+import './recordReview.css'
 import { EvaluationPanel } from './EvaluationPanel'
 import { Explain } from './Explain'
-import { Pair } from './RecordComparison'
 import { LastChange } from './ScoreChanges'
 import type { Tone } from './shares'
 import './sell.css'
-import './recordReview.css'
 
 const verbs: Record<string, string> = {
   search: 'Searched for', view: 'Viewed', download: 'Downloaded details for', enquiry: 'Enquired about',
@@ -32,16 +32,17 @@ export default function BriefPage() {
   const state = useApi(`brief:${companyId}:${sellSort}:${refreshVersion}`, load)
   useTitle(state.data?.company.name ?? 'Customer')
   // Kept here because the page below is rebuilt after every change.
-  const [note, setNote] = useState({ company: '', text: '' })
+  const [note, setNote] = useState<{company:string;text:string;result?:DecisionResult}>({ company: '', text: '' })
   return <>
     <Link className="ws-back" to="/customers"><ArrowLeft size={16} aria-hidden /> Customers</Link>
     {note.text && note.company === companyId && <Notice tone="good">{note.text}</Notice>}
-    <Loaded state={state} retry={refresh}>{(data) => <BriefBody data={data} sellSort={sellSort} done={(text) => setNote({ company: companyId, text })} />}</Loaded>
+    {note.company===companyId&&note.result&&<DecisionReceipt result={note.result}/>}
+    <Loaded state={state} retry={refresh}>{(data) => <BriefBody data={data} sellSort={sellSort} done={(text,result) => setNote({ company: companyId, text,result })} />}</Loaded>
   </>
 }
 
 const tabs = [['', 'Before you call'], ['sell', 'What to sell'], ['orders', 'Orders'], ['facts', 'What we know'], ['records', 'Joined records']] as const
-function BriefBody({ data, sellSort, done }: { data: Brief; sellSort: SellSort; done: (text: string) => void }) {
+function BriefBody({ data, sellSort, done }: { data: Brief; sellSort: SellSort; done: Done }) {
   const c = data.company, p = data.pitch
   const [params, setParams] = useSearchParams()
   const tab = params.get('show') ?? ''
@@ -60,7 +61,7 @@ function BriefBody({ data, sellSort, done }: { data: Brief; sellSort: SellSort; 
     </Heading>
     <div className="ws-tabs" role="group" aria-label="More about this company">{tabs.map(([id, name]) => <button key={id} aria-pressed={tab === id}
       onClick={() => setParams(id ? { show: id, ...(id === 'sell' && sellSort !== 'score' ? { sell_sort: sellSort } : {}) } : {}, { replace: true, preventScrollReset: true })}>{name}{id === 'records' && ` (${data.records.length})`}</button>)}</div>
-    {tab === 'facts' ? <Facts data={data} done={done} /> : tab === 'records' ? <Records data={data} done={done} /> : tab === 'orders' ? <Orders data={data} /> : tab === 'sell' ? <Selling data={data} sellSort={sellSort} onSort={setSellSort} /> : <>
+    {tab === 'facts' ? <Facts data={data} done={done} /> : tab === 'records' ? <Records key={data.records.map(r=>r.id).join(',')} data={data} done={done} /> : tab === 'orders' ? <Orders data={data} /> : tab === 'sell' ? <Selling data={data} sellSort={sellSort} onSort={setSellSort} /> : <>
     <div className="ws-calm"><dl className="ws-now">
       <div><dt>Why now</dt><dd>{p.why}</dd></div>
       <div><dt>Stage</dt><dd className="ws-stage-row"><StageTrack step={data.stage.step} name={data.stage.name} />{data.stage.confidence !== null && <small>{data.stage.step === 1 ? `From ${data.stage.source}` : `${percent(data.stage.confidence)} sure it was them`}</small>}</dd></div>
@@ -191,7 +192,7 @@ const states: Record<Fact['state'], [string, string]> = {
   guess: ['Our guess', 'warn'], old: ['May be out of date', 'warn'], weak: ['Weak', 'warn'], unknown: ['Unknown', ''],
 }
 const answerable: Record<string, string> = { industry: 'What do they make or do?', company_size: 'How many people work there?' }
-function AnswerForm({ company, fact, done }: { company: number; fact: Fact; done: (text: string) => void }) {
+function AnswerForm({ company, fact, done }: { company: number; fact: Fact; done: Done }) {
   const { refresh } = useWorkspace()
   const [open, setOpen] = useState(false)
   const [value, setValue] = useState('')
@@ -208,7 +209,7 @@ function AnswerForm({ company, fact, done }: { company: number; fact: Fact; done
     <button className="ws-button small" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button><button type="button" className="ws-button quiet small" onClick={() => setOpen(false)}>Cancel</button>
     {error && <span className="ws-error" role="alert">{error}</span>}</form>
 }
-function Facts({ data, done }: { data: Brief; done: (text: string) => void }) {
+function Facts({ data, done }: { data: Brief; done: Done }) {
   const { canChange } = useWorkspace()
   const count = (...names: Fact['state'][]) => data.facts.filter((f) => names.includes(f.state)).length
   return <>
@@ -227,7 +228,7 @@ function Facts({ data, done }: { data: Brief; done: (text: string) => void }) {
   </>
 }
 
-function Records({ data, done }: { data: Brief; done: (text: string) => void }) {
+function Records({ data, done }: { data: Brief; done: Done }) {
   const [selected, setSelected] = useState<[number | null, number | null]>([null, null])
   const [comparing, setComparing] = useState(false)
   const [expandedId, setExpandedId] = useState<number | null>(null)
@@ -240,7 +241,6 @@ function Records({ data, done }: { data: Brief; done: (text: string) => void }) 
     else if (selected[1] === id) setSelected([selected[0], null])
     else if (!selected[0]) setSelected([id, selected[1]])
     else if (!selected[1]) setSelected([selected[0], id])
-    else setSelected([selected[0], id])
   }
 
   function clearPick() {
@@ -292,10 +292,11 @@ function Records({ data, done }: { data: Brief; done: (text: string) => void }) 
                 <button
                   type="button"
                   className={`ws-button small${slot ? '' : ' quiet'}`}
+                  disabled={selectedCount===2 && !slot}
                   aria-pressed={!!slot}
                   onClick={() => togglePick(r.id)}
                 >
-                  {slot ? `Selected as ${slot}` : selected[0] ? (selected[1] ? 'Replace B' : 'Select as B') : 'Select as A'}
+                  {slot ? `Selected as ${slot}` : selected[0] ? (selected[1] ? 'Pair selected' : 'Select as B') : 'Select as A'}
                 </button>
               </article>
             )
@@ -325,15 +326,15 @@ function Records({ data, done }: { data: Brief; done: (text: string) => void }) 
           <h2>Comparing selected records</h2>
           <button type="button" className="ws-button quiet small" onClick={() => setComparing(false)}>Close comparison</button>
         </div>
-        <Pair a={selected[0]} b={selected[1]} done={(text) => { clearPick(); done(text) }} />
+        <Pair a={selected[0]} b={selected[1]} done={(text,result) => { clearPick(); done(text,result) }} />
       </section>
     )}
 
-    <ul className="ws-rows">{data.records.map((r) => <RecordRow key={r.id} record={r} peer={data.records.find(x => x.id !== r.id)?.id} only={data.records.length === 1} done={done} />)}</ul>
+    <ul className="ws-rows">{data.records.map((r) => <RecordRow key={r.id} record={r} peer={selected.find(id=>id && id!==r.id) ?? data.records.find(x => x.id !== r.id)?.id} only={data.records.length === 1} done={done} />)}</ul>
   </section>
 }
 
-function RecordRow({ record: r, peer, only, done }: { record: LinkedRecord; peer?: number; only: boolean; done: (text: string) => void }) {
+function RecordRow({ record: r, peer, only, done }: { record: LinkedRecord; peer?: number; only: boolean; done: Done }) {
   const { canChange, refresh } = useWorkspace()
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -353,13 +354,12 @@ function RecordRow({ record: r, peer, only, done }: { record: LinkedRecord; peer
     if(!preview)return
     setBusy(true); setError('')
     try {
-      await saveDecision(preview, 'split', 'Does not belong to this company')
-      done(`${r.name} from ${r.source} was separated and now has its own page.`); refresh()
+      const result=await saveDecision(preview, 'split', 'Does not belong to this company')
+      done(`${r.name} from ${r.source} was separated and now has its own page.`,result); refresh()
     } catch (reason) { setError(reason instanceof Error ? reason.message : 'This was not saved.'); setBusy(false) }
   }
   return <li><div className="ws-row-main"><strong>{r.name}</strong>
     <span>{[r.source, r.gstin, r.phone, r.email, r.pin_code && `PIN ${r.pin_code}`].filter(Boolean).join(' · ')}</span>
-    {peer&&<Link className="ws-plain" to={'/review?tab=1&a='+r.id+'&b='+peer}>Compare source records</Link>}
     {asking&&preview&&<span>This opens a separate profile for {r.name} with {preview.subject.orders} completed orders worth {rupees(preview.subject.paise)}. Other records stay here.</span>}
     <span>{r.reason}.{r.orders > 0 && ` Brought ${r.orders} ${r.orders === 1 ? 'order' : 'orders'} worth ${rupees(r.value_paise)}.`}</span>
     {error && <span className="ws-error" role="alert">{error}</span>}</div>

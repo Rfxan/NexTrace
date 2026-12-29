@@ -271,10 +271,12 @@ def decision_history(
     action: Literal['accepted', 'rejected', 'split', 'join', 'move', 'separate', 'canonical_company'] | None = None,
     q: str = Query(default='', max_length=200),
     origin: Literal['manual', 'automatic'] | None = None,
-    date_from: str | None = Query(default=None, pattern=r'^\d{4}-\d{2}-\d{2}$'),
-    date_to: str | None = Query(default=None, pattern=r'^\d{4}-\d{2}-\d{2}$'),
+    date_from: date | None = None, date_to: date | None = None,
 ):
-    return record_review.history(data, offset, action, q=q, origin=origin, date_from=date_from, date_to=date_to)
+    if date_from and date_to and date_from > date_to:
+        raise HTTPException(422, 'Choose an end date on or after the start date.')
+    return record_review.history(data, offset, action, q=q, origin=origin,
+                                 date_from=date_from and date_from.isoformat(), date_to=date_to and date_to.isoformat())
 
 
 class Decision(BaseModel):
