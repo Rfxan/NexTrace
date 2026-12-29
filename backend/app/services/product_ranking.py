@@ -139,7 +139,7 @@ class Ranked:
             availability=availability(product.stock_status),
             purchases=p.SupplierPurchases(orders=len({x['order_id'] for x in item['own']}), last_order=last, days_since=self.w.days_since(last) if last else None),
             account_context=p.AccountContext(other_supplier_orders=elsewhere['other'], unknown_supplier_orders=elsewhere['unknown']),
-            stored=p.StoredSnapshot(**{k: v for k, v in saved.items() if k != 'product_id'}) if saved else None)
+            ahead_of=None, stored=p.StoredSnapshot(**{k: v for k, v in saved.items() if k != 'product_id'}) if saved else None)
 
     def empty_reason(self):
         weak, outside = len(self.result['weak']), len(self.result['outside'])
@@ -152,18 +152,17 @@ class Ranked:
         return 'No orders, website visits, projects or public signals point to one of your products yet.'
 
     @staticmethod
-    def comparison(products):
-        """What puts number 1 ahead of number 2, in final points."""
-        if len(products) < 2:
-            return None
-        a, b = products[:2]
+    def comparison(a, b):
+        """What puts one product ahead of the next, in final points."""
         return p.Comparison(first=a.product, second=b.product, difference=round(a.score - b.score, 2), tied=a.score == b.score,
             factors=[p.FactorDifference(key=x.key, label=x.label, difference=a.identity_confidence * (x.earned_points - y.earned_points)) for x, y in zip(a.factors, b.factors)])
 
     def answer(self, sort, *context):
         w = self.w
         products = [self.product(n, item, *context) for n, item in enumerate(self.top, 1)]
-        comparison = self.comparison(products)
+        for a, b in zip(products, products[1:]):
+            a.ahead_of = self.comparison(a, b)
+        comparison = products[0].ahead_of if products else None
         interest = lambda x: next(f.earned_points for f in x.factors if f.key == 'browsing')
         # Another order of the same list. Each product keeps its rank and score.
         if sort == 'intent':

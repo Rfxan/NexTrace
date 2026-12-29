@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from nextrace.evaluation import evaluate_what_to_sell, format_markdown_report
+from nextrace.evaluation import evaluate_what_to_sell, format_markdown_report, with_hit_rates
 
 
 def main() -> int:
@@ -26,14 +26,11 @@ def main() -> int:
     parser.add_argument('--json-out', default=str(ROOT / 'data' / 'evaluation' / 'what_to_sell_eval.json'), help='Output path for JSON report.')
     parser.add_argument('--md-out', default=str(ROOT / 'data' / 'evaluation' / 'what_to_sell_eval.md'), help='Output path for readable Markdown report.')
     args = parser.parse_args()
+    if hasattr(sys.stdout, 'reconfigure'):
+        sys.stdout.reconfigure(encoding='utf-8', errors='replace')  # the Windows console may not know every sign in the report
 
-    result = evaluate_what_to_sell(
-        db_path=args.db,
-        cutoff=args.cutoff,
-        window_days=args.window_days,
-        supplier_id=args.supplier_id,
-        top_k=args.top_k,
-    )
+    options = dict(db_path=args.db, cutoff=args.cutoff, window_days=args.window_days, supplier_id=args.supplier_id, top_k=args.top_k)
+    result = with_hit_rates(evaluate_what_to_sell(**options), **options)
     json_path = Path(args.json_out)
     md_path = Path(args.md_out)
     json_path.parent.mkdir(parents=True, exist_ok=True)

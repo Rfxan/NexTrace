@@ -25,3 +25,13 @@ Each item has `trigger` (`kind`, `label`, `record_id`, `record_date`, `more`), `
 ## Practice run
 
 `python start.py --practice` opens a temporary copy of the sample, labelled "Practice copy" beside "Sample data". Start again on Today puts the copy back. The copy is deleted when you stop; the saved sample is only read.
+
+## One product now, and why a score stayed the same
+
+`GET /api/workspace/customers/{company_id}/products/{product_id}` says where any catalogue product stands for one customer:
+rank, score, final points per factor and, when it is not listed, the reason. It runs the same calculation as What to sell.
+
+Each product in a change also has `score_change` (null unless both sides have a score) and `same_reason`,
+which says why a product named by the saved record kept its score.
+
+The `/live` page uses both. It works only in a practice copy (`python start.py --practice`) and saves through the normal enquiry and import routes.

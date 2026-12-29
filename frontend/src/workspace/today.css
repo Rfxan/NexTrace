@@ -10,16 +10,16 @@
 .td-main .ws-search input { height: 36px; }
 .td-main .ws-search .ws-button { min-height: 36px; background: var(--nx-surface-muted); color: var(--nx-text); border: 0; }
 .td-main .ws-examples,.td-jump { display: none; }
-.td-focus { color: white; background: radial-gradient(ellipse at right bottom,#11635f,transparent 72%),linear-gradient(115deg,#13223e,#193752) #13223e; padding: 19px 22px; border-radius: 17px; }
+.td-focus { background: color-mix(in srgb, var(--ws-accent) 6%, var(--nx-surface)); border: 1px solid color-mix(in srgb, var(--ws-accent) 40%, var(--ws-line)); padding: 19px 22px; border-radius: 17px; }
 .td-caption,.td-focus a,.td-board h2,.td-stats span,.td-stats small,.td-help,.td-kind,.td-list li a { display: flex; align-items: center; gap: 7px; }
-.td-caption { color: #90efda; font-weight: 650; font-size: 13px; }
-.td-caption span { margin-left: auto; padding: 4px 9px; border-radius: 7px; background: #ffffff15; color: white; }
-.ws-main .td-focus h2 { --nx-text: white; color: white !important; margin: 5px 0; font-size: 23px; letter-spacing: -.025em; }
-.td-focus p { color: #dae6f6; }
-.td-focus footer { margin-top: 14px; border-top: 1px solid #ffffff2e; padding-top: 12px; }
+.td-caption { color: var(--ws-accent); font-weight: 650; font-size: 13px; }
+.td-caption span { margin-left: auto; padding: 4px 9px; border-radius: 7px; background: #ffffff15; color: var(--nx-text-body); }
+.ws-main .td-focus h2 { margin: 5px 0; font-size: 23px; letter-spacing: -.025em; }
+.td-focus p { color: var(--nx-text-body); }
+.td-focus footer { margin-top: 14px; border-top: 1px solid var(--ws-line); padding-top: 12px; }
 .td-focus strong { font-weight: 600; }
-.td-focus a { background: #88efd9; color: #0d3039; font-weight: 700; white-space: nowrap; text-decoration: none; padding: 9px 13px; border-radius: 9px; width: fit-content; flex: none; }
-.td-focus a:hover { background: white; }
+.td-focus a { background: var(--ws-accent); color: var(--nx-surface); font-weight: 700; white-space: nowrap; text-decoration: none; padding: 9px 13px; border-radius: 9px; width: fit-content; flex: none; }
+.td-focus a:hover { background: var(--nx-text); }
 .td-stats,.td-bottom { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
 .td-bottom { grid-template-columns: repeat(2,minmax(0,1fr)); }
 .td-stats > *, .td-panel { border-radius: 14px; background: var(--nx-surface); border: 1px solid var(--ws-line); padding: 15px 17px; min-width: 0; color: inherit; text-decoration: none; }

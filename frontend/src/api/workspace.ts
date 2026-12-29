@@ -97,7 +97,13 @@ export interface RankedProduct {
   account_context: { other_supplier_orders: number; unknown_supplier_orders: number }
   stored: { origin: 'cached'; scope: 'every_supplier'; score: number; status: string; as_of: string; generated_at: string; policy_version: null } | null
   purchase_type: 'new' | 'repeat'; past_spend_paise: string; intent_date: string | null
-  urgency: { label: string; detail: string }; next_action: string
+  urgency: { label: string; detail: string }; next_action: string; ahead_of: Comparison | null
+}
+export interface Comparison { first: string; second: string; difference: number; tied: boolean; factors: { key: FactorKey; label: string; difference: number }[] }
+/** One product's place for one customer now, listed or not. */
+export interface ProductStanding {
+  product_id: number; product: string; category: string; sku: string; price_paise: string; rank: number | null; score: number | null; reason: string | null; ranked_products: number
+  factors: { key: FactorKey; label: string; points: number; most: number }[]; supplier_id: number | null; policy_version: string; input_cutoff: string
 }
 export type SellSort = 'score' | 'intent' | 'spend'
 export interface Ranking {
@@ -106,7 +112,7 @@ export interface Ranking {
   sales_scope: 'this_supplier' | 'every_supplier'; sort: string; tie_break: string; eligible_products: number
   excluded: { not_in_catalogue: number; too_little_evidence: number }; empty_reason: string | null; uses_stored: string[]
   active_sort: SellSort; sorts: { id: SellSort; label: string; tie_break: string }[]
-  comparison: { first: string; second: string; difference: number; tied: boolean; factors: { key: FactorKey; label: string; difference: number }[] } | null
+  comparison: Comparison | null
 }
 export interface Brief extends Info {
   company: Customer
@@ -154,12 +160,18 @@ export interface Picture { status: Status; orders: number; value_paise: string }
 export interface ProductChange {
   product_id: number; product: string; movement: 'new' | 'up' | 'down' | 'same' | 'removed' | 'unavailable'
   rank_before: number | null; rank_after: number | null; score_before: number | null; score_after: number | null
-  unranked_reason: string | null; triggered: boolean; factors: { key: FactorKey; label: string; before: number; after: number }[]
+  score_change: number | null; same_reason: string | null; unranked_reason: string | null; triggered: boolean; factors: { key: FactorKey; label: string; before: number; after: number }[]
 }
 export interface RecommendationChange {
   id: number | null; company_id: number; company: string; supplier_id: number | null; saved_at: string; input_cutoff: string; policy_version: string; same_catalogue: boolean
   trigger: { kind: string; label: string; record_id: number | null; record_date: string | null; more: number }; products: ProductChange[]; changed: boolean
 }
+export interface LeadChange {
+  company_id: number; company: string; movement: 'new' | 'customer' | 'removed' | 'up' | 'down' | 'same'
+  rank_before: number | null; rank_after: number | null; score_before: number | null; score_after: number | null; score_change: number | null
+  priority_before: string | null; priority_after: string | null; factors: { key: string; label: string; before: number; after: number; reason: string | null }[]
+}
+export interface LeadEffect { items: LeadChange[]; changed: number; shifted: number; total_before: number; total_after: number }
 export interface SavedEffect { items: RecommendationChange[]; compared: number; not_compared: number }
 export interface FileInputTrace {
   header: number
@@ -188,7 +200,7 @@ export interface FileReceipt extends Pick<Lines, 'problems' | 'warnings' | 'prob
 }
 
 export interface ImportResult {
-  orders: number; company_ids: number[]; warnings?: string[]; recommendations?: SavedEffect | null
+  orders: number; company_ids: number[]; warnings?: string[]; leads?: LeadEffect; recommendations?: SavedEffect | null
   customers: {
     written_as: string; outcome: 'joined' | 'opened' | 'review' | 'unknown'; company_id: number | null; company: string | null
     confidence: number | null; reason: string | null; orders: number; value_paise: string; before: Picture | null; after: Picture | null
@@ -212,7 +224,7 @@ export interface FileCheck extends Lines {
 export interface FileResult {
   company_ids: number[]; changes: { company_id: number; company: string; before: string | null; after: string }[]
   products?: number; updated?: number; visits?: number; items?: { visit: string; actions: number; company_id: number | null; company: string | null; confidence: number; reason: string }[]
-  records?: number; recommendations?: SavedEffect | null; customers?: (ImportResult['customers'][number] & { added: string[] })[]
+  records?: number; leads?: LeadEffect; recommendations?: SavedEffect | null; customers?: (ImportResult['customers'][number] & { added: string[] })[]
 }
 export interface FoundPerson {
   kind: 'contact' | 'record' | 'device' | 'address'; id: number; name: string | null; email: string | null; phone: string | null; role: string | null
@@ -237,6 +249,7 @@ export interface SearchResult { kind: 'company' | 'pin' | 'pin_unknown' | 'quest
 const get = <T,>(path: string) => (signal: AbortSignal) => apiRequest<T>(`/workspace/${path}`, signal)
 export const loadChanges = (signal: AbortSignal, companyId?: number) =>
   apiRequest<{ items: RecommendationChange[] }>(`/workspace/changes${companyId ? `?company_id=${companyId}&limit=1` : '?limit=50'}`, signal)
+export const loadStanding = (customer: string, product: string) => get<ProductStanding>(`customers/${customer}/products/${product}`)
 export const loadVersion = get<{ version: string | null }>('version')
 export const loadToday = get<Today>('today')
 export const loadLeads = get<Discovery>('leads?include_purchases=false')
@@ -266,6 +279,7 @@ export interface EvalWorkedExample {
 export interface WhatToSellEvaluation {
   status: 'ok' | 'insufficient_data'
   reason?: string
+  scoring_policy?: string
   policy_version: string
   run_timestamp: string | null
   source_db?: string
@@ -287,6 +301,7 @@ export interface WhatToSellEvaluation {
     late_observed_pre_cutoff_orders: number; stored_opportunities_table_read: boolean
   }
   strategies: EvalStrategy[]
+  hit_rates?: Record<string, Record<string, Record<'overall' | 'repeat' | 'first_time', EvalMetric>>>
   worked_examples: { hits: EvalWorkedExample[]; misses: EvalWorkedExample[] }
   reconstruction_gaps: string[]
   caveats: string[]
@@ -301,6 +316,16 @@ export const loadCustomers = (params: string) => get<Info & { items: CustomerRow
 export const loadVisits = (params: string) => get<Visits>(`visits?${params}`)
 export const searchWorkspace = (q: string) => apiRequest<SearchResult>(`/workspace/search?q=${encodeURIComponent(q)}`)
 
+type AskAboutUndo = (added: LastImport) => Promise<boolean>
+let askAboutUndo: AskAboutUndo | null = null
+/** The page shell says how to ask. */
+export const onUndoAtRisk = (ask: AskAboutUndo | null) => { askAboutUndo = ask }
+/** Saving anything ends the chance to undo the last file, so ask first. Without a file to undo, nothing is asked. */
+export async function sendCarefully<T>(...change: Parameters<typeof send>): Promise<T> {
+  const added = askAboutUndo && await loadLastImport(new AbortController().signal).then((r) => r.import, () => null)
+  if (added && !await askAboutUndo!(added)) throw new Error('Not saved. You can still undo your last file.')
+  return send<T>(...change)
+}
 /** Send a change. Problems come back as a sentence the person can act on. */
 export async function send<T>(method: 'POST' | 'PUT' | 'DELETE', path: string, body?: unknown, minutes = 2): Promise<T> {
   let response: Response
@@ -321,9 +346,9 @@ export async function send<T>(method: 'POST' | 'PUT' | 'DELETE', path: string, b
 }
 export const saveLead = (id: number, value: Omit<Pipeline, 'updated_at'>) => send<Pipeline>('PUT', `/workspace/leads/${id}`, value)
 export const decide = (recordId: number, action: 'join' | 'separate' | 'move' | 'split', companyId: number | null, reason: string) =>
-  send<{ company_id: number | null; company: string | null }>('POST', `/workspace/review/${recordId}`, { action, company_id: companyId, reason })
+  sendCarefully<{ company_id: number | null; company: string | null }>('POST', `/workspace/review/${recordId}`, { action, company_id: companyId, reason })
 export const keepApart = (items: { record_id: number; company_id: number }[]) =>
-  send<{ settled: number; already_decided: number; new_pages: number }>('POST', '/workspace/review/separate', { items })
+  sendCarefully<{ settled: number; already_decided: number; new_pages: number }>('POST', '/workspace/review/separate', { items })
 export interface LastImport { kind: 'orders' | FileKind; count: number; companies: number; at: string }
 export const loadLastImport = get<{ import: LastImport | null }>('last-import')
 export const undoImport = () => send<LastImport>('POST', '/workspace/last-import/undo', undefined, 15)
@@ -337,17 +362,17 @@ export async function readExcel(file: File): Promise<{ text: string; sheet: stri
   return answer
 }
 export const checkOrders = (text: string) => send<OrderCheck>('POST', '/workspace/orders/check', { text }, 15)
-export const importOrders = (text: string) => send<ImportResult & {receipt: FileReceipt}>('POST', '/workspace/orders/import', { text }, 120)
-export const recordAnswer = (id: number, attribute: string, value: string) => send<{ value: string }>('POST', `/workspace/customers/${id}/answers`, { attribute, value })
+export const importOrders = (text: string, warned = false) => (warned ? send : sendCarefully)<ImportResult & {receipt: FileReceipt}>('POST', '/workspace/orders/import', { text }, 120)
+export const recordAnswer = (id: number, attribute: string, value: string) => sendCarefully<{ value: string }>('POST', `/workspace/customers/${id}/answers`, { attribute, value })
 export const checkFile = (kind: FileKind, text: string) => send<FileCheck>('POST', `/workspace/files/${kind}/check`, { text }, 15)
-export const importFile = (kind: FileKind, text: string) => send<FileResult & {receipt: FileReceipt}>('POST', `/workspace/files/${kind}/import`, { text }, 120)
+export const importFile = (kind: FileKind, text: string, warned = false) => (warned ? send : sendCarefully)<FileResult & {receipt: FileReceipt}>('POST', `/workspace/files/${kind}/import`, { text }, 120)
 export const sampleFileUrl = (kind: FileKind) => `${API_BASE_URL}/workspace/files/${kind}/sample?simple=true`
 export const restartPractice = () => send<{ restarted: boolean }>('POST', '/workspace/practice/restart')
-export const addEnquiry = (value: Record<string, string | number | null>) => send<ImportResult>('POST', '/workspace/enquiries', value)
-export const setSource = (id: number, status: string) => send<{ source: string; status: string; companies_affected: number; before: { high_priority_leads: number }; after: { high_priority_leads: number } }>('PUT', `/workspace/sources/${id}`, { status })
+export const addEnquiry = (value: Record<string, string | number | null>, warned = false) => (warned ? send : sendCarefully)<ImportResult>('POST', '/workspace/enquiries', value)
+export const setSource = (id: number, status: string) => sendCarefully<{ source: string; status: string; companies_affected: number; before: { high_priority_leads: number }; after: { high_priority_leads: number } }>('PUT', `/workspace/sources/${id}`, { status })
 export const findPerson = (query: string) => send<{ items: FoundPerson[] }>('POST', '/workspace/people/find', { query })
-export const deletePerson = (query: string, whole_customer: boolean) => send<{ deleted_contacts: number; cleaned_records: number; deleted_visits: number; closed_customers: number }>('POST', '/workspace/people/delete', { query, whole_customer })
-export const clearExpired = () => send<{ deleted_contacts: number; deleted_visits: number }>('POST', '/workspace/people/expired')
+export const deletePerson = (query: string, whole_customer: boolean) => sendCarefully<{ deleted_contacts: number; cleaned_records: number; deleted_visits: number; closed_customers: number }>('POST', '/workspace/people/delete', { query, whole_customer })
+export const clearExpired = () => sendCarefully<{ deleted_contacts: number; deleted_visits: number }>('POST', '/workspace/people/expired')
 export interface Connection {
   name: string; created: string; last_seen: string | null; last_kind: 'orders' | 'visits' | 'records' | null; last_added: number | null; last_refused: number | null
   added: number; state: 'waiting' | 'working' | 'refused' | 'quiet'; silent_days: number | null

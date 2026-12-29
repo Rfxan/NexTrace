@@ -1,20 +1,14 @@
 import { useMemo, useState } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { addEnquiry, loadBrief, loadProducts, type Brief, type ImportResult } from '../api/workspace'
+import { addEnquiry, loadBrief, loadProducts, type ImportResult } from '../api/workspace'
 import { useApi } from '../hooks/useApi'
 import { useWorkspace } from '../hooks/useWorkspace'
+import { blank, known } from './contact'
 import { useTitle } from './format'
 import { Outcome } from './Outcome'
 import { Heading, Loaded, Notice } from './parts'
 import { SavedChanges } from './ScoreChanges'
-
-const blank = { customer_name: '', phone: '', email: '', gstin: '', address: '', pin_code: '', product_id: '' }
-/** One of the customer's own records, so the enquiry is matched the usual way and not forced onto them. */
-function known({ company: c, records }: Brief): typeof blank {
-  const r = records.find((x) => x.email && x.phone) ?? records.find((x) => x.email || x.phone || x.gstin)
-  return { ...blank, customer_name: r?.name ?? c.name, phone: r?.phone ?? '', email: r?.email ?? '', gstin: r?.gstin ?? '', pin_code: r?.pin_code ?? c.pin_code ?? '' }
-}
 
 export default function EnquiryPage() {
   useTitle('Add enquiry')
@@ -47,7 +41,7 @@ function EnquiryForm({ start }: { start: typeof blank }) {
     <Link className="ws-back" to="/today"><ArrowLeft size={16} aria-hidden /> Today</Link>
     <Heading title="Add an enquiry">From a call, a visit or an exhibition. NexTrace checks whether you already know them.</Heading>
     {result && <section className="ws-result"><Outcome result={result} />{result.warnings?.map((w) => <p key={w} className="ws-muted">{w}.</p>)}</section>}
-    {result && <SavedChanges result={result.recommendations} />}
+    {result && <SavedChanges result={result.recommendations} leads={result.leads} />}
     {error && <Notice tone="bad">{error}</Notice>}
     <form className="ws-form two" onSubmit={(event) => { event.preventDefault(); void submit() }}>
       {field('customer_name', 'Company name', { required: true, minLength: 2 })}

@@ -87,6 +87,6 @@ function OrderPanel() {
             <span>Added to a customer · {result.customers[0].company}</span>}
         </summary>
         <Outcome result={result} />
-      </details><SavedChanges result={result.recommendations} /></section>}
+      </details><SavedChanges result={result.recommendations} leads={result.leads} /></section>}
   </>
 }

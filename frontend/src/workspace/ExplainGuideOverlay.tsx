@@ -86,6 +86,11 @@ const ROUTE_EXPLANATIONS: { prefix: string; title: string; body: string; how?: s
     body: 'A beginner-friendly playground! Type two messy company names to watch NexTrace compare them live, and see every simple rule it uses.',
   },
   {
+    prefix: '/tools',
+    title: 'Advanced tools — Look deeper',
+    body: 'One box for each detailed tool, with a line on what it does. Click a box to open that tool.',
+  },
+  {
     prefix: '/accounts/',
     title: 'Full company file — Every single detail',
     body: 'The deep-dive folder for one company. Everything is split into neat tabs (Brief, Purchases, Activity, Graph, etc.) so nothing feels cramped.',
@@ -176,6 +181,11 @@ const NAV_EXPLANATIONS: Record<string, Explanation> = {
     kind: 'Menu',
     title: 'How it works',
     body: 'A fun, hands-on guide that explains how NexTrace matches messy names and picks who to call — no tech skills needed.',
+  },
+  '/tools': {
+    kind: 'Menu',
+    title: 'Advanced tools',
+    body: 'Opens a page with a box for each detailed tool, so you can pick the one you need.',
   },
   '/accounts': {
     kind: 'Deep analysis',

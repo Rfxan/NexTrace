@@ -1,5 +1,6 @@
 """Serve the built website and API on a throwaway workspace, for browser tests: a fresh sample, as `start.py --reset` builds it."""
 import os
+import shutil
 import sqlite3
 import sys
 import tempfile
@@ -29,7 +30,10 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
         source.close(), target.close()
     else:
         prepare(copy)
-    settings = Settings(copy, cors_origins=(f'http://127.0.0.1:{port}',), web_dir=WEBSITE, allow_changes=not TOOLS, require_sign_in=signed)
+    saved = Path(folder) / 'saved.sqlite' if 'practice' in sys.argv else None
+    if saved:  # what Start again goes back to
+        shutil.copyfile(copy, saved)
+    settings = Settings(copy, cors_origins=(f'http://127.0.0.1:{port}',), web_dir=WEBSITE, allow_changes=not TOOLS, require_sign_in=signed, practice_of=saved)
     if signed:
         people.set_person(team_path(settings), 'meera', 'browser-test-1', 'manager')
         people.set_person(team_path(settings), 'arun', 'browser-test-2', 'sales')

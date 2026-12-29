@@ -538,6 +538,44 @@ def test_a_failed_import_leaves_no_undo_copy(app, path, monkeypatch):
     assert copies(path) == [] and get(app, '/last-import') == {'import': None}
 
 
+def test_a_change_that_is_refused_keeps_the_undo(app, path):
+    text = app.get(W + '/orders/sample').text
+    post(app, '/orders/import', {'text': text})
+    offered = get(app, '/last-import')
+    record = next(i['record']['id'] for i in get(app, '/review')['items'])
+    post(app, '/orders/check', {'text': text})
+    get(app, '/review'), get(app, '/evaluation/what-to-sell')
+    post(app, '/enquiries', {'customer_name': '  '}, 422)
+    post(app, '/enquiries', {'customer_name': 'Undo Test Works', 'phone': '9811100099', 'product_id': 999_999_999}, 422)
+    post(app, f'/review/{record}', {'action': 'join', 'company_id': 999_999_999, 'reason': 'No such customer'}, 422)
+    assert offered['import'] and get(app, '/last-import') == offered and len(copies(path)) == 2
+    post(app, '/last-import/undo')
+
+
+def test_a_second_import_that_fails_keeps_the_first_undo(app, path, monkeypatch):
+    from nextrace import updates
+    post(app, '/orders/import', {'text': app.get(W + '/orders/sample').text})
+    before, offered = contents(path), get(app, '/last-import')
+    with monkeypatch.context() as broken:
+        broken.setattr(updates, 'import_products', lambda *_, **__: (_ for _ in ()).throw(ValueError('the disk is full')))
+        post(app, '/files/products/import', {'text': 'SKU,Product,Price\nQQ-1,Not stored,500\n'}, 422)
+    assert contents(path) == before and get(app, '/last-import') == offered and len(copies(path)) == 2
+    post(app, '/files/products/import', {'text': 'SKU,Product,Price\nQQ-1,Stored,500\n'})
+    assert get(app, '/last-import')['import']['kind'] == 'products'
+    post(app, '/last-import/undo')
+    assert contents(path) == before  # only the second file came out
+
+
+def test_an_undo_set_aside_by_a_crash_is_never_used(app, path):
+    from app.services import undo
+    post(app, '/orders/import', {'text': app.get(W + '/orders/sample').text})
+    undo.files(path)[1].replace(undo.held_note(path))  # the program stopped while saving something else
+    assert get(app, '/last-import') == {'import': None}
+    post(app, '/last-import/undo', status=422)
+    post(app, '/enquiries', {'customer_name': 'After A Crash Works', 'phone': '9811100098'})
+    assert copies(path) == []
+
+
 def test_the_sample_workspace_never_locks_its_owner_out(path):
     import start
     from app.services import people

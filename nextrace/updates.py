@@ -14,7 +14,7 @@ from datetime import date, datetime, timedelta, timezone
 from difflib import get_close_matches
 from functools import lru_cache
 
-from sqlalchemy import delete, select
+from sqlalchemy import func, delete, select
 from sqlalchemy.orm import Session
 
 from .accounts import add_location, settle_names
@@ -593,7 +593,9 @@ def add_enquiry(engine, contact, product_id, as_of, retain_days=365):
     with Session(engine) as s, s.begin():
         link = s.get(RecordLink, record_id)
         until = (datetime.fromisoformat(as_of) + timedelta(days=retain_days)).isoformat()
-        web = add_entity(s, WebSession, source_id=source_id, external_key=f'enquiry-{record_id}-{as_of}', started_at=as_of, ended_at=as_of,
+        key_now = f'enquiry-{record_id}-{as_of}'  # two requests can arrive in the same second
+        taken = s.scalar(select(func.count()).select_from(WebSession).where(WebSession.source_id == source_id, WebSession.external_key.startswith(key_now, autoescape=True)))
+        web = add_entity(s, WebSession, source_id=source_id, external_key=f'{key_now}-{taken + 1}' if taken else key_now, started_at=as_of, ended_at=as_of,
                          device_type='sales team', purpose='Answer the enquiry', retain_until=until)
         if link:
             claim(web, link)

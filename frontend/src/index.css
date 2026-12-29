@@ -2707,7 +2707,7 @@ html.dark .map-controls button {
 }
 
 /* Responsive table & layout refinements for Tablet and Mobile */
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
   .accounts-panel .company-table {
     min-width: 0 !important;
   }

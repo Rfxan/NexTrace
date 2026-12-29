@@ -266,3 +266,136 @@ def test_a_saved_workspace_cannot_be_started_again(app, path, chosen):
     quote(app, page, product)
     assert 'Only a practice copy' in post(app, '/practice/restart', status=422)['detail']
     assert get(app, '/info')['practice'] is False and get(app, '/changes')['items']
+
+
+def where(app, page, product):
+    return get(app, f"/customers/{page['company']['id']}/products/{product['id']}")
+
+
+def scores(app, page):
+    return [(p['product_id'], p['rank'], p['score']) for p in get(app, f"/customers/{page['company']['id']}")['pitches']]
+
+
+def work_email(app):
+    """A customer whose own email domain says who they are, so a visit can be tied to them, and a product they have no score for."""
+    for row in get(app, '/customers')['items']:
+        page = get(app, f"/customers/{row['id']}")
+        for record in page['records']:
+            for product in get(app, '/products')['items'] if record['email'] else ():
+                if where(app, page, product)['score'] is None:
+                    text = visit('probe', NOW, 'view', record['email'], product)
+                    done = post(app, '/files/visits/import', {'text': text})
+                    post(app, '/last-import/undo')
+                    if page['company']['id'] in done['company_ids']:
+                        return page, product, record['email']
+                    break
+    raise AssertionError('The sample has no such customer')
+
+
+def visit(key, at, action, email, product):
+    return f"Visit ID,Time,Action,Email,Product\n{key},{at},{action},{email},{product['name']}\n"
+
+
+def test_one_product_stands_where_the_list_says(app, chosen):
+    page, spare = chosen
+    listed = page['pitches'][1]
+    found = where(app, page, {'id': listed['product_id']})
+    assert (found['rank'], found['score'], found['reason']) == (listed['rank'], listed['score'], None)
+    assert sum(f['points'] for f in found['factors']) == pytest.approx(found['score'], abs=.006) and all(0 <= f['points'] <= f['most'] + 1e-9 for f in found['factors'])
+    unlisted = next(x for x in (where(app, page, p) for p in get(app, '/products')['items']) if x['rank'] is None)
+    assert unlisted['reason']
+    for url in (f"/customers/{page['company']['id']}/products/999999999", f"/customers/999999999/products/{spare['id']}"):
+        assert app.get(W + url).status_code == 404
+
+
+def test_each_product_says_what_puts_it_ahead_of_the_next(chosen):
+    pitches = chosen[0]['pitches']
+    for a, b in zip(pitches, pitches[1:]):
+        assert (a['ahead_of']['first'], a['ahead_of']['second']) == (a['product'], b['product'])
+        assert a['ahead_of']['difference'] == pytest.approx(a['score'] - b['score'], abs=.006)
+        assert sum(f['difference'] for f in a['ahead_of']['factors']) == pytest.approx(a['score'] - b['score'], abs=.03)
+    assert pitches[-1]['ahead_of'] is None
+
+
+def test_the_same_request_again_changes_nothing_and_says_why(app, chosen):
+    page, product = chosen
+    first = next(p for p in mine(quote(app, page, product), page['company']['id'])['products'] if p['product_id'] == product['id'])
+    assert first['same_reason'] is None
+    second = next(p for p in mine(quote(app, page, product), page['company']['id'])['products'] if p['product_id'] == product['id'])
+    assert second['score_before'] == second['score_after'] == first['score_after'] and second['score_change'] == 0 and 'strongest' in second['same_reason']
+
+
+def test_a_view_then_an_enquiry_then_a_quote_each_count_for_more(app):
+    page, product, email = work_email(app)
+    company, seen = page['company']['id'], [0]
+    for action in ('view', 'enquiry', 'quote'):
+        text = visit(f'live-{action}', NOW, action, email, product)
+        row = next(p for p in mine(post(app, '/files/visits/import', {'text': text}), company)['products'] if p['product_id'] == product['id'])
+        assert row['triggered'] and [f['key'] for f in row['factors'] if f['before'] != f['after']] == ['browsing']
+        seen.append(next(f['after'] for f in row['factors'] if f['key'] == 'browsing'))
+    assert seen == sorted(set(seen))
+    settled = scores(app, page)
+    assert post(app, '/files/visits/check', {'text': text})['already_imported'] == 1
+    assert post(app, '/files/visits/import', {'text': text})['recommendations']['items'] == [] and scores(app, page) == settled
+
+
+def test_a_visit_from_the_future_is_turned_down(app):
+    page, product, email = work_email(app)
+    before = scores(app, page)
+    text = visit('live-later', '2027-01-05T10:00:00+00:00', 'quote', email, product)
+    check = post(app, '/files/visits/check', {'text': text})
+    assert check['rows'] == 0 and 'future' in check['problems'][0]['message'] and scores(app, page) == before
+
+
+def test_undoing_an_import_takes_its_effect_with_it(app, chosen):
+    page, product = chosen
+    before, stood = scores(app, page), where(app, page, product)
+    post(app, '/orders/import', invoice(app, page, product))
+    assert scores(app, page) != before and get(app, '/changes')['items']
+    post(app, '/last-import/undo')
+    assert scores(app, page) == before and where(app, page, product) == stood and get(app, '/changes')['items'] == []
+
+
+def test_a_current_public_record_counts_and_an_expired_one_does_not(app, chosen):
+    page, product = chosen
+    category, who = where(app, page, product)['category'], contact(page)
+    record = lambda title, day: {'text': 'Company,Type,Title,Date,Last seen,Source,Product type,GSTIN,Email,Phone,PIN code\n' + ','.join(
+        [who['customer_name'], 'Tender', title, day, day, 'Test register', category, who['gstin'], who['email'], who['phone'], who['pin_code']]) + '\n'}
+    before = scores(app, page)
+    old = post(app, '/files/records/import', record('Very old tender', '01-01-2020'))
+    assert old['records'] == 1 and scores(app, page) == before
+    post(app, '/files/records/import', record('Current tender', '28-12-2026'))
+    assert where(app, page, product)['score'] > 0 and scores(app, page) != before
+
+
+def test_a_new_price_never_moves_a_score(app, chosen):
+    page, _ = chosen
+    before, best = scores(app, page), where(app, page, {'id': page['pitches'][0]['product_id']})
+    done = post(app, '/files/products/import', {'text': f"Name,SKU,Price\n{best['product']},{best['sku']},123456\n"})
+    assert done['updated'] == 1 and scores(app, page) == before
+    assert where(app, page, {'id': best['product_id']})['price_paise'] == '12345600'
+
+
+def leads(app):
+    return {r['id']: (n, r['score']) for n, r in enumerate(get(app, '/leads')['items'], 1)}
+
+
+def test_a_lead_before_and_after_is_what_lead_discovery_shows(app):
+    before = leads(app)
+    chosen = next(r for r in get(app, '/leads')['items'][::-1] if r['components'][0]['points'] < 40 and any(x['email'] or x['phone'] for x in get(app, f"/customers/{r['id']}")['records']))
+    page, product = get(app, f"/customers/{chosen['id']}"), get(app, '/products')['items'][0]
+    result = quote(app, page, product)
+    row, after = result['leads']['items'][0], leads(app)
+    assert row['company_id'] == chosen['id'] and (row['rank_before'], row['score_before']) == before[chosen['id']] and (row['rank_after'], row['score_after']) == after[chosen['id']]
+    assert row['score_change'] == row['score_after'] - row['score_before'] == sum(f['after'] - f['before'] for f in row['factors']) > 0
+    assert result['leads']['shifted'] == sum(1 for i in before if i != chosen['id'] and i in after and before[i] != after[i] and before[i][1] == after[i][1])
+    # Their first order makes them a customer, so there is no rank left to compare.
+    bought = post(app, '/orders/import', invoice(app, page, product))['leads']['items'][0]
+    assert (bought['company_id'], bought['movement'], bought['rank_after'], bought['score_change']) == (chosen['id'], 'customer', None, None)
+    post(app, '/last-import/undo')
+    assert leads(app) == after
+
+
+def test_a_customers_quote_does_not_move_leads(app, chosen):
+    page, product = chosen
+    assert quote(app, page, product)['leads']['items'] == []

@@ -17,7 +17,7 @@ from nextrace.db import connect_for_changes
 from nextrace.freshness import INDIA
 from nextrace.matching import GENERIC_DOMAINS
 
-from . import import_receipt, pipeline_store, recommendation_changes, record_review, undo
+from . import import_receipt, lead_changes, pipeline_store, recommendation_changes, record_review, undo
 from .workspace_service import Workspace
 
 _writing = threading.Lock()
@@ -34,15 +34,13 @@ class Changes:
 
     @contextmanager
     def writing(self, keep_undo=False):
-        """One change at a time, on a connection separate from the read-only one. A change ends the chance to undo the last import."""
+        """One change at a time, on a connection separate from the read-only one. A change that is stored ends the chance to undo the last import."""
         if not _writing.acquire(timeout=30):
             raise Busy()
         try:
-            if not keep_undo:
-                undo.drop(self.path)
             engine = connect_for_changes(self.path)
             try:
-                with closing(sqlite3.connect(self.path, timeout=20)) as watch:
+                with nullcontext() if keep_undo else undo.held(self.path), closing(sqlite3.connect(self.path, timeout=20)) as watch:
                     state = lambda: watch.execute('PRAGMA data_version').fetchone()  # moves only when another connection saves something
                     before = state()
                     try:
@@ -111,7 +109,7 @@ class Changes:
 
     def import_orders(self, text):
         with self.writing(keep_undo=True) as engine:
-            before = self.picture(engine)
+            before, leads = self.picture(engine), lead_changes.snapshot(engine, self.now)
             with Session(engine) as s:
                 trace = FileTrace()
                 checked = updates.check_orders(s, text, self.today(), trace=trace)
@@ -125,7 +123,7 @@ class Changes:
             result['receipt'] = import_receipt.receipt('orders', trace, checked, result, self.as_of)
             final = import_receipt.snapshot(engine, self.now, seller) if orders else baseline
             result['receipt']['sales'] = import_receipt.sales_change(baseline, final, seller, result['company_ids'])
-            return {**self.with_changes(engine, result, before), 'recommendations': seen.result()}
+            return {**self.with_changes(engine, result, before), 'recommendations': seen.result(), 'leads': self.leads_since(engine, leads, result)}
 
     def receive(self, name, kind, sent):
         """Records sent by another system. The good ones are stored and the rest are reported back by row."""
@@ -135,9 +133,7 @@ class Changes:
                 checked = updates.check_orders(s, sent, self.today(), channel) if kind == 'orders' else self.read_file(s, kind, sent)
             if kind == 'orders':
                 items = checked['orders']
-                if items:
-                    undo.drop(self.path)
-                with self.comparing(engine, 'records') as seen:
+                with undo.held(self.path), self.comparing(engine, 'records') as seen:
                     result = updates.import_orders(engine, self.supplier(engine), items, self.as_of, channel)
                     seen.touching(result['company_ids'])
             else:
@@ -145,9 +141,7 @@ class Changes:
                 if kind == 'products':  # a system's key may add products, but a price is changed by a manager
                     checked['warnings'] += [{'line': i['line'], 'message': f"{i['sku']} has a different price here. A manager can change it under Add records, Products"} for i in items if i['product_id']]
                     items = [i for i in items if not i['product_id']]
-                if items:
-                    undo.drop(self.path)
-                with self.comparing(engine, 'products' if kind == 'products' else 'records') as seen:
+                with undo.held(self.path), self.comparing(engine, 'products' if kind == 'products' else 'records') as seen:
                     result = updates.import_products(engine, self.supplier(engine), items, self.as_of) if kind == 'products' else (arrivals.import_visits if kind == 'visits' else arrivals.import_records)(engine, items, self.as_of)
                     seen.touching(result.get('company_ids', []))
         outcomes = Counter(c['outcome'] for c in result.get('customers', []))
@@ -175,13 +169,13 @@ class Changes:
                 trace = FileTrace()
                 checked = self.read_file(s, kind, text, trace)
                 items = checked['items']
-            before = {} if kind == 'products' else self.stages(engine)
+            before, leads = {} if kind == 'products' else self.stages(engine), lead_changes.snapshot(engine, self.now)
             with undo.point(self.path) if items else nullcontext({}) as added, self.comparing(engine, 'products' if kind == 'products' else 'records') as seen:
                 result = (updates.import_products(engine, self.supplier(engine), items, self.as_of) if kind == 'products'
                           else (arrivals.import_visits if kind == 'visits' else arrivals.import_records)(engine, items, self.as_of))
                 added.update(kind=kind, count=len(items), companies=sum(c['outcome'] == 'opened' for c in result.get('customers', [])))
                 seen.touching(result.get('company_ids', []))
-            result['recommendations'] = seen.result()
+            result['recommendations'], result['leads'] = seen.result(), self.leads_since(engine, leads, result)
             result['receipt'] = import_receipt.receipt(kind, trace, checked, result, self.as_of)
             if kind == 'products':
                 return {**result, 'changes': []}
@@ -197,7 +191,7 @@ class Changes:
 
     def add_enquiry(self, contact, product_id):
         with self.writing() as engine:
-            before = self.picture(engine)
+            before, leads = self.picture(engine), lead_changes.snapshot(engine, self.now)
             with Session(engine) as s:
                 if product_id is not None and s.get(m.Product, product_id) is None:
                     raise updates.UpdateError('Choose a product from the list')
@@ -208,7 +202,10 @@ class Changes:
             with self.comparing(engine, 'records') as seen:
                 result = updates.add_enquiry(engine, clean, product_id, self.as_of)
                 seen.touching(result['company_ids'])
-            return {**self.with_changes(engine, result, before), 'warnings': notes, 'recommendations': seen.result()}
+            return {**self.with_changes(engine, result, before), 'warnings': notes, 'recommendations': seen.result(), 'leads': self.leads_since(engine, leads, result)}
+
+    def leads_since(self, engine, before, result):
+        return lead_changes.compare(before, lead_changes.snapshot(engine, self.now), result.get('company_ids', []))
 
     def with_changes(self, engine, result, before):
         after = self.picture(engine, set(result['company_ids']))
@@ -222,7 +219,7 @@ class Changes:
             raise ValueError('Compare these records again before saving')
         if len(reason.strip()) < 3:
             raise ValueError('Give a short reason for the decision')
-        with self.writing(keep_undo=True) as engine:
+        with self.writing() as engine:
             with self.comparing(engine, 'identity') as seen, Session(engine) as s, s.begin():
                 pair_id = record_review.prepare(s, self.now, record_id, company_id, action, peer, token) if peer else None
                 link = s.get(m.RecordLink, record_id)
@@ -240,7 +237,6 @@ class Changes:
                 refresh_opportunities(s, self.as_of, company_ids=touched)
                 names = {i: s.get(m.Company, i).legal_name for i in touched}
                 seen.touching({old, new, company_id})
-            undo.drop(self.path)
             return {'record_id': record_id, 'peer': peer, 'action': action, 'affected_ids': touched,
                     'company_id': new, 'company': names.get(new), 'companies': [{'id': i, 'name': names[i], **v} for i, v in self.picture(engine, set(touched)).items()]}
 

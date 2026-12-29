@@ -1,9 +1,11 @@
 {
   "status": "ok",
-  "policy_version": "what_to_sell_eval_v1",
-  "run_timestamp": "2026-12-29T00:35:44+00:00",
+  "policy_version": "what_to_sell_eval_v2",
+  "scoring_policy": "next_need_v1",
+  "sales_scope": "this_supplier",
+  "run_timestamp": "2026-12-29T02:32:35+00:00",
   "source_db": "nextrace_showcase.sqlite",
-  "source_sha256": "da77b8ba891de80696a1c6b8c40be7082edc7340659d54f0bdca5846e1dd629a",
+  "source_sha256": "1f6aef229886a86cc6f4b62d87ded82b2aad573f88c36fbba4a5519c79464656",
   "dataset_type": "synthetic_demonstration",
   "is_synthetic": true,
   "supplier": {
@@ -72,7 +74,7 @@
     {
       "id": "nextrace",
       "label": "NexTrace What to sell",
-      "description": "Exact production heuristic weighted formula (Project 30, Browsing 25, Past orders 15, Public signals 15, Peers 15), adjusted by identity confidence.",
+      "description": "The live What to sell calculation, using only this supplier\u2019s sales and what was known at the cutoff.",
       "overall": {
         "k": 3,
         "eligible_customers": 91,
@@ -82,8 +84,8 @@
         "customers_with_empty_predictions": 2,
         "hit_customers": 33,
         "miss_customers": 8,
-        "total_hits": 49,
-        "total_prediction_slots_all": 260,
+        "total_hits": 51,
+        "total_prediction_slots_all": 261,
         "total_prediction_slots_with_outcomes": 121,
         "total_outcome_products": 105,
         "hit_rate_at_k": {
@@ -93,14 +95,14 @@
           "definition": "Eligible customers with >= 1 predicted product in their top 3 purchased during the outcome window / eligible customers with >= 1 completed purchase in the outcome window."
         },
         "precision_at_k": {
-          "value": 0.405,
-          "numerator": 49,
+          "value": 0.4215,
+          "numerator": 51,
           "denominator": 121,
           "definition": "Total matching products in top 3 across outcome-bearing customers / total predicted slots emitted for those customers."
         },
         "recall_at_k": {
-          "value": 0.4667,
-          "numerator": 49,
+          "value": 0.4857,
+          "numerator": 51,
           "denominator": 105,
           "definition": "Total matching products in top 3 across outcome-bearing customers / total distinct (customer, product) outcomes in the window."
         },
@@ -120,8 +122,8 @@
         "customers_with_empty_predictions": 2,
         "hit_customers": 27,
         "miss_customers": 3,
-        "total_hits": 40,
-        "total_prediction_slots_all": 260,
+        "total_hits": 42,
+        "total_prediction_slots_all": 261,
         "total_prediction_slots_with_outcomes": 89,
         "total_outcome_products": 69,
         "hit_rate_at_k": {
@@ -131,14 +133,14 @@
           "definition": "Eligible customers with >= 1 predicted product in their top 3 purchased during the outcome window / eligible customers with >= 1 completed purchase in the outcome window."
         },
         "precision_at_k": {
-          "value": 0.4494,
-          "numerator": 40,
+          "value": 0.4719,
+          "numerator": 42,
           "denominator": 89,
           "definition": "Total matching products in top 3 across outcome-bearing customers / total predicted slots emitted for those customers."
         },
         "recall_at_k": {
-          "value": 0.5797,
-          "numerator": 40,
+          "value": 0.6087,
+          "numerator": 42,
           "denominator": 69,
           "definition": "Total matching products in top 3 across outcome-bearing customers / total distinct (customer, product) outcomes in the window."
         },
@@ -156,15 +158,15 @@
         "customers_without_outcomes": 69,
         "customers_with_predictions": 89,
         "customers_with_empty_predictions": 2,
-        "hit_customers": 7,
-        "miss_customers": 15,
+        "hit_customers": 8,
+        "miss_customers": 14,
         "total_hits": 9,
-        "total_prediction_slots_all": 260,
+        "total_prediction_slots_all": 261,
         "total_prediction_slots_with_outcomes": 65,
         "total_outcome_products": 36,
         "hit_rate_at_k": {
-          "value": 0.3182,
-          "numerator": 7,
+          "value": 0.3636,
+          "numerator": 8,
           "denominator": 22,
           "definition": "Eligible customers with >= 1 predicted product in their top 3 purchased during the outcome window / eligible customers with >= 1 completed purchase in the outcome window."
         },
@@ -538,7 +540,7 @@
           {
             "id": 1121,
             "name": "Embedded motion controller S300",
-            "score": 30.91
+            "score": 26.61
           },
           {
             "id": 1084,
@@ -572,7 +574,7 @@
           {
             "id": 1084,
             "name": "Machine vision sensor S100",
-            "score": 25.89
+            "score": 25.38
           },
           {
             "id": 1121,
@@ -582,7 +584,7 @@
           {
             "id": 1101,
             "name": "Temperature probe S200",
-            "score": 17.48
+            "score": 16.21
           }
         ],
         "purchased": [
@@ -611,5 +613,193 @@
     "All metrics are from a controlled synthetic demonstration \u2014 NOT real-world sales accuracy or a trained ML model.",
     "No production weights were tuned or modified during this evaluation.",
     "Because the schema lacks point-in-time snapshots for identity_confidence, industry, and session resolution, strict zero-leakage perfection cannot be claimed for those fields."
-  ]
+  ],
+  "hit_rates": {
+    "1": {
+      "nextrace": {
+        "overall": {
+          "value": 0.439,
+          "numerator": 18,
+          "denominator": 41,
+          "definition": "Eligible customers with >= 1 predicted product in their top 1 purchased during the outcome window / eligible customers with >= 1 completed purchase in the outcome window."
+        },
+        "repeat": {
+          "value": 0.5,
+          "numerator": 15,
+          "denominator": 30,
+          "definition": "Eligible customers with >= 1 predicted product in their top 1 purchased during the outcome window / eligible customers with >= 1 completed purchase in the outcome window."
+        },
+        "first_time": {
+          "value": 0.1364,
+          "numerator": 3,
+          "denominator": 22,
+          "definition": "Eligible customers with >= 1 predicted product in their top 1 purchased during the outcome window / eligible customers with >= 1 completed purchase in the outcome window."
+        }
+      },
+      "bestsellers": {
+        "overall": {
+          "value": 0.2927,
+          "numerator": 12,
+          "denominator": 41,
+          "definition": "Eligible customers with >= 1 predicted product in their top 1 purchased during the outcome window / eligible customers with >= 1 completed purchase in the outcome window."
+        },
+        "repeat": {
+          "value": 0.3,
+          "numerator": 9,
+          "denominator": 30,
+          "definition": "Eligible customers with >= 1 predicted product in their top 1 purchased during the outcome window / eligible customers with >= 1 completed purchase in the outcome window."
+        },
+        "first_time": {
+          "value": 0.1364,
+          "numerator": 3,
+          "denominator": 22,
+          "definition": "Eligible customers with >= 1 predicted product in their top 1 purchased during the outcome window / eligible customers with >= 1 completed purchase in the outcome window."
+        }
+      },
+      "recent": {
+        "overall": {
+          "value": 0.4146,
+          "numerator": 17,
+          "denominator": 41,
+          "definition": "Eligible customers with >= 1 predicted product in their top 1 purchased during the outcome window / eligible customers with >= 1 completed purchase in the outcome window."
+        },
+        "repeat": {
+          "value": 0.5667,
+          "numerator": 17,
+          "denominator": 30,
+          "definition": "Eligible customers with >= 1 predicted product in their top 1 purchased during the outcome window / eligible customers with >= 1 completed purchase in the outcome window."
+        },
+        "first_time": {
+          "value": 0.0,
+          "numerator": 0,
+          "denominator": 22,
+          "definition": "Eligible customers with >= 1 predicted product in their top 1 purchased during the outcome window / eligible customers with >= 1 completed purchase in the outcome window."
+        }
+      }
+    },
+    "3": {
+      "nextrace": {
+        "overall": {
+          "value": 0.8049,
+          "numerator": 33,
+          "denominator": 41,
+          "definition": "Eligible customers with >= 1 predicted product in their top 3 purchased during the outcome window / eligible customers with >= 1 completed purchase in the outcome window."
+        },
+        "repeat": {
+          "value": 0.9,
+          "numerator": 27,
+          "denominator": 30,
+          "definition": "Eligible customers with >= 1 predicted product in their top 3 purchased during the outcome window / eligible customers with >= 1 completed purchase in the outcome window."
+        },
+        "first_time": {
+          "value": 0.3636,
+          "numerator": 8,
+          "denominator": 22,
+          "definition": "Eligible customers with >= 1 predicted product in their top 3 purchased during the outcome window / eligible customers with >= 1 completed purchase in the outcome window."
+        }
+      },
+      "bestsellers": {
+        "overall": {
+          "value": 0.7073,
+          "numerator": 29,
+          "denominator": 41,
+          "definition": "Eligible customers with >= 1 predicted product in their top 3 purchased during the outcome window / eligible customers with >= 1 completed purchase in the outcome window."
+        },
+        "repeat": {
+          "value": 0.6333,
+          "numerator": 19,
+          "denominator": 30,
+          "definition": "Eligible customers with >= 1 predicted product in their top 3 purchased during the outcome window / eligible customers with >= 1 completed purchase in the outcome window."
+        },
+        "first_time": {
+          "value": 0.5,
+          "numerator": 11,
+          "denominator": 22,
+          "definition": "Eligible customers with >= 1 predicted product in their top 3 purchased during the outcome window / eligible customers with >= 1 completed purchase in the outcome window."
+        }
+      },
+      "recent": {
+        "overall": {
+          "value": 0.6585,
+          "numerator": 27,
+          "denominator": 41,
+          "definition": "Eligible customers with >= 1 predicted product in their top 3 purchased during the outcome window / eligible customers with >= 1 completed purchase in the outcome window."
+        },
+        "repeat": {
+          "value": 0.9,
+          "numerator": 27,
+          "denominator": 30,
+          "definition": "Eligible customers with >= 1 predicted product in their top 3 purchased during the outcome window / eligible customers with >= 1 completed purchase in the outcome window."
+        },
+        "first_time": {
+          "value": 0.0,
+          "numerator": 0,
+          "denominator": 22,
+          "definition": "Eligible customers with >= 1 predicted product in their top 3 purchased during the outcome window / eligible customers with >= 1 completed purchase in the outcome window."
+        }
+      }
+    },
+    "5": {
+      "nextrace": {
+        "overall": {
+          "value": 0.9756,
+          "numerator": 40,
+          "denominator": 41,
+          "definition": "Eligible customers with >= 1 predicted product in their top 5 purchased during the outcome window / eligible customers with >= 1 completed purchase in the outcome window."
+        },
+        "repeat": {
+          "value": 1.0,
+          "numerator": 30,
+          "denominator": 30,
+          "definition": "Eligible customers with >= 1 predicted product in their top 5 purchased during the outcome window / eligible customers with >= 1 completed purchase in the outcome window."
+        },
+        "first_time": {
+          "value": 0.6818,
+          "numerator": 15,
+          "denominator": 22,
+          "definition": "Eligible customers with >= 1 predicted product in their top 5 purchased during the outcome window / eligible customers with >= 1 completed purchase in the outcome window."
+        }
+      },
+      "bestsellers": {
+        "overall": {
+          "value": 0.9268,
+          "numerator": 38,
+          "denominator": 41,
+          "definition": "Eligible customers with >= 1 predicted product in their top 5 purchased during the outcome window / eligible customers with >= 1 completed purchase in the outcome window."
+        },
+        "repeat": {
+          "value": 0.9333,
+          "numerator": 28,
+          "denominator": 30,
+          "definition": "Eligible customers with >= 1 predicted product in their top 5 purchased during the outcome window / eligible customers with >= 1 completed purchase in the outcome window."
+        },
+        "first_time": {
+          "value": 0.6364,
+          "numerator": 14,
+          "denominator": 22,
+          "definition": "Eligible customers with >= 1 predicted product in their top 5 purchased during the outcome window / eligible customers with >= 1 completed purchase in the outcome window."
+        }
+      },
+      "recent": {
+        "overall": {
+          "value": 0.7317,
+          "numerator": 30,
+          "denominator": 41,
+          "definition": "Eligible customers with >= 1 predicted product in their top 5 purchased during the outcome window / eligible customers with >= 1 completed purchase in the outcome window."
+        },
+        "repeat": {
+          "value": 1.0,
+          "numerator": 30,
+          "denominator": 30,
+          "definition": "Eligible customers with >= 1 predicted product in their top 5 purchased during the outcome window / eligible customers with >= 1 completed purchase in the outcome window."
+        },
+        "first_time": {
+          "value": 0.0,
+          "numerator": 0,
+          "denominator": 22,
+          "definition": "Eligible customers with >= 1 predicted product in their top 5 purchased during the outcome window / eligible customers with >= 1 completed purchase in the outcome window."
+        }
+      }
+    }
+  }
 }

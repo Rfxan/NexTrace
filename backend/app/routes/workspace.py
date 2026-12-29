@@ -15,7 +15,7 @@ from nextrace.freshness import india_day
 from .. import PROJECT_ROOT
 from ..database import get_session
 from ..schemas.product_ranking import CustomerBrief
-from ..schemas.recommendation_change import RecentChanges, Version
+from ..schemas.recommendation_change import ProductStanding, RecentChanges, Version
 from ..services import pipeline_store, recommendation_changes, record_review
 from ..services.workspace_service import Workspace
 from ..access import editor, manager, seller
@@ -134,7 +134,7 @@ def what_to_sell_evaluation():
     return {
         'status': 'insufficient_data',
         'reason': 'No generated evaluation report found yet. Run backend/scripts/evaluate_what_to_sell.py to create one read-only.',
-        'policy_version': 'what_to_sell_eval_v1',
+        'policy_version': 'what_to_sell_eval_v2',
         'run_timestamp': None,
         'dataset_type': 'unknown',
         'is_synthetic': False,
@@ -157,6 +157,14 @@ class Answer(BaseModel):
     model_config = ConfigDict(extra='forbid')
     attribute: Literal['industry', 'company_size']
     value: str = Field(min_length=1, max_length=80)
+
+
+@router.get('/customers/{company_id}/products/{product_id}', response_model=ProductStanding)
+def product_standing(data: Data, company_id: CompanyID, product_id: CompanyID):
+    found = recommendation_changes.standing(data, company_id, product_id)
+    if found is None:
+        raise HTTPException(404, 'Customer or product not found')
+    return found
 
 
 @router.post('/customers/{company_id}/answers', dependencies=[Depends(editor)])

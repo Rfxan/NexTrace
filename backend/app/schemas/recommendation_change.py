@@ -15,6 +15,13 @@ class FactorChange(BaseModel):
     after: float
 
 
+class FactorPoints(BaseModel):
+    key: Factor
+    label: str
+    points: float  # after the identity adjustment
+    most: float  # the most it could add for this customer
+
+
 class ProductChange(BaseModel):
     product_id: int
     product: str
@@ -26,6 +33,25 @@ class ProductChange(BaseModel):
     unranked_reason: str | None  # why there is no rank now
     triggered: bool  # the saved record names this product
     factors: list[FactorChange]
+    score_change: float | None = None  # None unless there is a score on both sides
+    same_reason: str | None = None  # why a product the record names kept its score
+
+
+class ProductStanding(BaseModel):
+    """Where one of your products stands for one customer now, listed or not."""
+    product_id: int
+    product: str
+    category: str
+    sku: str
+    price_paise: str
+    rank: int | None
+    score: float | None
+    reason: str | None  # why it has no rank
+    ranked_products: int
+    factors: list[FactorPoints]
+    supplier_id: int | None
+    policy_version: str
+    input_cutoff: str
 
 
 class Trigger(BaseModel):

@@ -9,11 +9,11 @@ from nextrace import models as m
 from nextrace.analytics import MINIMUM_SCORE, POLICY_VERSION, WEIGHTS, ScoringInputs, best_first, refresh_opportunities, score_products
 from nextrace.db import among
 
-from ..schemas.recommendation_change import RecommendationChange
+from ..schemas.recommendation_change import ProductStanding, RecommendationChange
 from .product_ranking import ACTIONS, LABELS, ORDER, SHOWN
 
 CHANGE, VERSION = 'recommendation_change', 'workspace_version'  # kept in change_log, so undoing an import takes its changes out too
-MOST_COMPARED, MOST_STORED, MOST_PRODUCTS, KEPT = 200, 20, 6, 200
+MOST_COMPARED, MOST_STORED, MOST_PRODUCTS, KEPT = 200, 20, 30, 200
 log = logging.getLogger(__name__)
 
 
@@ -47,7 +47,32 @@ def movement(old, new):
     return 'same' if old == new else 'up' if new < old else 'down'
 
 
-def compare(before, after, named, names):
+def same_reason(kind, new):
+    """Why the score of a product stayed the same although the saved record names it. Follows the rules in score_products."""
+    if new['why'] == 'Not in your catalogue':
+        return 'It is not in your catalogue, so it is not scored'
+    if kind == 'order':
+        return 'A later order of it already counts, and only the latest one does'
+    if kind in ('quote_request', 'enquiry', 'website_action'):
+        return 'An action at least as strong already counts, and only the strongest one does'
+    return 'This record added nothing that counts for it'
+
+
+def standing(workspace, company_id, product_id):
+    """One product's place for a customer now, from the same calculation. None when either is not yours."""
+    s, product = workspace.s, workspace.s.get(m.Product, product_id)
+    company = s.get(m.Company, company_id)
+    if product is None or company_id not in workspace.companies() or product_id not in {p['id'] for p in workspace.products()}:
+        return None
+    places = Side(s, workspace.as_of, workspace.seller_id).places(company_id)
+    place = places.get(product_id, NOWHERE)
+    return ProductStanding(product_id=product.id, product=product.name, category=product.category, sku=product.sku, price_paise=str(product.unit_price_paise),
+        rank=place['rank'], score=place['score'], reason=place['why'], ranked_products=sum(1 for p in places.values() if p['rank']),
+        factors=[{'key': k, 'label': LABELS[k], 'points': place['points'].get(k, 0), 'most': 100 * WEIGHTS[k] * company.identity_confidence} for k in ORDER],
+        supplier_id=workspace.seller_id, policy_version=POLICY_VERSION, input_cutoff=workspace.as_of)
+
+
+def compare(before, after, named, names, kinds=None):
     """Products the record names, then those that moved most, then today's best three for context."""
     at = lambda side, i: side.get(i, NOWHERE)
     moved = {i for i in before.keys() | after.keys() if (at(before, i)['rank'], at(before, i)['score']) != (at(after, i)['rank'], at(after, i)['score'])}
@@ -58,6 +83,8 @@ def compare(before, after, named, names):
     for i in chosen:
         old, new = at(before, i), at(after, i)
         rows.append({'product_id': i, 'product': names[i], 'movement': movement(old['rank'], new['rank']), 'rank_before': old['rank'], 'rank_after': new['rank'],
+                     'score_change': round(new['score'] - old['score'], 2) if old['score'] is not None and new['score'] is not None else None,
+                     'same_reason': same_reason((kinds or {}).get(i), new) if i in named and old['score'] == new['score'] else None,
                      'score_before': old['score'], 'score_after': new['score'], 'unranked_reason': new['why'], 'triggered': i in named,
                      'factors': [{'key': k, 'label': LABELS[k], 'before': old['points'].get(k, 0), 'after': new['points'].get(k, 0)} for k in ORDER
                                  if old['points'].get(k, 0) or new['points'].get(k, 0)]})
@@ -131,7 +158,7 @@ def finish(engine, old, last, seen):
         for i in everyone:
             mine, own = records.get(i, []), i in seen.direct
             named = set().union(*(r[4] for r in mine)) if mine else set()
-            products, changed = compare(before.places(i), after.places(i), named, names)
+            products, changed = compare(before.places(i), after.places(i), named, names, {p: r[0] for r in reversed(mine) for p in r[4]})
             if not changed and not own:
                 continue
             if not own:

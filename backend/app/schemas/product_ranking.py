@@ -99,6 +99,7 @@ class RankedProduct(BaseModel):
     intent_date: str | None
     urgency: Urgency
     next_action: str
+    ahead_of: 'Comparison | None'  # the product one place below
 
 
 class SortOption(BaseModel):

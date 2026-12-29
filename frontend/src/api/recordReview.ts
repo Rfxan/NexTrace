@@ -1,5 +1,5 @@
 import { apiRequest } from './client'
-import { send } from './workspace'
+import { send, sendCarefully } from './workspace'
 
 export type Key = 'name'|'gstin'|'phone'|'email'|'domain'|'address'|'pin'
 export type Example = Record<Key,string>
@@ -39,7 +39,7 @@ export const historyPage = (offset:number,action:string,signal:AbortSignal) =>
   apiRequest<Page<Event>>('/workspace/identity/history?offset='+offset+(action?'&action='+encodeURIComponent(action):''),signal)
 export const simulate = (examples:Example[]) => send<Evidence>('POST','/workspace/identity/try',examples)
 export const saveDecision = (view:Comparison,action:Action,reason:string) =>
-  send<DecisionResult>('POST','/workspace/review/'+view.records[0].id,{
+  sendCarefully<DecisionResult>('POST','/workspace/review/'+view.records[0].id,{
     action,reason,peer:view.records[1].id,company_id:view.records[1].company_id,token:view.token,
   })
 

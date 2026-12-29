@@ -40,12 +40,12 @@
 .cu-summary .ws-donut svg { width: min(35%,125px); }
 .cu-summary .ws-donut li > * { font-size: 12.5px; gap: 5px; padding: 3px 0; }
 .cu-summary section > small { display: block; font-size: 11.5px; margin-top: 5px; }
-.cu-summary .cu-focus { display: flex; flex-direction: column; align-items: start; background: #142940 linear-gradient(125deg,#142340,#16575c); color: white; border: 0; padding: 18px 20px; }
-.cu-summary .cu-focus h2 { --nx-text: #94f2dc; color: #94f2dc !important; font-size: 13px; }
+.cu-summary .cu-focus { display: flex; flex-direction: column; align-items: start; background: color-mix(in srgb, var(--ws-accent) 6%, var(--nx-surface)); border: 1px solid color-mix(in srgb, var(--ws-accent) 40%, var(--ws-line)); padding: 18px 20px; }
+.cu-summary .cu-focus h2 { --nx-text: var(--ws-accent); color: var(--ws-accent) !important; font-size: 13px; }
 .cu-focus > b { font-size: 19px; line-height: 1.3; }
-.cu-focus p { color: #e2edf6; font-size: 13px; margin: 7px 0 15px; }
-.cu-focus button { background: #89efd9; color: #112d38; padding: 8px 12px; border-radius: 8px; font-weight: 700; font-size: 13px; margin-top: auto; }
-.cu-focus button:hover { background: white; }
+.cu-focus p { color: var(--nx-text-body); font-size: 13px; margin: 7px 0 15px; }
+.cu-focus button { background: var(--ws-accent); color: var(--nx-surface); padding: 8px 12px; border-radius: 8px; font-weight: 700; font-size: 13px; margin-top: auto; }
+.cu-focus button:hover { background: var(--nx-text); }
 .cu-head,.cu-row { width: 100%; display: grid; grid-template-columns: minmax(0,2fr) 1fr .55fr 1fr 1.1fr 18px; align-items: center; gap: 9px; padding: 14px 18px; text-align: left; }
 .cu-head { font-weight: 650; padding-block: 10px; }
 .cu-row { border-top: 1px solid var(--ws-line); font-size: 14px; }

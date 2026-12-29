@@ -41,3 +41,5 @@ export function compact(value: string) {
   const hundredths = (100n * paise + unit / 2n) / unit
   return exact(String(hundredths)) + (unit === crore ? ' Cr' : ' L')
 }
+/** When a record happened. Order files give a day without a time, stored as midnight in India, so no time is shown for those. */
+export const happenedAt = (value: string) => new Date(value).toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata' }) === '00:00:00' ? day(value) : moment(value)
