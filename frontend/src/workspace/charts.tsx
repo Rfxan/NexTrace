@@ -48,7 +48,7 @@ export function Split({ parts, legend = true, label }: { parts: Part[]; legend?:
 }
 
 export function Meter({ value, tone = 'c1' }: { value: number; tone?: Tone }) {
-  return <i className="ws-meter" aria-hidden><i className={`fill-${tone}`} style={{ width: `${Math.max(2, Math.min(100, value * 100))}%` }} /></i>
+  return <i className="ws-meter" aria-hidden><i className={`fill-${tone}`} style={{ width: value > 0 ? `${Math.max(2, Math.min(100, value * 100))}%` : 0 }} /></i>
 }
 
 /** Ranked bars, one per row. The longest fills the width, unless `of` gives the full amount: pass 1 for shares. */
@@ -101,8 +101,8 @@ export function Strength({ level }: { level: 1 | 2 | 3 }) {
 
 /** Last order, expected order and today on one line, so being late can be seen. */
 export function ReorderLine({ since, gap }: { since: number; gap: number }) {
-  const late = since > gap, end = Math.max(since, gap, 1), at = (days: number) => `${days / end * 100}%`, near = Math.abs(since - gap) / end < .22
-  return <div className={`ws-reorder ${late ? 'late' : ''} ${near ? 'near' : ''}`} role="img" aria-label={`Last order ${since} days ago. Usually orders every ${gap} days.`}>
+  const late = since > gap, end = Math.max(since, gap, 1), at = (days: number) => `${days / end * 100}%`, near = Math.abs(since - gap) / end < .22, early = !late && since / end < .35
+  return <div className={`ws-reorder ${late ? 'late' : ''} ${near ? 'near' : ''} ${early ? 'early' : ''}`} role="img" aria-label={`Last order ${since} days ago. Usually orders every ${gap} days.`}>
     <div><i style={{ width: at(Math.min(since, gap)) }} />{late && <i className="over" style={{ left: at(gap), width: at(since - gap) }} />}
       <b style={{ left: 0 }} /><b className="due" style={{ left: at(gap) }} /><b className="now" style={{ left: at(since) }} /></div>
     <p><span>Last order<b>{since} days ago</b></span><span className="due" style={{ left: at(gap) }}>Expected<b>every {gap} days</b></span><span className="now" style={{ left: at(since) }}>Today</span></p>

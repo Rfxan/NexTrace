@@ -228,11 +228,12 @@ def test_swagger_and_openapi(client):
     assert {path for path, methods in workspace.items() if methods != {'get'}} == {
         '/api/session', '/api/workspace/enquiries', '/api/workspace/leads/{company_id}', '/api/workspace/orders/check', '/api/workspace/orders/import',
         '/api/workspace/files/{kind}/check', '/api/workspace/files/{kind}/import', '/api/workspace/files/excel', '/api/workspace/last-import/undo',
+        '/api/workspace/identity/joined-groups', '/api/workspace/identity/search', '/api/workspace/identity/try',
         '/api/workspace/people/delete', '/api/workspace/people/expired', '/api/workspace/people/find', '/api/workspace/review/separate', '/api/workspace/review/{record_id}',
-        '/api/workspace/sources/{source_id}', '/api/connect/{kind}', '/api/workspace/customers/{company_id}/answers', '/api/workspace/connections', '/api/workspace/connections/remove'}
-    assert len(paths) == 46
-    assert set(paths) == original_paths | territory_paths | lead_paths | next_need_paths | pathfinder_paths | collection_paths | {'/api/territories/workspace'}
-    post_paths = {'/api/pathfinder/evaluate', '/api/collection/preview', '/api/collection/import'}
+        '/api/workspace/sources/{source_id}', '/api/connect/{kind}', '/api/workspace/customers/{company_id}/answers', '/api/workspace/customers/{company_id}/follow-up', '/api/workspace/connections', '/api/workspace/connections/remove', '/api/workspace/practice/restart'}
+    assert len(paths) == 49
+    assert set(paths) == original_paths | territory_paths | {'/api/territories/heat/{days}'} | lead_paths | next_need_paths | pathfinder_paths | collection_paths | {'/api/territories/workspace', '/api/chatbot/status', '/api/chatbot/ask'}
+    post_paths = {'/api/chatbot/ask', '/api/pathfinder/evaluate', '/api/collection/preview', '/api/collection/import'}
     assert all(set(methods) == ({'post'} if path in post_paths else {'get'}) for path, methods in paths.items())
 
     # Pin the complete pre-Phase-4 contract, including responses, validation,

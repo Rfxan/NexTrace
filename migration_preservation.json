@@ -1,0 +1,29 @@
+{
+  "from_version": 1,
+  "to_version": 2,
+  "unchanged_original_tables": {
+    "sources": true,
+    "entities": true,
+    "privacy_requests": true,
+    "companies": true,
+    "company_records": true,
+    "products": true,
+    "evidence": true,
+    "ingestion_runs": true,
+    "change_log": true,
+    "record_links": true,
+    "identity_matches": true,
+    "company_identifiers": true,
+    "contacts": true,
+    "locations": true,
+    "business_signals": true,
+    "graph_edges": true,
+    "opportunities": true,
+    "orders": true,
+    "sessions": true,
+    "opportunity_evidence": true,
+    "sales_actions": true,
+    "order_items": true,
+    "activity_events": true
+  }
+}

@@ -17,19 +17,19 @@ test('a rep finds a customer, reads the pitch and can call, by touch', async ({ 
   await expect(page.getByText('Industry', { exact: true }).first()).toBeVisible()
 })
 
-test('a rep plans visits by PIN, by touch', async ({ page }) => {
+test('a rep finds companies by PIN, by touch', async ({ page }) => {
   await page.goto('/today')
-  await page.getByRole('navigation').getByRole('link', { name: 'Visits' }).last().tap()
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Plan visits')
-  await page.getByLabel('PIN code, or its first few digits').fill('411026')
-  await page.getByRole('button', { name: 'Show companies' }).tap()
+  await page.getByRole('navigation').getByRole('link', { name: 'Territory & Segments' }).last().tap()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Territory & Segments')
+  await page.getByLabel('City or PIN code').fill('411026')
+  await page.getByRole('button', { name: 'Find', exact: true }).tap()
   await expect(page.getByText('Surya Test Instruments')).toBeVisible()
   await expect(page.getByText(/PIN on record is 141026/)).toBeVisible()
 })
 
 test('every page fits, loads and is easy to touch', async ({ page }) => {
   const small: string[] = []
-  for (const path of ['/', '/business', '/today', '/customers', '/prospects', '/prospects?compare=top', '/how', '/how?part=matching', '/how?part=leads', '/visits', '/review', '/enquiry', '/ask?q=who+is+ready+to+buy', '/data', '/data/orders', '/data/orders?kind=visits', '/data/orders?kind=records', '/data/accuracy', '/data/people', '/accounts', '/territory', '/leads', '/next-need', '/pathfinder', '/trajectory', '/collect']) {
+  for (const path of ['/', '/business', '/today', '/customers', '/prospects', '/prospects?compare=top', '/how', '/how?part=matching', '/how?part=leads', '/segments', '/segments?city=Pune', '/review', '/enquiry', '/ask?q=who+is+ready+to+buy', '/data', '/data/orders', '/data/orders?kind=visits', '/data/orders?kind=records', '/data/accuracy', '/data/people', '/accounts', '/territory', '/leads', '/next-need', '/pathfinder', '/trajectory', '/collect']) {
     await page.goto(path)
     await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
     await page.waitForLoadState('networkidle')

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { comparisonIds } from './compare'
+import { comparisonIds, tieBreak } from './compare'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowDown, ArrowRight, ArrowUp, ArrowUpDown, ChevronRight, Columns2, Info, Radar, Search, SlidersHorizontal, X } from 'lucide-react'
 import { loadLeads, type Discovery, type Lead, type Pipeline } from '../api/workspace'
@@ -44,10 +44,7 @@ export default function LeadsPage() {
 function Board({ data }: { data: Discovery }) {
   const [params, setParams] = useSearchParams()
   const initialSelection = comparisonIds(data.items, params.get('compare'))
-  const [intro, setIntro] = useState(() => {
-    if (initialSelection.length > 1) return false
-    try { return !localStorage.getItem('ld-skip') && !sessionStorage.getItem('ld-seen') } catch { return true }
-  })
+  const [intro, setIntro] = useState(false)
   const [saved, setSaved] = useState<Record<number, Pipeline>>({})
   const [filters, setFilters] = useState(initial)
   const [more, setMore] = useState(false)
@@ -69,6 +66,11 @@ function Board({ data }: { data: Discovery }) {
   const items = data.items.map(l => saved[l.id] ? { ...l, pipeline: saved[l.id] } : l)
   const picked = items.filter(l => selected.includes(l.id))
   const active = items.find(l => l.id === detail)
+  const rank = new Map(data.items.map((l, i) => [l.id, i]))
+  function tied(l: Lead) {
+    const i = rank.get(l.id)!, above = data.items[i - 1]
+    return above?.score === l.score ? 'Same score as #' + i + ', which goes first because of ' + (tieBreak(above, l) ?? 'its place in the records') + '.' : undefined
+  }
   const full = picked.length === 3
   function update(part: Partial<typeof initial>) {
     setFilters({ ...filters, ...part })
@@ -109,7 +111,7 @@ function Board({ data }: { data: Discovery }) {
       <button className="ld-btn" onClick={() => setIntro(true)}><Info size={16} /> How it works</button>
     </header>
     {top && <section className="ld-spotlight" aria-label="Top lead">
-      <div className="ld-ring" style={{ backgroundImage: 'conic-gradient(#66e4cc ' + top.score + '%, #ffffff26 0)' }}>
+      <div className="ld-ring" style={{ backgroundImage: 'conic-gradient(var(--ws-accent) ' + Math.max(0, Math.min(100, top.score)) + '%, var(--ws-line) 0)' }}>
         <div><strong>{top.score}</strong><span>out of 100</span></div>
       </div>
       <div className="ld-pick">
@@ -160,10 +162,10 @@ function Board({ data }: { data: Discovery }) {
           </th>)}<th aria-label="Details" /></tr></thead>
           <tbody>{rows.slice(0, shown).map(l => <tr key={l.id}>
             <td><input type="checkbox" aria-label={'Compare ' + l.name} checked={selected.includes(l.id)} disabled={full && !selected.includes(l.id)} onChange={() => toggle(l.id)} /></td>
-            <td><div className="ld-company"><span aria-hidden="true">{l.name.slice(0, 2).toUpperCase()}</span><button className="ld-name" onClick={() => inspect(l.id)}>{l.name}</button></div></td>
+            <td><div className="ld-company"><span className="ld-rank" title="Rank among all leads">#{rank.get(l.id)! + 1}</span><button className="ld-name" onClick={() => inspect(l.id)}>{l.name}</button></div></td>
             <td>{industryOf(l) || 'Unknown'}{l.industry_issue && <Hint label="Industry information">{l.industry_issue}</Hint>}</td>
             <td>{l.city || 'Unknown'}<small>{l.state}</small></td>
-            <td><Score lead={l} open={() => inspect(l.id)} /></td>
+            <td><Score lead={l} open={() => inspect(l.id)} note={tied(l)} /></td>
             <td>{l.interest ? <><span>{l.interest}</span><Hint label={'Product relevance for ' + l.name}>{l.offers[0].basis} · {l.offers[0].evidence.text} · {day(l.offers[0].evidence.date)}</Hint></> : 'Unknown'}</td>
             <td>{l.last_activity ? <>{day(l.last_activity.date)}<small>{l.last_activity.text.split(' · ')[0]}</small></> : 'None recorded'}</td>
             <td><PipelineEditor lead={l} saved={save} compact /></td>

@@ -50,6 +50,7 @@ class Settings:
     web_dir: Path | None = None
     allow_changes: bool = False
     require_sign_in: bool = False
+    practice_of: Path | None = None  # set when this workspace is a throwaway copy of that one
 
     def __post_init__(self):
         if self.reference_time is not None:

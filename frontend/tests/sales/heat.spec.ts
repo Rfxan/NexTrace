@@ -1,0 +1,31 @@
+import { expect, test } from '@playwright/test'
+
+test('territory heat map drills into cities, compares states and filters products', async ({page})=>{
+  await page.goto('/territory')
+  const heat=page.locator('.ht')
+  await expect(heat.locator('.ht-modes button').first()).toHaveAttribute('aria-pressed','true')
+  await expect(heat.locator('.map-tools>span')).toHaveText('STATE TOTALS')
+  for(const mode of ['Customer density','Product demand','Untapped markets','Sales revenue']){
+    await heat.getByRole('button',{name:new RegExp(mode)}).click()
+    await expect(heat.locator('.ht-map h3')).toContainText(mode)
+  }
+  await heat.getByText('Compare',{exact:true}).click()
+  await expect(heat.locator('.ht-compare select')).toHaveCount(2)
+  await heat.getByText('Compare',{exact:true}).click()
+  await heat.getByText('State grid',{exact:true}).click()
+  await heat.locator('.ht-grid button').first().click()
+  await expect(heat.locator('.map-tools>span')).toHaveText('CITY HOTSPOTS')
+  await expect(heat.locator('aside')).toContainText('Top cities')
+  await heat.getByText('Show all of India').click()
+  await heat.getByLabel('Zoom in map').click({clickCount:2})
+  await expect(heat.locator('.map-tools>span')).toHaveText('CITY HOTSPOTS')
+  await heat.getByText('Insights',{exact:true}).click()
+  await expect(heat.locator('aside')).toHaveCount(0)
+  await heat.getByLabel('Full screen',{exact:true}).click()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.ht-full')).toHaveCount(0)
+  await heat.getByLabel('Date range').selectOption('30')
+  await heat.getByLabel('Heat map product').selectOption({index:1})
+  await expect(heat.locator('.ht-map')).toBeVisible()
+  await expect(page).toHaveURL(/product_id=/)
+})

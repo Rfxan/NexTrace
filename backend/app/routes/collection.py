@@ -14,7 +14,8 @@ from sqlalchemy.orm import Session
 from nextrace import models as m
 from nextrace.db import connect
 from nextrace.live_import import import_company
-from nextrace.web_collect import CollectionError, collect
+from urllib.parse import urlsplit
+from nextrace.web_collect import CollectionError, DEFAULT_CLAUDE_MODEL, collect
 from .. import PROJECT_ROOT
 from ..database import get_session
 
@@ -42,10 +43,15 @@ def live_path():
 @router.get('/status', dependencies=[Depends(local_operator)])
 def status(request: Request, session: Session = Depends(get_session)):
     synthetic = session.scalar(select(func.count()).select_from(m.Source).where(m.Source.kind == 'synthetic'))
-    return {'claude_configured': bool(os.getenv('ANTHROPIC_API_KEY') and os.getenv('ANTHROPIC_MODEL')),
-            'live_workspace': request.app.state.settings.database_path == live_path() and not synthetic,
-            'public_company_count': session.scalar(select(func.count()).select_from(m.Company).where(m.Company.verification_status != 'synthetic')),
-            'providers': ['metadata', 'claude']}
+    key_present = bool(os.getenv('ANTHROPIC_API_KEY', '').strip())
+    model = os.getenv('ANTHROPIC_MODEL', '').strip() or DEFAULT_CLAUDE_MODEL
+    return {
+        'claude_configured': key_present,
+        'claude_model': model if key_present else None,
+        'live_workspace': request.app.state.settings.database_path == live_path() and not synthetic,
+        'public_company_count': session.scalar(select(func.count()).select_from(m.Company).where(m.Company.verification_status != 'synthetic')),
+        'providers': ['metadata', 'claude'],
+    }
 
 
 class PreviewInput(BaseModel):
@@ -54,12 +60,35 @@ class PreviewInput(BaseModel):
     provider: Literal['metadata', 'claude'] = 'metadata'
 
 
+def _find_existing_match(session: Session, draft: dict) -> dict | None:
+    name_fact = next((f['value'] for f in draft.get('facts', []) if f.get('field') == 'name'), None)
+    host = (urlsplit(draft.get('url', '')).hostname or '').lower().removeprefix('www.')
+    if name_fact:
+        norm_name = name_fact.strip().casefold()
+        hit = session.scalar(select(m.Company).where(func.lower(m.Company.legal_name) == norm_name).limit(1))
+        if hit:
+            return {'company_id': str(hit.id), 'name': hit.legal_name, 'match_reason': 'Same company name'}
+    if host:
+        rec = session.scalar(
+            select(m.RecordLink.company_id)
+            .join(m.CompanyRecord, m.CompanyRecord.id == m.RecordLink.record_id)
+            .where(func.lower(m.CompanyRecord.domain) == host)
+            .limit(1)
+        )
+        if rec:
+            comp = session.get(m.Company, rec)
+            if comp:
+                return {'company_id': str(comp.id), 'name': comp.legal_name, 'match_reason': f'Same website domain ({host})'}
+    return None
+
+
 @router.post('/preview', dependencies=[Depends(local_operator)])
-def preview(body: PreviewInput):
+def preview(body: PreviewInput, session: Session = Depends(get_session)):
     if not _slots.acquire(blocking=False):
         raise HTTPException(429, 'A collection is already running. Try again when it finishes.')
     try:
         draft = collect(body.url, body.provider)
+        existing_match = _find_existing_match(session, draft)
         token = secrets.token_urlsafe(32)
         with _lock:
             expired = [key for key, value in _drafts.items() if value[0] < time.monotonic()]
@@ -68,7 +97,7 @@ def preview(body: PreviewInput):
             if len(_drafts) >= 20:
                 del _drafts[next(iter(_drafts))]
             _drafts[token] = (time.monotonic() + 900, draft)
-        return {'token': token, **draft}
+        return {'token': token, 'existing_match': existing_match, **draft}
     except CollectionError as exc:
         raise HTTPException(422, str(exc)) from None
     finally:

@@ -28,7 +28,7 @@ export function LastImport({ onUndone }: { onUndone: () => void }) {
   if (error) return <Notice tone="bad">{error}</Notice>
   if (!added) return done?.version === refreshVersion ? <Notice tone="good">Undone. {done.text} taken out. Your data is as it was before that file.</Notice> : null
   return <section className="ws-panel ws-undo" aria-label="Last import">
-    <div><strong>Last file: {what(added)}</strong><span>{sure === added.at ? 'This takes out everything that file added or changed, and nothing else.' : `Added ${moment(added.at)}. Wrong file? You can undo it until something else changes.`}</span></div>
+    <div><strong>Last file: {what(added)}</strong><span>{sure === added.at ? 'This takes out everything that file added or changed, and nothing else.' : `Added ${moment(added.at)} · Undo before the next change`}</span></div>
     {canManage && (sure === added.at
       ? <div className="ws-buttons"><button className="ws-button danger small" disabled={busy} onClick={() => void undo()}>{busy ? 'Undoing…' : 'Yes, undo it'}</button><button className="ws-button quiet small" disabled={busy} onClick={() => setSure('')}>Cancel</button></div>
       : <button className="ws-button quiet small" onClick={() => setSure(added.at)}>Undo this file</button>)}

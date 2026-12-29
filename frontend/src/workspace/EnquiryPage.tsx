@@ -1,20 +1,31 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { addEnquiry, loadProducts, type ImportResult } from '../api/workspace'
+import { addEnquiry, loadBrief, loadProducts, type ImportResult } from '../api/workspace'
 import { useApi } from '../hooks/useApi'
 import { useWorkspace } from '../hooks/useWorkspace'
+import { blank, known } from './contact'
 import { useTitle } from './format'
 import { Outcome } from './Outcome'
-import { Heading, Notice } from './parts'
+import { Heading, Loaded, Notice } from './parts'
+import { SavedChanges } from './ScoreChanges'
 
-const blank = { customer_name: '', phone: '', email: '', gstin: '', address: '', pin_code: '', product_id: '' }
 export default function EnquiryPage() {
   useTitle('Add enquiry')
+  const [params] = useSearchParams(), customer = params.get('customer')
+  return customer ? <KnownCustomer key={customer} id={customer} /> : <EnquiryForm start={{ ...blank, customer_name: (params.get('name') ?? '').slice(0, 200) }} />
+}
+
+function KnownCustomer({ id }: { id: string }) {
+  const load = useMemo(() => loadBrief(id), [id])
+  const state = useApi(`enquiry-for:${id}`, load), { refresh } = useWorkspace()
+  return <Loaded state={state} retry={refresh}>{(brief) => <EnquiryForm start={known(brief)} />}</Loaded>
+}
+
+function EnquiryForm({ start }: { start: typeof blank }) {
   const { canChange, refresh } = useWorkspace()
   const products = useApi('ws-products', loadProducts).data?.items ?? []
-  const named = useSearchParams()[0].get('name') ?? ''
-  const [value, setValue] = useState({ ...blank, customer_name: named.slice(0, 200) })
+  const [value, setValue] = useState(start)
   const [result, setResult] = useState<ImportResult | null>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -30,6 +41,7 @@ export default function EnquiryPage() {
     <Link className="ws-back" to="/today"><ArrowLeft size={16} aria-hidden /> Today</Link>
     <Heading title="Add an enquiry">From a call, a visit or an exhibition. NexTrace checks whether you already know them.</Heading>
     {result && <section className="ws-result"><Outcome result={result} />{result.warnings?.map((w) => <p key={w} className="ws-muted">{w}.</p>)}</section>}
+    {result && <SavedChanges result={result.recommendations} leads={result.leads} />}
     {error && <Notice tone="bad">{error}</Notice>}
     <form className="ws-form two" onSubmit={(event) => { event.preventDefault(); void submit() }}>
       {field('customer_name', 'Company name', { required: true, minLength: 2 })}

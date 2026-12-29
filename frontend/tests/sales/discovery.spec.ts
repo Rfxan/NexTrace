@@ -3,22 +3,19 @@ import type { Discovery } from '../../src/api/workspace'
 
 async function discover(page: Page) {
   await page.goto('/prospects')
-  await page.getByRole('button', { name: 'Explore Leads' }).click()
+  await expect(page.locator('.ld-table')).toBeVisible()
   return page.locator('.ld-table tbody tr')
 }
 
-test('introduction, permanent preference, keyboard score, drawer and saved pipeline', async ({ page }) => {
+test('how it works opens only when asked, keyboard score, drawer and saved pipeline', async ({ page }) => {
   await page.goto('/today')
   await page.getByRole('link', { name: 'Lead Discovery' }).click()
-  await page.getByLabel('Don’t show again').check()
-  await page.keyboard.press('Escape')
-  await page.evaluate(() => sessionStorage.clear())
-  await page.reload()
   await expect(page.locator('.ld-table')).toBeVisible()
   await expect(page.locator('.intro')).toHaveCount(0)
   await page.getByRole('button', { name: 'How it works', exact: true }).click()
-  await expect(page.getByLabel('Don’t show again')).toBeChecked()
-  await page.getByText('Explore Leads').click()
+  await expect(page.getByRole('dialog', { name: 'How the ranking works' }).getByText(/2,000/).first()).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.intro')).toHaveCount(0)
   const icon = page.locator('.ld-score button').first()
   await icon.focus()
   await expect(page.locator('.ld-factor')).toHaveCount(4)
@@ -174,4 +171,20 @@ test('featured lead follows filters and keeps its rank when the table is sorted'
   await page.keyboard.press('Escape')
   await search.fill('no-such-company-0000')
   await expect(featured).toHaveCount(0)
+})
+
+test('a row shows a rank and a bar, and its points only on hover', async ({ page, request }) => {
+  const data: Discovery = await (await request.get('/api/workspace/leads')).json()
+  const rows = await discover(page)
+  await expect(page.locator('.ld-table .ld-factor')).toHaveCount(0)
+  const tie = data.items.findIndex((l, i) => i && l.score === data.items[i - 1].score)
+  for (const i of [0, tie].filter(n => n >= 0 && n < 20)) {
+    const lead = data.items[i], row = rows.nth(i)
+    await expect(row.locator('.ld-rank')).toHaveText('#' + (i + 1))
+    await row.locator('.ld-score button').hover()
+    const pop = page.locator('.ld-pop')
+    await expect(pop).toContainText(lead.components.map(c => c.points).join(' + ') + ' = ' + lead.score)
+    await expect(pop.locator('.ld-tie')).toHaveCount(i ? 1 : 0)
+    await page.keyboard.press('Escape')
+  }
 })

@@ -88,25 +88,27 @@ export function ConstellationCanvas({
     observer.observe(element)
     return () => observer.disconnect()
   }, [flow])
+  const [hover,setHover]=useState<string>()
+  const highlight:GraphSelection=useMemo(()=>hover?{kind:'node',id:hover}:selection,[hover,selection])
   const highlighted = useMemo(() => {
-    if (!selection) return null
+    if (!highlight) return null
     const ids = new Set<string>()
-    if (selection.kind === 'node') {
-      ids.add(selection.id)
+    if (highlight.kind === 'node') {
+      ids.add(highlight.id)
       for (const edge of view.edges)
-        if (edge.source === selection.id || edge.target === selection.id) {
+        if (edge.source === highlight.id || edge.target === highlight.id) {
           ids.add(edge.source)
           ids.add(edge.target)
         }
     } else {
-      const edge = view.edges.find((item) => item.id === selection.id)
+      const edge = view.edges.find((item) => item.id === highlight.id)
       if (edge) {
         ids.add(edge.source)
         ids.add(edge.target)
       }
     }
     return ids
-  }, [view.edges, selection])
+  }, [view.edges, highlight])
   const mapped = useMemo<StarFlowNode[]>(
     () =>
       view.nodes.map((record) => ({
@@ -168,10 +170,10 @@ export function ConstellationCanvas({
         (item) => item.relationship_type === record.relationship_type,
       )
       const related =
-        !selection ||
-        (selection.kind === 'edge'
-          ? record.id === selection.id
-          : record.source === selection.id || record.target === selection.id)
+        !highlight ||
+        (highlight.kind === 'edge'
+          ? record.id === highlight.id
+          : record.source === highlight.id || record.target === highlight.id)
       return {
         id: record.id,
         source: record.source,
@@ -199,7 +201,7 @@ export function ConstellationCanvas({
         },
       }
     })
-  }, [view.edges, metadata.relationship_types, selection, labels, onSelect])
+  }, [view.edges, metadata.relationship_types, selection, highlight, labels, onSelect])
   const canvasStyle: CSSProperties & { '--label-scale': number } = {
     '--label-scale': Math.min(1.3, Math.max(0.88, 1 / Math.max(zoom, 0.72))),
   }
@@ -222,6 +224,8 @@ export function ConstellationCanvas({
         edgeTypes={edgeTypes}
         onNodesChange={onNodesChange}
         onNodeDragStop={(_, node) => onMoveNode(node.id, node.position)}
+        onNodeMouseEnter={(_,node)=>setHover(node.id)}
+        onNodeMouseLeave={()=>setHover(undefined)}
         onNodeClick={(_, node) => onSelect({ kind: 'node', id: node.id })}
         onEdgeClick={(_, edge) => onSelect({ kind: 'edge', id: edge.id })}
         onPaneClick={() => onSelect(null)}

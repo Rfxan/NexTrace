@@ -1,4 +1,5 @@
 """The sales workspace, end to end over the API, on the deliberately conflicting sample accounts."""
+import json
 import csv
 import io
 import shutil
@@ -172,6 +173,21 @@ def test_visits_and_leads_only_count_this_suppliers_products(reader, sample):
         assert page['company']['order_count'] == 0 and {b['product'] for b in page['browsing']} <= offered
 
 
+def test_segments_agree_with_leads_today_and_their_own_filters(reader):
+    everyone = get(reader, '/visits')['items']
+    assert {r['id']: r['lead_score'] for r in everyone if r['lead_score']} == {r['id']: r['score'] for r in get(reader, '/leads')['items']}
+    assert not any(r['order_count'] and r['lead_score'] for r in everyone)
+    reasons = {r['id']: r['action'] for r in everyone if r['action']}
+    # Today shows a mix of reasons, so only its first is always the most urgent one for that company.
+    today = get(reader, '/today')['actions']
+    assert {a['company_id'] for a in today} <= set(reasons)
+    first = reasons[today[0]['company_id']]
+    assert (first['rank'], first['kind'], first['reason']) == (0, today[0]['kind'], today[0]['reason'])
+    for name, field in (('city', 'cities'), ('category', 'categories')):
+        value = next(r[field][0] for r in everyone if r[field])
+        assert {r['id'] for r in get(reader, '/visits', **{name: value})['items']} == {r['id'] for r in everyone if value in r[field]}
+
+
 # Decisions by a person ---------------------------------------------------------------------------
 def test_buyer_order_waits_until_someone_decides(app):
     queue = get(app, '/review')
@@ -270,12 +286,20 @@ def test_sample_file_shows_every_outcome(app):
     assert again['orders'] == 0 and brief(app, 'Lakshmi Automation')['company']['order_count'] == lakshmi['order_count'] + 1
 
 
-def test_import_leaves_other_accounts_alone(app, path):
+def test_import_reaches_other_accounts_only_through_similar_customers(app, path):
     product = get(app, '/products')['items'][0]['name']
-    kept = "SELECT COUNT(*)||'-'||SUM(score)||'-'||MAX(id) FROM opportunities WHERE company_id<1100"
-    before = count(path, kept)
+    def kept():
+        with closing(sqlite3.connect(path)) as db:
+            rows = db.execute("SELECT company_id,product_id,components FROM opportunities WHERE company_id<1100 AND status='inferred' ORDER BY 1,2").fetchall()
+        return {(c, p): {k: v for k, v in json.loads(parts).items() if k != 'peers'} for c, p, parts in rows}
+    before = kept()
     post(app, '/orders/import', {'text': f'Order no,Date,Customer,Phone,Product,Qty\nN-1,28-12-2026,Unrelated Pumps,55533 11111,{product},1'})
-    assert count(path, kept) == before
+    after = kept()
+    both = before.keys() & after.keys()
+    # A new customer can move the value that makes others count as similar. Everything else about another account only ages:
+    # the sample was scored at the start of the day and this import is at noon.
+    assert len(both) > .9 * len(before)
+    assert all(before[k][part] * .5 ** (.5 / 20) <= after[k][part] <= before[k][part] for k in both for part in before[k])
 
 
 @pytest.mark.parametrize('text,message', [
@@ -514,6 +538,44 @@ def test_a_failed_import_leaves_no_undo_copy(app, path, monkeypatch):
     assert copies(path) == [] and get(app, '/last-import') == {'import': None}
 
 
+def test_a_change_that_is_refused_keeps_the_undo(app, path):
+    text = app.get(W + '/orders/sample').text
+    post(app, '/orders/import', {'text': text})
+    offered = get(app, '/last-import')
+    record = next(i['record']['id'] for i in get(app, '/review')['items'])
+    post(app, '/orders/check', {'text': text})
+    get(app, '/review'), get(app, '/evaluation/what-to-sell')
+    post(app, '/enquiries', {'customer_name': '  '}, 422)
+    post(app, '/enquiries', {'customer_name': 'Undo Test Works', 'phone': '9811100099', 'product_id': 999_999_999}, 422)
+    post(app, f'/review/{record}', {'action': 'join', 'company_id': 999_999_999, 'reason': 'No such customer'}, 422)
+    assert offered['import'] and get(app, '/last-import') == offered and len(copies(path)) == 2
+    post(app, '/last-import/undo')
+
+
+def test_a_second_import_that_fails_keeps_the_first_undo(app, path, monkeypatch):
+    from nextrace import updates
+    post(app, '/orders/import', {'text': app.get(W + '/orders/sample').text})
+    before, offered = contents(path), get(app, '/last-import')
+    with monkeypatch.context() as broken:
+        broken.setattr(updates, 'import_products', lambda *_, **__: (_ for _ in ()).throw(ValueError('the disk is full')))
+        post(app, '/files/products/import', {'text': 'SKU,Product,Price\nQQ-1,Not stored,500\n'}, 422)
+    assert contents(path) == before and get(app, '/last-import') == offered and len(copies(path)) == 2
+    post(app, '/files/products/import', {'text': 'SKU,Product,Price\nQQ-1,Stored,500\n'})
+    assert get(app, '/last-import')['import']['kind'] == 'products'
+    post(app, '/last-import/undo')
+    assert contents(path) == before  # only the second file came out
+
+
+def test_an_undo_set_aside_by_a_crash_is_never_used(app, path):
+    from app.services import undo
+    post(app, '/orders/import', {'text': app.get(W + '/orders/sample').text})
+    undo.files(path)[1].replace(undo.held_note(path))  # the program stopped while saving something else
+    assert get(app, '/last-import') == {'import': None}
+    post(app, '/last-import/undo', status=422)
+    post(app, '/enquiries', {'customer_name': 'After A Crash Works', 'phone': '9811100098'})
+    assert copies(path) == []
+
+
 def test_the_sample_workspace_never_locks_its_owner_out(path):
     import start
     from app.services import people
@@ -732,7 +794,7 @@ def test_deleting_a_contact_also_clears_their_own_device(app, path):
 # Products and files as people really save them --------------------------------------------------------
 def test_products_can_be_added_and_repriced_and_then_ordered(app, path):
     text = 'Name of Item,Item Code,Under,Rate,HSN/SAC\nForce sensor 6 axis,FTS-6,Sensors,"48,500.00/Nos",90318000\nNo price,NP-1,Sensors,ask,\nForce sensor 6 axis,fts-6,Sensors,1,\n'
-    order = lambda n: {'text': f'Order No,Date,Customer,Mobile,Item,Qty\nP-{n},{datetime.now(timezone.utc):%d-%m-%Y},Vayuna Drone Labs Pvt Ltd,5552140933,fts-6,2\n'}
+    order = lambda n: {'text': f'Order No,Date,Customer,Mobile,Item,Qty\nP-{n},{datetime.fromisoformat(NOW):%d-%m-%Y},Vayuna Drone Labs Pvt Ltd,5552140933,fts-6,2\n'}
     assert "not in your catalogue" in post(app, '/orders/check', order(1))['problems'][0]['message']
     checked = post(app, '/files/products/check', {'text': text})
     assert (checked['rows'], [p['line'] for p in checked['problems']], checked['preview'][0]['note']) == (1, [3, 4], 'New product')
@@ -772,7 +834,7 @@ def test_an_order_file_with_titles_totals_blank_numbers_and_excel_damage(app):
 
 
 def test_a_page_takes_the_best_spelling_it_has_seen(app):
-    line = lambda n, name: f'N-{n},{datetime.now(timezone.utc):%d-%m-%Y},{name},5552140933,"Plot 9, Hinjawadi, Pune",411057,{item},1\n'
+    line = lambda n, name: f'N-{n},{datetime.fromisoformat(NOW):%d-%m-%Y},{name},5552140933,"Plot 9, Hinjawadi, Pune",411057,{item},1\n'
     item, head = get(app, '/products')['items'][0]['name'], 'Order No,Date,Customer,Mobile,Address,PIN,Item,Qty\n'
     first = post(app, '/orders/import', {'text': head + line(1, 'M/S VAYUNA DRONE LABS')})['customers'][0]
     assert first['company'] == 'VAYUNA DRONE LABS'
@@ -931,7 +993,7 @@ def push(app, kind, body, key, status=200):
 
 def order(app, number, **more):
     item = get(app, '/products')['items'][0]['name']
-    return {'order_id': number, 'date': f'{datetime.now(timezone.utc):%Y-%m-%dT%H:%M:%SZ}', 'customer': 'M/s Laxmi Automation', 'phone': '+91 55512 30418',
+    return {'order_id': number, 'date': NOW, 'customer': 'M/s Laxmi Automation', 'phone': '+91 55512 30418',
             'pin_code': 560058, 'address': '12, 3rd Main Road, Peenya, Bangalore', 'items': [{'product': item, 'quantity': 2, 'price': 1500.5}, {'product': item, 'quantity': 1}], **more}
 
 
@@ -1001,7 +1063,7 @@ def test_a_key_opens_only_the_door_it_is_for(app, reader):
 
 
 def test_a_quoted_comma_late_in_a_file_does_not_split_the_line(app):
-    item, day = get(app, '/products')['items'][0]['name'], f'{datetime.now(timezone.utc):%d-%m-%Y}'
+    item, day = get(app, '/products')['items'][0]['name'], f'{datetime.fromisoformat(NOW):%d-%m-%Y}'
     lines = ['Order No,Date,Customer,Item,Qty,Address'] + [f'Q-{n},{day},First Customer,"{item}",1,"Plot {n}, Pune"' for n in range(120)]
     lines.append(f'Q-999,{day},Second Customer,"{item}",3,"Shop 12"" lane, Pune"')
     checked = post(app, '/orders/check', {'text': '\n'.join(lines)})
@@ -1458,3 +1520,173 @@ def test_industry_records_exclude_untrusted_links_and_disputed_facts(app, path):
         db.execute("UPDATE companies SET industry=NULL WHERE id=?", (three['customer_id'],))
     buyers = {c['customer_id'] for rank in get(app, '/leads')['benchmarks'] for c in rank['customer_summaries']}
     assert all(c['customer_id'] not in buyers for c in [one, two, three])
+
+
+def test_sales_periods_use_indian_calendar_and_monday_boundaries():
+    from app.services.workspace_service import Workspace
+    from types import SimpleNamespace
+    # A Tuesday, with Monday and New Year's Day falling in the same calendar week.
+    data = SimpleNamespace(as_of='2024-01-02T12:00:00+00:00')
+    sales = Workspace.sales_periods(data, [
+        {'order_date': '2023-12-31T18:29:59+00:00', 'total_paise': 175},
+        {'order_date': '2023-12-31T18:30:00+00:00', 'total_paise': 250},
+        {'order_date': '2024-01-01T22:00:00+00:00', 'total_paise': 100},
+    ])
+    assert sales['Daily'][-3:] == [
+        {'start': '2023-12-31', 'value_paise': '175', 'orders': 1},
+        {'start': '2024-01-01', 'value_paise': '250', 'orders': 1},
+        {'start': '2024-01-02', 'value_paise': '100', 'orders': 1},
+    ]
+    assert sales['Weekly'][-1] == {'start': '2024-01-01', 'value_paise': '350', 'orders': 2}
+    assert sales['Weekly'][-2]['orders'] == 1
+    assert sales['Weekly'][-3]['orders'] == 0
+    assert [r['value_paise'] for r in sales['Yearly']] == ['0', '0', '0', '175', '350']
+
+
+def test_file_receipt_reconciles_invoice_benchmark_replay_and_undo(app, path):
+    raw = (PROJECT_ROOT / 'docs/demo-import-orders.csv').read_text(encoding='utf-8')
+    header, row = raw.splitlines()
+    raw = header + ',Score,Rank,Benchmark\n' + row + ',99999,1,88888\n'
+    source = post(app, '/orders/check', {'text': raw})['input']
+    assert source['read'] == source['accepted'] == 1
+    assert source['columns'][0]['fields'] == ['order_number']
+    assert all(not c['fields'] for c in source['columns'][-3:])
+    assert all(v not in str(source) for v in ('Torquevale', '@', '99999', '88888', row.split(',')[3]))
+    first = post(app, '/orders/import', {'text': raw})['receipt']
+    assert first['input'] == source
+    assert first['matches'] == {'matched': 1, 'new': 0, 'unresolved': 0}
+    assert first['invoices'] == 1 and first['affected_ids'] and first['at']
+    completed = first['sales']['completed']
+    assert completed['delta'] == {'orders': 1, 'buyers': 0, 'sales_paise': '1800000'}
+    industry, = first['sales']['industries']
+    assert industry['industry'] == 'Automotive' and industry['delta'] == completed['delta']
+    assert industry['after']['rank'] == industry['before']['rank'] and industry['rank_change'] == 0
+    replay = post(app, '/orders/import', {'text': raw})['receipt']
+    assert replay['input']['duplicates'] == 1 and replay['invoices'] == 0
+    assert replay['sales']['completed']['delta']['sales_paise'] == '0'
+    assert replay['sales']['industries'] == []
+    post(app, '/last-import/undo')
+    assert count(path, "SELECT COUNT(*) FROM orders WHERE order_number='NX-DEMO-RECEIPT-01'") == 0
+    changed = post(app, '/orders/import', {'text': raw.replace(',10,99999', ',3,99999')})['receipt']
+    assert changed['sales']['completed']['before'] == completed['before']
+    assert changed['sales']['completed']['delta']['sales_paise'] == '540000'
+
+
+def test_receipt_counts_lines_once_and_keeps_unresolved_sales_out(app):
+    text = """Order no,Date,Customer,Item,Qty
+R1,01-12-2026,Unknown Example,Inductive proximity sensor S100,1
+R1,01-12-2026,Unknown Example,Inductive proximity sensor S100,2
+R2,01-12-2026,Other,Inductive proximity sensor S100,1
+R2,garbage,Other,Missing product,0"""
+    receipt = post(app, '/orders/import', {'text': text})['receipt']
+    assert receipt['input']['read'] == 4
+    assert receipt['input']['accepted'] == receipt['input']['rejected'] == 2
+    assert receipt['invoices'] == receipt['unresolved_orders'] == 1
+    assert receipt['sales']['completed']['delta'] == dict(orders=0, buyers=0, sales_paise='0')
+    assert receipt['sales']['industries'] == []
+    assert {p['line'] for p in receipt['problems']} == {5}
+
+
+@pytest.mark.parametrize('kind', ['visits', 'records', 'products'])
+def test_file_receipts_are_scoped_to_the_file(app, kind):
+    route = f'/files/{kind}'
+    raw = app.get(W + route + '/sample').text
+    checked = post(app, route + '/check', {'text': raw})
+    result = post(app, route + '/import', {'text': raw})
+    receipt = result['receipt']
+    assert receipt['input'] == checked['input'] and receipt['input']['read'] > 0
+    assert 'sales' not in receipt and 'invoices' not in receipt
+    assert receipt['affected_ids'] == result['company_ids']
+    assert receipt['input']['accepted'] == (sum(i['actions'] for i in result['items']) if kind == 'visits' else checked['rows'])
+    again = post(app, route + '/check', {'text': raw})['input']
+    assert again['accepted'] == 0 and again['duplicates'] >= receipt['input']['accepted']
+
+
+def test_receipt_never_guesses_a_rank_outside_the_benchmark():
+    from app.services.import_receipt import sales_change
+    totals = dict(sales_paise='100', orders=1, buyers=1)
+    before = dict(completed=totals, industries={'A': dict(**totals, rank=5)}, issues={})
+    after = dict(completed=totals, industries={'A': dict(**totals, rank=None), 'B': dict(**totals, rank=None)}, issues={})
+    left, new = sales_change(before, after, 1, [])['industries']
+    assert left['before']['rank'] == 5 and left['after']['rank'] is None
+    assert new['before']['rank'] is new['after']['rank'] is None
+    assert left['rank_change'] is new['rank_change'] is None
+
+
+def test_receipt_does_not_bypass_read_only_access(reader):
+    raw = (PROJECT_ROOT / 'docs/demo-import-orders.csv').read_text(encoding='utf-8')
+    assert reader.post(W + '/orders/import', json={'text': raw}, headers=APP).status_code == 403
+
+
+# Customers -> What to sell explainable ranking ---------------------------------------------------
+def test_brief_pitches_expose_breakdown_identity_and_comparison(reader):
+    found = next(page for page in (get(reader, f"/customers/{r['id']}") for r in get(reader, '/customers')['items']) if len(page['pitches']) >= 2)
+    ranking, (a, b) = found['ranking'], found['pitches'][:2]
+    assert ranking['eligible_products'] == len(found['pitches']) and ranking['active_sort'] == 'score' and ranking['policy_kind'] == 'fixed_weights'
+    assert sum(ranking['weights'].values()) == pytest.approx(1)
+    gap = ranking['comparison']
+    assert (gap['first'], gap['second']) == (a['product'], b['product']) and gap['difference'] == round(a['score'] - b['score'], 2)
+    assert sum(f['difference'] for f in gap['factors']) == pytest.approx(gap['difference'], abs=.011)
+    for idx, item in enumerate(found['pitches'], 1):
+        assert item['rank'] == idx and 0 <= item['score'] <= 100
+        assert item['purchase_type'] in ('repeat', 'new') and (item['purchase_type'] == 'repeat') == bool(item['purchases']['orders'])
+        assert item['urgency']['label'] and item['urgency']['detail'] and item['next_action'] and item['because']
+        assert len(item['factors']) == 5 and sum(f['max_points'] for f in item['factors']) == pytest.approx(100)
+        assert sum(f['earned_points'] for f in item['factors']) * item['identity_confidence'] == pytest.approx(item['score'], abs=.011)
+
+
+def test_brief_sell_sort_ranks_all_candidates_and_preserves_original_rank(reader):
+    # Pick a customer with >= 2 pitches and compare score / intent / spend server-side sorting.
+    target = None
+    for row in get(reader, '/customers')['items']:
+        page = get(reader, f"/customers/{row['id']}")
+        if len(page['pitches']) >= 2:
+            target = row['id']
+            break
+    assert target is not None
+    by_score = get(reader, f'/customers/{target}', sell_sort='score')
+    by_intent = get(reader, f'/customers/{target}', sell_sort='intent')
+    by_spend = get(reader, f'/customers/{target}', sell_sort='spend')
+    assert by_score['ranking']['active_sort'] == 'score'
+    assert by_intent['ranking']['active_sort'] == 'intent'
+    assert by_spend['ranking']['active_sort'] == 'spend'
+    # Same candidate set across all sorts (no pre-slicing to top 3!)
+    ids_score = {p['product_id'] for p in by_score['pitches']}
+    assert ids_score == {p['product_id'] for p in by_intent['pitches']} == {p['product_id'] for p in by_spend['pitches']}
+    # Original recommendation rank stays tied to opportunity score order
+    orig_by_id = {p['product_id']: p['rank'] for p in by_score['pitches']}
+    assert all(p['rank'] == orig_by_id[p['product_id']] for p in by_intent['pitches'])
+    assert all(p['rank'] == orig_by_id[p['product_id']] for p in by_spend['pitches'])
+    # Verify actual descending sort invariants
+    assert [p['score'] for p in by_score['pitches']] == sorted((p['score'] for p in by_score['pitches']), reverse=True)
+    interest = [next(f['earned_points'] for f in p['factors'] if f['key'] == 'browsing') for p in by_intent['pitches']]
+    assert interest == sorted(interest, reverse=True)
+    assert [int(p['past_spend_paise']) for p in by_spend['pitches']] == sorted((int(p['past_spend_paise']) for p in by_spend['pitches']), reverse=True)
+    # Invalid sell_sort is rejected by API validation
+    assert reader.get(W + f'/customers/{target}', params={'sell_sort': 'bogus'}).status_code == 422
+    # Before-you-call offer remains anchored to original #1 rank regardless of sell_sort
+    assert by_score['pitch']['offer'] == by_intent['pitch']['offer'] == by_spend['pitch']['offer']
+
+
+def test_brief_pitches_never_depend_on_stored_suggestions(app, path):
+    # Empty lists and exact ties are covered in test_product_ranking.py, from source records.
+    cid = next(r['id'] for r in get(app, '/customers')['items'] if len(get(app, f"/customers/{r['id']}")['pitches']) >= 2)
+    shown = lambda: [(p['product_id'], p['rank']) for p in get(app, f'/customers/{cid}')['pitches']]
+    before = shown()
+    with closing(sqlite3.connect(path)) as db, db:
+        db.execute('UPDATE opportunities SET score=99 WHERE company_id=?', (cid,))
+    assert shown() == before
+
+
+@pytest.mark.parametrize('kind', ['orders', 'products', 'visits', 'records'])
+def test_simple_sample_is_ready_to_import(app, kind):
+    route = '/orders' if kind == 'orders' else f'/files/{kind}'
+    raw = app.get(W + route + '/sample?simple=true').text
+    checked = post(app, route + '/check', {'text': raw})
+    assert checked['input']['accepted'] == checked['input']['read'] > 0
+    assert checked['problem_count'] == 0
+    if kind == 'orders':
+        assert checked['orders'] == 1
+        receipt = post(app, route + '/import', {'text': raw})['receipt']
+        assert receipt['matches']['matched'] == 1
+        assert receipt['sales']['completed']['delta']['sales_paise'] == '1800000'

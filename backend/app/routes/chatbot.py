@@ -35,7 +35,7 @@ _rate_hits: dict[str, deque[float]] = defaultdict(deque)
 
 ALLOWED_PATHS = {
     '/', '/business', '/today', '/customers', '/prospects', '/prospects?compare=top',
-    '/visits', '/data', '/data/orders', '/data/accuracy', '/data/people',
+    '/segments', '/data', '/data/orders', '/data/accuracy', '/data/people',
     '/review', '/how', '/how?part=matching', '/how?part=leads', '/how?part=needs',
     '/how?part=records', '/how?part=technology', '/enquiry', '/accounts',
     '/territory', '/leads', '/next-need', '/pathfinder', '/trajectory', '/collect',
@@ -68,7 +68,7 @@ GOLDEN RULES FOR EVERY ANSWER (STRICT):
 
 WHAT NEXTRACE IS:
 - Helps businesses that sell parts/equipment know **who to call next, why now, and what to offer**.
-- **Pages**: `/` Home & pricing (Starter ₹9,999/mo + ₹25k setup, Growth ₹29,999/mo + ₹75k setup, Private from ₹1,00,000/mo + ₹2L setup), `/business` Business plan, `/today` Today (morning call list), `/customers` Customers, `/customers/{id}` Customer brief, `/prospects` Lead Discovery (scored 0–100; `/prospects?compare=top` compares top 3), `/visits` Visits by PIN/city, `/review` Review duplicates, `/data` Data health, `/data/orders` Import orders (Excel/Tally/Zoho/CSV + undo), `/data/accuracy` Accuracy report card, `/data/people` Remove a person's data, `/how` How it works, `/enquiry` Add enquiry, `/ask?q=...` Search results, `/accounts` Account explorer, `/accounts/{id}` Full 9-tab file, `/territory` Territory map, `/leads` Lead analysis, `/next-need` Next needs (company -> products), `/pathfinder` Pathfinder (product -> companies), `/trajectory` Account history, `/collect` Read a website.
+- **Pages**: `/` Home & pricing (Starter ₹9,999/mo + ₹25k setup, Growth ₹29,999/mo + ₹75k setup, Private from ₹1,00,000/mo + ₹2L setup), `/business` Business plan, `/today` Today (morning call list), `/customers` Customers, `/customers/{id}` Customer brief, `/prospects` Lead Discovery (scored 0–100; `/prospects?compare=top` compares top 3), `/segments` Territory & Segments (customers and leads grouped by city, industry or product type), `/review` Review duplicates, `/data` Data health, `/data/orders` Import orders (Excel/Tally/Zoho/CSV + undo), `/data/accuracy` Accuracy report card, `/data/people` Remove a person's data, `/how` How it works, `/enquiry` Add enquiry, `/ask?q=...` Search results, `/accounts` Account explorer, `/accounts/{id}` Full 9-tab file, `/territory` Territory map, `/leads` Lead analysis, `/next-need` Next needs (company -> products), `/pathfinder` Pathfinder (product -> companies), `/trajectory` Account history, `/collect` Read a website.
 - **Simple rules**:
   - Duplicate matching: Tax ID/GST 90%, PAN 85%, phone/email 60%, website 55%, name 50%, address 50%, similar name 40%, PIN 10%. Joins automatically at **80%+**; lower goes to Review. Different GSTs and sister firms never auto-join.
   - Lead score (0–100): Buying intent up to 40 (quote <=30d=40, enquiry <=30d=30, cart <=30d=15; <=90d quote=25, enquiry=20), Public news/projects up to 25 (matched project/tender=25, unmatched=15, other news=10), Website interest up to 20 (1=5, 2=10, 3–4=15, 5+=20 in 90d), Similar top-5 industry up to 15 (rank 1–2=15, 3–4=12, 5=10). Bands: High 75–100, Medium 50–74, Low 25–49, Limited 1–24.

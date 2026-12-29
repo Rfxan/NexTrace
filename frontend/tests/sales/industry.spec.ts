@@ -5,7 +5,6 @@ import { exact } from '../../src/workspace/format'
 async function discover(page: Page): Promise<Discovery> {
   const response = page.waitForResponse(r => r.url().includes('/workspace/leads?include_purchases=false'))
   await page.goto('/prospects')
-  await page.getByText('Explore Leads').click()
   return (await response).json()
 }
 
@@ -50,7 +49,7 @@ test('panel filters, exact money, pinned explanations, qualification and keyboar
   await expect(tab(page, 'Overview')).toHaveAttribute('aria-selected', 'true')
   await dlg.getByLabel('Select ' + excluded.industry).click()
   await dlg.getByText('View scoring calculation').click()
-  await expect(dlg.locator('.ir-worked')).toContainText('Minimum customer requirement not met')
+  await expect(dlg.locator('.ir-worked')).toContainText('Not enough customers')
   await expect(dlg.locator('.ir-final')).toContainText('0 points')
   await page.keyboard.press('ArrowRight')
   await expect(tab(page, 'Supporting Records')).toBeFocused()
@@ -186,7 +185,7 @@ for (const [width, height] of [[1366,768], [1440,900], [1920,1080], [768,1024], 
       await expect(dlg.locator('.ld-pop')).toBeInViewport({ ratio: 1 })
       await page.keyboard.press('Escape')
       await expect(dlg).toBeVisible()
-      await tab(page,'Scoring Rules').click()
+      await tab(page,'How points are given').click()
       await noOverflow()
       await tab(page,'Supporting Records').click()
       await dlg.getByText('View orders').first().click()

@@ -7,7 +7,8 @@ test.beforeEach(async ({ page }) => {
 
 test('sidebar activates real supplier catalogue discovery and live summary counts', async ({ page, request }) => {
   await page.goto('/territory?' + pin)
-  await page.getByRole('navigation', { name: 'Advanced tools' }).getByRole('link', { name: 'Lead analysis', exact: true }).click()
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Advanced tools' }).click()
+  await page.getByRole('main').getByRole('link', { name: 'Lead analysis', exact: true }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lead analysis')
   await expect(page.getByLabel('Lead supplier')).toHaveValue('677')
   await expect(page.locator('.lead-result').first()).toBeVisible()

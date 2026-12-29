@@ -1,0 +1,241 @@
+/* Scoped multi-select dropdown: wins over workspace.css summary reset, leads.css label rules, and index.css button rules. */
+.ws-main details.need-multi,
+.lead-workspace details.need-multi,
+.need-workspace details.need-multi,
+.pf-workspace details.need-multi {
+  position: relative;
+  min-width: 0;
+  height: auto;
+  border: 1px solid var(--ws-line) !important;
+  border-radius: 12px !important;
+  background: var(--nx-surface-alt) !important;
+  color: var(--nx-text) !important;
+  font-size: 14px;
+  text-transform: none;
+  letter-spacing: 0;
+  box-shadow: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.ws-main details.need-multi[data-has-selection='true'] {
+  border-color: color-mix(in srgb, var(--ws-accent) 55%, var(--ws-line)) !important;
+  background: color-mix(in srgb, var(--ws-accent) 5%, var(--nx-surface)) !important;
+}
+
+.ws-main details.need-multi[open] {
+  height: auto;
+  z-index: 60;
+  border-color: var(--ws-accent) !important;
+  background: var(--nx-surface) !important;
+}
+
+.ws-main details.need-multi > summary,
+.lead-workspace details.need-multi > summary,
+.need-workspace details.need-multi > summary,
+.pf-workspace details.need-multi > summary {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  min-height: 44px;
+  padding: 10px 14px !important;
+  border-radius: 11px;
+  cursor: pointer;
+  color: var(--nx-text) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  line-height: 1.35;
+  list-style: none;
+  user-select: none;
+}
+
+.ws-main details.need-multi > summary::-webkit-details-marker {
+  display: none;
+}
+
+.ws-main details.need-multi > summary:focus-visible {
+  outline: 2px solid var(--ws-accent);
+  outline-offset: 2px;
+  border-radius: 11px;
+}
+
+.need-multi-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.need-multi-chevron {
+  flex: 0 0 auto;
+  color: var(--nx-text-muted);
+  transition: transform 0.16s ease, color 0.16s ease;
+}
+
+details.need-multi[open] .need-multi-chevron {
+  transform: rotate(180deg);
+  color: var(--ws-accent);
+}
+
+/* Single scroll container inside .need-check-list (no nested double scrollbars). */
+.ws-main details.need-multi > .need-multi-body,
+.lead-workspace details.need-multi > .need-multi-body,
+.pf-workspace details.need-multi > .need-multi-body {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  min-width: min(320px, calc(100vw - 40px));
+  max-width: calc(100vw - 32px);
+  max-height: none;
+  overflow: visible;
+  z-index: 65;
+  padding: 12px;
+  border: 1px solid var(--ws-line) !important;
+  border-radius: 14px !important;
+  background: var(--nx-surface) !important;
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--nx-text) 14%, transparent);
+}
+
+.need-multi-controls {
+  display: grid;
+  gap: 8px;
+  padding-bottom: 10px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--ws-line);
+}
+
+.ws-main details.need-multi .need-multi-controls > input[type='search'] {
+  width: 100%;
+  min-height: 38px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 9px !important;
+  border: 1px solid var(--ws-line) !important;
+  background: var(--nx-surface-alt) !important;
+  color: var(--nx-text) !important;
+  font-size: 13.5px;
+  font-weight: 400;
+}
+
+.ws-main details.need-multi .need-multi-controls > input[type='search']:focus {
+  outline: none;
+  border-color: var(--ws-accent) !important;
+  background: var(--nx-surface) !important;
+}
+
+.need-multi-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--nx-text-muted);
+}
+
+.ws-main .lead-workspace details.need-multi button.need-multi-clear,
+.ws-main .need-workspace details.need-multi button.need-multi-clear,
+.ws-main .pf-workspace details.need-multi button.need-multi-clear {
+  width: auto !important;
+  min-height: 0 !important;
+  padding: 3px 8px !important;
+  border: 0 !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  color: var(--nx-accent-text) !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  white-space: nowrap !important;
+  cursor: pointer;
+}
+
+.ws-main .lead-workspace details.need-multi button.need-multi-clear:hover:enabled,
+.ws-main .need-workspace details.need-multi button.need-multi-clear:hover:enabled,
+.ws-main .pf-workspace details.need-multi button.need-multi-clear:hover:enabled {
+  background: color-mix(in srgb, var(--ws-accent) 10%, transparent) !important;
+  color: var(--nx-accent-text) !important;
+}
+
+.ws-main .lead-workspace details.need-multi button.need-multi-clear:disabled,
+.ws-main .need-workspace details.need-multi button.need-multi-clear:disabled,
+.ws-main .pf-workspace details.need-multi button.need-multi-clear:disabled {
+  color: var(--nx-text-soft) !important;
+  opacity: 0.6;
+  cursor: default;
+}
+
+.ws-main details.need-multi > .need-multi-body > .need-check-list {
+  display: grid;
+  gap: 2px;
+  max-height: 236px;
+  margin-top: 0;
+  padding-right: 4px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Override .lead-workspace label (column + uppercase) cleanly for checkbox rows. */
+.ws-main details.need-multi .need-check-list > label,
+.lead-workspace details.need-multi .need-check-list > label,
+.need-workspace details.need-multi .need-check-list > label,
+.pf-workspace details.need-multi .need-check-list > label {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 10px !important;
+  border-radius: 8px;
+  color: var(--nx-text-body) !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.35 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  text-align: left !important;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.ws-main details.need-multi .need-check-list > label:hover {
+  background: var(--nx-surface-muted);
+}
+
+.ws-main details.need-multi .need-check-list > label.is-checked {
+  background: color-mix(in srgb, var(--ws-accent) 9%, var(--nx-surface));
+  color: var(--nx-text) !important;
+  font-weight: 600 !important;
+}
+
+.ws-main details.need-multi .need-check-list > label > input[type='checkbox'] {
+  flex: 0 0 16px !important;
+  width: 16px !important;
+  height: 16px !important;
+  margin: 0 !important;
+  accent-color: var(--ws-accent);
+  cursor: pointer;
+}
+
+.ws-main details.need-multi .need-check-list > label > span {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.need-multi-empty {
+  margin: 0;
+  padding: 16px 10px;
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--nx-text-muted);
+}
+
+@media (max-width: 680px) {
+  .ws-main details.need-multi > .need-multi-body {
+    min-width: 0;
+    left: 0;
+    right: 0;
+  }
+}

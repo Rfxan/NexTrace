@@ -1,0 +1,32 @@
+/* See a change: theme neutrals and the NexTrace orange only. Words, arrows and line style carry the direction. */
+.lv { display: grid; gap: 16px; } .lv > * { min-width: 0; margin: 0; } .lv > p:empty { display: none; }
+.lv-pick, .lv-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 12px 16px; }
+.lv label { display: grid; gap: 5px; font-size: 14px; font-weight: 600; color: var(--nx-text-body); }
+.lv select, .lv input { width: 100%; min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid var(--nx-border); border-radius: 9px; background: var(--nx-surface); color: var(--nx-text); font: inherit; font-weight: 500; }
+.lv-now, .lv-result, .lv-form { display: grid; gap: 16px; padding: 18px 20px; border: 1px solid var(--ws-line); border-radius: 14px; background: var(--nx-surface); }
+.lv-result { border-color: color-mix(in srgb, var(--ws-accent) 34%, var(--ws-line)); margin-bottom: 16px; } .lv-now { margin-bottom: 16px; }
+.lv-now > *, .lv-result > *, .lv-form > * { margin: 0; min-width: 0; }
+.lv-big { display: grid; gap: 2px; } .lv-big small, .lv-diff small { font-size: 13px; font-weight: 600; color: var(--nx-text-muted); }
+.lv-big strong { font-size: 25px; line-height: 1.15; font-weight: 750; letter-spacing: -.02em; color: var(--nx-text); }
+.lv-big b { font-size: 17px; font-weight: 650; font-variant-numeric: tabular-nums; color: var(--nx-text-body); }
+.lv-sides { display: grid; grid-template-columns: auto 26px auto 1fr; align-items: center; gap: 18px 24px; } .lv-sides > svg { color: var(--ws-accent); }
+.lv-big.after b { color: var(--nx-accent-text); }
+.lv-diff { display: grid; justify-self: end; justify-items: center; gap: 1px; padding: 9px 18px; border: 1px solid var(--ws-accent); border-radius: 11px; background: color-mix(in srgb, var(--ws-accent) 7%, var(--nx-surface)); }
+.lv-diff strong { font-size: 21px; font-variant-numeric: tabular-nums; color: var(--nx-accent-text); }
+.lv-reason { padding: 10px 12px; border-left: 3px solid var(--ws-accent); border-radius: 0 8px 8px 0; background: var(--nx-surface-muted); }
+.lv-bars { display: grid; gap: 9px; padding: 0; list-style: none; }
+.lv-bars li { display: grid; grid-template-columns: 145px minmax(0, 1fr) 205px; align-items: center; gap: 14px; font-size: 14px; color: var(--nx-text-muted); }
+.lv-bars li.moved { font-weight: 650; color: var(--nx-text); } .lv-bars b { text-align: right; font-weight: inherit; font-variant-numeric: tabular-nums; } .lv-bars b small { font-weight: 500; color: var(--nx-text-muted); } .lv-bars b svg { display: inline; vertical-align: -2px; }
+.lv-track { position: relative; height: 9px; border-radius: 5px; background: var(--nx-surface-muted); box-shadow: inset 0 0 0 1px var(--ws-line); }
+.lv-track i { display: block; height: 100%; border-radius: 5px; background: color-mix(in srgb, var(--ws-accent) 45%, var(--nx-surface)); } .moved .lv-track i { background: var(--ws-accent); }
+.lv-track em { position: absolute; top: -4px; bottom: -4px; border-left: 2px dashed var(--nx-text); }
+.lv-proof { display: flex; flex-wrap: wrap; gap: 10px 30px; padding-top: 14px; border-top: 1px solid var(--ws-line); font-size: 14px; } .lv-proof dt { font-size: 13px; color: var(--nx-text-muted); } .lv-proof dd { margin: 0; font-weight: 600; color: var(--nx-text); overflow-wrap: anywhere; }
+.lv-form h2 { font-size: 18px; } .lv-form .ws-button { justify-self: start; } .lv-events { display: flex; flex-wrap: wrap; gap: 8px; }
+.lv-events button { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 14px; border: 1px solid var(--nx-border); border-radius: 10px; background: var(--nx-surface); color: var(--nx-text-body); font-size: 14px; font-weight: 600; }
+.lv-events button[aria-pressed='true'] { border-color: var(--ws-accent); box-shadow: inset 0 0 0 1px var(--ws-accent); color: var(--nx-accent-text); background: color-mix(in srgb, var(--ws-accent) 6%, var(--nx-surface)); }
+@media (max-width: 640px) {
+  .lv-sides { grid-template-columns: 1fr 22px 1fr; gap: 14px 10px; } .lv-diff { grid-column: 1 / -1; justify-self: stretch; } .lv-big strong { font-size: 20px; }
+  .lv-bars li { grid-template-columns: 1fr auto; gap: 5px 10px; } .lv-track { grid-column: 1 / -1; grid-row: 2; }
+  .lv-now, .lv-result, .lv-form { padding: 15px; } .lv-events { display: grid; grid-template-columns: 1fr 1fr; } .lv-events button { padding: 0 10px; }
+}
+.lv .ws-button svg { flex: none; } .lv .ws-button { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }

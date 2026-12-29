@@ -8,6 +8,7 @@ from ..database import get_session
 from ..schemas import territory as t
 from ..schemas.account_intelligence import ErrorResponse
 from ..services.territory_service import TerritoryData, DISPLAY_MAP, PUBLIC_MAP, approved_map, map_asset
+from ..services.territory_heat import heat
 from ..services.account_geography import geography
 from .account_intelligence import Context
 
@@ -28,6 +29,13 @@ def context(request:Request,session:Annotated[Session,Depends(get_session)],quer
 
 
 Data=Annotated[TerritoryData,Depends(context)]
+
+
+@router.get('/territories/heat/{days}')
+def heat_map(data:Data, days:int):
+    if not 0 <= days <= 36500:
+        raise HTTPException(422, 'Choose a valid number of days')
+    return heat(data, days)
 
 
 @router.get('/territories/overview',response_model=t.TerritoryOverview)

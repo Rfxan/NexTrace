@@ -23,7 +23,7 @@ export function SignalExplorer({ metrics, summary, active, choose }: {
   const share = (count: number) => 100 * count / Math.max(1, total) + '%'
   return <section className="la-overview" aria-label="Company signals">
     <div className="la-reach">
-      <div className="la-donut" style={{ backgroundImage: 'conic-gradient(#64e4ce ' + share(metrics.relevant_companies) + ', #ffffff26 0)' }}>
+      <div className="la-donut" style={{ backgroundImage: 'conic-gradient(var(--ws-accent) ' + share(metrics.relevant_companies) + ', var(--ws-line) 0)' }}>
         <div><b>{metrics.relevant_companies}</b><span>of {total}</span></div>
       </div>
       <div><h2>Product matches</h2><p>Companies with evidence for your selection</p>

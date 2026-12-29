@@ -1,8 +1,8 @@
 from datetime import datetime
 import time
-from typing import Annotated
+from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request
-from pydantic import AwareDatetime
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 from fastapi.routing import APIRoute
 from sqlalchemy import select, func, cast, LargeBinary
 from sqlalchemy.orm import Session, load_only
@@ -11,6 +11,7 @@ from ..database import get_session
 from ..schemas import pathfinder as p
 from ..schemas.account_intelligence import ErrorResponse
 from ..services.pathfinder_service import PathfinderRead, reference, isolated, stored_raw
+from ..services import pathfinder_ai
 
 class BoundedEvaluationRoute(APIRoute):
     def get_route_handler(self):
@@ -94,3 +95,65 @@ def session_detail(request:Request,session:S,token:Annotated[str,Path(pattern='^
     entry=request.app.state.pathfinder_runtime.retrieve(token)
     if entry['database']!=str(request.app.state.settings.database_path):raise HTTPException(404,'Session evaluation not found')
     return PathfinderRead(session,entry['when'],entry['mode'],entry['body'].supplier_id).detail(entry['result'],entry['raw'],company_id)
+
+
+class AIParseIntentBody(BaseModel):
+    model_config = ConfigDict(extra='forbid', str_strip_whitespace=True)
+    query: str = Field(min_length=4, max_length=600)
+    supplier_id: str | None = Field(default=None, max_length=40)
+    as_of: AwareDatetime | None = None
+
+
+class AISummarizeBody(BaseModel):
+    model_config = ConfigDict(extra='forbid', str_strip_whitespace=True)
+    origin: Literal['session', 'stored']
+    id: str = Field(min_length=1, max_length=64)
+
+
+class AIDraftOutreachBody(BaseModel):
+    model_config = ConfigDict(extra='forbid', str_strip_whitespace=True)
+    origin: Literal['session', 'stored']
+    id: str = Field(min_length=1, max_length=64)
+    company_id: int = Field(ge=1, le=9223372036854775807)
+
+
+def _client_key(request: Request) -> str:
+    return request.client.host if request.client else 'local'
+
+
+def _load_evaluation_for_ai(request: Request, session: Session, origin: str, eval_id: str):
+    if origin == 'session':
+        token = eval_id.removeprefix('session:')
+        entry = request.app.state.pathfinder_runtime.retrieve(token)
+        if entry['database'] != str(request.app.state.settings.database_path):
+            raise HTTPException(404, 'Session evaluation not found')
+        context = PathfinderRead(session, entry['when'], entry['mode'], entry['body'].supplier_id)
+        return context, entry['result'], entry['raw']
+    if not eval_id.isdigit():
+        raise HTTPException(422, 'Invalid stored evaluation ID')
+    return retained(request, session, int(eval_id))
+
+
+@router.get('/pathfinder/ai/status')
+def ai_status():
+    return pathfinder_ai.ai_status()
+
+
+@router.post('/pathfinder/ai/parse-intent')
+def ai_parse_intent(request: Request, session: S, body: AIParseIntentBody):
+    when, mode = reference(request.app.state.settings, body.as_of)
+    meta = PathfinderRead(session, when, mode).metadata()
+    return pathfinder_ai.parse_intent(meta, body.query, body.supplier_id, _client_key(request))
+
+
+@router.post('/pathfinder/ai/summarize')
+def ai_summarize(request: Request, session: S, body: AISummarizeBody):
+    _, result, _ = _load_evaluation_for_ai(request, session, body.origin, body.id)
+    return pathfinder_ai.summarize_evaluation(result, _client_key(request))
+
+
+@router.post('/pathfinder/ai/draft-outreach')
+def ai_draft_outreach(request: Request, session: S, body: AIDraftOutreachBody):
+    context, result, raw = _load_evaluation_for_ai(request, session, body.origin, body.id)
+    detail = context.detail(result, raw, body.company_id)
+    return pathfinder_ai.draft_outreach(detail, _client_key(request))

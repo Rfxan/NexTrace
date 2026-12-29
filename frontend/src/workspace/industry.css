@@ -17,13 +17,13 @@
 .ld :is(.ir-report, .ir-panel) :focus-visible {
   outline: 2px solid var(--ws-accent); outline-offset: 2px; scroll-margin-block: 78px;
 }
-.ld .ir-ranking :is(th,td), .ir-num, .ir-rules tr > :not(:first-child) { text-align: right; }
+.ld .ir-ranking :is(th,td), .ir-num { text-align: right; }
 .ld .ir-ranking :is(th,td):first-child, .ld .ir-ranking:not(.ir-compact) :is(th,td):is(:nth-child(2),:nth-child(5)) { text-align: left; }
 .ld .ir-ranking tbody tr { cursor: pointer; }
 .ir-ranking tbody tr:hover, .ir-stack > tbody > tr:hover:not(.ir-detail) { background: var(--nx-row-hover); }
 .ld .ir-selected, .ld .ir-selected:hover {
-  background: color-mix(in srgb,#628dc8 13%,transparent);
-  box-shadow: inset 3px 0 #638bc2;
+  background: color-mix(in srgb, var(--ws-accent) 8%, transparent);
+  box-shadow: inset 3px 0 var(--ws-accent);
 }
 .ld .ir-ranking .ir-industry { font-weight: 600; text-align: left; min-height: 26px; }
 .ir-rank { color: var(--nx-text-muted); font-weight: 650; }
@@ -31,9 +31,9 @@
 .ir-sales button { min-width: 75px; }
 .ir-meter { width: 78px; background: var(--ws-line); }
 .ir-meter, .ir-meter i { display: block; height: 6px; border-radius: 5px; }
-.ir-meter i { background: #7393bd; }
-.ir-good, .ir-warn { display: flex; gap: 6px; align-items: center; color: var(--ws-good); font-weight: 550; }
-.ir-warn { color: var(--ws-warn); }
+.ir-meter i { background: var(--ws-accent); }
+.ir-good, .ir-warn { display: flex; gap: 6px; align-items: center; color: var(--nx-accent-text); font-weight: 600; }
+.ir-warn { color: var(--nx-text-muted); }
 .ir-good svg, .ir-warn svg { flex-shrink: 0; }
 .ir-points { display: inline-flex; justify-content: center; min-width: 44px; border-radius: 6px; padding: 2px 8px;
   font-size: 13.5px; font-weight: 700; background: color-mix(in srgb,currentColor 11%,transparent); }
@@ -75,26 +75,12 @@
   border-radius: 10px; border: 1px solid var(--ws-line); padding: 12px 0; }
 .ir-metrics > div { padding: 0 16px; display: flex; flex-direction: column; justify-content: space-between; }
 .ir-metrics > div + div { border-left: 1px solid var(--ws-line); }
-.ir-metrics dt, .ir-worked dt { font-size: 13.5px; color: var(--nx-text-muted); }
+.ir-metrics dt { font-size: 13.5px; color: var(--nx-text-muted); }
 .ir-report dd { margin: 0; font-weight: 650; }
 .ir-metrics dd { font-size: 21px; }
 .ir-report h3 { margin: 0 0 9px; }
-.ir-flow { display: grid; grid-template-columns: repeat(6,1fr); margin: 0 0 19px; padding: 12px 0;
-  list-style: none; background: var(--nx-surface-muted); border-radius: 9px; }
-.ir-flow li { text-align: center; position: relative; padding: 0 18px; font-size: 13px; font-weight: 550; }
-.ir-flow li:not(:last-child)::after { content: '→'; position: absolute; right: -7px; top: 30%; color: var(--nx-text-muted); }
-.ir-flow svg { margin: 0 auto 6px; color: var(--nx-text-muted); }
-.ir-rules { display: grid; grid-template-columns: 1.1fr 1fr; align-items: start; gap: 24px; }
-.ir-rules tr > :first-child { width: 35%; }
-.ir-rules td, .ir-rules th { position: static; }
-.ir-worked { border-radius: 10px; padding: 14px 17px; border: 1px solid var(--ws-line); }
-.ir-worked h3 { margin: 0; }
-.ir-worked dl { margin: 9px 0; }
-.ir-worked dl > div, .ir-worked > .ir-good { margin-top: 3px; }
 .ir-final { border-top: 1px solid var(--ws-line); padding-top: 10px; margin-top: 10px; }
 .ir-copy { margin-top: 11px; }
-.ir-report details.ir-technical { margin-top: 7px; padding-block: 6px 0; }
-.ir-technical p { margin: 7px 0; }
 
 /* Inline customer and lead detail */
 .ir-report .ir-customers a { color: var(--nx-text); font-size: 14px; gap: 4px; }
@@ -120,9 +106,6 @@
 @media (max-width: 940px) {
   .ir-report .ir-meter { display: none; }
   .ir-report :is(th,td) { padding: 9px 5px; }
-  .ir-flow li { padding-inline: 10px; }
-  .ir-rules { gap: 12px; }
-  .ir-rules tr > :first-child { width: auto; }
   .ir-actions { justify-content: start; }
   .ir-actions strong { width: 100%; }
   .ir-report .ir-content { padding: 14px; }
@@ -149,10 +132,6 @@
   .ir-metrics > div:nth-child(2):nth-last-child(2) { border-left: none; }
   .ir-metrics > div:nth-child(3):last-child { border-left: 1px solid var(--ws-line); }
   .ir-metrics dd { font-size: 18px; }
-  .ir-flow { grid-template-columns: repeat(3,1fr); row-gap: 12px; }
-  .ir-flow li:nth-child(3)::after { content: none; }
-  .ir-flow li { font-size: 12.5px; }
-  .ir-rules, .ir-equation { grid-template-columns: 1fr; }
   .ir-equation > div + div { border: 0; margin-top: 12px; }
   .ir-actions .ld-btn, .ir-impact .ld-btn { width: 100%; }
   .ir-report .ir-ranking, .ir-report .ir-ranking tbody, .ir-report .ir-stack, .ir-stack tbody { display: block; }
@@ -186,10 +165,34 @@
 .ld .ir-chip {
   display: inline-flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 600;
   margin: 5px 16px 0; padding: 6px 10px; border-radius: 16px;
-  background: color-mix(in srgb,#628dc8 14%,transparent);
+  background: color-mix(in srgb, var(--ws-accent) 10%, transparent);
+  color: var(--nx-accent-text);
 }
-.ld .ir-chip:hover { box-shadow: inset 0 0 0 1px #638bc2; }
+.ld .ir-chip:hover { box-shadow: inset 0 0 0 1px var(--ws-accent); }
 .ir-report .ir-history thead th { color: var(--nx-text-muted); font-size: 13px; }
 .ir-report .ir-history td[data-label="Status"]::first-letter { text-transform: uppercase; }
 .ir-report .ir-impact, .ir-report .ir-history { text-align: left; }
 .ir-report .ir-detail { scroll-margin-top: 80px; }
+
+/* The industry points in four steps. */
+.ir-worked { counter-reset: step; display: grid; grid-template-columns: .8fr 1.3fr 1fr 1fr; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.ir-worked > li { counter-increment: step; border: 1px solid var(--ws-line); border-radius: 10px; padding: 14px; }
+.ir-worked > li::before { content: counter(step); display: grid; place-items: center; width: 26px; height: 26px; margin-bottom: 8px; border-radius: 50%; font-weight: 700; font-size: 13px; color: var(--nx-surface); background: var(--ws-accent); }
+.ir-report .ir-worked h3 { font-size: 15px; margin: 0; }
+.ir-worked p { color: var(--nx-text-muted); font-size: 13.5px; }
+.ir-worked strong { display: block; font-size: 19px; }
+.ir-worked small { color: var(--nx-text-muted); font-size: 13px; }
+.ir-worked .ir-good, .ir-worked .ir-warn { margin-top: 4px; }
+.ir-race, .ir-steps { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
+.ir-race i, .ir-race em { display: block; height: 7px; border-radius: 4px; }
+.ir-race i { background: var(--ws-line); margin-top: 2px; }
+.ir-race em { background: var(--nx-text-soft); }
+.ir-race [data-on] { font-weight: 700; }
+.ir-race [data-on] em { background: var(--ws-accent); }
+.ir-steps { gap: 5px; }
+.ir-steps li { display: flex; justify-content: space-between; padding: 5px 10px; border-radius: 7px; background: var(--nx-surface-muted); }
+.ir-steps [data-on] { color: var(--nx-surface); background: var(--ws-accent); font-weight: 700; }
+.ir-report .ir-content > .ir-final { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-top: 14px; padding: 14px; border: 0; border-radius: 10px; background: var(--nx-surface-muted); font-size: 16px; font-weight: 600; }
+.ir-content > .ir-final .ir-points { font-size: 18px; }
+@media (max-width: 940px) { .ir-worked { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .ir-worked { grid-template-columns: 1fr; } }

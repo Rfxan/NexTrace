@@ -3,6 +3,7 @@
     python start.py                      open the sample workspace on this computer
     python start.py --phone              also let phones on the same Wi-Fi sign in
     python start.py --reset              rebuild the sample workspace, ending today
+    python start.py --practice           try changes on a throwaway copy of the sample, deleted when you stop
     python start.py new data/mine.sqlite --supplier "My Company" --catalogue products.csv     (every list may be .csv or .xlsx)
     python start.py --data data/mine.sqlite
     python start.py person "Asha" --role manager --data data/mine.sqlite
@@ -130,7 +131,27 @@ def sample_sign_in(store, phone):
 
 
 def serve(args):
-    path = database(args)
+    if args.local_map:
+        if args.phone:
+            sys.exit('--local-map is for local noncommercial display only.')
+        os.environ['NEXTRACE_LOCAL_MAP'] = '1'
+    if not args.practice:
+        return run(args, database(args))
+    if args.data or args.reset:
+        sys.exit('--practice always uses a copy of the sample workspace, so leave out --data and --reset')
+    import sqlite3
+    import tempfile
+    sample = database(args)
+    with tempfile.TemporaryDirectory(prefix='nextrace-practice-', ignore_cleanup_errors=True) as folder:
+        path = Path(folder) / 'practice.sqlite'
+        old, new = sqlite3.connect(f'{sample.as_uri()}?mode=ro', uri=True), sqlite3.connect(path)
+        old.backup(new)
+        old.close(), new.close()
+        print('Practice copy: changes stay in a temporary file and are deleted when you stop.')
+        run(args, path, sample)
+
+
+def run(args, path, practice_of=None):
     build_website(args.rebuild)
     from app.access import team_path
     from app.config import Settings
@@ -138,10 +159,10 @@ def serve(args):
     from app.services import people
     host = '0.0.0.0' if args.phone else '127.0.0.1'
     local_map = ROOT / 'data' / 'geography' / 'restricted-soi' / 'local-display' / 'india-outline-display.geojson'
-    if local_map.is_file():
+    if not args.phone and local_map.is_file():
         os.environ.setdefault('NEXTRACE_LOCAL_MAP', '1')
     port = free_port(args.port)
-    settings = Settings(path, cors_origins=(f'http://127.0.0.1:{port}', f'http://localhost:{port}'), web_dir=WEBSITE, allow_changes=True, require_sign_in=args.phone)
+    settings = Settings(path, cors_origins=(f'http://127.0.0.1:{port}', f'http://localhost:{port}'), web_dir=WEBSITE, allow_changes=True, require_sign_in=args.phone, practice_of=practice_of)
     password = None if args.data else sample_sign_in(team_path(settings), args.phone)
     print(f'\nNexTrace is ready:  http://127.0.0.1:{port}')
     if args.phone:
@@ -338,7 +359,9 @@ def main():
     shared.add_argument('--data', help='workspace database (default: the sample workspace)')
     shared.add_argument('--reset', action='store_true', help='rebuild the sample workspace')
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter, parents=[shared])
+    parser.add_argument('--local-map', action='store_true', help='enable the local noncommercial India outline on this computer')
     parser.add_argument('--phone', action='store_true', help='allow sign-in from phones on this network')
+    parser.add_argument('--practice', action='store_true', help='use a throwaway copy of the sample workspace')
     parser.add_argument('--port', type=int, default=8080)
     parser.add_argument('--rebuild', action='store_true', help='build the website again')
     parser.add_argument('--no-browser', action='store_true', help='do not open the browser')

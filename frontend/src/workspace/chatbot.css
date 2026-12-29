@@ -533,3 +533,7 @@ html.dark .nx-chat-send {
     height: min(560px, calc(100vh - 90px));
   }
 }
+
+/* The comparison bar sits in the same corner, so the button moves above it. */
+body:has(.ld-tray) .nx-chat-fab { bottom: 112px; }
+@media (max-width: 860px) { body:has(.ld-tray) .nx-chat-fab { bottom: 212px; } }

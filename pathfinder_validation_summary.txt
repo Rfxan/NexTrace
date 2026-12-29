@@ -1,0 +1,7 @@
+NexTrace version 3 validation
+83 targeted tests passed across five test scripts.
+All existing 13 integrity/workflow checks passed.
+Original version-2 source, identity, purchase, catalogue, browsing, evidence and graph values were preserved.
+All original primary keys remain. Legacy recommendation payloads are archived with original timestamps.
+Schema recreation, foreign keys, SQLite integrity and example SQL were verified.
+The demo uses one added synthetic supplier and three added synthetic prospects, with the original nine products and 72 orders.

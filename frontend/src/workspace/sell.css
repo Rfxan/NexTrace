@@ -1,0 +1,1038 @@
+/* Scoped styles for Customers -> What to sell and shared NexTrace score surfaces.
+ * Uses only existing theme neutrals and the NexTrace orange accent tokens. */
+
+.nx-sell {
+  display: grid;
+  gap: 18px;
+}
+
+.nx-sell-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--ws-line);
+  border-radius: 12px;
+  background: var(--nx-surface);
+}
+
+.nx-sell-sort {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-width: 0;
+}
+
+.nx-sell-sort label {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--nx-text-body);
+}
+
+.nx-sell-sort select {
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--nx-border);
+  border-radius: 8px;
+  background: var(--nx-surface);
+  color: var(--nx-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.nx-sell-tiebreak {
+  font-size: 12.5px;
+  color: var(--nx-text-muted);
+}
+
+.nx-sell-meta-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--nx-text-muted);
+}
+
+.nx-sell-how {
+  border: 1px solid var(--ws-line);
+  border-radius: 12px;
+  background: var(--nx-surface);
+  padding: 12px 16px;
+}
+
+.nx-sell-how > summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 14.5px;
+  color: var(--nx-text);
+  list-style-position: outside;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nx-sell-how > summary::-webkit-details-marker {
+  display: none;
+}
+
+.nx-sell-how-body {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--ws-line);
+  display: grid;
+  gap: 12px;
+  font-size: 13.5px;
+  color: var(--nx-text-body);
+}
+
+.nx-sell-how-body p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.nx-sell-weights {
+  display: flex;
+  border-radius: 7px;
+  overflow: hidden;
+  border: 1px solid var(--ws-line);
+  background: var(--nx-surface-muted);
+}
+
+.nx-sell-weights span {
+  display: grid;
+  place-items: center;
+  padding: 5px 2px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--nx-text);
+  border-right: 1px solid var(--nx-surface);
+}
+
+.nx-sell-weights span:last-child {
+  border-right: 0;
+}
+
+.nx-sell-weights span[data-tier="1"] {
+  background: var(--ws-accent);
+  color: var(--nx-surface);
+}
+
+.nx-sell-weights span[data-tier="2"] {
+  background: color-mix(in srgb, var(--ws-accent) 42%, var(--nx-surface));
+  color: var(--nx-text);
+}
+
+.nx-sell-weights span[data-tier="3"] {
+  background: color-mix(in srgb, var(--ws-accent) 18%, var(--nx-surface-muted));
+}
+
+.nx-sell-weights span[data-tier="4"] {
+  background: color-mix(in srgb, var(--nx-text) 10%, var(--nx-surface-muted));
+}
+
+.nx-sell-weights span[data-tier="5"] {
+  background: var(--nx-surface-muted);
+}
+
+.nx-sell-weight-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 8px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nx-sell-weight-list li {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--nx-surface-muted);
+  border: 1px solid var(--ws-line);
+}
+
+.nx-sell-weight-list strong {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--nx-text);
+}
+
+.nx-sell-weight-list small {
+  font-size: 12px;
+  color: var(--nx-text-muted);
+  line-height: 1.4;
+}
+
+.nx-sell-diff-box {
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--ws-accent) 28%, var(--ws-line));
+  background: color-mix(in srgb, var(--ws-accent) 5%, var(--nx-surface));
+  display: grid;
+  gap: 8px;
+}
+
+.nx-sell-diff-box strong {
+  font-size: 13.5px;
+  color: var(--nx-text);
+}
+
+.nx-sell-diff-box p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--nx-text-body);
+}
+
+.nx-sell-diff-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.nx-sell-diff-chips span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--ws-line);
+  background: var(--nx-surface);
+  color: var(--nx-text-muted);
+}
+
+.nx-sell-diff-chips span.up {
+  border-color: var(--ws-accent);
+  color: var(--nx-accent-text);
+  background: color-mix(in srgb, var(--ws-accent) 8%, var(--nx-surface));
+}
+
+.nx-sell-diff-chips span.down {
+  border-style: dashed;
+  color: var(--nx-text-body);
+}
+
+/* Shared neutral + orange score spotlight & ring */
+.nx-score-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 18px 22px;
+  padding: 20px 22px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--ws-accent) 34%, var(--ws-line));
+  background: color-mix(in srgb, var(--ws-accent) 4%, var(--nx-surface));
+  color: var(--nx-text);
+}
+
+.nx-score-ring,
+.nx-score-ring > div {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.nx-score-ring {
+  width: 82px;
+  height: 82px;
+  flex: none;
+  align-self: start;
+}
+
+.nx-score-ring > div {
+  width: 68px;
+  height: 68px;
+  background: var(--nx-surface);
+  align-content: center;
+  text-align: center;
+  border: 1px solid var(--ws-line);
+}
+
+.nx-score-ring strong {
+  font-size: 24px;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  color: var(--nx-text);
+}
+
+.nx-score-ring span {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--nx-text-muted);
+}
+
+.nx-sell-card-body {
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.nx-sell-top-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.nx-sell-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.nx-rank-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid var(--ws-line);
+  background: var(--nx-surface-muted);
+  color: var(--nx-text-body);
+}
+
+.nx-rank-pill.first {
+  background: var(--ws-accent);
+  border-color: var(--ws-accent);
+  color: var(--nx-surface);
+}
+
+.nx-rank-pill.orig {
+  border-style: dashed;
+  background: var(--nx-surface);
+  color: var(--nx-text-muted);
+  font-weight: 600;
+}
+
+.nx-type-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.nx-type-pill.repeat {
+  background: var(--nx-surface-muted);
+  border: 1px solid var(--nx-border);
+  color: var(--nx-text-body);
+}
+
+.nx-type-pill.new {
+  background: color-mix(in srgb, var(--ws-accent) 9%, var(--nx-surface));
+  border: 1px dashed var(--ws-accent);
+  color: var(--nx-accent-text);
+}
+
+.nx-urgency-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--ws-line);
+  background: var(--nx-surface);
+  color: var(--nx-text-muted);
+}
+
+.nx-urgency-pill.active {
+  border-color: var(--ws-accent);
+  color: var(--nx-accent-text);
+  background: color-mix(in srgb, var(--ws-accent) 8%, var(--nx-surface));
+}
+
+.nx-sell-title {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.28;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  color: var(--nx-text);
+  overflow-wrap: anywhere;
+}
+
+.nx-sell-price {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--nx-text);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.nx-sell-split-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  background: var(--nx-surface-muted);
+  border: 1px solid var(--ws-line);
+  font-size: 12.5px;
+  color: var(--nx-text-muted);
+}
+
+.nx-sell-split-meta strong {
+  color: var(--nx-text);
+}
+
+.nx-sell-reason {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--nx-text-body);
+}
+
+.nx-sell-action {
+  margin: 0;
+  padding: 9px 12px;
+  border-left: 3px solid var(--ws-accent);
+  border-radius: 0 8px 8px 0;
+  background: var(--nx-surface);
+  font-size: 13.5px;
+  color: var(--nx-text-body);
+}
+
+.nx-sell-action strong {
+  color: var(--nx-accent-text);
+}
+
+.nx-sell-meter-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--nx-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.nx-sell-track {
+  display: block;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--nx-surface-muted);
+  border: 1px solid var(--ws-line);
+  overflow: hidden;
+}
+
+.nx-sell-track > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ws-accent);
+}
+
+.nx-sell-track.muted > i {
+  background: var(--nx-text-muted);
+}
+
+.nx-sell-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.nx-sell-item {
+  border: 1px solid var(--ws-line);
+  border-radius: 12px;
+  background: var(--nx-surface);
+  padding: 16px 18px;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.nx-sell-item-title {
+  margin: 0;
+  font-size: 16.5px;
+  line-height: 1.3;
+  font-weight: 700;
+  color: var(--nx-text);
+  overflow-wrap: anywhere;
+}
+
+/* Expandable "Why this product?" panel */
+.nx-sell-why {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--ws-line);
+  padding-top: 10px;
+}
+
+.nx-sell-why > summary {
+  cursor: pointer;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--nx-accent-text);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nx-sell-why > summary::-webkit-details-marker {
+  display: none;
+}
+
+.nx-sell-why-body {
+  margin-top: 12px;
+  display: grid;
+  gap: 12px;
+}
+
+.nx-sell-factors {
+  display: grid;
+  gap: 10px;
+}
+
+.nx-sell-factor {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--ws-line);
+  background: var(--nx-surface-muted);
+}
+
+.nx-sell-factor.missing {
+  border-style: dashed;
+  background: var(--nx-surface);
+}
+
+.nx-sell-factor-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px 12px;
+  font-size: 13px;
+}
+
+.nx-sell-factor-head strong {
+  color: var(--nx-text);
+}
+
+.nx-sell-factor-head b {
+  color: var(--nx-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.nx-sell-factor-meta {
+  font-size: 12px;
+  color: var(--nx-text-muted);
+  line-height: 1.4;
+}
+
+.nx-sell-rec-links {
+  display: grid;
+  gap: 5px;
+  margin-top: 4px;
+}
+
+.nx-sell-rec-links a {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 10px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--ws-line);
+  background: var(--nx-surface);
+  color: var(--nx-text-body);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.nx-sell-rec-links a:hover {
+  border-color: var(--ws-accent);
+  color: var(--nx-accent-text);
+}
+
+.nx-sell-rec-links a span:last-child {
+  color: var(--nx-text-muted);
+  white-space: nowrap;
+}
+
+.nx-sell-calc {
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--ws-line);
+  background: var(--nx-surface);
+  font-size: 13px;
+  color: var(--nx-text-body);
+  display: grid;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.nx-sell-missing {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12.5px;
+  color: var(--nx-text-muted);
+  display: grid;
+  gap: 3px;
+}
+
+.nx-sell-caveat {
+  margin: 0;
+  font-size: 12px;
+  color: var(--nx-text-muted);
+}
+
+.nx-sell-empty {
+  padding: 28px 20px;
+  border: 1px dashed var(--nx-border);
+  border-radius: 12px;
+  background: var(--nx-surface);
+  text-align: center;
+  display: grid;
+  gap: 8px;
+}
+
+.nx-sell-empty strong {
+  color: var(--nx-text);
+  font-size: 16px;
+}
+
+.nx-sell-empty p {
+  margin: 0;
+  color: var(--nx-text-muted);
+  font-size: 14px;
+}
+
+.nx-sell-empty-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 4px;
+}
+
+.nx-sell-empty-links a {
+  color: var(--nx-accent-text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.nx-sell-extra {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.nx-sell-extra > details {
+  border: 1px solid var(--ws-line);
+  border-radius: 12px;
+  background: var(--nx-surface);
+  padding: 12px 16px;
+}
+
+.nx-sell-extra summary {
+  font-weight: 600;
+  color: var(--nx-text);
+  cursor: pointer;
+}
+
+.nx-sell-extra ul {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nx-sell-extra li {
+  padding: 8px 0;
+  border-top: 1px solid var(--ws-line);
+  font-size: 13.5px;
+}
+
+.nx-sell-extra li strong,
+.nx-sell-extra li span {
+  display: block;
+}
+
+.nx-sell-extra li span {
+  font-size: 12.5px;
+  color: var(--nx-text-muted);
+}
+
+.nx-sell :focus-visible {
+  outline: 2px solid var(--ws-accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 860px) {
+  .nx-score-card {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 16px;
+  }
+  .nx-score-ring {
+    width: 72px;
+    height: 72px;
+  }
+  .nx-score-ring > div {
+    width: 58px;
+    height: 58px;
+  }
+  .nx-score-ring strong {
+    font-size: 21px;
+  }
+  .nx-sell-extra {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .nx-sell-toolbar {
+    padding: 12px;
+  }
+  .nx-sell-sort select {
+    width: 100%;
+    font-size: 16px;
+  }
+  .nx-sell-title {
+    font-size: 18px;
+  }
+  .nx-sell-item {
+    padding: 14px;
+  }
+  .nx-sell-weights {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+/* Historical Evaluation view (accessible from How we rank) */
+.nx-eval-trigger-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding-top: 8px;
+  border-top: 1px solid var(--ws-line);
+}
+
+.nx-eval-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--ws-accent);
+  background: color-mix(in srgb, var(--ws-accent) 8%, var(--nx-surface));
+  color: var(--nx-accent-text);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nx-eval-btn:hover {
+  background: var(--ws-accent);
+  color: var(--nx-surface);
+}
+
+.nx-eval-panel {
+  border: 1px solid color-mix(in srgb, var(--ws-accent) 30%, var(--ws-line));
+  border-radius: 12px;
+  background: var(--nx-surface);
+  padding: 16px 18px;
+  display: grid;
+  gap: 14px;
+}
+
+.nx-eval-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px 16px;
+}
+
+.nx-eval-head h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 750;
+  color: var(--nx-text);
+}
+
+.nx-eval-sub {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--nx-text-muted);
+}
+
+.nx-eval-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--nx-border);
+  background: var(--nx-surface-muted);
+  color: var(--nx-text-body);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nx-eval-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  font-size: 12.5px;
+  color: var(--nx-text-muted);
+}
+
+.nx-eval-meta strong {
+  color: var(--nx-text);
+}
+
+.nx-eval-counts {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--ws-line);
+  background: var(--nx-surface-muted);
+  font-size: 13px;
+  color: var(--nx-text-body);
+  line-height: 1.5;
+}
+
+.nx-eval-scopes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.nx-eval-scopes button {
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--ws-line);
+  background: var(--nx-surface);
+  color: var(--nx-text-body);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nx-eval-scopes button[aria-pressed="true"] {
+  background: var(--ws-accent);
+  border-color: var(--ws-accent);
+  color: var(--nx-surface);
+}
+
+.nx-eval-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--ws-line);
+  border-radius: 10px;
+}
+
+.nx-eval-table {
+  width: 100%;
+  min-width: 600px;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  table-layout: auto;
+}
+
+.nx-eval-table th,
+.nx-eval-table td {
+  padding: 9px 8px;
+  text-align: left;
+  border-top: 1px solid var(--ws-line);
+  vertical-align: top;
+}
+
+.nx-eval-table thead th {
+  border-top: 0;
+  background: var(--nx-surface-muted);
+  color: var(--nx-text-muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.nx-eval-table tbody th {
+  width: 31%;
+  min-width: 180px;
+  max-width: 250px;
+  white-space: normal;
+}
+
+.nx-eval-table tbody td {
+  white-space: nowrap;
+}
+
+.nx-eval-table tbody th strong {
+  display: block;
+  color: var(--nx-text);
+  font-size: 13.5px;
+}
+
+.nx-eval-table tbody th small {
+  display: block;
+  margin-top: 2px;
+  font-weight: 400;
+  font-size: 11.5px;
+  color: var(--nx-text-muted);
+  line-height: 1.35;
+}
+
+.nx-eval-table tbody tr.is-primary {
+  background: color-mix(in srgb, var(--ws-accent) 5%, var(--nx-surface));
+}
+
+.nx-eval-table tbody tr.is-primary th {
+  box-shadow: inset 3px 0 0 var(--ws-accent);
+}
+
+.nx-eval-examples h4 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--nx-text-muted);
+}
+
+.nx-eval-examples-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.nx-eval-example {
+  border: 1px solid var(--ws-line);
+  border-radius: 10px;
+  background: var(--nx-surface-muted);
+  padding: 12px 14px;
+  display: grid;
+  gap: 10px;
+}
+
+.nx-eval-example.is-hit {
+  border-color: color-mix(in srgb, var(--ws-accent) 36%, var(--ws-line));
+}
+
+.nx-eval-example.is-miss {
+  border-style: dashed;
+}
+
+.nx-eval-example-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--nx-text);
+}
+
+.nx-eval-example-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.nx-eval-example-grid small {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--nx-text-muted);
+}
+
+.nx-eval-example-grid ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+}
+
+.nx-eval-example-grid li {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--nx-text-body);
+}
+
+.nx-eval-example-grid li em {
+  font-style: normal;
+  color: var(--nx-text-muted);
+  white-space: nowrap;
+}
+
+.nx-eval-gaps {
+  border-top: 1px solid var(--ws-line);
+  padding-top: 10px;
+}
+
+.nx-eval-gaps summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--nx-text-muted);
+}
+
+.nx-eval-gaps ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+  font-size: 12.5px;
+  color: var(--nx-text-muted);
+}
+
+@media (max-width: 860px) {
+  .nx-eval-examples-grid,
+  .nx-eval-example-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .nx-eval-panel {
+    padding: 12px;
+  }
+}
+.nx-sell-toolbar .ws-button { margin: 0; }
+/* Four short answers about one suggestion, opened one at a time. */
+.nx-explain { display: grid; gap: 12px; padding-top: 12px; border-top: 1px solid var(--ws-line); } .nx-score-card .nx-explain { grid-column: 1 / -1; }
+.nx-explain-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.nx-explain-tabs button { min-height: 38px; padding: 0 13px; border: 1px solid var(--nx-border); border-radius: 9px; background: var(--nx-surface); color: var(--nx-text-body); font-size: 13.5px; font-weight: 600; }
+.nx-explain-tabs button[aria-expanded='true'] { border-color: var(--ws-accent); box-shadow: inset 0 0 0 1px var(--ws-accent); color: var(--nx-accent-text); }
+.nx-explain-body { display: grid; gap: 11px; padding: 14px 16px; border: 1px solid var(--ws-line); border-radius: 11px; background: var(--nx-surface); font-size: 14px; color: var(--nx-text-body); } .nx-explain-body p { margin: 0; color: var(--nx-text-muted); } .nx-explain-body p strong { color: var(--nx-text); }
+.nx-explain-list, .nx-sum { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; } .nx-explain-list strong, .nx-explain-list span { display: block; } .nx-explain-list strong, .nx-sum strong { color: var(--nx-text); }
+.nx-sum li { display: grid; grid-template-columns: 145px minmax(0, 1fr) 105px; align-items: center; gap: 2px 14px; } .nx-sum b { text-align: right; font-variant-numeric: tabular-nums; } .nx-sum small { font-weight: 500; color: var(--nx-text-muted); } .nx-sum li > small { grid-column: 2 / -1; font-size: 13px; } .nx-sum .none strong, .nx-sum .none b { font-weight: 500; color: var(--nx-text-muted); }
+.nx-sum-total { display: grid; gap: 6px; margin: 0; padding-top: 11px; border-top: 1px solid var(--ws-line); } .nx-sum-total div { display: flex; justify-content: space-between; gap: 16px; } .nx-sum-total dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; } .nx-sum-total .all { padding-top: 7px; border-top: 1px solid var(--ws-line); font-weight: 700; color: var(--nx-text); }
+@media (max-width: 640px) { .nx-sum li { grid-template-columns: 1fr auto; } .nx-sum .nx-sell-track, .nx-sum li > small { grid-column: 1 / -1; } .nx-sum .nx-sell-track { grid-row: 2; } .nx-explain-tabs { display: grid; grid-template-columns: 1fr 1fr; } .nx-explain-tabs button { min-height: 44px; } }
+.nx-explain-more summary { cursor: pointer; font-weight: 600; color: var(--nx-text-body); } .nx-explain-more ul { display: grid; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; } .nx-explain-more p { margin: 8px 0 0; }
+.nx-eval-note, .nx-eval-read { margin: 0; color: var(--nx-text-body); } .nx-eval-note { padding: 9px 12px; border-left: 3px solid var(--ws-accent); background: var(--nx-surface-muted); }
+.nx-eval-choose { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px; } .nx-eval-choose label { font-size: 14px; color: var(--nx-text-muted); } .nx-eval-choose select { min-height: 38px; margin-left: 6px; padding: 0 10px; border: 1px solid var(--nx-border); border-radius: 8px; background: var(--nx-surface); color: var(--nx-text); }
+.nx-eval-bars { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; } .nx-eval-bars li { display: grid; grid-template-columns: 210px minmax(0, 1fr) 120px; align-items: center; gap: 14px; color: var(--nx-text-muted); } .nx-eval-bars b { text-align: right; font-size: 18px; font-variant-numeric: tabular-nums; } .nx-eval-bars small { font-size: 13px; font-weight: 500; }
+.nx-eval-bars .ours { color: var(--nx-text); } .nx-eval-bars li:not(.ours) i { background: color-mix(in srgb, var(--nx-text-muted) 55%, var(--nx-surface)); } .nx-eval-gaps ol { display: grid; gap: 5px; margin: 8px 0; padding-left: 20px; list-style: decimal; } .nx-eval-gaps .nx-eval-examples-grid { margin-top: 10px; }
+@media (max-width: 640px) { .nx-eval-bars li { grid-template-columns: 1fr auto; gap: 5px 10px; } .nx-eval-bars .nx-sell-track { grid-column: 1 / -1; grid-row: 2; } }

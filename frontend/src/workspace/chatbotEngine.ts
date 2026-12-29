@@ -45,7 +45,7 @@ const NAV_TARGETS: { pattern: RegExp; label: string; to: string; note: string }[
   { pattern: /\b(today|call list|morning list)\b/i, label: 'Today', to: '/today', note: 'Your morning call list.' },
   { pattern: /\b(customers?|buyers?)\b/i, label: 'Customers', to: '/customers', note: 'Everyone who has bought from you.' },
   { pattern: /\b(lead discovery|prospects?)\b/i, label: 'Lead Discovery', to: '/prospects', note: 'New buyers ranked out of 100.' },
-  { pattern: /\b(visits?|field trips?)\b/i, label: 'Visits', to: '/visits', note: 'Plan visits by city or PIN code.' },
+  { pattern: /\b(visits?|field trips?|segments?|groups?)\b/i, label: 'Territory & Segments', to: '/segments', note: 'Customers and leads by city, industry or product type.' },
   { pattern: /\b(review|duplicates? queue)\b/i, label: 'Review', to: '/review', note: 'Possible duplicate records waiting for a yes/no check.' },
   { pattern: /\b(orders?(?: import)?|upload orders?)\b/i, label: 'Orders import', to: '/data/orders', note: 'Upload Excel, Tally, Zoho, or CSV order files.' },
   { pattern: /\b(accuracy|benchmarks?|report card)\b/i, label: 'Accuracy', to: '/data/accuracy', note: 'Matching test results on real and tricky records.' },

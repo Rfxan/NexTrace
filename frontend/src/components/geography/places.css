@@ -1,0 +1,25 @@
+.geographic-workspace:has(.ap){align-items:start;grid-template-columns:minmax(0,1fr) minmax(305px,31%);gap:16px}
+.geographic-workspace .geographic-details.ap {display:grid;gap:14px;background:var(--nx-surface);border:1px solid var(--graph-border);border-radius:19px;color:var(--nx-text);padding:18px;font-size:14px;overflow:visible;max-height:none}
+.ap header h3 {font-size:18px;letter-spacing:-.03em;margin:0}
+.ap small {display:block;font-size:12px;line-height:1.5;color:var(--graph-muted);margin-top:4px;font-weight:500}
+.geographic-details.ap .ap-picker {display:flex;align-items:center;gap:8px;margin:0;padding-left:10px;background:var(--nx-surface);border:1px solid var(--graph-border);border-radius:11px;color:var(--ws-accent)}
+.geographic-details.ap .ap-picker select {border:0;min-width:0;flex:1;background:transparent;color:var(--nx-text);font-size:14px;padding:10px 4px;margin:0}
+.ap button {cursor:pointer;color:inherit;font:inherit;font-weight:600;border:0;background:transparent;display:flex;gap:7px;align-items:center}
+.ap-tabs {display:flex;border-radius:11px;padding:4px;background:color-mix(in srgb,var(--graph-muted) 10%,transparent)}
+.ap-tabs button {flex:1;justify-content:center;padding:8px 4px;border-radius:8px;font-size:13px}
+.ap-tabs b {font-size:12px}
+.ap-tabs button[aria-pressed=true] {background:var(--nx-surface);color:var(--ws-accent);box-shadow:0 2px 5px #19284a14}
+.ap-list {max-height:394px;overflow:auto;scrollbar-width:thin;display:grid;gap:7px}
+.ap .ap-card {text-align:left;line-height:1.35;padding:12px 9px;border:1px solid var(--graph-border);border-radius:13px;width:100%;gap:10px;overflow-wrap:anywhere}
+.ap .ap-card>svg {flex:none;margin-left:auto;color:var(--graph-muted)}
+.ap-card i {display:grid;place-items:center;min-width:32px;height:32px;border-radius:10px;color:var(--ws-accent);background:color-mix(in srgb,currentColor 10%,transparent)}
+.ap-card i[data-kind=locations]{color:#308ecb}
+.ap-card i[data-kind=orders]{color:#109879}
+.ap-card:hover,.ap .ap-card[aria-pressed=true] {background:color-mix(in srgb,var(--ws-accent) 6%,transparent);border-color:var(--ws-accent)}
+.ap summary,.ap>a {font-weight:600;cursor:pointer;font-size:13px}
+.ap>a {display:flex;align-items:center;gap:5px;color:var(--ws-accent)}
+.ap details p {font-size:13px;line-height:1.5}
+@media(max-width:1040px){.geographic-workspace:has(.ap){grid-template-columns:minmax(0,1fr)}}
+
+.ap-nearby {position:absolute;z-index:6;left:50%;top:16%;transform:translateX(-50%);width:max-content;max-width:95%;display:flex;align-items:center;flex-wrap:wrap;gap:6px;background:var(--nx-surface);border:1px solid var(--graph-border);border-radius:14px;padding:10px 14px;box-shadow:0 6px 28px #18223520;color:var(--nx-text);font-size:13px}
+.ap-nearby button {background:color-mix(in srgb,var(--ws-accent) 10%,transparent);color:var(--ws-accent);border:0;border-radius:8px;padding:8px;cursor:pointer}

@@ -272,3 +272,52 @@ export interface ValidationError {
   input?: unknown
   ctx?: Record<string, unknown>
 }
+
+export interface PathfinderAIStatus {
+  configured: boolean
+  model: string | null
+  provider: 'claude' | 'disabled'
+}
+
+export interface PathfinderAIApplied {
+  supplier_id: string | null
+  objective: string
+  categories: Array<string>
+  product_ids: Array<string>
+  required_capabilities: Array<string>
+  strict_required: boolean
+  target_industries: Array<string>
+  target_regions: Array<string>
+  result_state_id: string | null
+  result_city_id: string | null
+  min_score: number
+  limit: number
+}
+
+export interface PathfinderAIParseResult {
+  applied: PathfinderAIApplied
+  unmatched: Array<string>
+  explanation: string
+  model: string
+  grounding_note: string
+}
+
+export interface PathfinderAISummary {
+  headline: string
+  takeaways: Array<string>
+  top_comparison: string
+  exclusions_summary: string
+  confidence_caveats: Array<string>
+  model: string
+  grounding_note: string
+}
+
+export interface PathfinderAIOutreach {
+  reason_to_call: string
+  discovery_questions: Array<string>
+  email_subject: string
+  email_body: string
+  whatsapp_draft: string
+  model: string
+  grounding_note: string
+}

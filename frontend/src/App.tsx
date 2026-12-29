@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, Outlet, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import { AppShell } from './components/AppShell'
 import { LoadingState } from './components/Feedback'
 import { PageErrorBoundary } from './components/PageErrorBoundary'
@@ -12,13 +12,15 @@ const TodayPage = lazy(() => import('./workspace/TodayPage'))
 const CustomersPage = lazy(() => import('./workspace/CustomersPage'))
 const BriefPage = lazy(() => import('./workspace/BriefPage'))
 const LeadsPage = lazy(() => import('./workspace/LeadsPage'))
-const VisitsPage = lazy(() => import('./workspace/VisitsPage'))
+const SegmentsPage = lazy(() => import('./workspace/SegmentsPage'))
 const DataPage = lazy(() => import('./workspace/DataPage'))
 const OrdersPage = lazy(() => import('./workspace/OrdersPage'))
 const AccuracyPage = lazy(() => import('./workspace/AccuracyPage'))
 const PeoplePage = lazy(() => import('./workspace/PeoplePage'))
 const ReviewPage = lazy(() => import('./workspace/ReviewPage'))
 const EnquiryPage = lazy(() => import('./workspace/EnquiryPage'))
+const LivePage = lazy(() => import('./workspace/LivePage'))
+const ToolsPage = lazy(() => import('./workspace/ToolsPage'))
 const HowPage = lazy(() => import('./workspace/HowPage'))
 const AskPage = lazy(() => import('./workspace/AskPage'))
 // Detailed analysis screens, reached from "Advanced tools" and the links in a brief.
@@ -30,6 +32,11 @@ const LeadDiscoveryPage = lazy(() => import('./pages/LeadDiscoveryPage'))
 const NextNeedPage = lazy(() => import('./pages/NextNeedPage'))
 const PathfinderPage = lazy(() => import('./pages/PathfinderPage'))
 const CollectionPage = lazy(() => import('./pages/CollectionPage'))
+
+/** Links made before Visits became part of Territory & Segments. */
+function OldVisits() {
+  return <Navigate replace to={'/segments' + useLocation().search} />
+}
 
 function Pages() {
   const context = useWorkspace()
@@ -55,10 +62,13 @@ export default function App() {
             <Route path="customers" element={<CustomersPage />} />
             <Route path="customers/:companyId" element={<BriefPage />} />
             <Route path="prospects" element={<LeadsPage />} />
-            <Route path="visits" element={<VisitsPage />} />
+            <Route path="segments" element={<SegmentsPage />} />
+            <Route path="visits" element={<OldVisits />} />
             <Route path="ask" element={<AskPage />} />
+            <Route path="tools" element={<ToolsPage />} />
             <Route path="how" element={<HowPage />} />
             <Route path="enquiry" element={<EnquiryPage />} />
+            <Route path="live" element={<LivePage />} />
             <Route path="review" element={<ReviewPage />} />
             <Route path="data" element={<DataPage />} />
             <Route path="data/orders" element={<OrdersPage />} />

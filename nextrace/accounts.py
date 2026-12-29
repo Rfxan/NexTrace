@@ -176,9 +176,11 @@ def split_record(s, record_id, explanation):
     return old, link.company_id
 
 
-def move_record(s, record_id, company_id, explanation):
+def move_record(s, record_id, company_id, explanation, *, pair_id=None):
     """Undo a wrong join when we know which company the record really belongs to."""
     pairs = review_pairs(s, record_id, company_id)
+    if pair_id is not None:
+        pairs = [pair for pair in pairs if pair.id == pair_id]
     if not pairs:
         raise ValueError('Nothing links this record to that company')
     record = s.get(CompanyRecord, record_id)
@@ -202,11 +204,13 @@ def review_pairs(s, record_id, company_id):
     return [m for m in rows if (m.record_b if m.record_a == record_id else m.record_a) in peers]
 
 
-def confirm_join(s, record_id, company_id, explanation):
+def confirm_join(s, record_id, company_id, explanation, *, pair_id=None):
     """A person says this record belongs to this company."""
     from .identity import review_match
     from .updates import follow_record
     pairs = review_pairs(s, record_id, company_id)
+    if pair_id is not None:
+        pairs = [pair for pair in pairs if pair.id == pair_id]
     if not pairs:
         raise ValueError('This match has already been decided')
     before = s.get(RecordLink, record_id)

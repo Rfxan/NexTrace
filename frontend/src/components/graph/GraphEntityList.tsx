@@ -1,3 +1,4 @@
+import { recordTitle } from './recordTitle'
 import type { GraphView } from '../../lib/graphMerge'
 import type { GraphMetadata } from '../../api/graphTypes'
 import {
@@ -31,7 +32,7 @@ export function GraphEntityList({
           <h3>Loaded entities · {view.nodes.length}</h3>
           <ul>
             {view.nodes
-              .filter((node) => matching(node.label, node.id))
+              .filter((node) => matching(node.label+' '+recordTitle(node), node.id))
               .map((node) => {
                 const visual = entityVisual(node.entity_kind),
                   Icon = visual.icon
@@ -39,16 +40,16 @@ export function GraphEntityList({
                   <li key={node.id}>
                     <button
                       onClick={() => select({ kind: 'node', id: node.id })}
-                      aria-label={`Inspect node ${node.id}: ${node.label}`}
+                      aria-label={`Inspect node ${node.id}: ${recordTitle(node)}`}
                     >
                       <Icon size={15} style={{ color: visual.color }} />
                       <span>
-                        {node.label}
+                        {recordTitle(node)}
                         <small>
                           {metadata.node_types.find(
                             (type) => type.entity_kind === node.entity_kind,
                           )?.label ?? node.entity_kind}{' '}
-                          · {node.id}
+                          · {node.entity_kind==='orders'?node.label:node.id}
                         </small>
                       </span>
                       {node.is_root && <em>Focal</em>}

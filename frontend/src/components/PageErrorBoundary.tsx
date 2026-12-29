@@ -1,5 +1,4 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
-import { ErrorState } from './Feedback'
 
 interface Props {
   resetKey: string
@@ -30,18 +29,9 @@ export class PageErrorBoundary extends Component<Props, State> {
 
   render() {
     if (this.state.error) {
-      const msg = this.state.error.message || 'This page encountered an unexpected error.'
-      const isOutdatedBackend = /reading '(map|keys|length)'|undefined/i.test(msg)
-      return (
-        <ErrorState
-          message={
-            isOutdatedBackend
-              ? `${msg} — If you just pulled new code, restart the NexTrace server (python start.py) and refresh.`
-              : msg
-          }
-          onRetry={() => window.location.reload()}
-        />
-      )
+      return <section className="ws-empty" role="alert"><h1>This page could not open</h1>
+        <p>If NexTrace was just updated, close the window it runs in and start it again with <b>python start.py</b>. Your data is safe.</p>
+        <button className="ws-button" onClick={() => window.location.reload()}>Try again</button></section>
     }
     return this.props.children
   }

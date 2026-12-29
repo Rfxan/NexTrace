@@ -8,7 +8,7 @@ import type { Position } from '../../lib/geography'
 
 export type MapViewMode = 'dots' | 'heatmap' | 'both'
 export type HeatScale = 'linear' | 'sqrt'
-export interface MapMarker { id: string; name: string; latitude: number; longitude: number; value: number; tone?: string; description?: string; stateId?: string; detailLines?: string[] }
+export interface MapMarker { cityId?: string; id: string; name: string; latitude: number; longitude: number; value: number; tone?: string; description?: string; stateId?: string; detailLines?: string[] }
 export interface MapRegion { id: string; name: string; value: number | null; excluded?: boolean; associated?: boolean; metrics?: Record<string, number | null> }
 export interface MapConnection { id: string; source: Position; target: Position; label: string; nature: 'observed' | 'inferred' | 'structural' }
 type ParsedMap = ReturnType<typeof parseBoundary>
@@ -45,6 +45,8 @@ export default function IndiaMap({
   connections?: MapConnection[]; onConnectionSelect?: (id: string) => void; regions?: MapRegion[]; selectedState?: string
   onStateSelect?: (id: string) => void; onNationalView?: () => void
   viewMode?: MapViewMode; heatScale?: HeatScale; heatRadius?: number; formatValue?: (value: number) => string
+  city?: string; onCity?: (id: string) => void
+  heat?: { states: MapMarker[]; label: string; format: (value: number) => string }
 }) {
   const [boundary, setBoundary] = useState<{ url: string; features?: ParsedMap; error?: boolean }>()
   const [attempt, setAttempt] = useState(0)

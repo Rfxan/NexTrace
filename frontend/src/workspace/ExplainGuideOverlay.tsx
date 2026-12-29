@@ -28,7 +28,7 @@ const ROUTE_EXPLANATIONS: { prefix: string; title: string; body: string; how?: s
     prefix: '/today',
     title: 'Today — Your morning call list',
     body: 'Think of this as your to-do list for the day. It puts the most urgent customers right at the top so you know who to call first.',
-    how: 'People who asked for a price come first. Then regular buyers who are running late on their usual order.',
+    how: 'Scheduled follow-ups come first, then suggested calls based on enquiries, order history and projects. Tick each task after you finish.',
   },
   {
     prefix: '/customers/',
@@ -39,8 +39,8 @@ const ROUTE_EXPLANATIONS: { prefix: string; title: string; body: string; how?: s
   {
     prefix: '/customers',
     title: 'Customers — People who already buy from you',
-    body: 'A list of every company that has bought from you before, with your biggest spenders at the top.',
-    how: 'Green ("Active") = buying on schedule. Yellow ("Reorder due") = running late. Red ("Gone quiet") = hasn’t bought in a long time.',
+    body: 'Choose a customer group and open a company to see its buying pattern, call a contact or schedule a follow-up.',
+    how: 'Reorder due means the wait is over 25% longer than usual. Gone quiet means more than 180 days and more than three usual cycles have passed.',
   },
   {
     prefix: '/prospects',
@@ -49,9 +49,9 @@ const ROUTE_EXPLANATIONS: { prefix: string; title: string; body: string; how?: s
     how: 'Buying intent adds up to 40 points, public signals 25, product engagement 20 and industry relevance 15. Open the score to see the evidence.',
   },
   {
-    prefix: '/visits',
-    title: 'Visits — Plan your road trips',
-    body: 'Groups nearby customers and leads by city or area code (PIN). Super handy when a salesperson is visiting a town and wants to drop by multiple offices in one day.',
+    prefix: '/segments',
+    title: 'Territory & Segments — Groups of similar companies',
+    body: 'Groups your customers and leads by city, industry or product type, highest sales first. Open a group to see who is in it and who to visit first.',
   },
   {
     prefix: '/review',
@@ -84,6 +84,11 @@ const ROUTE_EXPLANATIONS: { prefix: string; title: string; body: string; how?: s
     prefix: '/how-it-works',
     title: 'How it works — Try it yourself',
     body: 'A beginner-friendly playground! Type two messy company names to watch NexTrace compare them live, and see every simple rule it uses.',
+  },
+  {
+    prefix: '/tools',
+    title: 'Advanced tools — Look deeper',
+    body: 'One box for each detailed tool, with a line on what it does. Click a box to open that tool.',
   },
   {
     prefix: '/accounts/',
@@ -144,7 +149,7 @@ const NAV_EXPLANATIONS: Record<string, Explanation> = {
     kind: 'Menu',
     title: 'Today',
     body: 'Your morning call list! Shows who to call first so you don’t miss hot buyers or late repeat orders.',
-    how: 'Quote requests go first, then regular customers who are overdue for an order.',
+    how: 'Review scheduled follow-ups and suggested calls. Check off tasks as you go.',
   },
   '/customers': {
     kind: 'Menu',
@@ -156,10 +161,10 @@ const NAV_EXPLANATIONS: Record<string, Explanation> = {
     title: 'Leads',
     body: 'See potential new customers who haven’t bought yet, ranked from hottest to coldest so you know where to start.',
   },
-  '/visits': {
+  '/segments': {
     kind: 'Menu',
-    title: 'Visits',
-    body: 'Plan in-person visits by grouping nearby customers and leads in the same city or area.',
+    title: 'Territory & Segments',
+    body: 'See customers and leads by city, industry or product type, as a list or on a map.',
   },
   '/review': {
     kind: 'Menu',
@@ -176,6 +181,11 @@ const NAV_EXPLANATIONS: Record<string, Explanation> = {
     kind: 'Menu',
     title: 'How it works',
     body: 'A fun, hands-on guide that explains how NexTrace matches messy names and picks who to call — no tech skills needed.',
+  },
+  '/tools': {
+    kind: 'Menu',
+    title: 'Advanced tools',
+    body: 'Opens a page with a box for each detailed tool, so you can pick the one you need.',
   },
   '/accounts': {
     kind: 'Deep analysis',
