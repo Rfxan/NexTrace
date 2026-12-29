@@ -64,7 +64,7 @@ export default function CollectionPage() {
   }
 
   return <div className="collection-page">
-    <PageHeading eyebrow="Advanced tools" title="Read a website"
+    <PageHeading title="Read a website"
       description="Add facts from a company’s own website, each with its source." />
     <section className="collection-panel">
       <div className="collection-status">

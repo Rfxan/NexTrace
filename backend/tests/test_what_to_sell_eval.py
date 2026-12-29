@@ -249,3 +249,14 @@ def test_the_evaluation_predicts_what_the_live_ranking_shows(tmp_path):
     tested = {e['company_id']: [(p['id'], p['score']) for p in e['predicted']] for group in result['worked_examples'].values() for e in group}
     assert tested and all(rows == live[customer] for customer, rows in tested.items())
     assert result['scoring_policy'] == SCORING_POLICY
+
+
+def test_other_list_lengths_come_from_full_runs(tmp_path):
+    from nextrace.evaluation import with_hit_rates
+    db_path = tmp_path / 'fixture.sqlite'
+    _seed_hand_fixture(db_path)
+    options = dict(db_path=db_path, cutoff='2026-07-01T00:00:00+00:00', window_days=90, supplier_id=10, top_k=3)
+    result = with_hit_rates(evaluate_what_to_sell(**options), **options)
+    for k, strategies in result['hit_rates'].items():
+        run = evaluate_what_to_sell(**{**options, 'top_k': int(k)})
+        assert strategies == {s['id']: {scope: s[scope]['hit_rate_at_k'] for scope in ('overall', 'repeat', 'first_time')} for s in run['strategies']}

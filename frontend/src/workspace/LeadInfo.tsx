@@ -151,6 +151,10 @@ export function Breakdown({ lead, open, note }: { lead: Lead; open?: () => void;
     <div className="ld-line"><b>{lead.components.map(f => f.points).join(' + ')} = {lead.score}</b>
       {open && <button className="ld-text" onClick={open}>View supporting evidence</button>}</div>
     {note && <p className="ld-tie">{note}</p>}
+    {!open && <>
+      {lead.components.some(f => f.points < f.maximum) && <details><summary>What would change this score?</summary><ul className="ld-list">{lead.components.filter(f => f.points < f.maximum).map(f =>
+        <li key={f.key}><b>{f.name}, up to {f.maximum - f.points} more:</b> {f.rule}</li>)}</ul></details>}
+      <details><summary>Why these weights?</summary><p>A direct request says the most about buying, so it can earn the most. These are business rules we set. They were not learned from past sales, and the score is not a chance of buying.</p></details></>}
   </div>
 }
 

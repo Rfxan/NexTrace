@@ -65,7 +65,7 @@ export function FilePanel({ kind }: { kind: FileKind }) {
       <div className="ir-outcome">{kind === 'products' ? <strong>{count(result.products ?? 0)} added and {result.updated ?? 0} updated.</strong> : <div>{count(result.visits ?? result.records ?? 0)} added. {result.company_ids.length} {result.company_ids.length === 1 ? 'company was' : 'companies were'} updated.
         {result.changes.map((c) => <div key={c.company_id}><Link to={`/customers/${c.company_id}`}>{c.company}</Link>: {c.before === null ? `new company, buying stage “${c.after}”` : `buying stage was “${c.before}”, now “${c.after}”`}</div>)}</div>}
       {result.customers && <Outcome result={{ orders: 0, company_ids: result.company_ids, customers: result.customers }} />}
-      <SavedChanges result={result.recommendations} />
+      <SavedChanges result={result.recommendations} leads={result.leads} />
       {result.items && <ul className="ws-rows ws-outcome">{result.items.map((v) => <li key={v.visit}><div className="ws-row-main"><strong>{v.company_id ? <Link to={`/customers/${v.company_id}`}>{v.company}</Link> : 'Unknown visitor'}</strong>
         <span>Visit {v.visit}, {v.actions} {v.actions === 1 ? 'action' : 'actions'}. {v.reason}.</span></div>
         <span className={`ws-tag ${v.company_id ? 'good' : 'warn'}`}>{v.company_id ? `${Math.round(v.confidence * 100)}% sure` : 'Not guessed'}</span></li>)}</ul>}

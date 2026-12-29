@@ -30,6 +30,11 @@ SIGNAL_WORDS = {'tender': 'Tender', 'project': 'Project', 'hiring': 'Hiring', 'i
                 'news': 'News', 'website_update': 'Website update'}
 
 
+def in_words(day):
+    """2026-12-29 as 29 Dec 2026."""
+    return f'{datetime.fromisoformat(day):%d %b %Y}'.lstrip('0')
+
+
 class Workspace:
     def __init__(self, session, reference):
         self.s = session
@@ -158,7 +163,7 @@ class Workspace:
             company = companies[cid]
             chosen.append({'company_id': cid, 'company': company['name'], 'city': company['city'],
                            'is_customer': bool(orders.get(cid)), 'kind': 'Due today' if due == today else 'Overdue',
-                           'reason': 'Follow-up scheduled for ' + due + (f" · {entry['owner']}" if entry['owner'] else ''),
+                           'reason': 'Follow-up scheduled for ' + in_words(due) + (f" · {entry['owner']}" if entry['owner'] else ''),
                            'next_step': entry['note'] or 'Call to agree on the next step.'})
         for cid, due in (customer_calls or {}).items():
             if due > today or cid not in companies or not orders.get(cid) or cid in seen:
@@ -167,7 +172,7 @@ class Workspace:
             company = companies[cid]
             chosen.append({'company_id': cid, 'company': company['name'], 'city': company['city'],
                            'is_customer': True, 'kind': 'Due today' if due == today else 'Overdue',
-                           'reason': 'Customer follow-up scheduled for ' + due,
+                           'reason': 'Customer follow-up scheduled for ' + in_words(due),
                            'next_step': 'Check what they need next and agree on a delivery date.'})
         chosen.sort(key=lambda item: item['kind'] != 'Overdue')
         for action in actions:  # one action per company, and a mix of reasons

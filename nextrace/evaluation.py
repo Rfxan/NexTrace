@@ -535,6 +535,15 @@ def evaluate_what_to_sell(
         conn.close()
 
 
+def with_hit_rates(result: dict, ks=(1, 3, 5), **options) -> dict:
+    """Add the hit rate for other list lengths, each from a full run with the same cutoff and rules."""
+    if result.get('status') == 'ok':
+        runs = {k: evaluate_what_to_sell(**{**options, 'top_k': k}) for k in ks}
+        result['hit_rates'] = {str(k): {s['id']: {scope: s[scope]['hit_rate_at_k'] for scope in ('overall', 'repeat', 'first_time')} for s in run['strategies']}
+                               for k, run in runs.items()}
+    return result
+
+
 def format_markdown_report(result: dict) -> str:
     """Render a readable Markdown summary of the evaluation JSON."""
     lines = [

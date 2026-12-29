@@ -4,7 +4,7 @@
 - **Dataset type**: `synthetic_demonstration` (controlled synthetic demonstration)
 - **Source DB**: `nextrace_showcase.sqlite` (SHA-256: `1f6aef229886a86c…`)
 - **Policy version**: `what_to_sell_eval_v2`
-- **Run timestamp (UTC)**: `2026-12-29T01:41:21+00:00`
+- **Run timestamp (UTC)**: `2026-12-29T02:32:35+00:00`
 - **Supplier**: Arcvale Components (ID `677`)
 - **Cutoff (UTC)**: `2026-09-27T00:00:00+00:00`
 - **Outcome window**: `90` days (`2026-09-27T00:00:00+00:00` → `2026-12-26T00:00:00+00:00`)

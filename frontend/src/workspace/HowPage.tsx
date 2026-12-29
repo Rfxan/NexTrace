@@ -84,6 +84,12 @@ function LeadExample({ data }: { data: Discovery }) {
   </>
 }
 
+const numbers = [
+  ['Match confidence', 'How sure we are that two records are one company. Separate clues are combined, so it is not a sum.'],
+  ['What to sell score', 'How well one product suits one customer today. A weighted sum of five clues.'],
+  ['Lead score', 'Which new company to call first. Four questions, 100 points, for companies that never ordered.'],
+  ['Test on past orders', 'How often our suggestions matched what customers later bought. Measured on sample data.'],
+  ['Chance of a sale', 'NexTrace does not show this. It would need real sales results to learn from.']]
 function Needs() {
   return <>
     <p>For each product, NexTrace adds up five clues that a customer may want it.</p>
@@ -92,6 +98,8 @@ function Needs() {
       <Card title="What makes a clue stronger"><ul className="ws-known"><li><b>A stronger action.</b> A quote request counts 100%, adding to cart 70%, just looking 30%.</li><li><b>A newer date.</b> A visit counts half after 60 days, a purchase half after 180 days.</li><li><b>Agreement.</b> When sources disagree, project and news clues count half.</li></ul></Card>
     </div>
     <section className="ws-panel"><h2>The formula</h2><p><b>Score = 100 × how sure we are of the company × the sum of (clue × its weight)</b></p><p className="ws-muted">We chose the weights. They were not learned from real sales, and a pilot would adjust them.</p></section>
+    <section className="ws-panel"><h2>What each number means</h2><table className="ws-table"><tbody>
+      {numbers.map(([a, b]) => <tr key={a}><th scope="row">{a}</th><td>{b}</td></tr>)}</tbody></table></section>
     <section><h2>When is a reorder due?</h2><p>NexTrace takes the middle gap between a customer’s orders. After 1¼ times that gap, it says <b>Reorder due</b>. After 3 times the gap, and at least 180 days, it says <b>Gone quiet</b>.</p></section>
   </>
 }

@@ -283,14 +283,10 @@ html:has(.ld-dialog[open]) { overflow: hidden; }
   .ld .ld-spotlight .ld-btn { padding-inline: 6px; }
 }
 /* The four parts of a score, always shown beside it. */
-.ld [data-factor=intent] { --part: #b83a18; }
-.ld [data-factor=signals] { --part: #375f9f; }
-.ld [data-factor=engagement] { --part: #24716f; }
-.ld [data-factor=industry] { --part: #725592; }
-.dark .ld [data-factor=intent] { --part: #e2673f; }
-.dark .ld [data-factor=signals] { --part: #6f9be0; }
-.dark .ld [data-factor=engagement] { --part: #3fa8a4; }
-.dark .ld [data-factor=industry] { --part: #a988cc; }
+.ld [data-factor=intent] { --part: var(--ws-accent); }
+.ld [data-factor=signals] { --part: color-mix(in srgb, var(--ws-accent) 48%, var(--nx-surface)); }
+.ld [data-factor=engagement] { --part: color-mix(in srgb, var(--nx-text) 55%, var(--nx-surface)); }
+.ld [data-factor=industry] { --part: color-mix(in srgb, var(--nx-text) 25%, var(--nx-surface)); }
 .ld .ld-table .ld-company > .ld-rank { font-size: 13px; color: var(--nx-text); background: var(--nx-surface-muted); }
 .ld .ld-score .ld-trigger { display: block; width: 100%; max-width: 170px; text-align: left; text-decoration: none; color: inherit; font: inherit; }
 .ld-score .ld-stack { margin: 3px 0 6px; }

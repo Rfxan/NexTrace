@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Check, Minus, X } from 'lucide-react'
-import { loadWhatToSellEvaluation, type EvalMetric, type EvalWorkedExample } from '../api/workspace'
+import { Link } from 'react-router-dom'
+import { loadWhatToSellEvaluation, type EvalMetric, type EvalStrategy, type EvalWorkedExample, type WhatToSellEvaluation } from '../api/workspace'
 import { useApi } from '../hooks/useApi'
 import { day } from './format'
 
@@ -23,12 +24,12 @@ function ExampleCard({ item, kind }: { item: EvalWorkedExample; kind: 'hit' | 'm
         <strong>{item.company}</strong>
         <span className={`nx-type-pill ${kind === 'hit' ? 'new' : 'repeat'}`}>
           {kind === 'hit' ? <Check size={12} aria-hidden /> : <Minus size={12} aria-hidden />}
-          {kind === 'hit' ? `${item.hits.length} hit${item.hits.length === 1 ? '' : 's'}` : 'Miss (0 hits)'}
+          {kind === 'hit' ? `${item.hits.length} match${item.hits.length === 1 ? '' : 'es'}` : 'No match'}
         </span>
       </div>
       <div className="nx-eval-example-grid">
         <div>
-          <small>Predicted top 3 (at cutoff)</small>
+          <small>We suggested</small>
           <ul>
             {item.predicted.map((p) => (
               <li key={p.id}>
@@ -39,7 +40,7 @@ function ExampleCard({ item, kind }: { item: EvalWorkedExample; kind: 'hit' | 'm
           </ul>
         </div>
         <div>
-          <small>Purchased in outcome window</small>
+          <small>They then bought</small>
           <ul>
             {item.purchased.map((p) => (
               <li key={p.id}>
@@ -54,70 +55,48 @@ function ExampleCard({ item, kind }: { item: EvalWorkedExample; kind: 'hit' | 'm
   )
 }
 
+const names: Record<string, string> = { nextrace: 'NexTrace', bestsellers: 'Always suggest best sellers', recent: 'Repeat their last purchases' }
+
+/** What to sell, tested on orders that had already happened. Every number comes from the saved report. */
 export function EvaluationPanel({ close }: { close: () => void }) {
   const state = useApi('ws-eval-what-to-sell', loadWhatToSellEvaluation)
   const [scope, setScope] = useState<ScopeKey>('overall')
+  const [size, setSize] = useState('3')
+  const data = state.data
+  return <section className="nx-eval-panel" aria-label="Test on past orders">
+    <div className="nx-eval-head"><div><h3>Would it have been right?</h3>
+      <p className="nx-eval-sub">We hid the last {data?.window_days ?? 90} days of orders, made suggestions, then checked what customers bought.</p></div>
+      <button type="button" className="nx-eval-close" onClick={close} aria-label="Hide the test"><X size={15} aria-hidden /> Hide</button></div>
+    {state.loading ? <p className="ws-muted">Loading the test…</p> : state.error ? <p className="ws-error" role="alert">{state.error.message}</p>
+      : !data || data.status !== 'ok' ? <div className="nx-sell-empty"><strong>No test has been run yet</strong><p>{data?.reason}</p></div>
+        : <Report data={data} scope={scope} setScope={setScope} size={size} setSize={setSize} />}
+  </section>
+}
 
-  return (
-    <section className="nx-eval-panel" aria-label="Historical evaluation of What to sell">
-      <div className="nx-eval-head">
-        <div>
-          <h3>Historical evaluation (read-only)</h3>
-          <p className="nx-eval-sub">Retrospective check against simple baselines — not trained ML or real-world accuracy.</p>
-        </div>
-        <button type="button" className="nx-eval-close" onClick={close} aria-label="Hide evaluation">
-          <X size={15} aria-hidden /> Hide
-        </button>
-      </div>
-
-      {state.loading ? (
-        <p className="ws-muted">Loading evaluation report…</p>
-      ) : state.error ? (
-        <p className="ws-error" role="alert">{state.error.message}</p>
-      ) : !state.data || state.data.status !== 'ok' ? (
-        <div className="nx-sell-empty">
-          <strong>Evaluation data not available yet</strong>
-          <p>{state.data?.reason ?? 'Run the local evaluation CLI to generate a read-only historical report.'}</p>
-          <p className="ws-muted">No scores or benchmark numbers are fabricated when data is missing.</p>
-        </div>
-      ) : (
-        <>
-          <div className="nx-eval-meta">
-            <span className="nx-rank-pill first">
-              {state.data.is_synthetic ? 'Controlled synthetic demonstration' : 'Historical dataset'}
-            </span>
-            {state.data.cutoff && state.data.window_end && (
-              <span>
-                Cutoff <strong>{day(state.data.cutoff)}</strong> → Window <strong>{day(state.data.window_end)}</strong> ({state.data.window_days}d)
-              </span>
-            )}
-            <span>Policy <strong>{state.data.policy_version}</strong></span>
-            {state.data.run_timestamp && <span>Run <strong>{day(state.data.run_timestamp)}</strong></span>}
-          </div>
-
-          {state.data.counts && state.data.exclusions && (
-            <p className="nx-eval-counts">
-              Evaluated <strong>{state.data.counts.eligible_customers}</strong> eligible customers and{' '}
-              <strong>{state.data.counts.eligible_products}</strong> products ({state.data.counts.outcome_orders} outcome orders across{' '}
-              {state.data.counts.customers_with_outcomes} buying customers). Excluded{' '}
-              <strong>{state.data.exclusions.post_cutoff_record_links}</strong> post-cutoff links and{' '}
-              <strong>{state.data.exclusions.late_observed_pre_cutoff_orders}</strong> late-observed order(s). Stored opportunities were never read.
-            </p>
-          )}
-
-          <div className="nx-eval-scopes" role="group" aria-label="Outcome type">
-            {SCOPES.map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                aria-pressed={scope === key}
-                onClick={() => setScope(key)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-
+function Report({ data, scope, setScope, size, setSize }: { data: WhatToSellEvaluation; scope: ScopeKey; setScope: (s: ScopeKey) => void; size: string; setSize: (s: string) => void }) {
+  const rates = data.hit_rates?.[size], rate = (s: EvalStrategy) => rates?.[s.id]?.[scope] ?? s[scope].hit_rate_at_k
+  const best = Math.max(...data.strategies.map((s) => rate(s).value ?? 0)), ours = data.strategies.find((s) => s.id === 'nextrace')
+  const mine = ours ? rate(ours) : undefined, beaten = data.strategies.filter((s) => s.id !== 'nextrace' && (rate(s).value ?? 0) > (mine?.value ?? 0))
+  return <>
+    {data.is_synthetic && <p className="nx-eval-note"><b>Sample data.</b> This shows the method works. It does not show how well it would do for a real business.</p>}
+    <div className="nx-eval-choose">
+      <div className="nx-eval-scopes" role="group" aria-label="Which purchases">{SCOPES.map(([key, label]) => <button key={key} type="button" aria-pressed={scope === key} onClick={() => setScope(key)}>{label}</button>)}</div>
+      {data.hit_rates && <label>Suggestions checked <select value={size} onChange={(e) => setSize(e.target.value)}>{Object.keys(data.hit_rates).map((k) => <option key={k} value={k}>{k === '1' ? 'First only' : `First ${k}`}</option>)}</select></label>}
+    </div>
+    <ul className="nx-eval-bars" aria-label="Customers who bought something we suggested">{data.strategies.map((s) => { const r = rate(s)
+      return <li key={s.id} className={s.id === 'nextrace' ? 'ours' : ''}><strong>{names[s.id] ?? s.label}</strong><span className="nx-sell-track" aria-hidden><i style={{ width: `${(r.value ?? 0) * 100}%` }} /></span>
+        <b>{r.value === null ? 'None' : `${Math.round(r.value * 100)}%`} <small>{r.numerator} of {r.denominator}</small></b></li> })}</ul>
+    <p className="nx-eval-read">{mine && <>Of {mine.denominator} customers who bought{scope === 'first_time' ? ' something new' : scope === 'repeat' ? ' something again' : ''}, {mine.numerator} bought a product we had suggested. </>}
+      {beaten.length ? <b>{beaten.map((s) => names[s.id] ?? s.label).join(' and ')} did better here.</b> : mine && mine.value === best && data.strategies.some((s) => s.id !== 'nextrace' && rate(s).value === best) ? <b>A simple rule did just as well here.</b> : null}</p>
+    <details className="nx-eval-gaps"><summary>How we tested this</summary><ol>
+      <li>Go back to {data.cutoff && day(data.cutoff)}.</li><li>Use only your sales and records known by that day.</li><li>Rank products with the same calculation What to sell uses.</li>
+      <li>Compare with completed orders up to {data.window_end && day(data.window_end)}.</li><li>Do the same for two simple rules, to see if NexTrace adds anything.</li></ol>
+      {data.counts && data.exclusions && ours && <p>{data.counts.eligible_customers} customers and {data.counts.eligible_products} products were tested. {data.counts.customers_with_outcomes} customers bought in that time, and only they can be a match.
+        {' '}{ours.overall.customers_with_empty_predictions} had too little history for a suggestion. {data.exclusions.post_cutoff_record_links} record matches and {data.exclusions.late_observed_pre_cutoff_orders} late {data.exclusions.late_observed_pre_cutoff_orders === 1 ? 'order' : 'orders'} were left out, because they were not known yet.</p>}
+      <p>This tests What to sell only. Matching companies has its own test on <Link className="ws-plain" to="/data/accuracy">Accuracy</Link>. The lead score has not been tested, because no lead results have been recorded.</p></details>
+    {(data.worked_examples.hits.length > 0 || data.worked_examples.misses.length > 0) && <details className="nx-eval-gaps"><summary>See one right and one wrong</summary><div className="nx-eval-examples-grid">
+      {data.worked_examples.hits.slice(0, 1).map((x) => <ExampleCard key={x.company_id} item={x} kind="hit" />)}{data.worked_examples.misses.slice(0, 1).map((x) => <ExampleCard key={x.company_id} item={x} kind="miss" />)}</div></details>}
+    <details className="nx-eval-gaps"><summary>All measures and limits</summary>
           <div className="nx-eval-table-wrap">
             <table className="nx-eval-table">
               <thead>
@@ -131,7 +110,7 @@ export function EvaluationPanel({ close }: { close: () => void }) {
                 </tr>
               </thead>
               <tbody>
-                {state.data.strategies.map((strat) => {
+                {data.strategies.map((strat) => {
                   const m = strat[scope]
                   return (
                     <tr key={strat.id} className={strat.id === 'nextrace' ? 'is-primary' : ''}>
@@ -150,30 +129,7 @@ export function EvaluationPanel({ close }: { close: () => void }) {
               </tbody>
             </table>
           </div>
-
-          {(state.data.worked_examples.hits.length > 0 || state.data.worked_examples.misses.length > 0) && (
-            <div className="nx-eval-examples">
-              <h4>Worked examples (prediction vs actual purchase)</h4>
-              <div className="nx-eval-examples-grid">
-                {state.data.worked_examples.hits.slice(0, 1).map((ex) => (
-                  <ExampleCard key={`hit-${ex.company_id}`} item={ex} kind="hit" />
-                ))}
-                {state.data.worked_examples.misses.slice(0, 1).map((ex) => (
-                  <ExampleCard key={`miss-${ex.company_id}`} item={ex} kind="miss" />
-                ))}
-              </div>
-            </div>
-          )}
-
-          <details className="nx-eval-gaps">
-            <summary>Known snapshot gaps &amp; honest limitations ({state.data.reconstruction_gaps.length + state.data.caveats.length})</summary>
-            <ul>
-              {state.data.reconstruction_gaps.map((g) => <li key={g}>{g}</li>)}
-              {state.data.caveats.map((c) => <li key={c}>{c}</li>)}
-            </ul>
-          </details>
-        </>
-      )}
-    </section>
-  )
+      <p>Rules: {data.scoring_policy}. Test: {data.policy_version}. {data.run_timestamp && `Run ${day(data.run_timestamp)}.`}</p>
+      <ul>{[...data.reconstruction_gaps, ...data.caveats].map((g) => <li key={g}>{g}</li>)}</ul></details>
+  </>
 }

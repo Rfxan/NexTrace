@@ -122,6 +122,7 @@ function HowRanked({ data }: { data: Brief }) {
       <p>Each kind of evidence can earn a fixed number of points, 100 in all. These limits are a business choice, not learned from data. The score is not a chance of buying.</p>
       <div className="nx-sell-weights" role="img" aria-label={factors.map((f) => `${f.label} ${Math.round(f.max_points)}`).join(', ')}>{factors.map((f, i) =>
         <span key={f.key} data-tier={i + 1} style={{ width: `${f.max_points}%` }} title={`${f.label}: up to ${Math.round(f.max_points)} points`}>{Math.round(f.max_points)}</span>)}</div>
+      <details className="nx-explain-more"><summary>Why these weights?</summary><p>A project that needs the product is the most specific sign, so it can earn the most. What they looked at or asked for comes next. Past orders, public news and similar customers support the case but say less about today. A company can set its own weights after a pilot.</p></details>
       <ul className="nx-sell-weight-list">{factors.map((f) => <li key={f.key}><strong><span>{f.label}</span><span>up to {Math.round(f.max_points)}</span></strong></li>)}</ul>
       <p className="nx-sell-caveat">Worked out {moment(ranking.calculated_at)} from your sales and this customer’s activity up to {day(ranking.input_cutoff)}.</p>
       <div className="nx-eval-trigger-row"><span className="nx-sell-caveat">How did this ranking do on past purchases?</span>

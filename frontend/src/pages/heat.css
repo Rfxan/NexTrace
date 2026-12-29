@@ -44,6 +44,7 @@
 .territory-workspace:has(.ht) .filter-box {margin-bottom:10px}
 @media(min-width:1000px){
   .territory-workspace:has(.ht) {position:relative}
+  .territory-workspace:has(.ht) .sg-head {padding-right:120px}
   .territory-workspace:has(.ht) .filter-bar:has(button[aria-expanded=false]:only-child) {position:absolute;right:0;top:0}
   .ht-map .map-tools {position:absolute;top:6px;left:4px;right:4px;padding:6px}
   .ht-map .india-map>svg {height:clamp(375px,49vh,660px)}

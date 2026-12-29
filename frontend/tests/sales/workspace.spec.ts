@@ -6,6 +6,12 @@ async function search(page: Page, words: string) {
   await page.keyboard.press('Enter')
 }
 
+// These tests save one thing after another, so they agree each time saving ends the option to undo a file.
+test.beforeEach(async ({ page }) => {
+  const ask = page.getByRole('dialog', { name: 'Keep the option to undo?' })
+  await page.addLocatorHandler(ask, () => ask.getByRole('button', { name: 'Continue and save' }).click())
+})
+
 test('a misspelt name opens the brief, with conflicts and unknowns shown', async ({ page }) => {
   await search(page, 'laxmi automation')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lakshmi Automation Pvt Ltd')

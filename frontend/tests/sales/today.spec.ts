@@ -37,7 +37,12 @@ test('a saved overdue follow-up appears first and keeps the rep’s note', async
   await expect(page.locator('.td-focus h2')).toHaveText(company)
   await expect(page.locator('.td-focus')).toContainText('Overdue')
   await expect(page.locator('.td-focus')).toContainText('Confirm dispatch date')
-  await expect(page.locator('.td-focus h2')).toHaveCSS('color', 'rgb(255, 255, 255)')
+  const [text, back] = await page.locator('.td-focus h2').evaluate((h) => [h, h.closest('.td-focus')!].map((e, i) => {
+    const c = document.createElement('canvas').getContext('2d')!, s = getComputedStyle(e); c.fillStyle = i ? s.backgroundColor : s.color; c.fillRect(0, 0, 1, 1)
+    const [r, g, b] = [...c.getImageData(0, 0, 1, 1).data].map((v) => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
+    return .2126 * r + .7152 * g + .0722 * b
+  }))
+  expect((Math.max(text, back) + .05) / (Math.min(text, back) + .05)).toBeGreaterThan(4.5)
 })
 
 test('weekly sales open first and the call list can collapse without losing checks', async ({ page }) => {

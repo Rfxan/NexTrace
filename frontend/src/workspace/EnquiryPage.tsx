@@ -41,7 +41,7 @@ function EnquiryForm({ start }: { start: typeof blank }) {
     <Link className="ws-back" to="/today"><ArrowLeft size={16} aria-hidden /> Today</Link>
     <Heading title="Add an enquiry">From a call, a visit or an exhibition. NexTrace checks whether you already know them.</Heading>
     {result && <section className="ws-result"><Outcome result={result} />{result.warnings?.map((w) => <p key={w} className="ws-muted">{w}.</p>)}</section>}
-    {result && <SavedChanges result={result.recommendations} />}
+    {result && <SavedChanges result={result.recommendations} leads={result.leads} />}
     {error && <Notice tone="bad">{error}</Notice>}
     <form className="ws-form two" onSubmit={(event) => { event.preventDefault(); void submit() }}>
       {field('customer_name', 'Company name', { required: true, minLength: 2 })}

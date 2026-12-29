@@ -7,6 +7,9 @@ import { day } from './format'
 const recordWords = { order: 'Order', website_action: 'Website', public_signal: 'Public record', project: 'Project' }
 const signed = (value: number) => `${value > 0 ? '+' : ''}${value.toFixed(2)}`
 const parts = [['why', 'Why this product?'], ['sum', 'How it adds up'], ['proof', 'Evidence'], ['next', 'Why ahead?']] as const
+const could: Record<string, string> = { project: 'a current project or tender that needs this product.', browsing: 'a view, enquiry or quote request for it. Only the strongest one counts.',
+  history: 'an order for it, or for something in the same product group.', external: 'recent public news about this kind of product.', peers: 'similar customers buying it from you.' }
+const fades: Record<string, string> = { browsing: 'counts half as much after 60 days.', history: 'counts half as much after 180 days.' }
 type Part = (typeof parts)[number][0]
 
 /** Four short answers about one suggestion, one at a time. Every number comes from the server. */
@@ -23,7 +26,11 @@ function Why({ pitch }: { pitch: RankedProduct }) {
   const found = pitch.factors.filter((f) => f.value).sort((a, b) => b.earned_points - a.earned_points)
   const none = pitch.factors.filter((f) => !f.value)
   return <><ul className="nx-explain-list">{found.map((f) => <li key={f.key}><strong>{f.label}</strong><span>{f.basis}{f.halved_by_conflict && '. Halved, because sources disagree'}</span></li>)}</ul>
-    {none.length > 0 && <p>No evidence yet: {none.map((f) => f.label.toLowerCase()).join(', ')}.</p>}</>
+    <details className="nx-explain-more"><summary>What would change this score?</summary><ul>
+      {none.map((f) => <li key={f.key}><b>{f.label}, up to {Math.round(f.max_points)} points:</b> {could[f.key]}</li>)}
+      {found.filter((f) => fades[f.key]).map((f) => <li key={f.key}><b>{f.label}:</b> {fades[f.key]}</li>)}
+      {pitch.identity_confidence < .995 && <li><b>Being surer who they are:</b> the total is multiplied by {pitch.identity_confidence.toFixed(3)}. A matching GSTIN, phone or email raises that.</li>}
+    </ul></details></>
 }
 
 /** One bar per kind of evidence: what it earned out of the most it can earn. */

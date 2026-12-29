@@ -49,7 +49,6 @@ export function AccountsPage() {
   return (
     <>
       <PageHeading
-        eyebrow="Advanced tools"
         title="Account explorer"
         description="Find any company and open everything known about it."
       />

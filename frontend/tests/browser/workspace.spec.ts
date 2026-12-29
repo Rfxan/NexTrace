@@ -148,11 +148,11 @@ test('implemented Pathfinder supports sidebar navigation, actual supplier catalo
   const metadata = await response.json()
   expect(metadata.businesses.length).toBeGreaterThan(0)
   await page.goto('/today')
-  await page.locator('summary').filter({ hasText: 'Advanced tools' }).click()
-  const link = page.getByRole('navigation', { name: 'Advanced tools' }).getByRole('link', { name: 'Pathfinder', exact: true })
+  const link = page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Advanced tools' })
   await link.click()
+  await page.getByRole('main').getByRole('link', { name: 'Pathfinder', exact: true }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Pathfinder')
-  await expect(link).toHaveAttribute('aria-current', 'page')
+  await expect(link).toHaveClass(/active/)
   await page.getByLabel('Pathfinder supplier', { exact: true }).selectOption(metadata.businesses[0].id)
   await expect(page.locator('.pf-business')).toContainText(metadata.businesses[0].name)
   await page.getByRole('button', { name: 'Continue', exact: false }).click()
@@ -177,22 +177,23 @@ test('implemented territory and trajectory pages support navigation, refresh and
     ['/trajectory', 'Account history'],
   ]) {
     await page.goto('/today')
-    await page.locator('summary').filter({ hasText: 'Advanced tools' }).click()
+    const main = page.getByRole('navigation', { name: 'Main navigation' })
     // The map sits beside the groups it belongs with, not in Advanced tools.
     const map = url === '/territory', link = map ? 'Map' : name
-    if (map) await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name, exact: true }).click()
-    const nav = page.getByRole('navigation', { name: map ? 'Groups or map' : 'Advanced tools' })
+    await main.getByRole('link', { name: map ? name : 'Advanced tools', exact: true }).click()
+    const nav = map ? page.getByRole('navigation', { name: 'Groups or map' }) : page.getByRole('main')
+    const here = () => map ? expect(nav.getByRole('link', { name: link, exact: true })).toHaveAttribute('aria-current', 'page') : expect(main.getByRole('link', { name: 'Advanced tools' })).toHaveClass(/active/)
     await nav.getByRole('link', { name: link, exact: true }).click()
     await expect(page).toHaveURL(new RegExp(`${url}(?:\\?|$)`))
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(name)
-    await expect(nav.getByRole('link', { name: link, exact: true })).toHaveAttribute('aria-current', 'page')
+    await here()
     await expect(page.getByText('PLANNED · NOT YET IMPLEMENTED')).toHaveCount(0)
 
     // A direct pinned URL and refresh must render real data, not just the title.
     await page.goto(`${url}?${pin}`)
     await page.reload()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(name)
-    await expect(nav.getByRole('link', { name: link, exact: true })).toHaveAttribute('aria-current', 'page')
+    await here()
     if (url === '/territory') {
       await expect(page.locator('.territory-stat').first().locator('strong')).toHaveText(
         territory.metrics.company_count.toLocaleString('en-US'),

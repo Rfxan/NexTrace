@@ -50,7 +50,7 @@ function Chosen({ customer, product }: { customer: string; product: string }) {
   return <Loaded state={state} retry={() => setSaves(saves + 1)}>{({ brief, now }) => <>
     {last ? <Result {...last} now={now} brief={brief} undone={() => { setLast(null); setUndone(true); setSaves(saves + 1) }} /> : <Now now={now} />}
     {undone && !last && <Notice tone="good">Undone. The record and its effect are gone.</Notice>}
-    <EventForm key={saves} brief={brief} now={now} again={!!last} saved={(event, saved) => { setLast({ before: now, saved, event }); setUndone(false); setSaves(saves + 1) }} />
+    <EventForm key={saves} brief={brief} now={now} again={!!last} undoable={!!last?.saved.undo} saved={(event, saved) => { setLast({ before: now, saved, event }); setUndone(false); setSaves(saves + 1) }} />
   </>}</Loaded>
 }
 
@@ -68,7 +68,7 @@ function Bars({ rows, compared }: { rows: { key: string; label: string; most: nu
       <b>{compared && moved ? <>{points(r.before)} <ArrowRight size={13} aria-label="to" /> {points(r.after)}</> : points(r.after)}<small> of {r.most.toFixed(1)}</small></b></li> })}</ul>
 }
 
-function EventForm({ brief, now, again, saved }: { brief: Brief; now: ProductStanding; again: boolean; saved: (event: EventId, result: Saved) => void }) {
+function EventForm({ brief, now, again, undoable, saved }: { brief: Brief; now: ProductStanding; again: boolean; undoable: boolean; saved: (event: EventId, result: Saved) => void }) {
   const { canManage, canChange, refresh } = useWorkspace()
   const [event, setEvent] = useState<EventId>('quote')
   const [d, setD] = useState<Details>({ number: 'DEMO-1', quantity: '2', title: '', type: 'Tender', source: '', price: String(Number(now.price_paise) / 100) })
@@ -90,6 +90,7 @@ function EventForm({ brief, now, again, saved }: { brief: Brief; now: ProductSta
     {event === 'price' && <div className="lv-fields">{input('price', 'New price in rupees', { type: 'number', min: 1, step: 'any' })}</div>}
     {error && <Notice tone="bad">{error}</Notice>}
     <button className="ws-button" disabled={busy || !allowed}>{busy ? 'Saving…' : 'Save and compare'}</button>
+    {undoable && <p className="ws-muted">Saving this ends the option to undo the record before it.</p>}
     {!allowed && <p className="ws-muted">Your account cannot add this kind of record.</p>}
   </form>
 }

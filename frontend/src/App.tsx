@@ -20,6 +20,7 @@ const PeoplePage = lazy(() => import('./workspace/PeoplePage'))
 const ReviewPage = lazy(() => import('./workspace/ReviewPage'))
 const EnquiryPage = lazy(() => import('./workspace/EnquiryPage'))
 const LivePage = lazy(() => import('./workspace/LivePage'))
+const ToolsPage = lazy(() => import('./workspace/ToolsPage'))
 const HowPage = lazy(() => import('./workspace/HowPage'))
 const AskPage = lazy(() => import('./workspace/AskPage'))
 // Detailed analysis screens, reached from "Advanced tools" and the links in a brief.
@@ -64,6 +65,7 @@ export default function App() {
             <Route path="segments" element={<SegmentsPage />} />
             <Route path="visits" element={<OldVisits />} />
             <Route path="ask" element={<AskPage />} />
+            <Route path="tools" element={<ToolsPage />} />
             <Route path="how" element={<HowPage />} />
             <Route path="enquiry" element={<EnquiryPage />} />
             <Route path="live" element={<LivePage />} />

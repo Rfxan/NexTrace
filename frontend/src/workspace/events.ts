@@ -22,12 +22,12 @@ const nothing: SavedEffect = { items: [], compared: 0, not_compared: 0 }
 export async function saveEvent(kind: EventId, brief: Pick<Brief, 'company' | 'records'>, product: ProductStanding, d: Details): Promise<Saved> {
   const who = known(brief), at = product.input_cutoff
   const [y, m, dd] = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date(at)).split('-'), today = `${dd}-${m}-${y}`
-  if (kind === 'quote') return { effect: (await addEnquiry({ ...who, product_id: product.product_id })).recommendations ?? null, undo: false, note: '', when: at }
+  if (kind === 'quote') return { effect: (await addEnquiry({ ...who, product_id: product.product_id }, true)).recommendations ?? null, undo: false, note: '', when: at }
   if (kind === 'order') {
     const text = file(['Order No', 'Date', 'Customer', 'GSTIN', 'Mobile', 'Email', 'PIN', 'Item', 'Qty'], d.number, today, who.customer_name, who.gstin, who.phone, who.email, who.pin_code, product.product, d.quantity)
     const check = await checkOrders(text)
     if (!check.orders) return { effect: nothing, undo: false, note: check.already_imported ? `Invoice ${d.number} is already saved, so it counts once.` : check.problems[0]?.message ?? 'This invoice could not be read.', when: at }
-    return { effect: (await importOrders(text)).recommendations ?? null, undo: true, note: '', when: at }
+    return { effect: (await importOrders(text, true)).recommendations ?? null, undo: true, note: '', when: at }
   }
   const visit = kind === 'view' || kind === 'enquiry', sort = visit ? 'visits' : kind === 'record' ? 'records' : 'products'
   const text = visit ? file(['Visit ID', 'Time', 'Action', 'Email', 'Product'], `live-${at}-${product.product_id}-${kind}`, at, kind, who.email, product.product)
@@ -35,7 +35,7 @@ export async function saveEvent(kind: EventId, brief: Pick<Brief, 'company' | 'r
       : file(['Name', 'SKU', 'Price'], product.product, product.sku, d.price)
   const check = await checkFile(sort, text)
   if (!check.rows) return { effect: nothing, undo: false, note: check.already_imported ? 'This record is already saved, so it counts once.' : check.problems[0]?.message ?? 'Nothing in this record is new.', when: at }
-  const result = await importFile(sort, text)
+  const result = await importFile(sort, text, true)
   const note = kind === 'price' ? 'Saved. Price is never part of the score.' : result.company_ids.includes(brief.company.id) ? ''
     : 'Saved, but it could not be tied to this customer with enough certainty, so it does not count for them.'
   return { effect: result.recommendations ?? null, undo: true, note, when: at }

@@ -374,3 +374,28 @@ def test_a_new_price_never_moves_a_score(app, chosen):
     done = post(app, '/files/products/import', {'text': f"Name,SKU,Price\n{best['product']},{best['sku']},123456\n"})
     assert done['updated'] == 1 and scores(app, page) == before
     assert where(app, page, {'id': best['product_id']})['price_paise'] == '12345600'
+
+
+def leads(app):
+    return {r['id']: (n, r['score']) for n, r in enumerate(get(app, '/leads')['items'], 1)}
+
+
+def test_a_lead_before_and_after_is_what_lead_discovery_shows(app):
+    before = leads(app)
+    chosen = next(r for r in get(app, '/leads')['items'][::-1] if r['components'][0]['points'] < 40 and any(x['email'] or x['phone'] for x in get(app, f"/customers/{r['id']}")['records']))
+    page, product = get(app, f"/customers/{chosen['id']}"), get(app, '/products')['items'][0]
+    result = quote(app, page, product)
+    row, after = result['leads']['items'][0], leads(app)
+    assert row['company_id'] == chosen['id'] and (row['rank_before'], row['score_before']) == before[chosen['id']] and (row['rank_after'], row['score_after']) == after[chosen['id']]
+    assert row['score_change'] == row['score_after'] - row['score_before'] == sum(f['after'] - f['before'] for f in row['factors']) > 0
+    assert result['leads']['shifted'] == sum(1 for i in before if i != chosen['id'] and i in after and before[i] != after[i] and before[i][1] == after[i][1])
+    # Their first order makes them a customer, so there is no rank left to compare.
+    bought = post(app, '/orders/import', invoice(app, page, product))['leads']['items'][0]
+    assert (bought['company_id'], bought['movement'], bought['rank_after'], bought['score_change']) == (chosen['id'], 'customer', None, None)
+    post(app, '/last-import/undo')
+    assert leads(app) == after
+
+
+def test_a_customers_quote_does_not_move_leads(app, chosen):
+    page, product = chosen
+    assert quote(app, page, product)['leads']['items'] == []
