@@ -19,7 +19,7 @@ export function SearchBox({ start = '' }: { start?: string }) {
     try {
       const found = await searchWorkspace(q)
       if (found.kind === 'question') navigate(`/ask?q=${encodeURIComponent(q)}`)
-      else if (found.kind === 'pin') navigate(`/visits?pin=${found.pin_code}`)
+      else if (found.kind === 'pin') navigate(`/segments?pin=${found.pin_code}`)
       else if (found.companies.length === 1) navigate(`/customers/${found.companies[0].id}`)
       else setResult(found)
     } catch (reason) {
@@ -41,9 +41,9 @@ export function SearchBox({ start = '' }: { start?: string }) {
         {result?.kind === 'pin_unknown' && <p className="ws-search-note">
           No companies on record at PIN {result.pin_code}{result.area?.place && ` (${result.area.place})`}.
           {result.area && !result.area.place && ' It does not match any Indian city or state we know, so check the number.'}
-          {result.area?.near && <> Nearest: <Link to={`/visits?pin=${result.area.near.pin}`}>{result.area.near.companies} {result.area.near.companies === 1 ? 'company' : 'companies'} with PIN codes starting {result.area.near.pin}</Link></>}
+          {result.area?.near && <> Nearest: <Link to={`/segments?pin=${result.area.near.pin}`}>{result.area.near.companies} {result.area.near.companies === 1 ? 'company' : 'companies'} with PIN codes starting {result.area.near.pin}</Link></>}
           {result.suggestions.length > 0 && <> One digit away: {result.suggestions.map((pin) =>
-            <Link key={pin} to={`/visits?pin=${pin}`}>{pin}</Link>)}</>}
+            <Link key={pin} to={`/segments?pin=${pin}`}>{pin}</Link>)}</>}
         </p>}
         {result?.kind === 'company' && !result.companies.length &&
           (result.waiting ? <p className="ws-search-note">{result.waiting} {result.waiting === 1 ? 'record' : 'records'} under this name could not be matched to a company with confidence. <Link to="/review">Decide who it is</Link></p>

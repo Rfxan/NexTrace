@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { comparisonIds } from './compare'
+import { comparisonIds, tieBreak } from './compare'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowDown, ArrowRight, ArrowUp, ArrowUpDown, ChevronRight, Columns2, Info, Radar, Search, SlidersHorizontal, X } from 'lucide-react'
 import { loadLeads, type Discovery, type Lead, type Pipeline } from '../api/workspace'
@@ -7,6 +7,7 @@ import { useApi } from '../hooks/useApi'
 import { useWorkspace } from '../hooks/useWorkspace'
 import { day, industryOf, place, useTitle } from './format'
 import { Empty, Loaded } from './parts'
+import { ErrorState } from '../components/Feedback'
 import { Hint, Introduction, Score } from './LeadInfo'
 import { LeadAnalytics } from './LeadAnalytics'
 import { Comparison, LeadDrawer, PipelineEditor, StageOptions } from './LeadDetails'
@@ -24,16 +25,26 @@ export default function LeadsPage() {
   useTitle('Lead Discovery')
   const { refreshVersion, refresh } = useWorkspace()
   const state = useApi('ws-leads:' + refreshVersion, loadLeads)
-  return <Loaded state={state} retry={refresh}>{data => <Board data={data} />}</Loaded>
+  return (
+    <Loaded state={state} retry={refresh}>
+      {(data) =>
+        !Array.isArray(data.benchmarks) || !Array.isArray(data.factors) || !data.bands ? (
+          <ErrorState
+            message="The running backend returned an older Lead Discovery format. Restart the NexTrace server (python start.py) and refresh."
+            onRetry={refresh}
+          />
+        ) : (
+          <Board data={data} />
+        )
+      }
+    </Loaded>
+  )
 }
 
 function Board({ data }: { data: Discovery }) {
   const [params, setParams] = useSearchParams()
   const initialSelection = comparisonIds(data.items, params.get('compare'))
-  const [intro, setIntro] = useState(() => {
-    if (initialSelection.length > 1) return false
-    try { return !localStorage.getItem('ld-skip') && !sessionStorage.getItem('ld-seen') } catch { return true }
-  })
+  const [intro, setIntro] = useState(false)
   const [saved, setSaved] = useState<Record<number, Pipeline>>({})
   const [filters, setFilters] = useState(initial)
   const [more, setMore] = useState(false)
@@ -55,6 +66,11 @@ function Board({ data }: { data: Discovery }) {
   const items = data.items.map(l => saved[l.id] ? { ...l, pipeline: saved[l.id] } : l)
   const picked = items.filter(l => selected.includes(l.id))
   const active = items.find(l => l.id === detail)
+  const rank = new Map(data.items.map((l, i) => [l.id, i]))
+  function tied(l: Lead) {
+    const i = rank.get(l.id)!, above = data.items[i - 1]
+    return above?.score === l.score ? 'Same score as #' + i + ', which goes first because of ' + (tieBreak(above, l) ?? 'its place in the records') + '.' : undefined
+  }
   const full = picked.length === 3
   function update(part: Partial<typeof initial>) {
     setFilters({ ...filters, ...part })
@@ -146,10 +162,10 @@ function Board({ data }: { data: Discovery }) {
           </th>)}<th aria-label="Details" /></tr></thead>
           <tbody>{rows.slice(0, shown).map(l => <tr key={l.id}>
             <td><input type="checkbox" aria-label={'Compare ' + l.name} checked={selected.includes(l.id)} disabled={full && !selected.includes(l.id)} onChange={() => toggle(l.id)} /></td>
-            <td><div className="ld-company"><span aria-hidden="true">{l.name.slice(0, 2).toUpperCase()}</span><button className="ld-name" onClick={() => inspect(l.id)}>{l.name}</button></div></td>
+            <td><div className="ld-company"><span className="ld-rank" title="Rank among all leads">#{rank.get(l.id)! + 1}</span><button className="ld-name" onClick={() => inspect(l.id)}>{l.name}</button></div></td>
             <td>{industryOf(l) || 'Unknown'}{l.industry_issue && <Hint label="Industry information">{l.industry_issue}</Hint>}</td>
             <td>{l.city || 'Unknown'}<small>{l.state}</small></td>
-            <td><Score lead={l} open={() => inspect(l.id)} /></td>
+            <td><Score lead={l} open={() => inspect(l.id)} note={tied(l)} /></td>
             <td>{l.interest ? <><span>{l.interest}</span><Hint label={'Product relevance for ' + l.name}>{l.offers[0].basis} · {l.offers[0].evidence.text} · {day(l.offers[0].evidence.date)}</Hint></> : 'Unknown'}</td>
             <td>{l.last_activity ? <>{day(l.last_activity.date)}<small>{l.last_activity.text.split(' · ')[0]}</small></> : 'None recorded'}</td>
             <td><PipelineEditor lead={l} saved={save} compact /></td>

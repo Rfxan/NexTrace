@@ -104,7 +104,7 @@ function Records() {
     </div>
     <div className="ws-charts two ws-after">
       <Card title="Days until public news stops counting"><Bars rows={[['Project', 180], ['Import or export', 120], ['News or website update', 90], ['Hiring', 60], ['Tender', 45]].map(([name, value]) => ({ name: String(name), value: Number(value), text: `${value} days` }))} /></Card>
-      <Card title="Where it is kept"><ul className="ws-known"><li><b>Customer database:</b> companies, records, orders, visits, public signals and the links between them.</li><li><b>Team database:</b> sign-ins, lead stages, owners and notes.</li><li>Both are files on your own computer or server. Your orders are not sent to an outside service.</li></ul></Card>
+      <Card title="Where it is kept"><ul className="ws-known"><li><b>Customer database:</b> companies, records, orders, visits, public signals and the links between them.</li><li><b>Team database:</b> sign-ins, lead stages, owners and notes.</li><li>Both are files on your own computer or server. They stay there unless you turn on the chat helper with a Claude key. Then each question goes to Claude with a short summary: sales totals, company names and sometimes contact names.</li></ul></Card>
     </div>
   </>
 }

@@ -11,7 +11,7 @@ test('atlas loads actual totals, local outline and all city markers',async({page
   await expect(page.locator('.territory-stat').first().locator('strong')).toHaveText('110')
   await expect(page.locator('[data-testid="official-india-outline"]')).toBeVisible()
   await expect(page.locator('.city-marker')).toHaveCount(19)
-  await expect(page.getByRole('heading',{level:1})).toHaveText('Territory map')
+  await expect(page.getByRole('heading',{level:1})).toHaveText('Territory & Segments')
 })
 
 test('city marker keyboard selection filters accounts and retains pin on drilldown',async({page})=>{

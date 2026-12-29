@@ -50,16 +50,46 @@ test('an unknown company is said to be unknown, and can be added', async ({ page
   await expect(page.getByRole('link', { name: 'Decide who it is' })).toBeVisible()
 })
 
-test('visits can be filtered by buying stage, reordered and downloaded', async ({ page }) => {
-  await page.goto('/visits')
-  await page.getByLabel('Buying stage').selectOption('Ready to buy')
-  await expect(page.locator('.ws-rows > li').first()).toContainText('Ready to buy')
-  await page.getByLabel('Order by').selectOption('Ordered most recently')
-  const days = await page.locator('.ws-row-value span').allInnerTexts()
+test('companies group by city, industry and product type, and a group opens with the same numbers', async ({ page, request }) => {
+  const { items } = await (await request.get('/api/workspace/visits')).json()
+  await page.goto('/visits?by=industry') // an old link still opens the page
+  await expect(page).toHaveURL(/\/segments\?by=industry$/)
+  for (const [name, param] of [['Industry', 'industry'], ['Product type', 'category'], ['City', 'city']]) {
+    await page.getByRole('group', { name: 'Group by' }).getByRole('button', { name }).click()
+    await expect(page.locator('.groups .head')).toContainText(name)
+    const first = page.locator('.groups li button').first(), group = await first.locator('strong').innerText()
+    const [, companies, customers] = /: (\d+) compan\w+, (\d+) customer/.exec((await first.getAttribute('aria-label'))!)!
+    const inside = items.filter((c: { cities: string[]; categories: string[]; industry: string }) => param === 'industry' ? c.industry === group : (param === 'city' ? c.cities : c.categories).includes(group))
+    expect(Number(companies)).toBe(inside.length)
+    await first.click()
+    await expect(page.getByRole('heading', { level: 2, name: group })).toBeVisible()
+    await expect(page.getByRole('button', { name: `All (${companies})` })).toBeVisible()
+    await expect(page.getByRole('button', { name: `Customers (${customers})` })).toBeVisible()
+    await page.getByRole('button', { name: /^All (cities|industries|product types)$/ }).click()
+  }
+})
+
+test('a group can be reordered, narrowed to leads and downloaded', async ({ page, request }) => {
+  const { items } = await (await request.get('/api/workspace/leads')).json()
+  await page.goto('/segments?pin=56')
+  await page.getByLabel('Order by').selectOption('Most recent order')
+  const days = await page.locator('.sg-sales small').allInnerTexts()
   const numbers = days.map((d) => d.endsWith('today') ? 0 : d.endsWith('yesterday') ? 1 : Number(/(\d+) days/.exec(d)?.[1] ?? 1e9))
+  expect(numbers.length).toBeGreaterThan(1)
   expect(numbers).toEqual([...numbers].sort((a, b) => a - b))
+  await page.getByLabel('Order by').selectOption('Who to visit first')
+  await expect(page.locator('.companies li .sg-why b').first()).toBeVisible()
+  await page.getByRole('button', { name: /^Leads \(/ }).click()
+  const lead = page.locator('.companies li').first()
+  await expect(lead).toContainText('/100')
+  await expect(page.getByRole('button', { name: /^Leads \(/ })).toHaveAttribute('aria-pressed', 'true')
+  const name = await lead.locator('strong').innerText()
+  await expect(lead).toContainText(`${items.find((l: { name: string }) => l.name === name).score}/100`)
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download list' }).click()])
   expect(file.suggestedFilename()).toBe('nextrace-list.csv')
+  await page.getByLabel('City or PIN code').fill('Atlantis')
+  await page.getByRole('button', { name: 'Find', exact: true }).click()
+  await expect(page.getByRole('alert')).toContainText('No city called')
 })
 
 test('website visits and public records can be added', async ({ page }) => {
@@ -136,7 +166,6 @@ test('a person is found and deleted', async ({ page }) => {
 
 test('a lead moves to the next stage and stays there', async ({ page }) => {
   await page.goto('/prospects')
-  await page.getByRole('button', { name: 'Explore Leads' }).click()
   const rows = page.locator('.ld-table tbody tr')
   await page.getByLabel('Pipeline stage').selectOption('new')
   const name = await rows.first().locator('.ld-name').innerText()
@@ -154,7 +183,7 @@ test('on a phone the pitch fits one screen and no page scrolls sideways', async 
   const last = page.locator('.ws-contact')
   await expect(last).toBeVisible()
   expect((await last.boundingBox())!.y).toBeLessThan(760)
-  for (const path of ['/', '/business', '/today', '/customers', '/prospects', '/prospects?compare=top', '/how', '/how?part=matching', '/how?part=leads', '/visits', '/review', '/enquiry', '/data', '/data/orders', '/data/accuracy', '/data/people']) {
+  for (const path of ['/', '/business', '/today', '/customers', '/prospects', '/prospects?compare=top', '/how', '/how?part=matching', '/how?part=leads', '/segments', '/segments?city=Pune', '/review', '/enquiry', '/data', '/data/orders', '/data/accuracy', '/data/people']) {
     await page.goto(path)
     await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0)
@@ -254,7 +283,7 @@ test('no page asks another computer for anything, and the browser enforces it', 
   const outside: string[] = [], blocked: string[] = []
   page.on('request', (r) => { const { protocol, hostname } = new URL(r.url()); if (protocol.startsWith('http') && hostname !== '127.0.0.1') outside.push(r.url()) })
   page.on('console', (m) => { if (/Content Security Policy|Refused to/.test(m.text())) blocked.push(m.text()) })
-  for (const url of ['/', '/business', '/today', '/customers', '/customers/1', '/prospects', '/visits', '/ask?q=customers%20in%20pune', '/enquiry', '/review', '/data', '/data/orders', '/data/accuracy', '/data/people',
+  for (const url of ['/', '/business', '/today', '/customers', '/customers/1', '/prospects', '/segments', '/segments?city=Pune', '/ask?q=customers%20in%20pune', '/enquiry', '/review', '/data', '/data/orders', '/data/accuracy', '/data/people',
     '/accounts', '/accounts/1', '/accounts/1?tab=graph', '/territory', '/leads', '/next-need', '/pathfinder', '/trajectory', '/collect']) {
     await page.goto(url)
     await page.waitForLoadState('networkidle')
@@ -337,7 +366,6 @@ test('a joined record can be separated from the brief', async ({ page }) => {
 
 test('leads can be compared, and the page says why one is ahead', async ({ page }) => {
   await page.goto('/prospects')
-  await page.getByText('Explore Leads').click()
   await expect(page.locator('.ld-name').first()).toBeVisible()
   const names = await page.locator('.ld-name').allInnerTexts()
   await page.getByRole('checkbox', { name: `Compare ${names[0]}` }).check()
@@ -406,4 +434,42 @@ test('advanced tools keep filters closed, show one thing per view and list compa
     await expect(page.getByRole('heading', { name: 'Choose a company' })).toBeVisible()
     await expect(page.locator('.need-company-card, .territory-company')).toHaveCount(0)
   }
+})
+
+test('each company tab opens on a picture, with every record one click away', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  for (const [tab, heading] of [['purchases', 'What they spend each month'], ['activity', 'How close to buying'], ['signals', 'Public news about this company'], ['identity', 'Which clues match'], ['opportunities', 'Best products to offer'], ['evidence', 'Where the facts come from'], ['trajectory', 'The story so far']]) {
+    await page.goto(`/accounts/1?tab=${tab}`)
+    await expect(page.getByRole('heading', { name: heading })).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), tab).toBeTruthy()
+  }
+  await page.goto('/accounts/1?tab=purchases')
+  await page.getByRole('button', { name: 'All records' }).click()
+  await expect(page.getByRole('heading', { name: 'Order history' })).toBeVisible()
+  await expect(page).toHaveURL(/show=records/)
+  expect(errors).toEqual([])
+})
+
+test('the working shown for a suggestion adds up to its saved score', async ({ page }) => {
+  await page.goto('/accounts/1?tab=opportunities')
+  const sum = page.locator('.need-sum')
+  await expect(sum).toBeVisible()
+  const points = await sum.locator('li b').allTextContents()
+  expect(points).toHaveLength(5)
+  const [added, sure, score] = (await sum.locator('p > span').allTextContents()).map(parseFloat)
+  expect(Math.abs(points.reduce((n, p) => n + parseFloat(p), 0) - added)).toBeLessThan(0.3)
+  expect(Math.abs(added * sure / 100 - score)).toBeLessThan(0.3)
+  const second = page.locator('.pic-picks button').nth(1), name = await second.locator('span').textContent()
+  await second.click()
+  await expect(page.getByRole('heading', { name: name!, exact: true })).toBeVisible()
+})
+
+test('a page that fails says so and keeps the menu', async ({ page }) => {
+  // An older server answers without the fields a newer page needs.
+  await page.route('**/api/workspace/today*', async (route) => { const { actions, as_of } = await (await route.fetch()).json(); await route.fulfill({ json: { actions, as_of } }) })
+  await page.goto('/today')
+  await expect(page.getByRole('heading', { name: 'This page could not open' })).toBeVisible()
+  await page.getByRole('link', { name: 'Customers', exact: true }).first().click()
+  await expect(page.getByRole('heading', { name: 'Customers', level: 1 })).toBeVisible()
 })

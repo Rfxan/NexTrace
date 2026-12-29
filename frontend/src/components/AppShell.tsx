@@ -7,6 +7,7 @@ import { useApi } from '../hooks/useApi'
 import { loadInfo, loadSession, signOut, type SessionState } from '../api/workspace'
 import { SignIn } from '../workspace/SignIn'
 import { ExplainGuideOverlay } from '../workspace/ExplainGuideOverlay'
+import { NexTraceChatbot } from '../workspace/NexTraceChatbot'
 import { day } from '../workspace/format'
 import { Logo } from './Logo'
 import '../workspace/workspace.css'
@@ -15,12 +16,12 @@ const main = [
   { to: '/today', label: 'Today', icon: CalendarCheck },
   { to: '/customers', label: 'Customers', icon: Building2 },
   { to: '/prospects', label: 'Lead Discovery', icon: UserPlus },
-  { to: '/visits', label: 'Visits', icon: MapPin },
+  { to: '/segments', label: 'Territory & Segments', icon: MapPin },
   { to: '/data', label: 'Data', icon: Database },
   { to: '/how', label: 'How it works', icon: CircleHelp, desk: true },
 ]
 const advanced = [
-  ['/accounts', 'Account explorer'], ['/territory', 'Territory map'], ['/leads', 'Lead analysis'],
+  ['/accounts', 'Account explorer'], ['/leads', 'Lead analysis'],
   ['/next-need', 'Next needs'], ['/pathfinder', 'Pathfinder'], ['/trajectory', 'Account history'], ['/collect', 'Read a website'],
 ]
 
@@ -37,6 +38,9 @@ function Shell({ session, onSignedOut }: { session?: SessionState; onSignedOut: 
   const [refreshVersion, setRefreshVersion] = useState(0)
   const [explainMode, setExplainMode] = useState(false)
   const toggleExplainMode = useCallback(() => setExplainMode((prev) => !prev), [])
+  const themeTriggerRef = useRef<(() => void) | null>(null)
+  const registerThemeToggle = useCallback((fn: () => void) => { themeTriggerRef.current = fn }, [])
+  const toggleThemeFromChat = useCallback(() => themeTriggerRef.current?.(), [])
   const { connection, refreshConnection } = useConnection()
   const refresh = useCallback(() => { refreshConnection(); setRefreshVersion((value) => value + 1) }, [refreshConnection])
   const { data: info, error, loading } = useApi(`info:${refreshVersion}`, loadInfo)
@@ -53,13 +57,13 @@ function Shell({ session, onSignedOut }: { session?: SessionState; onSignedOut: 
       <aside className="ws-side">
         <Link to="/" className="ws-brand" aria-label="NexTrace home"><Logo /></Link>
         <nav className="ws-nav" aria-label="Main navigation">
-          {main.map(({ to, label, icon: Icon, desk }) => <NavLink key={to} to={to} className={({ isActive }) => `${isActive || to === '/data' && pathname === '/review' ? 'active' : ''}${desk ? ' desk' : ''}`}><Icon size={19} aria-hidden /><span>{label}</span></NavLink>)}
+          {main.map(({ to, label, icon: Icon, desk }) => <NavLink key={to} to={to} className={({ isActive }) => `${isActive || to === '/data' && pathname === '/review' || to === '/segments' && pathname === '/territory' ? 'active' : ''}${desk ? ' desk' : ''}`}><Icon size={19} aria-hidden /><span>{label}</span></NavLink>)}
         </nav>
         <details className="ws-advanced" open={advanced.some(([to]) => pathname.startsWith(to)) || undefined}>
           <summary>Advanced tools</summary>
           <nav aria-label="Advanced tools">{advanced.map(([to, label]) => <NavLink key={to} to={to}>{label}</NavLink>)}</nav>
         </details>
-        <div className="ws-foot">{session?.person && <button className="ws-theme" onClick={() => void signOut().then(onSignedOut)}><LogOut size={16} aria-hidden />Sign out {session.person.name}</button>}<ThemeButton /></div>
+        <div className="ws-foot">{session?.person && <button className="ws-theme" onClick={() => void signOut().then(onSignedOut)}><LogOut size={16} aria-hidden />Sign out {session.person.name}</button>}<ThemeButton onRegisterToggle={registerThemeToggle} /></div>
       </aside>
       <div className="ws-body">
         <div className="ws-bar">
@@ -80,23 +84,28 @@ function Shell({ session, onSignedOut }: { session?: SessionState; onSignedOut: 
             <span>{explainMode ? 'Exit explain' : 'Explain mode'}</span>
           </button>
         </div>
-        <main id="content" className={[...main.map((m) => m.to), '/review', '/ask', '/enquiry'].some((to) => pathname.startsWith(to)) ? 'ws-main' : 'ws-main wide'}>
+        <main id="content" className={[...main.map((m) => m.to).filter((to) => to !== '/segments'), '/review', '/ask', '/enquiry'].some((to) => pathname.startsWith(to)) ? 'ws-main' : 'ws-main wide'}>
           <Outlet context={workspace} />
         </main>
       </div>
       <ExplainGuideOverlay active={explainMode} onExit={toggleExplainMode} />
+      <NexTraceChatbot
+        explainMode={explainMode}
+        onSetExplainMode={setExplainMode}
+        onToggleTheme={toggleThemeFromChat}
+      />
     </div>
   )
 }
 
-function ThemeButton() {
+function ThemeButton({ onRegisterToggle }: { onRegisterToggle: (fn: () => void) => void }) {
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
   const [switching, setSwitching] = useState(false)
   const btnRef = useRef<HTMLButtonElement>(null)
 
-  function toggleTheme() {
-    const next = !dark
+  const toggleTheme = useCallback(() => {
     const root = document.documentElement
+    const next = !root.classList.contains('dark')
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     const applyTheme = () => {
@@ -140,7 +149,11 @@ function ThemeButton() {
     root.classList.add('nx-theme-animating')
     applyTheme()
     window.setTimeout(() => root.classList.remove('nx-theme-animating'), 420)
-  }
+  }, [])
+
+  useEffect(() => {
+    onRegisterToggle(toggleTheme)
+  }, [onRegisterToggle, toggleTheme])
 
   return (
     <button ref={btnRef} className="ws-theme" data-switching={switching} onClick={toggleTheme}>

@@ -9,9 +9,11 @@ import { Building2, Clock3, RefreshCw } from 'lucide-react'
 import type { BriefResponse } from '../../api/accountTypes'
 import { nextNeedHref } from '../../lib/nextNeedNavigation'
 import { initials, label } from '../../lib/format'
-import { money, timestamp, weight } from '../../lib/accountFormat'
+import { money, timestamp } from '../../lib/accountFormat'
 import { StatusBadge } from './Shared'
 import { EvidenceContext } from './evidenceContext'
+import { ActivityPicture, EvidencePicture, IdentityPicture, OpportunitiesPicture, PictureFirst, PurchasesPicture, SignalsPicture } from './Pictures'
+import { Meter } from '../../workspace/charts'
 import { BriefSection } from './BriefSection'
 import { PurchasesSection } from './PurchasesSection'
 import { ActivitySection } from './ActivitySection'
@@ -147,8 +149,9 @@ export function AccountWorkspace({
           </div>
           <div className="header-confidence">
             <span className="eyebrow">Match confidence</span>
-            <strong>{weight(company.identity_confidence)}</strong>
-            <small>How sure we are, from 0 to 1</small>
+            <strong>{Math.round(company.identity_confidence * 100)}%</strong>
+            <span className="header-sure"><Meter value={company.identity_confidence} tone="accent" /></span>
+            <small>sure this is one company</small>
           </div>
         </section>
         <div className="reference-control">
@@ -253,26 +256,23 @@ export function AccountWorkspace({
         </details>
           </div>
           <div hidden={tab !== 'purchases'}>
-            {web && !brief.purchase_summary.order_count ? <p>Data unavailable. No purchase records have been imported for this account.</p> : <PurchasesSection {...shared} active={tab === 'purchases'} />}
+            {web && !brief.purchase_summary.order_count ? <p>Data unavailable. No purchase records have been imported for this account.</p> : <PictureFirst picture={(on) => <PurchasesPicture {...shared} active={on && tab === 'purchases'} />} records={(on) => <PurchasesSection {...shared} active={on && tab === 'purchases'} />} />}
           </div>
           <div hidden={tab !== 'activity'}>
-            {web && !brief.activity_summary.session_count ? <p>Data unavailable. No activity records have been imported for this account.</p> : <ActivitySection {...shared} active={tab === 'activity'} />}
+            {web && !brief.activity_summary.session_count ? <p>Data unavailable. No activity records have been imported for this account.</p> : <PictureFirst picture={(on) => <ActivityPicture {...shared} active={on && tab === 'activity'} />} records={(on) => <ActivitySection {...shared} active={on && tab === 'activity'} />} />}
           </div>
           <div hidden={tab !== 'signals'}>
-            {web && !brief.business_signals.total ? null : <SignalsSection {...shared} active={tab === 'signals'} />}
+            {web && !brief.business_signals.total ? null : <PictureFirst picture={(on) => <SignalsPicture {...shared} active={on && tab === 'signals'} />} records={(on) => <SignalsSection {...shared} active={on && tab === 'signals'} />} />}
           </div>
           <div hidden={tab !== 'identity'}>
-            <IdentitySection {...shared} active={tab === 'identity'} />
+            <PictureFirst picture={(on) => <IdentityPicture {...shared} active={on && tab === 'identity'} />} records={(on) => <IdentitySection {...shared} active={on && tab === 'identity'} />} />
           </div>
           <div hidden={tab !== 'opportunities'}>
             <p className="adv-count">These are saved suggestions. <Link className="ws-plain" to={nextNeedHref(companyId, brief.as_of)}>Open next needs</Link></p>
-            {web && !brief.stored_opportunities.total ? null : <OpportunitiesSection
-              {...shared}
-              active={tab === 'opportunities'}
-            />}
+            {web && !brief.stored_opportunities.total ? null : <PictureFirst picture={(on) => <OpportunitiesPicture {...shared} active={on && tab === 'opportunities'} />} records={(on) => <OpportunitiesSection {...shared} active={on && tab === 'opportunities'} />} />}
           </div>
           <div hidden={tab !== 'evidence'}>
-            <EvidenceSection {...shared} active={tab === 'evidence'} />
+            <PictureFirst picture={(on) => <EvidencePicture {...shared} active={on && tab === 'evidence'} />} records={(on) => <EvidenceSection {...shared} active={on && tab === 'evidence'} />} />
           </div>
           {(graphVisited || tab === 'graph') && (
             <div hidden={tab !== 'graph'}>

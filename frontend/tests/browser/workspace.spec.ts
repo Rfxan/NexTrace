@@ -45,9 +45,12 @@ test('real company search, profile relationships, and directory return', async (
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     sample.legal_name,
   )
+  await page.locator('.account-tabs').getByRole('button', { name: 'Identity', exact: true }).click()
+  await page.getByRole('button', { name: 'All records', exact: true }).click()
   await expect(page.locator('#identifiers tbody tr')).toHaveCount(
     detail.identifiers.length,
   )
+  await page.locator('.account-tabs').getByRole('button', { name: 'Brief', exact: true }).click()
   await page.getByRole('button', { name: 'Locations', exact: true }).click()
   await expect(page.locator('#locations .related-card')).toHaveCount(
     detail.locations.length,
@@ -170,23 +173,26 @@ test('implemented territory and trajectory pages support navigation, refresh and
   const territory = await response.json()
   const sample = (await directory(request)).items[0]
   for (const [url, name] of [
-    ['/territory', 'Territory map'],
+    ['/territory', 'Territory & Segments'],
     ['/trajectory', 'Account history'],
   ]) {
     await page.goto('/today')
     await page.locator('summary').filter({ hasText: 'Advanced tools' }).click()
-    const nav = page.getByRole('navigation', { name: 'Advanced tools' })
-    await nav.getByRole('link', { name, exact: true }).click()
+    // The map sits beside the groups it belongs with, not in Advanced tools.
+    const map = url === '/territory', link = map ? 'Map' : name
+    if (map) await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name, exact: true }).click()
+    const nav = page.getByRole('navigation', { name: map ? 'Groups or map' : 'Advanced tools' })
+    await nav.getByRole('link', { name: link, exact: true }).click()
     await expect(page).toHaveURL(new RegExp(`${url}(?:\\?|$)`))
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(name)
-    await expect(nav.getByRole('link', { name, exact: true })).toHaveAttribute('aria-current', 'page')
+    await expect(nav.getByRole('link', { name: link, exact: true })).toHaveAttribute('aria-current', 'page')
     await expect(page.getByText('PLANNED · NOT YET IMPLEMENTED')).toHaveCount(0)
 
     // A direct pinned URL and refresh must render real data, not just the title.
     await page.goto(`${url}?${pin}`)
     await page.reload()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(name)
-    await expect(nav.getByRole('link', { name, exact: true })).toHaveAttribute('aria-current', 'page')
+    await expect(nav.getByRole('link', { name: link, exact: true })).toHaveAttribute('aria-current', 'page')
     if (url === '/territory') {
       await expect(page.locator('.territory-stat').first().locator('strong')).toHaveText(
         territory.metrics.company_count.toLocaleString('en-US'),

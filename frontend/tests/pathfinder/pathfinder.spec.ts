@@ -99,7 +99,7 @@ test('geographic exploration reuses actual result city markers and works without
  await page.goto(base);await page.getByRole('button',{name:'Saved searches',exact:true}).click();await page.locator('.pf-history-item').first().click()
  await expect(page.getByTestId('pathfinder-results')).toBeVisible();await page.getByRole('button',{name:'Explore geographic results',exact:true}).click()
  await expect(page.locator('.pf-city-links a').first()).toBeVisible();await expect(page.locator('[data-testid="official-india-outline"]')).toHaveCount(0)
- await page.locator('.pf-city-links a').first().click();await expect(page.getByRole('heading',{level:1})).toHaveText('Territory map');expect(new URL(page.url()).searchParams.get('city_id')).toBeTruthy()
+ await page.locator('.pf-city-links a').first().click();await expect(page.getByRole('heading',{level:1})).toHaveText('Territory & Segments');expect(new URL(page.url()).searchParams.get('city_id')).toBeTruthy()
 })
 test('mobile builder results and score inspector fit the viewport',async({page})=>{
  await page.setViewportSize({width:390,height:844});await page.goto(base);await expect(page.locator('.pf-business')).toBeVisible();await run(page);await inspect(page)

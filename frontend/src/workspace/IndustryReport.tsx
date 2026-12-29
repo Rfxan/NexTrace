@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { ArrowRight, Blocks, ChartNoAxesColumn, Check, CircleMinus, Factory, IndianRupee, ListOrdered, ReceiptText, Users } from 'lucide-react'
+import { ArrowRight, Check, CircleMinus, Factory } from 'lucide-react'
 import type { Benchmark, Discovery, IndustryRules } from '../api/workspace'
 import { Hint, Overlay } from './LeadInfo'
 import { day, exact } from './format'
@@ -7,13 +7,12 @@ import { Money, Metrics, Points } from './IndustryValues'
 import { IndustryRecords } from './IndustryRecords'
 import { AffectedLeads, type LeadActions } from './AffectedLeads'
 
-const tabs = ['Overview', 'Scoring Rules', 'Supporting Records', 'Affected Leads']
+const tabs = ['Overview', 'How points are given', 'Supporting Records', 'Affected Leads']
 const insufficient = 'Not enough historical sales data to establish this benchmark.'
 const help = {
   sales: 'Completed INR sales from trusted customer records through the evaluation date. Repeat purchases increase this total.',
   customers: 'Each existing customer company counts once in its industry, even when it has several orders.',
   points: 'The points a prospect with a supported industry match can earn towards its overall score.',
-  missing: 'Missing, inferred or disputed industry information cannot establish a match. Confirm the industry in the customer profile.',
 }
 
 function Ranking({ data, active, select, compact = false }: {
@@ -84,43 +83,31 @@ function Overview({ data, current, select, go }: { data: Discovery; current?: Be
 }
 
 function tierName(t: IndustryRules['tiers'][number]) {
-  return t.first === t.last ? String(t.first) : t.first + '–' + t.last
+  return t.first === t.last ? '#' + t.first : '#' + t.first + ' and #' + t.last
 }
 
-function Rules({ rules, current }: { rules: IndustryRules; current?: Benchmark }) {
-  const tier = rules.tiers.find(t => t.points === current?.rank_points)
-  const flow = [[ReceiptText, 'Completed purchases'], [Blocks, 'Group by industry'], [IndianRupee, 'Calculate sales'],
-    [ListOrdered, 'Rank top ' + rules.limit + ' industries'], [Users, 'Check distinct customers'], [ChartNoAxesColumn, 'Assign lead points']] as const
+/** The industry points worked out in four steps, with this supplier's own figures. */
+function Rules({ data, current }: { data: Discovery; current?: Benchmark }) {
+  const { industry_rules: rules, benchmarks } = data
+  if (!current) return <p className="ir-empty">{insufficient}</p>
+  const most = Number(benchmarks[0].sales_paise) || 1, enough = current.eligible
+  const lands = (t: IndustryRules['tiers'][number]) => enough && t.points === current.rank_points
   return <>
-    <ol className="ir-flow">{flow.map(([Icon, name]) => <li key={name}><Icon size={20} />{name}</li>)}</ol>
-    <div className="ir-rules">
-      <div>
-        <h3>Scoring thresholds<Hint label="Scoring thresholds">The minimum of {rules.minimum} customers is a configurable business rule. It limits the influence of a single buyer and carries no statistical guarantee.</Hint></h3>
-        <table aria-label="Industry scoring rules"><thead><tr><th>Industry rank</th><th>Minimum customers</th><th>Maximum contribution</th></tr></thead>
-          <tbody>{rules.tiers.map(t => <tr key={t.first} className={current?.eligible && t === tier ? 'ir-selected' : ''}><th scope="row">{tierName(t)}</th><td>{rules.minimum}</td><td>{t.points}</td></tr>)}
-            <tr><th scope="row">Outside top {rules.limit}</th><td>—</td><td>0</td></tr>
-            <tr className={current && !current.eligible ? 'ir-selected' : ''}><th scope="row">Below {rules.minimum} customers</th><td>—</td><td>0</td></tr>
-          </tbody></table>
-      </div>
-      {current ? <div className="ir-worked">
-        <div className="ld-line"><h3>{current.industry}</h3><b><Points value={current.points} /> / {rules.maximum}</b></div>
-        <dl>{[['Historical sales', exact(current.sales_paise)], ['Industry rank', '#' + current.rank], ['Distinct customers', current.customers], ['Minimum required', rules.minimum]].map(([k,v]) =>
-          <div key={k} className="ld-line"><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-        <div className="ir-good"><Check size={16} />Within the top {rules.limit} by sales</div>
-        {current.eligible ? <><div className="ir-good"><Check size={16} />Minimum customer requirement met</div>
-          {tier && <div className="ir-good"><Check size={16} />Qualifies for rank {tierName(tier)}</div>}</>
-          : <div className="ir-warn"><CircleMinus size={16} />Minimum customer requirement not met</div>}
-        <div className="ld-line ir-final"><b>Final contribution</b><Points value={current.points} words /></div>
-      </div> : <p className="ir-empty">{insufficient}</p>}
-    </div>
-    <p className="ir-copy">Only trusted, completed INR sales count. Repeat sales add value. Each company counts once. Industry can add up to {rules.maximum} of {rules.score_maximum} points.
-      <Hint label="Missing industry information">{help.missing}</Hint></p>
-    <details className="ir-technical"><summary>Technical calculation</summary>
-      <p>Historical sales = sum of eligible paid and fulfilled order values for the industry.</p>
-      <p>Distinct customers = number of unique companies linked to those orders through trusted records.</p>
-      <p>Lead points = the rank award when the customer threshold and industry match are both satisfied, otherwise zero. {help.missing}</p>
-      <p>The {rules.minimum}-customer minimum is a configurable business heuristic. It has not been statistically validated.</p>
-    </details>
+    <ol className="ir-worked">
+      <li><h3>Add up the sales</h3><p>What {current.industry} companies bought from us.</p>
+        <strong>{exact(current.sales_paise)}</strong><small>from {current.orders} completed order{current.orders === 1 ? '' : 's'}</small></li>
+      <li><h3>Rank the industries</h3><p>Highest sales first.</p>
+        <ul className="ir-race">{benchmarks.map(b => <li key={b.industry} data-on={b === current || undefined}>
+          <span>#{b.rank} {b.industry}</span><i><em style={{ width: 100 * Number(b.sales_paise) / most + '%' }} /></i></li>)}</ul></li>
+      <li><h3>Check there are enough customers</h3><p>At least {rules.minimum}, so one big buyer cannot decide it.</p>
+        <strong>{current.customers} customer{current.customers === 1 ? '' : 's'}</strong>
+        <div className={enough ? 'ir-good' : 'ir-warn'}>{enough ? <><Check size={16} />Enough</> : <><CircleMinus size={16} />Not enough customers</>}</div></li>
+      <li><h3>Give the points</h3><p>A better rank earns more.</p>
+        <ul className="ir-steps">{rules.tiers.map(t => <li key={t.first} data-on={lands(t) || undefined}><span>{tierName(t)}</span><b>{t.points}</b></li>)}
+          <li data-on={!enough || undefined}><span>Others</span><b>0</b></li></ul></li>
+    </ol>
+    <div className="ir-final"><span>Each {current.industry} lead gets</span><Points value={current.points} words /><span>out of {rules.score_maximum}</span></div>
+    <p className="ir-copy">If we are not sure of a company’s industry, it gets 0 until someone confirms it. We chose the limit of {rules.minimum} customers ourselves. A pilot would test it.</p>
   </>
 }
 
@@ -181,7 +168,7 @@ export function IndustryReport({ data, initialIndustry, close, suspended, ...act
         {tab === 2 && <span>Completed purchases<Hint label="Supporting records">Customers are grouped by company identity. Expand a customer to see the order references, products, dates and sources. Totals cover all pages.</Hint></span>}
         {tab === 3 && <span>All supplier leads · independent of dashboard filters</span>}
       </div>}
-      {tab === 1 && <Rules rules={data.industry_rules} current={current} />}
+      {tab === 1 && <Rules data={data} current={current} />}
       {tab === 2 && (current ? <IndustryRecords key={current.industry} data={data} benchmark={current} /> : <p className="ir-empty">{insufficient}</p>)}
       {(tab === 3 || origin) && <div hidden={tab !== 3}>
         <AffectedLeads key={origin?.name ?? industry} data={data} industry={origin?.name ?? industry} calculate={name => {

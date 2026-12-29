@@ -127,7 +127,7 @@ test('brief entry lazy-loads graph; URL history and pinned reference survive all
     .getByRole('button', { name: 'Purchases', exact: true })
     .click()
   await expect(
-    page.getByRole('heading', { name: 'Order history' }),
+    page.getByRole('heading', { name: 'What they spend each month' }),
   ).toBeVisible()
   await page.goBack()
   await expect(page.getByTestId('constellation-canvas')).toBeVisible()
@@ -919,7 +919,7 @@ test('navigation invalidates an expansion before a transport ignoring abort deli
     // Deliver in the navigation event's turn, before a passive cleanup can run.
     window.dispatchEvent(new Event('release-expansion'))
   })
-  await expect(page.getByRole('heading', { name: 'Order history', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'What they spend each month', exact: true })).toBeVisible()
   await page.locator('.account-tabs').getByRole('button', { name: 'Knowledge Graph', exact: true }).click()
   await expect(page.locator('.react-flow__node')).toHaveCount(graph.nodes.length)
   await expect(page.getByRole('status').filter({ hasText: /Expanding entity:/ })).toHaveCount(0)

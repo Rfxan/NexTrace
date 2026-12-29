@@ -172,6 +172,21 @@ def test_visits_and_leads_only_count_this_suppliers_products(reader, sample):
         assert page['company']['order_count'] == 0 and {b['product'] for b in page['browsing']} <= offered
 
 
+def test_segments_agree_with_leads_today_and_their_own_filters(reader):
+    everyone = get(reader, '/visits')['items']
+    assert {r['id']: r['lead_score'] for r in everyone if r['lead_score']} == {r['id']: r['score'] for r in get(reader, '/leads')['items']}
+    assert not any(r['order_count'] and r['lead_score'] for r in everyone)
+    reasons = {r['id']: r['action'] for r in everyone if r['action']}
+    # Today shows a mix of reasons, so only its first is always the most urgent one for that company.
+    today = get(reader, '/today')['actions']
+    assert {a['company_id'] for a in today} <= set(reasons)
+    first = reasons[today[0]['company_id']]
+    assert (first['rank'], first['kind'], first['reason']) == (0, today[0]['kind'], today[0]['reason'])
+    for name, field in (('city', 'cities'), ('category', 'categories')):
+        value = next(r[field][0] for r in everyone if r[field])
+        assert {r['id'] for r in get(reader, '/visits', **{name: value})['items']} == {r['id'] for r in everyone if value in r[field]}
+
+
 # Decisions by a person ---------------------------------------------------------------------------
 def test_buyer_order_waits_until_someone_decides(app):
     queue = get(app, '/review')
@@ -931,7 +946,7 @@ def push(app, kind, body, key, status=200):
 
 def order(app, number, **more):
     item = get(app, '/products')['items'][0]['name']
-    return {'order_id': number, 'date': f'{datetime.fromisoformat(NOW):%Y-%m-%dT%H:%M:%SZ}', 'customer': 'M/s Laxmi Automation', 'phone': '+91 55512 30418',
+    return {'order_id': number, 'date': NOW, 'customer': 'M/s Laxmi Automation', 'phone': '+91 55512 30418',
             'pin_code': 560058, 'address': '12, 3rd Main Road, Peenya, Bangalore', 'items': [{'product': item, 'quantity': 2, 'price': 1500.5}, {'product': item, 'quantity': 1}], **more}
 
 

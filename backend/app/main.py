@@ -11,7 +11,7 @@ from .routes import account_intelligence, companies, health, knowledge_graph, tr
 from .services.pathfinder_service import EvaluationRuntime
 from .middleware import PathfinderCors
 from .access import BrowserRules, SignInGate
-from .routes import collection, connect, team, workspace
+from .routes import chatbot, collection, connect, team, workspace
 from .web import mount_website
 
 logger = logging.getLogger(__name__)
@@ -69,6 +69,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(workspace.router, prefix="/api")
     application.include_router(connect.router, prefix="/api")
     application.include_router(team.router, prefix="/api")
+    application.include_router(chatbot.router, prefix="/api")
     if configuration.web_dir:
         mount_website(application, configuration.web_dir)  # last, so API routes win
     return application

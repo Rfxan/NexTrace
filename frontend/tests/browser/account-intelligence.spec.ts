@@ -14,7 +14,7 @@ async function brief(request: APIRequestContext): Promise<BriefResponse> {
   return (await request.get(`${api}/1/brief`)).json()
 }
 async function open(page: Page, tab = 'brief') {
-  await page.goto(`/accounts/1?tab=${tab}`)
+  await page.goto(`/accounts/1?tab=${tab}&show=records`)
   await expect(page.locator('.account-tabs')).toBeVisible()
   await expect(
     page.locator('.account-tabs button[aria-current="page"]'),
@@ -368,7 +368,7 @@ test('explicit historical reference is labelled and rejects naive timestamps', a
     Date.parse(actual.as_of) - 365 * 86400000,
   ).toISOString()
   await page.goto(
-    `/accounts/1?tab=purchases&as_of=${encodeURIComponent(cutoff)}`,
+    `/accounts/1?tab=purchases&show=records&as_of=${encodeURIComponent(cutoff)}`,
   )
   await expect(page.locator('.reference-control')).toContainText(
     'a date you chose',
@@ -607,7 +607,7 @@ test('empty collections and nullable dates render across all detailed sections',
     Date.parse(actual.as_of) - 3650 * 86400000,
   ).toISOString()
   await page.goto(
-    `/accounts/1?tab=activity&as_of=${encodeURIComponent(cutoff)}`,
+    `/accounts/1?tab=activity&show=records&as_of=${encodeURIComponent(cutoff)}`,
   )
   await expect(
     section(page).getByRole('heading', {
@@ -673,7 +673,7 @@ test('switching company or reference discards old evidence and delayed account r
   ).toBeVisible()
   const directory = await (await request.get(`${api}?page_size=2`)).json()
   const other = directory.items.find((item: { id: number }) => item.id !== 1)
-  await page.goto(`/accounts/${other.id}?tab=evidence`)
+  await page.goto(`/accounts/${other.id}?tab=evidence&show=records`)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     other.legal_name,
   )
@@ -707,7 +707,7 @@ test('switching company or reference discards old evidence and delayed account r
     other.legal_name,
   )
   await expect(
-    section(page).getByRole('heading', { name: 'Purchase summary' }),
+    section(page).getByRole('heading', { name: 'What they spend each month' }),
   ).toBeVisible()
   await expect(
     page.getByText('RoboTech Industries Pvt Ltd', { exact: true }),

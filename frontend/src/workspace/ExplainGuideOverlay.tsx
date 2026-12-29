@@ -49,9 +49,9 @@ const ROUTE_EXPLANATIONS: { prefix: string; title: string; body: string; how?: s
     how: 'Buying intent adds up to 40 points, public signals 25, product engagement 20 and industry relevance 15. Open the score to see the evidence.',
   },
   {
-    prefix: '/visits',
-    title: 'Visits — Plan your road trips',
-    body: 'Groups nearby customers and leads by city or area code (PIN). Super handy when a salesperson is visiting a town and wants to drop by multiple offices in one day.',
+    prefix: '/segments',
+    title: 'Territory & Segments — Groups of similar companies',
+    body: 'Groups your customers and leads by city, industry or product type, highest sales first. Open a group to see who is in it and who to visit first.',
   },
   {
     prefix: '/review',
@@ -156,10 +156,10 @@ const NAV_EXPLANATIONS: Record<string, Explanation> = {
     title: 'Leads',
     body: 'See potential new customers who haven’t bought yet, ranked from hottest to coldest so you know where to start.',
   },
-  '/visits': {
+  '/segments': {
     kind: 'Menu',
-    title: 'Visits',
-    body: 'Plan in-person visits by grouping nearby customers and leads in the same city or area.',
+    title: 'Territory & Segments',
+    body: 'See customers and leads by city, industry or product type, as a list or on a map.',
   },
   '/review': {
     kind: 'Menu',

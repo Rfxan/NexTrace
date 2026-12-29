@@ -127,7 +127,7 @@ def answer(company_id: CompanyID, body: Answer, change: Change):
 @router.get('/visits')
 def visits(data: Data, pin: Annotated[str, Query(pattern=r'^([1-9]\d{1,5})?$')] = '', city: Text = '',
            district: Text = '', industry: Text = '', category: Text = '', stage: Text = ''):
-    return data.visits(pin, city, district, industry, category, stage)
+    return data.segments(pin=pin, city=city, district=district, industry=industry, category=category, stage=stage)
 
 
 @router.get('/leads')
