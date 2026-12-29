@@ -231,8 +231,8 @@ class OrderFile(BaseModel):
 
 
 @router.get('/orders/sample', response_class=PlainTextResponse)
-def orders_sample(session: ReadSession, request: Request):
-    return PlainTextResponse(sample_orders(session, reference_time(request)), media_type='text/csv',
+def orders_sample(session: ReadSession, request: Request, simple: bool = False):
+    return PlainTextResponse(sample_orders(session, reference_time(request), simple=simple), media_type='text/csv',
                              headers={'Content-Disposition': 'attachment; filename="sample-orders.csv"'})
 
 
@@ -276,8 +276,8 @@ FileKind = Literal['visits', 'records', 'products']
 
 
 @router.get('/files/{kind}/sample', response_class=PlainTextResponse)
-def file_sample(kind: FileKind, session: ReadSession, request: Request):
-    return PlainTextResponse(sample_file(session, reference_time(request), kind), media_type='text/csv',
+def file_sample(kind: FileKind, session: ReadSession, request: Request, simple: bool = False):
+    return PlainTextResponse(sample_file(session, reference_time(request), kind, simple=simple), media_type='text/csv',
                              headers={'Content-Disposition': f'attachment; filename="sample-{kind}.csv"'})
 
 

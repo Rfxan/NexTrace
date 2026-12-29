@@ -1663,3 +1663,17 @@ def test_brief_pitches_handles_zero_and_tied_candidates(app, path):
         assert tied['pitch_meta']['top_comparison']['tied'] is True
         assert tied['pitch_meta']['top_comparison']['score_diff'] == 0
         assert 'tie' in tied['pitch_meta']['top_comparison']['summary'].lower()
+
+
+@pytest.mark.parametrize('kind', ['orders', 'products', 'visits', 'records'])
+def test_simple_sample_is_ready_to_import(app, kind):
+    route = '/orders' if kind == 'orders' else f'/files/{kind}'
+    raw = app.get(W + route + '/sample?simple=true').text
+    checked = post(app, route + '/check', {'text': raw})
+    assert checked['input']['accepted'] == checked['input']['read'] > 0
+    assert checked['problem_count'] == 0
+    if kind == 'orders':
+        assert checked['orders'] == 1
+        receipt = post(app, route + '/import', {'text': raw})['receipt']
+        assert receipt['matches']['matched'] == 1
+        assert receipt['sales']['completed']['delta']['sales_paise'] == '1800000'
