@@ -399,3 +399,5 @@ html.nx-theme-animating .ws-review {
 .ws-change li > b small, .ws-recent li b small, .ws-recent li b em { display: block; text-align: right; font-size: 13px; font-style: normal; font-weight: 600; color: var(--nx-accent-text); } .ws-recent > .ws-button { margin-top: 8px; }
 @media (max-width: 560px) { .ws-change li > b small, .ws-recent li b small, .ws-recent li b em { text-align: left; } }
 .ws-change-kind { margin: 0; font-size: 15px; }
+
+.ir-kinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px 24px; margin: 0 0 16px; } .ir-kinds dt { font-weight: 650; color: var(--nx-text); } .ir-kinds dd { margin: 2px 0 0; font-size: 14px; color: var(--nx-text-muted); }

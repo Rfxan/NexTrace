@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Check, EqualNot, ShieldAlert, Minus, Waves } from 'lucide-react'
-import { fields, compare, saveDecision, type Action, type DecisionResult, type Comparison, type Evidence, type Example, type Row } from '../api/recordReview'
+import { fields, compare, saveDecision, type Action, type DecisionResult, type Comparison, type Evidence, type Example, type Key, type Row } from '../api/recordReview'
 import { useApi } from '../hooks/useApi'
 import { useWorkspace } from '../hooks/useWorkspace'
 import { money } from '../lib/accountFormat'
@@ -75,6 +75,9 @@ export function SideBySide({rows,e}:{rows:(Row|Example)[]; e:Evidence}) {
         <br/>{pct(t.base)} × {t.multiplier} · {t.floor?'minimum':'maximum'} {pct(t.limit)}
         {t.conflict_cap!==null&&' · GSTIN cap '+pct(t.conflict_cap)} → <strong>{pct(e.score)}</strong>
       </div>
+      <p><b>What would change it?</b> {r.gstin_conflict?'Nothing else counts until the GSTINs are checked at the source.':(()=>{
+        const open=(['gstin','phone','email','address'] as Key[]).filter(k=>!r.components[keyOf(k)]).map(k=>labels[k])
+        return (open.length?'A match on '+open.join(', ')+' would raise it. ':'')+'A confirmed different GSTIN would block the join.'})()}</p>
       <p>Rules decide first. Accepted matches have a confidence floor. Other decisions have a ceiling. A shared address alone cannot prove identity.</p>
     </details>
   </>

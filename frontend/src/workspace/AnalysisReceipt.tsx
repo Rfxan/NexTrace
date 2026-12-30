@@ -74,7 +74,11 @@ function Mapping({input,kind}:{input:FileInputTrace;kind:Kind}) {
 }
 
 export function FilePreview({input,kind}:{input:FileInputTrace;kind:Kind}){
-  return <div className="ir"><Mapping input={input} kind={kind}/></div>
+  return <div className="ir"><dl className="ir-kinds">
+    <div><dt>Source data</dt><dd>The columns your file gives us. Any score or rank column is ignored.</dd></div>
+    <div><dt>Calculated results</dt><dd>{computed[kind]}</dd></div>
+    <div><dt>Business rules</dt><dd>Fixed points and limits we set. A file cannot change them.</dd></div></dl>
+    <Mapping input={input} kind={kind}/></div>
 }
 
 function Sales({sales,cutoff}:{sales:ImportSales;cutoff:string}){

@@ -1,6 +1,6 @@
 # Final judge demo
 
-These are rehearsal examples from practice copies on 29 December 2026. Read the current screen when presenting. The companies, orders and signals are made up. Scores that depend on dates can move by a few hundredths on another day.
+These are rehearsal examples from practice copies on 29 December 2026. Read the current screen when presenting. The companies, orders and signals are made up. Older evidence slowly counts for less, so scores can drop by a few hundredths during the day.
 
 **Main customer:** Lakshmi Automation Pvt Ltd. It has four joined records and a product ranking.
 **Second company:** Mirdyne Precision Works, used only for leads. A lead is a company that never ordered, and Lakshmi has ordered, so Lakshmi cannot be one.
@@ -26,7 +26,7 @@ Open Joined records on Lakshmi. Select any two source cards in order, then choos
 | --- | --- | --- | --- |
 | 0:00 | **Today**, search `laxmi automation` | Lakshmi Automation Pvt Ltd opens, although the name is misspelt | "One customer is often scattered across several systems, under several names." |
 | 0:30 | **Joined records (4)** (or open **Review → Joined records** at `/review?tab=2`, where **Lakshmi Automation Pvt Ltd** appears once with `4 records · 4 sources`) | Interactive relationship diagram from Lakshmi Automation Pvt Ltd to Laxmi Automations (Web store A, 87%), LAKSHMI AUTOMATION PRIVATE LIMITED (Web store B, 89%), Lakshmi Automation Pvt Ltd (ERP A, 90%), M/s Lakshmi Automation (Trade records, 93%). Select any two records (`Select as A` / `Select as B`) and click **Compare selected records** to inspect one pair at a time. Clear the selection to try any of the six combinations | "Four spellings, four sources, grouped under one customer. Click any two records to compare their exact fields and written match reasons: same GSTIN, same PAN in two states, or same name and a shared contact." |
-| 1:15 | **What to sell** | 6-axis educational robot arm is number 1 with 28.08, because they asked for a quote | "The score adds five kinds of evidence. It is not a chance of buying." |
+| 1:15 | **What to sell** | 6-axis educational robot arm is number 1 with about 28, because they asked for a quote | "The score adds five kinds of evidence. It is not a chance of buying." |
 | 1:40 | **How it adds up** on the first product | The points for each kind of evidence, then the match confidence | "Every point leads back to a record." |
 | 2:00 | **See a change**, choose Lakshmi Automation Pvt Ltd and Machine vision sensor S100 | Number 3, 15.32 | "Now I save a sample quote request." |
 | 2:15 | **Quote request**, **Save and compare** | Number 3 to number 1, **15.32 to 34.44, +19.12** | "Only Their browsing moved, because a quote request is that kind of evidence." |

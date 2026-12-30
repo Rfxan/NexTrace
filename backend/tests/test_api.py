@@ -219,9 +219,10 @@ def test_swagger_and_openapi(client):
     lead_paths = {'/api/leads', '/api/leads/metadata', '/api/leads/overview', '/api/leads/{company_id}'}
     next_need_paths = {'/api/next-needs/metadata', '/api/companies/{company_id}/next-needs',
                       '/api/companies/{company_id}/next-needs/overview', '/api/companies/{company_id}/next-needs/{product_id}'}
+    pathfinder_ai = {'/api/pathfinder/ai/parse-intent', '/api/pathfinder/ai/summarize', '/api/pathfinder/ai/draft-outreach'}
     pathfinder_paths = {'/api/pathfinder/metadata', '/api/pathfinder/evaluate', '/api/pathfinder/evaluations',
         '/api/pathfinder/evaluations/{evaluation_id}', '/api/pathfinder/evaluations/{evaluation_id}/companies/{company_id}',
-        '/api/pathfinder/sessions/{token}/companies/{company_id}'}
+        '/api/pathfinder/sessions/{token}/companies/{company_id}', '/api/pathfinder/ai/status'} | pathfinder_ai
     collection_paths = {'/api/companies/{company_id}/website-intelligence', '/api/collection/status', '/api/collection/preview', '/api/collection/import'}
     workspace = {path: set(methods) for path, methods in paths.items() if path.startswith(('/api/workspace/', '/api/session', '/api/connect/'))}
     paths = {path: methods for path, methods in paths.items() if path not in workspace}
@@ -231,9 +232,9 @@ def test_swagger_and_openapi(client):
         '/api/workspace/identity/joined-groups', '/api/workspace/identity/search', '/api/workspace/identity/try',
         '/api/workspace/people/delete', '/api/workspace/people/expired', '/api/workspace/people/find', '/api/workspace/review/separate', '/api/workspace/review/{record_id}',
         '/api/workspace/sources/{source_id}', '/api/connect/{kind}', '/api/workspace/customers/{company_id}/answers', '/api/workspace/customers/{company_id}/follow-up', '/api/workspace/connections', '/api/workspace/connections/remove', '/api/workspace/practice/restart'}
-    assert len(paths) == 49
+    assert len(paths) == 53
     assert set(paths) == original_paths | territory_paths | {'/api/territories/heat/{days}'} | lead_paths | next_need_paths | pathfinder_paths | collection_paths | {'/api/territories/workspace', '/api/chatbot/status', '/api/chatbot/ask'}
-    post_paths = {'/api/chatbot/ask', '/api/pathfinder/evaluate', '/api/collection/preview', '/api/collection/import'}
+    post_paths = {'/api/chatbot/ask', '/api/pathfinder/evaluate', '/api/collection/preview', '/api/collection/import'} | pathfinder_ai
     assert all(set(methods) == ({'post'} if path in post_paths else {'get'}) for path, methods in paths.items())
 
     # Pin the complete pre-Phase-4 contract, including responses, validation,

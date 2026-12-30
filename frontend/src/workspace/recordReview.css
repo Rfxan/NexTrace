@@ -246,3 +246,5 @@
 .jm-receipt summary {cursor:pointer;color:var(--nx-accent-text)}
 .jm .jm-source-card button:disabled {cursor:default;opacity:.65}
 .jm .jm-source-card:focus-within {border-color:var(--ws-accent)}
+
+.jm .jm-pair-actions .ws-button {margin:0}

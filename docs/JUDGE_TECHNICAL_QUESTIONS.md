@@ -115,7 +115,7 @@ Figures were checked on 29 December 2026.
 
 **Simple:** No. Fixed rules, so the same data always gives the same answer.
 
-**Technical:** Matching, products and leads are deterministic. Only the optional chat helper and website reader can call an AI model, and only with a key.
+**Technical:** Matching, products and leads are deterministic. Only the optional chat helper, website reader and Pathfinder assistant can call an AI model, and only with a key. None of them can change a score.
 
 **Code:** `nextrace/analytics.py` (`score_products`), `backend/app/services/lead_priority.py` (`score`)
 
@@ -277,7 +277,7 @@ Figures were checked on 29 December 2026.
 
 **Show:** Data, Personal data.
 
-**Limit:** Database files are not encrypted by NexTrace. If the chat helper is turned on, questions and a short summary go to an AI service.
+**Limit:** Database files are not encrypted by NexTrace. If the chat helper or Pathfinder assistant is turned on, the question and a short business summary go to an AI service.
 
 ## 24. Can it work with real company data?
 
