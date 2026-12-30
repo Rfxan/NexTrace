@@ -2,7 +2,7 @@
 
 Launch the existing sample with `python start.py`. Use a disposable copy for the steps that change records. The browser opens by itself. On a new laptop, do this once beforehand with internet, because the first start downloads what it needs. For a judge's phone, run `python start.py --phone` on a network you trust and use the name and password it prints. It shows a new password each time. On the laptop, plain `python start.py` needs no password. Run one or the other, not both. If the phone cannot open the page, the Wi-Fi may be keeping devices apart, as many college networks do: turn on the phone's hotspot, connect the laptop to it, and start again, because the address changes. If Windows asks about Python, allow it.
 
-To show the outline of India on the Territory map, run `$env:NEXTRACE_LOCAL_MAP='1'` in the same PowerShell window first. That map file is licensed for local, non-commercial use, so leave it off anywhere public.
+The Territory map shows a public domain outline of India (Natural Earth). For the more detailed Survey of India outline, run `$env:NEXTRACE_LOCAL_MAP='1'` in the same PowerShell window first. That map file is licensed for local, non-commercial use, so leave it off anywhere public.
 
 NexTrace is for a **supplier's sales team**. The customers are the businesses that buy from that supplier; they never see NexTrace. The demo supplier, Arcvale Components, and all its customers are made up.
 

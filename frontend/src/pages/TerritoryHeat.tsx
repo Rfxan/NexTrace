@@ -101,7 +101,6 @@ export default function TerritoryHeat({filters,metadata,change,refresh}:Props) {
           regions={states.map(a=>({id:a.id,name:a.name,value:a[metric],metrics:{Buyers:a.customers,Leads:a.leads}}))}
           selected={filters.city_id||undefined} selectedState={state||undefined} markers={local.flatMap(a=>marker(a,a))}
           onStateSelect={id=>pick(states.find(a=>a.id===id))} onSelect={id=>pick(cities.find(a=>a.id===id))} onNationalView={()=>pick()}/>}
-        {!metadata.map_asset.available&&<p>For local demo use, start NexTrace with the --local-map option to display the India outline.</p>}
         <p>State totals sit at each state’s highest-ranked mapped city. Zoom in or choose a state for city hotspots. Grey means zero recorded. Colours scale to the current view.</p>
         <small>{data.seller?.replace('Fictional Demo ','')||'No supplier selected'} · Through {day(metadata.as_of)} · Accounts count once per area. Website activity and leads use company locations.</small>
       </div>

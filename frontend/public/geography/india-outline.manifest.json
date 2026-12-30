@@ -1,0 +1,12 @@
+{
+  "attribution": "Made with Natural Earth",
+  "licence": "Public domain",
+  "licence_url": "https://www.naturalearthdata.com/about/terms-of-use/",
+  "source": "ne_10m_admin_0_countries_ind (Natural Earth 1:10m countries, India point of view), version 5.2.0-pre",
+  "source_url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_0_countries_ind.geojson",
+  "source_sha256": "3e67a5a6ddeff3247ca8400cd2514fd4a5ac6e5432823b25d610a7028597d45f",
+  "retrieved": "2026-12-30",
+  "processing": "India feature only, coordinates rounded to 4 decimals. No border edited by hand.",
+  "check": "Compared on a 0.1 degree grid with the official outline kept locally: 98.8% overlap (intersection over union). An illustrative outline, not a survey or legal map.",
+  "asset_sha256": "3f457f03fbb6d7075eecf7700597c440c614d8911dd69e68766a4b433441229f"
+}

@@ -38,3 +38,9 @@ census, an exhaustive specialization list, or evidence about a fictional firm.
 No Udyam totals or real-company records are imported.
 
 See sources.json, boundary-validation.json and docs/GEOGRAPHIC_DATA_SOURCES.md.
+
+frontend/public/geography/india-outline.geojson is the outline shown on public
+sites. Made with Natural Earth, public domain, from its edition drawn from
+India's point of view. It is illustrative, not a survey or legal map, and is not
+derived from the Survey of India files. Its source, checksum and comparison are
+in india-outline.manifest.json beside it.

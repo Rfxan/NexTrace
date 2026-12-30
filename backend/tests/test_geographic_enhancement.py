@@ -47,6 +47,7 @@ def test_explicit_spelling_aliases_do_not_merge_historical_territories():
 
 def test_unreviewed_and_tampered_asset_never_becomes_public(tmp_path,monkeypatch):
     manifest=tmp_path/'manifest.json';asset=tmp_path/'map.geojson';asset.write_text('{}')
+    monkeypatch.setattr(service,'OUTLINE',tmp_path/'none.geojson')
     monkeypatch.setattr(service,'PUBLIC_MAP',asset);monkeypatch.setattr(service,'PUBLIC_MANIFEST',manifest)
     monkeypatch.delenv('NEXTRACE_LOCAL_MAP',raising=False)
     manifest.write_text(json.dumps({'approved':False,'asset_sha256':hashlib.sha256(asset.read_bytes()).hexdigest()}))
@@ -60,3 +61,26 @@ def test_only_safe_source_review_manifest_is_distributed():
     manifest=json.loads((public/'india-adm1.manifest.json').read_text())
     if not manifest['approved']:
         assert not (public/'india-adm1.geojson').exists()
+
+
+def test_public_outline_is_shown_only_while_unchanged(tmp_path,monkeypatch):
+    monkeypatch.delenv('NEXTRACE_LOCAL_MAP',raising=False)
+    assert 'Natural Earth' in service.map_asset().attribution and not service.map_asset().state_polygons
+    changed=tmp_path/'map.geojson';changed.write_bytes(service.OUTLINE.read_bytes()+b' ')
+    monkeypatch.setattr(service,'OUTLINE',changed)
+    assert service.open_outline() is None and not service.map_asset().available
+
+
+def test_public_outline_covers_the_whole_country():
+    feature,=json.loads(service.OUTLINE.read_text(encoding='utf8'))['features']
+    def inside(lon,lat):
+        hits=0
+        for polygon in feature['geometry']['coordinates']:
+            for ring in polygon:
+                assert ring[0]==ring[-1] and all(66<=x<=100 and 5<=y<=39 for x,y in ring)
+                hits+=sum((y1>lat)!=(y2>lat) and lon<x1+(lat-y1)*(x2-x1)/(y2-y1) for (x1,y1),(x2,y2) in zip(ring,ring[1:]))
+        return hits%2==1
+    for place in [(77.21,28.61),(74.31,35.92),(75.63,35.30),(79.5,35.2),(91.87,27.60),(92.74,11.65),(77.55,8.10),(69.67,23.25)]:
+        assert inside(*place),place  # Delhi, Gilgit, Skardu, Aksai Chin, Tawang, Port Blair, Kanyakumari, Bhuj
+    for place in [(74.35,31.55),(85.3,27.7),(90.4,23.8),(79.86,6.93)]:
+        assert not inside(*place),place  # Lahore, Kathmandu, Dhaka, Colombo

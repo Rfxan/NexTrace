@@ -105,7 +105,8 @@ synthetic fixture. These are not verified premises. The script refuses to
 overwrite an existing demo copy.
 
 Start the demo API in a separate PowerShell terminal from the repository root.
-The optional national outline requires the local Survey of India display
+The map shows a public domain outline of India by default. The more detailed
+option below requires the local Survey of India display
 asset described in the [geography guide](docs/GEOGRAPHIC_INTEGRATION.md).
 That asset stays outside Git and is for the local educational demo only.
 

@@ -1,0 +1,2 @@
+# Served only while its checksum matches, so Git must not change its line endings.
+frontend/public/geography/india-outline.geojson -text

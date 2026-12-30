@@ -47,11 +47,13 @@ test('late workspace responses cannot replace newer supplier filters',async({pag
   await expect(page.locator('.territory-stat').nth(2).locator('strong')).toHaveText('71')
   await expect(page.getByLabel('Territory supplier')).toHaveValue('')
 })
-test('fallback, fit, reset, hover and keyboard pan remain usable without external services',async({page})=>{
+test('public outline, fit, reset, hover and keyboard pan remain usable without external services',async({page})=>{
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message))
   await page.route('**/*',route=>{const host=new URL(route.request().url()).hostname;return ['localhost','127.0.0.1'].includes(host)?route.continue():route.abort()})
   await page.goto('/territory?'+pin)
-  await expect(page.getByText('Map outline unavailable',{exact:true})).toBeVisible()
+  await expect(page.locator('.india-outline')).toHaveCount(1)
+  await expect(page.getByText('Map outline unavailable',{exact:true})).toHaveCount(0)
+  await expect(page.locator('.map-attribution')).toContainText('Natural Earth')
   const marker=page.locator('.city-marker').first();await marker.hover()
   await expect(page.getByRole('tooltip')).toContainText('city reference')
   await page.getByRole('button',{name:'Fit selected region or locations',exact:true}).click()

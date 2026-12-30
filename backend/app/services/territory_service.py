@@ -32,6 +32,8 @@ NOTES=[
 DISPLAY_MAP=PROJECT_ROOT/'data/geography/restricted-soi/local-display/india-outline-display.geojson'
 PUBLIC_MAP=PROJECT_ROOT/'frontend/public/geography/india-adm1.geojson'
 PUBLIC_MANIFEST=PROJECT_ROOT/'frontend/public/geography/india-adm1.manifest.json'
+OUTLINE=PROJECT_ROOT/'frontend/public/geography/india-outline.geojson'
+OUTLINE_MANIFEST=PROJECT_ROOT/'frontend/public/geography/india-outline.manifest.json'
 
 
 def approved_map():
@@ -48,17 +50,38 @@ def approved_map():
     return None
 
 
+def open_outline():
+    """The public domain country outline, only while the file is exactly the one described."""
+    try:
+        manifest=json.loads(OUTLINE_MANIFEST.read_text(encoding='utf8'))
+        if (all(isinstance(manifest.get(k),str) and manifest[k] for k in ('attribution','licence','licence_url','asset_sha256')) and
+            hashlib.sha256(OUTLINE.read_bytes()).hexdigest()==manifest['asset_sha256']):
+            return manifest
+    except (OSError,ValueError):
+        pass
+    return None
+
+
+def local_map():
+    """The Survey of India outline may only be shown on this computer, when someone asks for it."""
+    return os.environ.get('NEXTRACE_LOCAL_MAP')=='1' and DISPLAY_MAP.is_file()
+
+
 def map_asset():
     manifest=approved_map()
     if manifest:
         return t.MapAsset(available=True,url='/territories/map?sha256='+manifest['asset_sha256'],state_polygons=True,
             attribution=manifest['attribution'],terms=manifest['licence']+' · '+manifest['licence_url']+' · represented year '+manifest['represented_year'],
             reason='Locally cached, checksum-verified ADM1 asset; see source and boundary review manifest.')
-    enabled=os.environ.get('NEXTRACE_LOCAL_MAP')=='1'
-    available=enabled and DISPLAY_MAP.is_file()
+    available=local_map()
+    outline=None if available else open_outline()
+    if outline:
+        return t.MapAsset(available=True,url='/territories/map?sha256='+outline['asset_sha256'],attribution=outline['attribution'],
+            terms=outline['licence']+' · illustrative outline, not a survey or legal map',
+            reason='Public domain country outline. State boundaries are not drawn.')
     return t.MapAsset(available=available,url='/territories/map' if available else None,
         reason='Opted-in local noncommercial SOI display reference.' if available else
-        'Local restricted map is not enabled or is missing. The ADM1 replacement is withheld pending official boundary compatibility review. City and state analysis remains available.')
+        'No map outline is available. The ADM1 replacement is withheld pending official boundary compatibility review. City and state analysis remains available.')
 
 
 def key(kind,*values):

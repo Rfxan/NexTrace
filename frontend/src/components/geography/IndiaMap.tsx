@@ -216,7 +216,7 @@ export default function IndiaMap({
         {features?.map(feature => {
           const region = regionIndex.get(feature.id), selected = feature.id === selectedState || region?.associated
           const status = !asset.state_polygons ? 'base' : region?.excluded ? 'excluded' : region?.value == null ? 'unavailable' : region.value === 0 ? 'zero' : 'positive'
-          const description = region ? stateInfo(region) : { title: feature.name, lines: [asset.state_polygons ? 'Regional metrics unavailable in this scope' : 'Official national outline; use state and city filters for regional analysis'] }
+          const description = region ? stateInfo(region) : { title: feature.name, lines: [asset.state_polygons ? 'Regional metrics unavailable in this scope' : 'National outline; use state and city filters for regional analysis'] }
           return <path key={feature.id} d={feature.path} fillRule="evenodd" data-state={asset.state_polygons ? feature.id : undefined} data-testid={asset.state_polygons ? 'india-state-boundary' : 'official-india-outline'}
             className={`india-outline ${asset.state_polygons ? 'india-state' : 'india-country'} ${status} ${selected ? 'selected' : ''}`} style={status === 'unavailable' ? { fill: `url(#${pattern})` } : status === 'positive' ? { fill: `color-mix(in srgb, var(--geo-accent) ${15 + 55 * (region?.value || 0) / regionMaximum}%, var(--geo-polygon))` } : undefined}
             role={onStateSelect && region && !region.excluded ? 'button' : 'img'} tabIndex={onStateSelect && region && !region.excluded ? 0 : undefined}

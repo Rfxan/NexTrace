@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient
 from app import PROJECT_ROOT
 from app.config import Settings
 from app.main import create_app
+from app.services import territory_service as service
 
 REF='2026-11-28T00:00:00+00:00'
 DEMO=PROJECT_ROOT/'data/nextrace_demo.sqlite'
@@ -221,6 +222,10 @@ def test_missing_coordinates_and_restricted_asset_fallback(demo,demo_path,monkey
     assert all(p['latitude'] is None for p in r['locations'])
     assert response(demo,'overview')['country_count']==1
     monkeypatch.delenv('NEXTRACE_LOCAL_MAP',raising=False)
+    # Without the local opt-in, only the public domain outline is served, never the restricted one.
+    assert 'Survey of India' not in response(demo,'metadata')['map_asset']['attribution']
+    assert demo.get('/api/territories/map').content==service.OUTLINE.read_bytes()
+    monkeypatch.setattr(service,'OUTLINE',demo_path.with_name('missing.geojson'))
     assert response(demo,'metadata')['map_asset']['available'] is False
     assert demo.get('/api/territories/map').status_code==404
 

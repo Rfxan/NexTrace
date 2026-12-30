@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from ..database import get_session
 from ..schemas import territory as t
 from ..schemas.account_intelligence import ErrorResponse
-from ..services.territory_service import TerritoryData, DISPLAY_MAP, PUBLIC_MAP, approved_map, map_asset
+from ..services.territory_service import TerritoryData, DISPLAY_MAP, OUTLINE, PUBLIC_MAP, approved_map, local_map as restricted_map, map_asset
 from ..services.territory_heat import heat
 from ..services.account_geography import geography
 from .account_intelligence import Context
@@ -67,8 +67,9 @@ def metadata(data:Data):return data.metadata()
 
 @router.get('/territories/map',response_class=FileResponse,responses={404:{'description':'Local restricted map is disabled or unavailable'}},include_in_schema=True)
 def local_map():
-    if not map_asset().available:raise HTTPException(404,'Local restricted map is not enabled or is missing')
-    if approved_map():return FileResponse(PUBLIC_MAP,media_type='application/geo+json',headers={'Cache-Control':'public, max-age=86400','X-Content-Type-Options':'nosniff'})
+    if not map_asset().available:raise HTTPException(404,'No map outline is available')
+    public=PUBLIC_MAP if approved_map() else None if restricted_map() else OUTLINE
+    if public:return FileResponse(public,media_type='application/geo+json',headers={'Cache-Control':'public, max-age=86400','X-Content-Type-Options':'nosniff'})
     return FileResponse(DISPLAY_MAP,media_type='application/geo+json',headers={'Cache-Control':'private, max-age=86400','X-Content-Type-Options':'nosniff'})
 
 
