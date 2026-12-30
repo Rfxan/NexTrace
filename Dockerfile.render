@@ -1,0 +1,32 @@
+# The public sample workspace for Render (see render.yaml). For a company's own data, use Dockerfile.
+
+FROM node:24-slim AS website
+WORKDIR /site
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+COPY frontend/ ./
+RUN VITE_API_BASE_URL=/api VITE_WORKSPACE_DATA_MODE=demo npx vite build --outDir dist-app
+
+FROM python:3.12-slim
+WORKDIR /app
+ENV PYTHONPATH=/app PYTHONUNBUFFERED=1
+COPY requirements.txt ./
+COPY backend/requirements.txt backend/
+RUN pip install --no-cache-dir -r backend/requirements.txt
+COPY nextrace/ nextrace/
+COPY enhancement/ enhancement/
+COPY backend/app/ backend/app/
+COPY benchmark/ benchmark/
+COPY data/geography/ data/geography/
+COPY data/evaluation/ data/evaluation/
+COPY data/nextrace_demo.sqlite data/
+COPY frontend/public/geography/ frontend/public/geography/
+COPY serve_demo.py ./
+COPY --from=website /site/dist-app frontend/dist-app
+# Build the made-up sample once, so the service starts quickly
+RUN useradd --create-home nextrace && mkdir workspace \
+ && python -c "from pathlib import Path; from enhancement.prepare_showcase import prepare; prepare(Path('/app/workspace/sample.sqlite'), replace=True)" \
+ && chown -R nextrace workspace
+USER nextrace
+ENV NEXTRACE_LIVE_DATABASE_PATH=/app/workspace/live.sqlite
+CMD ["python", "serve_demo.py"]

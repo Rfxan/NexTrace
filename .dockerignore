@@ -6,6 +6,8 @@
 **/*.log
 data/*
 !data/geography
+!data/nextrace_demo.sqlite
+!data/evaluation
 data/geography/restricted-soi
 frontend/dist
 frontend/dist-app

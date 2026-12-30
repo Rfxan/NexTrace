@@ -1,0 +1,15 @@
+# Hosts the made-up sample workspace. Changes are wiped whenever the service restarts.
+services:
+  - type: web
+    name: nextrace
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: final-demo
+    dockerfilePath: ./Dockerfile.render
+    healthCheckPath: /api/health
+    envVars:
+      - key: NEXTRACE_DEMO_USER
+        value: demo
+      - key: NEXTRACE_DEMO_PASSWORD
+        generateValue: true  # read it in Render under Environment
